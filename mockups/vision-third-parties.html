@@ -1,0 +1,185 @@
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crisis Pulse — Third parties</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet"><style>
+:root{
+  --bg:#0A0B0D; --panel:#111215; --panel-2:#16181C; --ink:#F2F3F5; --ink-2:#A3A7AF; --ink-3:#646872; --line:#1F2126; --line-2:#191B1F;
+  --steel:#8FA6C2; --grad:linear-gradient(100deg,#F4F5F7 0%,#C9D2DE 45%,#7F98B8 100%);
+  --crit:#E5484D; --high:#F07A2B; --watch:#E6A23C; --low:#6B6F78; --green:#3DBE7A; --amber:#E6A23C; --red:#E5484D;
+  --dot:#24272D; --chip:#1A1C20; --edge:linear-gradient(90deg,rgba(255,255,255,.0),rgba(143,166,194,.55),rgba(255,255,255,.0));
+  --sans:"Inter",system-ui,sans-serif; --serif:"Newsreader",Georgia,serif;
+}
+:root[data-theme="light"]{
+  --bg:#F6F6F4; --panel:#FFFFFF; --panel-2:#FAFAF9; --ink:#111214; --ink-2:#555860; --ink-3:#8C8F96; --line:#E6E6E2; --line-2:#EFEFEC;
+  --steel:#4E6A8C; --grad:linear-gradient(100deg,#111214 0%,#2B3440 50%,#4E6A8C 100%);
+  --low:#A2A4AA; --dot:#DCDCD7; --chip:#F0F0ED; --edge:linear-gradient(90deg,rgba(0,0,0,0),rgba(78,106,140,.45),rgba(0,0,0,0));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+.grain{background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.serif{font-family:var(--serif)}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.sev{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.sev i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-Critical{color:var(--crit)}.s-High{color:var(--high)}.s-Watch{color:var(--watch)}.s-Low{color:var(--low)}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:6px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.p-High{background:color-mix(in srgb,var(--high) 16%,transparent);color:var(--high)}
+.p-Watch{background:color-mix(in srgb,var(--watch) 16%,transparent);color:var(--watch)}
+.p-Low{background:var(--chip);color:var(--ink-2)}
+.chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--chip);font-size:11.5px;color:var(--ink-2)}
+.ring{width:12px;height:12px;border-radius:50%;border:2.5px solid;flex:none;display:inline-block}
+.rg-red{border-color:var(--red)}.rg-amber{border-color:var(--amber)}.rg-green{border-color:var(--green)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden}
+.panel.edge::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--edge)}
+
+/* shell: left nav · main · right rail */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr) 300px;min-height:100vh}
+.side{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.side .bottom{position:sticky;bottom:24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15.5px;letter-spacing:-.01em;padding:0 10px 22px}
+.brand svg{width:28px;height:16px;color:var(--steel)}
+.side a{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;color:var(--ink-2);font-size:13.5px}
+.side a span{font-size:11.5px;color:var(--ink-3);min-width:22px;height:20px;border-radius:6px;background:var(--chip);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.side a.on{background:var(--panel-2);color:var(--ink);box-shadow:inset 2px 0 0 var(--steel)}
+.side .grp{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:18px 10px 6px}
+.side .bottom{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:38px;border-radius:10px;font-size:13px;font-weight:500;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn svg{width:14px;height:14px}
+.theme-sw{display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--chip);font-size:12px}
+.theme-sw span{flex:1;text-align:center;padding:5px 0;border-radius:7px;color:var(--ink-3)}
+.theme-sw span.on{background:var(--panel);color:var(--ink)}
+
+.main{padding:40px 56px 80px;min-width:0}
+.rail{border-left:1px solid var(--line);padding:40px 24px;display:flex;flex-direction:column;gap:20px}
+
+/* hero */
+.crumb{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--ink-3)}
+.crumb b{color:var(--ink-2);font-weight:500}
+.live{display:inline-flex;align-items:center;gap:8px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent)}
+.word{font-size:136px;line-height:.9;font-weight:700;letter-spacing:-.06em;margin-top:28px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;padding-bottom:6px}
+.word em{font-style:normal;-webkit-text-fill-color:var(--amber)}
+.verdict{font-family:var(--serif);font-size:25px;line-height:1.38;margin-top:20px;max-width:760px;color:var(--ink)}
+.verdict span{color:var(--ink-2)}
+.ladder{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:30px;max-width:560px;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--panel)}
+.ladder div{text-align:center;font-size:12.5px;padding:7px 0;border-radius:7px;color:var(--ink-3)}
+.ladder div.on{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);font-weight:600;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--amber) 45%,transparent)}
+.ladder-rule{font-size:12px;color:var(--ink-3);margin-top:10px}
+
+.strip{display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px}
+.strip > div{padding:18px 20px;border-right:1px solid var(--line)}
+.strip > div:last-child{border-right:0}
+.strip .t{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-2)}
+.strip .n{font-size:40px;font-weight:600;letter-spacing:-.04em;line-height:1;margin-top:10px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:14px}
+.bars span{flex:1;border-radius:2px;background:var(--line);min-height:2px}
+.strip .cap{font-size:11px;color:var(--ink-3);margin-top:6px;display:flex;justify-content:space-between}
+
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:44px 0 14px}
+.sec h2{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.sec span{font-size:12.5px;color:var(--ink-3)}
+
+/* signal card with stepper + why */
+.card{display:grid;grid-template-columns:minmax(0,1fr) 260px}
+.card + .card{margin-top:14px}
+.card .body{padding:24px 26px}
+.card .top{display:flex;gap:10px;align-items:center}
+.card .top .src{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.card h3{font-family:var(--serif);font-weight:500;font-size:23px;line-height:1.25;letter-spacing:-.01em;margin-top:14px}
+.card p{color:var(--ink-2);margin-top:10px;font-size:13.5px;line-height:1.55}
+.card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:18px;font-size:12px;color:var(--ink-3)}
+.card .why{border-left:1px solid var(--line);padding:24px 22px;background:var(--panel-2)}
+.card .why h4{font-size:12px;font-weight:600;color:var(--ink)}
+.card .why ul{list-style:none;margin-top:10px}
+.card .why li{font-size:12.5px;color:var(--ink-2);padding:9px 0;border-top:1px solid var(--line);line-height:1.4}
+.card .why li:first-child{border-top:0}
+.steps{display:flex;align-items:center;font-size:11.5px;color:var(--ink-3);gap:8px}
+.steps span{display:flex;align-items:center;gap:6px}
+.steps span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line)}
+.steps span.done::before{background:var(--ink-2)}
+.steps span.on{color:var(--ink);font-weight:600}
+.steps span.on::before{background:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 18%,transparent)}
+.steps em{width:26px;height:1px;background:var(--line)}
+
+.rows .r{display:grid;grid-template-columns:86px minmax(0,1fr) 120px 56px;gap:16px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline;font-size:13.5px}
+.rows .r .h{color:var(--ink)}
+.rows .r .m{color:var(--ink-3);font-size:12.5px}
+.rows .r .d{color:var(--ink-3);font-size:12.5px;text-align:right}
+
+/* rail */
+.rail h5{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between}
+.rail h5 span{font-weight:400;color:var(--ink-3);font-size:12px}
+.vl{list-style:none;position:relative;padding:4px 0}
+.vl::before{content:"";position:absolute;left:6px;top:14px;bottom:14px;width:1px;background:var(--line)}
+.vl li{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:8px;font-size:13.5px;color:var(--ink-3);position:relative}
+.vl li i{width:13px;height:13px;border-radius:50%;background:var(--panel);border:2px solid var(--ink-3);margin-left:-1px;z-index:1}
+.vl li.on{background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font-weight:600}
+.vl li.on i{border-color:var(--amber);background:var(--amber)}
+.mkt{list-style:none}
+.mkt li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line-2);font-size:13.5px}
+.mkt li:first-child{border-top:0}
+.mkt li b{margin-left:auto;font-weight:500;color:var(--ink-3);font-size:12.5px}
+.ck{list-style:none}
+.ck li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line-2);font-size:12.5px;line-height:1.4}
+.ck li:first-child{border-top:0}
+.ck li b{font-weight:600;color:var(--ink)}
+.ck li.hot b{color:var(--amber)}
+.ck li span{color:var(--ink-2)}
+.ck li small{display:block;color:var(--ink-3);margin-top:2px}
+.ok{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.ok i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);flex:none}
+.ok svg{width:13px;height:13px}
+.ok b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+
+/* filters */
+.filters{display:flex;gap:8px;margin-top:28px;align-items:center;flex-wrap:wrap}
+.filters a{height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--line);display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.filters a sup{font-size:11px;color:var(--ink-3);top:0}
+.filters a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{margin-left:auto;height:34px;width:260px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--ink-3);font-size:13px}
+.search svg{width:14px;height:14px}
+.h1{font-size:72px;font-weight:700;letter-spacing:-.055em;line-height:.95;margin-top:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;padding-bottom:6px}
+.sub{font-family:var(--serif);font-size:21px;color:var(--ink-2);margin-top:12px;max-width:700px;line-height:1.4}
+
+/* theme cards */
+.tcards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+.tc{padding:22px}
+.tc .hd{display:flex;justify-content:space-between;align-items:center}
+.tc .hd b{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.tc .dots{display:flex;gap:4px;margin-top:16px}
+.tc .dots span{width:100%;height:4px;border-radius:2px;background:var(--line)}
+.tc .lt{font-size:11px;color:var(--ink-3);margin-top:6px;display:flex;justify-content:space-between}
+.tc .latest{font-family:var(--serif);font-size:16px;line-height:1.35;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.tc .nx{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-2)}
+.tc .nx span:last-child{background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--ink)}
+
+/* map */
+.mapbox{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.mapbox svg{display:block;width:100%;height:auto}
+.tip{position:absolute;left:57%;top:47%;width:380px;padding:16px 18px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.tip::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--edge)}
+.tip h6{font-size:14px;font-weight:600}
+.tip h6 em{font-style:normal;color:var(--amber);font-weight:500}
+.tip li{list-style:none;font-size:12.5px;padding:8px 0;border-top:1px solid var(--line);color:var(--ink-2);display:grid;grid-template-columns:58px 1fr;gap:8px}
+.tip li:first-of-type{margin-top:8px}
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mlist div{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:14px}
+.mlist div b{margin-left:auto;font-weight:500;color:var(--ink-3);font-size:12.5px}
+.mlist div.sel{border-color:color-mix(in srgb,var(--amber) 45%,var(--line))}
+</style></head><body>
+<div class="shell"><aside class="side"><div class="brand"><svg class="glyph" viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Crisis Pulse</div><div class="grp">Edition 13 Oct</div><a class="" href="#">Executive</a><a class="" href="#">Geopolitics<span>8</span></a><a class="" href="#">Reputational<span>6</span></a><a class="" href="#">Cyber &amp; fraud<span>8</span></a><a class="on" href="#">Third parties<span>6</span></a><a class="" href="#">Countries<span>13</span></a><a class="" href="#">Peers<span>8</span></a><a class="" href="#">All signals<span>29</span></a><div class="bottom"><div class="theme-sw"><span class="on">Command</span><span class="">Reading</span></div><a class="btn solid" href="#"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10" stroke-linecap="round" stroke-linejoin="round"/></svg>Monday brief (PDF)</a></div></aside>
+<main class="main grain">
+  <div class="crumb"><span><b>Third parties</b> · Week of 6–13 Oct 2026</span><span class="live"><i></i>No Santander supplier incident reported</span></div>
+  <div class="h1">Third parties</div>
+  <p class="sub">Vendor, cloud and data-holder incidents that could reach our services.</p>
+  <div class="filters"><a class="on" href="#">All<sup>6</sup></a><a href="#">Data breach<sup>4</sup></a><a href="#">Ransomware<sup>2</sup></a><a href="#">Cyber attack<sup>1</sup></a><a href="#">Software flaw (exploited)<sup>1</sup></a><a href="#">Outage<sup>1</sup></a><div class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3" stroke-linecap="round"/></svg>Search vendors</div></div>
+  <div class="sec"><h2>Lead incident</h2><span>Highest-rated vendor signal this week</span></div>
+  <article class="panel edge card"><div class="body"><div class="top"><span class="pill p-Watch">Watch</span><span class="chip">Ransomware</span><span class="chip">Outage</span>
+  <span class="src">BleepingComputer +1 · 8 Oct</span></div>
+  <h3>Ransomware at SoftBank-owned IDC Frontier takes down a Japanese cloud region, hitting 495 companies and public bodies</h3><p>IDC Frontier said a ransomware attack that began on 7 October caused an outage in its IDCF Cloud East Japan Region 1 and affects 495 companies and local governments (BleepingComputer, 8 Oct). Cybernews reports four cloud zones were badly damaged, some…</p>
+  <div class="foot"><span>Vendor: IDC Frontier (SoftBank) · Japan</span><div class="steps"><span class="done">Detected</span><em></em><span class="on">Confirmed</span><em></em><span class="">Contained</span></div></div></div>
+  <div class="why"><h4>Why it matters</h4><ul><li>Cloud concentration: one region, 495 clients down</li><li>Same failure mode as any single-region core supplier</li><li>No Santander supplier named; check exit plans</li></ul></div></article>
+  <div class="sec"><h2>Other vendor signals</h2><span>5 · sorted by severity</span></div>
+  <div class="rows"><div class="r" style="grid-template-columns:86px minmax(0,1fr) 170px 56px"><span class="sev s-Watch"><i></i>Watch</span><span class="h">FBI and Secret Service: &quot;FortiBleed&quot; credential campaign against Fortinet firewalls and VPNs is ongoing and a…</span><span class="m">Fortinet</span><span class="d num">6 Oct</span></div><div class="r" style="grid-template-columns:86px minmax(0,1fr) 170px 56px"><span class="sev s-Watch"><i></i>Watch</span><span class="h">EY breach exposed personal and financial data of Goldman Sachs wealth clients and Man Group clients via a tax-services…</span><span class="m">EY</span><span class="d num">6 Oct</span></div><div class="r" style="grid-template-columns:86px minmax(0,1fr) 170px 56px"><span class="sev s-Low"><i></i>Low</span><span class="h">US broker-dealer DriveWealth breach may have exposed SSNs and financial data of 2.5 million Texans</span><span class="m">Data holder: DriveWealth</span><span class="d num">6 Oct</span></div><div class="r" style="grid-template-columns:86px minmax(0,1fr) 170px 56px"><span class="sev s-Low"><i></i>Low</span><span class="h">FBI removes contractor after a missed Oracle PeopleSoft patch let ShinyHunters breach staff data; Reuters sources name…</span><span class="m">Accenture, Oracle PeopleSoft</span><span class="d num">6 Oct</span></div><div class="r" style="grid-template-columns:86px minmax(0,1fr) 170px 56px"><span class="sev s-Low"><i></i>Low</span><span class="h">Oracle Health breach on legacy Cerner servers exposed data of nearly 20 million people, Texas attorney general report…</span><span class="m">Oracle</span><span class="d num">7 Oct</span></div></div>
+</main><aside class="rail"><div class="panel edge" style="padding:16px"><div class="ok"><i><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3.5 8.5 3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg></i><div><b>Summary approved</b>Crisis Manager · 13:30 CEST</div></div></div><div><h5>Threat level<span>3+ High = Elevated</span></h5><div class="panel" style="padding:8px"><ul class="vl"><li class=""><i></i>Low</li><li class=""><i></i>Guarded</li><li class="on"><i></i>Elevated</li><li class=""><i></i>Severe</li></ul></div></div><div><h5>Markets<span>RAG</span></h5><ul class="mkt"><li><i class="ring rg-amber"></i>Spain<b class="num">8</b></li><li><i class="ring rg-amber"></i>UK<b class="num">2</b></li><li><i class="ring rg-amber"></i>Brazil<b class="num">1</b></li><li><i class="ring rg-green"></i>Argentina<b class="num">1</b></li><li><i class="ring rg-green"></i>Portugal<b class="num">1</b></li><li><i class="ring rg-green"></i>Chile<b class="num">—</b></li><li><i class="ring rg-green"></i>Colombia<b class="num">—</b></li><li><i class="ring rg-green"></i>Germany<b class="num">—</b></li></ul></div><div><h5>Next checkpoints</h5><ul class="ck"><li class=""><b>15 Oct</b><span>CCOO bank-sector protests begin outside Santander, BBVA…<small>Spain</small></span></li><li class=""><b>19 Oct</b><span>South Korea FSS parliamentary audit<small>South Korea</small></span></li><li class="hot"><b>25 Oct</b><span>Brazil presidential run-off<small>Brazil</small></span></li><li class="hot"><b>28 Oct</b><span>UK Budget<small>United Kingdom</small></span></li><li class=""><b>Late Oct</b><span>US-proposed trilateral talks with Russia and Ukraine…<small>Russia · Ukraine</small></span></li><li class=""><b>4 Nov</b><span>Second CCOO bank-sector protest day outside the main…<small>Spain</small></span></li></ul></div></aside></div></body></html>
