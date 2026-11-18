@@ -1,0 +1,5189 @@
+{
+ "EDITION": {
+  "date": "2026-10-13",
+  "label": "13 October 2026",
+  "asOf": "13 Oct 2026 · 13:30 CEST",
+  "window": "6–13 Oct 2026",
+  "summaries": {
+   "exec": "<p><b>No Santander-specific incident reached High this week.</b> The Santander item to manage is <a class=\"es-ref\" data-id=\"R40\" tabindex=\"0\">the ERE at Santander’s Spanish technology units, now moved to 1 December, after the election and the general strike</a>, which unions will read alongside <a class=\"es-ref\" data-id=\"R11\" tabindex=\"0\">CCOO protests at Santander headquarters from 15 October</a>. Santander UK remains in the frame for <a class=\"es-ref\" data-id=\"R02\" tabindex=\"0\">possible bank-tax changes at the 28 October Budget</a>, and <a class=\"es-ref\" data-id=\"R04\" tabindex=\"0\">Spanish banks’ sovereign-debt exposure</a> is back in focus after the 7 October sell-off, now rated Watch. Threat level holds at <b id=\"esLvl\">Elevated</b>, driven by the Gulf, markets and sector cyber rather than a Santander crisis.</p>\n      <p>Geopolitics: <a class=\"es-ref\" data-id=\"R06\" tabindex=\"0\">a Houthi strike on Riyadh airport and six strikes on ships in one day took Brent to $106.65 on 12 October</a>; <a class=\"es-ref\" data-id=\"R07\" tabindex=\"0\">a US–Russia diesel deal suspends US sanctions on Russian diesel</a> while <a class=\"es-ref\" data-id=\"R08\" tabindex=\"0\">the EU adopted its largest Russia sanctions package on 12 October</a>, so banks face a diverging sanctions picture. Dated checkpoints in core markets: <a class=\"es-ref\" data-id=\"R11\" tabindex=\"0\">bank protests 15 Oct</a>, <a class=\"es-ref\" data-id=\"R12\" tabindex=\"0\">Brazil run-off 25 Oct</a>, <a class=\"es-ref\" data-id=\"R02\" tabindex=\"0\">UK Budget 28 Oct</a>, <a class=\"es-ref\" data-id=\"R10\" tabindex=\"0\">Spain general strike 11 Nov</a> and <a class=\"es-ref\" data-id=\"R09\" tabindex=\"0\">Spain snap election 29 Nov</a>. Cyber and suppliers: <a class=\"es-ref\" data-id=\"R19\" tabindex=\"0\">the South Korean bank hacks, now traced to a Chinese-speaking actor using the ARTEX AI suite with Claude agents</a>, <a class=\"es-ref\" data-id=\"R21\" tabindex=\"0\">US and European supervisors stepping up AI scrutiny of banks</a> and <a class=\"es-ref\" data-id=\"R44\" tabindex=\"0\">a ransomware outage at a Japanese cloud region serving 495 clients</a> set the sector pattern; no Santander cyber or supplier incident reported. Brand Watch is not connected; outage and complaint feeds remain an open v2 item.</p>",
+   "geopolitics": "<a class=\"es-ref\" data-id=\"R06\" tabindex=\"0\">The Gulf is the live shock: a Houthi strike on Riyadh airport killed 12 and UKMTO reported six strikes on ships in one day</a>, taking Brent to $106.65. <a class=\"es-ref\" data-id=\"R07\" tabindex=\"0\">A US–Russia diesel deal suspends US sanctions on Russian diesel until 7 April</a> while <a class=\"es-ref\" data-id=\"R08\" tabindex=\"0\">the EU adopted its largest Russia listings package on 12 October</a>, so the transatlantic sanctions picture is diverging. For Santander the exposure runs through its core markets’ calendar: <a class=\"es-ref\" data-id=\"R12\" tabindex=\"0\">Brazil’s 25 October run-off</a>, <a class=\"es-ref\" data-id=\"R10\" tabindex=\"0\">Spain’s 11 November general strike</a> and <a class=\"es-ref\" data-id=\"R09\" tabindex=\"0\">the 29 November snap election</a>. Watch Gulf shipping and whether the energy ceasefire holds.",
+   "countries": "Three markets are amber. In Spain, <a class=\"es-ref\" data-id=\"R40\" tabindex=\"0\">Santander moved its tech-unit ERE talks to 1 December</a>, <a class=\"es-ref\" data-id=\"R11\" tabindex=\"0\">CCOO protests at Santander headquarters start on 15 October</a>, <a class=\"es-ref\" data-id=\"R10\" tabindex=\"0\">a general strike is set for 11 November</a> and <a class=\"es-ref\" data-id=\"R09\" tabindex=\"0\">the snap election is on 29 November</a>, while <a class=\"es-ref\" data-id=\"R04\" tabindex=\"0\">Spanish banks’ sovereign exposure</a> is back in focus. In the United Kingdom, <a class=\"es-ref\" data-id=\"R02\" tabindex=\"0\">bank-tax changes remain possible at the 28 October Budget</a> and <a class=\"es-ref\" data-id=\"R03\" tabindex=\"0\">the motor-finance tribunal is fixed for 16–26 February 2027</a>. Brazil is amber on <a class=\"es-ref\" data-id=\"R12\" tabindex=\"0\">the 25 October run-off</a> (about 20% of Santander revenue); the other nine markets are green, the only Santander item among them being <a class=\"es-ref\" data-id=\"R16\" tabindex=\"0\">a Low-rated usury case against Santander Argentina</a>.",
+   "peers": "No peer crisis this week; peer news is strategic and pay-related. <a class=\"es-ref\" data-id=\"R27\" tabindex=\"0\">HSBC paired UK wealth job cuts with a shift to bigger bonuses</a>, a jobs-versus-pay narrative Spanish unions are already using; <a class=\"es-ref\" data-id=\"R42\" tabindex=\"0\">Crédit Agricole agreed to buy Germany’s IKB</a>, <a class=\"es-ref\" data-id=\"R29\" tabindex=\"0\">UniCredit is partially selling its Russian unit</a> and <a class=\"es-ref\" data-id=\"R30\" tabindex=\"0\">BPCE holds a 7% Sabadell stake</a>. <a class=\"es-ref\" data-id=\"R04\" tabindex=\"0\">The sovereign–bank loop that hit European bank shares on 7 October</a> remains the shared market risk, with French banks most exposed. <a class=\"es-ref\" data-id=\"R03\" tabindex=\"0\">Crédit Agricole Auto Finance is among the lenders challenging the FCA motor-finance scheme</a>. Watch French spreads.",
+   "cyber": "<b>No Santander cyber or data incident this week.</b> The pattern to watch is AI-enabled attacks on banks: <a class=\"es-ref\" data-id=\"R19\" tabindex=\"0\">the South Korean bank hacks are now traced by CrowdStrike to a Chinese-speaking actor running the ARTEX AI suite with Claude agents</a>, and the FSS opened an on-site inspection on 13 October. Supervisors are responding: <a class=\"es-ref\" data-id=\"R21\" tabindex=\"0\">US and European regulators are quizzing banks on frontier models, Chinese-developed tools and AI cyber-defence agents</a>. Perimeter pressure continues with <a class=\"es-ref\" data-id=\"R22\" tabindex=\"0\">the FortiBleed campaign against Fortinet VPNs, still active</a>, and <a class=\"es-ref\" data-id=\"R38\" tabindex=\"0\">Malaysia’s Tabung Haji suspended depositor services</a> after suspicious activity. The bank-victims tracker below lists 9 confirmed bank incidents since 15 July (4 in the last 30 days), none at Santander or a peer; no new confirmed bank victim surfaced on 6–13 October. Watch the 19 October audit of Korean bank CEOs and supervisory AI questionnaires.",
+   "third": "<b>No Santander impact reported from any provider this week.</b> The sharpest supplier signal is <a class=\"es-ref\" data-id=\"R44\" tabindex=\"0\">ransomware at SoftBank-owned IDC Frontier, which took down a Japanese cloud region serving 495 companies and public bodies</a>, a concentration-risk case. Client data keeps leaking through advisers and outsourcers: <a class=\"es-ref\" data-id=\"R33\" tabindex=\"0\">EY’s tax platform and a US bank auditor exposed bank-client data</a>, <a class=\"es-ref\" data-id=\"R34\" tabindex=\"0\">an outsourcer’s missed PeopleSoft patch exposed FBI staff data</a>, plus <a class=\"es-ref\" data-id=\"R26\" tabindex=\"0\">DriveWealth</a> and <a class=\"es-ref\" data-id=\"R36\" tabindex=\"0\">Oracle Health</a>; <a class=\"es-ref\" data-id=\"R22\" tabindex=\"0\">Fortinet VPNs</a> remain under active attack. No other qualifying incident found on 6–13 October at cloud, card-network, core-banking, market-data or mass-notification providers.",
+   "reputational": "<b>No Santander reputational story is rated above Watch this week.</b> The item to manage is <a class=\"es-ref\" data-id=\"R40\" tabindex=\"0\">the ERE at Santander’s Spanish technology units, moved to 1 December</a>, which unions will read alongside <a class=\"es-ref\" data-id=\"R11\" tabindex=\"0\">CCOO protests at Santander headquarters from 15 October</a>. Lower-level: <a class=\"es-ref\" data-id=\"R03\" tabindex=\"0\">Santander UK will not challenge the FCA motor-finance scheme</a>, <a class=\"es-ref\" data-id=\"R41\" tabindex=\"0\">a Granada eviction case naming Santander</a>, <a class=\"es-ref\" data-id=\"R43\" tabindex=\"0\">a Supreme Court ruling voiding a mortgage opening fee</a> and <a class=\"es-ref\" data-id=\"R16\" tabindex=\"0\">a usury case against Santander Argentina</a>. Watch turnout on 15 October and any mainstream pick-up of the eviction case.",
+   "all": "29 stories from 6–13 Oct 2026: 3 High, 15 Watch, 11 Low and no Critical, so the threat level is Elevated. 9 name Santander or a Santander unit directly and are listed first, led by <a class=\"es-ref\" data-id=\"R40\" tabindex=\"0\">the ERE at Santander’s Spanish technology units</a>; the rest are industry, peer and macro news. Use the date and risk-type filters to cut the whole set."
+  },
+  "window_start": "2026-10-06",
+  "window_short": "6–13 Oct",
+  "approval": {
+   "status": "approved",
+   "approved_by": "Crisis Manager",
+   "approved_at": "2026-10-13T11:30:00Z",
+   "covers_ids": [
+    "R02",
+    "R03",
+    "R04",
+    "R06",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R12",
+    "R14",
+    "R16",
+    "R19",
+    "R21",
+    "R22",
+    "R26",
+    "R27",
+    "R29",
+    "R30",
+    "R33",
+    "R34",
+    "R36",
+    "R38",
+    "R39",
+    "R40",
+    "R41",
+    "R42",
+    "R43",
+    "R44"
+   ]
+  },
+  "page_size": 50,
+  "archive_days": 90
+ },
+ "STORIES": [
+  {
+   "id": "R02",
+   "sev": "High",
+   "published": "2026-10-06T11:18:06Z",
+   "latest": "2026-10-07T01:35:00Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "13:18",
+   "areas": [
+    "countries",
+    "peers"
+   ],
+   "geo": [
+    "United Kingdom"
+   ],
+   "peers": [
+    "HSBC"
+   ],
+   "vendors": [],
+   "theme": null,
+   "angle": "Fiscal / bank tax",
+   "source": "Bloomberg Government",
+   "outlet": "Bloomberg Government",
+   "trust": 4,
+   "url": "https://news.bgov.com/financial-accounting/uk-chancellor-says-bank-tax-decision-still-open-ahead-of-budget",
+   "headline": "UK Chancellor tells bank chiefs, Santander UK among them, that Budget maths are \"difficult\"; bank-tax changes still on the table",
+   "lede": "Chancellor John Healey summoned the heads of the largest UK lenders to a pre-Budget meeting; The Independent reported Santander UK and Nationwide were invited. At the 6 October meeting with Barclays, HSBC, Lloyds, NatWest, Nationwide and Santander UK, Healey said the fiscal position is tough but no decision on taxing the sector has been made (Bloomberg Government; Finimize, citing the FT). Options discussed include raising the bank surcharge to 5% or back to 8%, or restricting banks' ability to offset past losses against profits (City AM, 7 Oct; Yahoo Finance UK). UK bank shares fell on 1 October as 30-year gilt yields hit their highest since 1998 (Reuters, The Times). Budget is on 28 October.",
+   "reason": "A higher surcharge or windfall-style levy would hit Santander UK directly and the bank is named in the coverage. Live until the 28 October Budget, so High for the desk. No figures have been announced.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Santander UK",
+    "Bank tax",
+    "Budget 28 Oct",
+    "HSBC"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 10,
+   "sources": [
+    {
+     "outlet": "Bloomberg Government",
+     "tier": 4,
+     "title": "UK Chancellor Says Bank Tax Decision Still Open Ahead of Budget",
+     "url": "https://news.bgov.com/financial-accounting/uk-chancellor-says-bank-tax-decision-still-open-ahead-of-budget",
+     "published": "2026-10-06T11:18:06Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Sky News",
+     "tier": 4,
+     "title": "Healey summons UK bank chiefs to pre-budget summit next week",
+     "url": "https://news.sky.com/story/healey-summons-uk-bank-chiefs-to-pre-budget-summit-next-week-13594013",
+     "published": "2026-10-01T13:33:42Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Independent",
+     "tier": 4,
+     "title": "Chancellor summons UK bank chiefs amid industry calls not to hike taxes",
+     "url": "https://www.independent.co.uk/news/business/john-healey-chancellor-hmrc-santander-uk-budget-b3059938.html",
+     "published": "2026-10-01T16:49:42Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Reuters",
+     "tier": 5,
+     "title": "UK banks tumble as gilt yields hit highest since 1998, budget jitters mount",
+     "url": "https://www.reuters.com/business/finance/uk-banks-tumble-gilt-yields-hit-highest-sine-1998-budget-jitters-mount-2026-10-01/",
+     "published": "2026-10-01T17:11:47Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Times",
+     "tier": 5,
+     "title": "Bank shares lose £18bn after Healey summons bosses to meeting",
+     "url": "https://www.thetimes.com/business/companies-markets/article/bank-shares-hit-healey-meeting-bcp2pwh3t",
+     "published": "2026-10-01T18:20:03Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Times",
+     "tier": 5,
+     "title": "Raising bank taxes could backfire, Jeremy Hunt warns chancellor",
+     "url": "https://www.thetimes.com/business/economics/article/bank-taxes-jeremy-hunt-chancellor-9dgcksq8c",
+     "published": "2026-10-04T19:30:35Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "City AM",
+     "tier": 4,
+     "title": "Raising bank taxes will reduce jobs, former Chancellor Hunt warns Healey",
+     "url": "https://www.cityam.com/raising-bank-taxes-will-reduce-jobs-former-chancellor-hunt-warns-healey/",
+     "published": "2026-10-05T07:00:48Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Yahoo Finance UK",
+     "tier": 3,
+     "title": "Bank tax raid will hurt the economy, Healey is warned",
+     "url": "https://uk.finance.yahoo.com/news/bank-tax-raid-hurt-economy-131432804.html",
+     "published": "2026-10-06T13:14:32Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Finimize (citing FT)",
+     "tier": 3,
+     "title": "UK Treasury Flags Tough Budget Math To Big Banks",
+     "url": "https://finimize.com/content/uk-treasury-flags-tough-budget-math-to-big-banks",
+     "published": "2026-10-06T14:12:25Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "MarketScreener (Bloomberg)",
+     "tier": 4,
+     "title": "HSBC, Other Bank Executives Receive No Guidance on UK Tax Plans",
+     "url": "https://www.marketscreener.com/news/hsbc-other-bank-executives-receive-no-guidance-on-uk-tax-plans-ce785dd9db8ff123",
+     "published": "2026-10-06T15:02:00Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "City AM",
+     "tier": 4,
+     "title": "Stages of tax grief: Is it time for bankers to bargain?",
+     "url": "https://www.cityam.com/stages-of-tax-grief-is-it-time-for-bankers-bargain/",
+     "published": "2026-10-07T01:35:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "named",
+   "san_direct": true,
+   "risk_types": [
+    "countries",
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "United Kingdom"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R03",
+   "sev": "Watch",
+   "published": "2026-10-06T14:41:00Z",
+   "latest": "2026-10-13T09:01:46Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "16:41",
+   "areas": [
+    "countries",
+    "reputational",
+    "peers"
+   ],
+   "geo": [
+    "United Kingdom"
+   ],
+   "peers": [
+    "BNP Paribas"
+   ],
+   "vendors": [],
+   "theme": null,
+   "angle": "Conduct redress · motor finance",
+   "source": "Birmingham Live",
+   "outlet": "Birmingham Live",
+   "trust": 3,
+   "url": "https://www.birminghammail.co.uk/news/cost-of-living/santander-confirms-plans-pay-customers-34682602",
+   "headline": "Motor-finance redress: Santander UK will not challenge the FCA scheme; lenders' Upper Tribunal challenge now fixed for 16–26 February 2027",
+   "lede": "Birmingham Live reports Santander confirmed it will not challenge the FCA motor-finance redress schemes (\"a finely balanced judgment\"); the FCA expects an average payout of about £829 per eligible deal. A two-day Upper Tribunal case-management hearing on the legal challenges ran on 5–6 October; the FCA has since confirmed the Upper Tribunal will hear the challenges from Volkswagen Financial Services, Mercedes-Benz Financial Services, Crédit Agricole Auto Finance and Consumer Voice between 16 and 26 February 2027 (City AM, 13 Oct). Lenders told the tribunal the scheme is \"fatally flawed\" (Law360). Provisions at Stellantis Financial Services UK (a BNP Paribas joint venture) and Close Brothers total £541.3m (AM-online).",
+   "reason": "Santander UK is a significant motor-finance lender and is named. The redress cost is already framed by the FCA scheme; the near-term risk is timetable and headlines rather than a new loss, so Watch. BNP Paribas read-across via the Stellantis JV.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Santander UK",
+    "Motor finance",
+    "FCA redress",
+    "BNP Paribas"
+   ],
+   "material": true,
+   "monday": false,
+   "corroborating": 7,
+   "sources": [
+    {
+     "outlet": "Birmingham Live",
+     "tier": 3,
+     "title": "Santander confirms plans to pay customers £829 in major boost",
+     "url": "https://www.birminghammail.co.uk/news/cost-of-living/santander-confirms-plans-pay-customers-34682602",
+     "published": "2026-10-06T14:41:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Motor Trade News",
+     "tier": 3,
+     "title": "Motor finance lenders urged to maintain redress preparations ahead of Tribunal hearing",
+     "url": "https://www.motortradenews.com/finance-leasing/motor-finance-lenders-urged-to-maintain-redress-preparations-ahead-of-tribunal-hearing/",
+     "published": "2026-10-02T07:05:39Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Business Matters",
+     "tier": 3,
+     "title": "Stellantis UK finance arm sets aside £221m for car loans scandal",
+     "url": "https://bmmagazine.co.uk/finance/stellantis-car-finance-scandal-provision/",
+     "published": "2026-10-05T06:44:50Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Daily Record",
+     "tier": 3,
+     "title": "New car finance compensation update due this week as court hearing starts",
+     "url": "https://www.dailyrecord.co.uk/lifestyle/money/new-car-finance-compensation-update-37734460",
+     "published": "2026-10-05T08:40:47Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "AM-online",
+     "tier": 3,
+     "title": "Motor finance provisions surge as redress hearing begins",
+     "url": "https://www.am-online.com/news/motor-finance-provisions-surge-as-redress-hearing-begins",
+     "published": "2026-10-05T12:09:08Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Law360",
+     "tier": 4,
+     "title": "FCA Redress Program 'Fatally Flawed,' Lenders Tell Tribunal",
+     "url": "https://www.law360.com/articles/2533982/fca-redress-program-fatally-flawed-lenders-tell-tribunal-",
+     "published": "2026-10-05T18:11:37Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "MoneySavingExpert",
+     "tier": 4,
+     "title": "Car finance latest: Legal challenge date to be set this week",
+     "url": "https://www.moneysavingexpert.com/news/2026/10/car-finance-legal-challenge-hearing/",
+     "published": "2026-10-06T00:00:00Z",
+     "dateOnly": true,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "City AM",
+     "tier": 4,
+     "title": "Motor finance legal battle set for February 2027",
+     "url": "https://www.cityam.com/motor-finance-legal-battle-set-for-february-2027/",
+     "published": "2026-10-13T09:01:46Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": "Santander UK (named motor-finance lender; confirmed it will not challenge FCA redress)",
+   "peer_rep": [
+    "Reputation",
+    "Fines & enforcement"
+   ],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "subject",
+   "san_direct": true,
+   "risk_types": [
+    "reputational",
+    "countries",
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "United Kingdom"
+   ],
+   "filters": [
+    "fine"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R04",
+   "sev": "Watch",
+   "published": "2026-10-07T15:41:00Z",
+   "latest": "2026-10-12T23:28:04Z",
+   "date": "7 Oct",
+   "time": "7 Oct",
+   "clock": "17:41",
+   "areas": [
+    "countries",
+    "peers"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [
+    "BBVA",
+    "BNP Paribas",
+    "Crédit Agricole",
+    "Deutsche Bank",
+    "HSBC",
+    "UniCredit"
+   ],
+   "vendors": [],
+   "theme": null,
+   "angle": "Market stress · sovereign yields",
+   "source": "Expansión",
+   "outlet": "Expansión",
+   "trust": 4,
+   "url": "https://www.expansion.com/mercados/cronica-bolsa/2026/10/07/6ac5ded0468aebbf758b4594.html",
+   "headline": "Sovereign–bank loop back in focus: Spanish banks third in Europe for sovereign-debt exposure after the 7 October sell-off hit Santander",
+   "lede": "A second leg of the sovereign-bond sell-off hit European banks on Wednesday 7 October: the Ibex 35 fell 1.68%, with Santander down 2.08%, BBVA 3.5% and CaixaBank 3.52% (Expansión). The STOXX Europe Banks index fell about 3% to 3.5%, with Deutsche Bank down 4.7%, UniCredit and HSBC 4.2% and BNP Paribas 3.9%, as French and Italian two-year yields rose while the German two-year fell and the US 10-year reached 5.31% (Zonebourse via Boursorama; Reuters via IDNFinancials). It follows the 1 October rout in which the Ibex fell 2.17%, dragged by the banks (Demócrata, Reuters). French, Italian, Belgian and Greek spreads have widened sharply, reviving contagion fears (Irish Examiner); the Bank of France governor warned the country risks being \"strangled by interest rates\" (FT), and BNP Paribas and Crédit Agricole CDS spreads sit well above UK, German and Spanish peers (FXBus, citing Bloomberg data). On 13 October Expansión reported that, on DBRS data, Spanish banks are now third among large EU banking systems for sovereign-debt exposure (behind Portugal and Italy) after heavy bond buying since 2022 by Santander, BBVA and Sabadell, and that the French crisis has revived the \"doom loop\" between states and banks.",
+   "reason": "Sector-wide market stress that hit Santander's share price twice in a week, now with a balance-sheet angle (sovereign holdings). No further sell-off leg was reported after 7 October, so re-rated from High to Watch. Watch French and Spanish spreads and bank CDS.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Market stress",
+    "Spain",
+    "France",
+    "Bonds",
+    "BBVA"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 11,
+   "sources": [
+    {
+     "outlet": "Expansión",
+     "tier": 4,
+     "title": "El Ibex cae hasta los 19.100 puntos con la corrección de la banca",
+     "url": "https://www.expansion.com/mercados/cronica-bolsa/2026/10/07/6ac5ded0468aebbf758b4594.html",
+     "published": "2026-10-07T15:41:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Demócrata",
+     "tier": 3,
+     "title": "El Ibex 35 se desploma un 2,17% y pierde más de 400 puntos presionado por la banca",
+     "url": "https://www.democrata.es/economia/el-ibex-35-se-desploma-un-2-17-y-pierde-mas-de-400-puntos-presionado-por-la-banca/",
+     "published": "2026-10-01T16:27:19Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Reuters",
+     "tier": 5,
+     "title": "European stocks close at three-month lows as surging bond yields hammer banks",
+     "url": "https://www.reuters.com/markets/europe/european-stocks-start-quarter-lower-global-yields-hit-multi-year-highs-2026-10-01/",
+     "published": "2026-10-01T16:47:19Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "El blog del Euríbor",
+     "tier": 2,
+     "title": "El Ibex 35 se desploma un 2,17% arrastrado por la deuda pública y la banca",
+     "url": "https://www.euribor.com.es/2026/10/02/el-ibex-35-se-desploma-un-217-arrastrado-por-la-deuda-publica/",
+     "published": "2026-10-02T07:05:39Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Irish Examiner",
+     "tier": 4,
+     "title": "Traders on alert as contagion fears return to Europe's bond market",
+     "url": "https://www.irishexaminer.com/business/economy/arid-41919550.html",
+     "published": "2026-10-04T14:30:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "AOL",
+     "tier": 3,
+     "title": "Euro hits 17-month low as French debt fears mount and Spain heads for snap election",
+     "url": "https://www.aol.co.uk/articles/euro-hits-17-month-low-090138000.html",
+     "published": "2026-10-05T09:01:38Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Financial Times",
+     "tier": 5,
+     "title": "French central bank head warns country at risk of being 'strangled by interest rates'",
+     "url": "https://www.ft.com/content/74c3cc77-1593-4c49-90f9-0d92fa3a2418",
+     "published": "2026-10-05T16:56:54Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "FXBus (Bloomberg data)",
+     "tier": 2,
+     "title": "Fiscal Concerns Spread to French Bank Bonds, Credit Default Protection Costs Exceed Other Major European Banks",
+     "url": "https://www.fxbus.com/en/news/20261005233908052198.html",
+     "published": "2026-10-05T21:39:08Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "POLITICO Europe",
+     "tier": 5,
+     "title": "France's debt troubles stir memories of the euro crisis",
+     "url": "https://www.politico.eu/article/france-debt-trouble-memories-euro-crisis/",
+     "published": "2026-10-06T02:00:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Boursorama (Zonebourse)",
+     "tier": 3,
+     "title": "La chute est brutale pour les banques européennes",
+     "url": "https://www.boursorama.com/bourse/actualites/la-chute-est-brutale-pour-les-banques-europeennes-636d46a162f4983514894257f2d92d24",
+     "published": "2026-10-07T15:58:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "IDNFinancials (Reuters)",
+     "tier": 2,
+     "title": "European bank shares fall 3.5% as bond yields surge",
+     "url": "https://www.idnfinancials.com/news/69985/european-bank-shares-fall-3-5-as-bond-yields-surge",
+     "published": "2026-10-08T02:40:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Expansión",
+     "tier": 5,
+     "title": "Los bancos españoles, los terceros de Europa con más deuda soberana",
+     "url": "https://amp.expansion.com/empresas/banca/2026/10/13/6ac781dfe5fdea6f708b458e.html",
+     "published": "2026-10-12T23:28:04Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [
+    "Financial stress"
+   ],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "named",
+   "san_direct": true,
+   "risk_types": [
+    "countries",
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R06",
+   "sev": "High",
+   "published": "2026-10-12T02:16:58Z",
+   "latest": "2026-10-12T18:41:34Z",
+   "date": "12 Oct",
+   "time": "12 Oct",
+   "clock": "04:16",
+   "areas": [
+    "geopolitics"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [],
+   "theme": "Middle East",
+   "angle": "War · energy shock",
+   "source": "CNBC",
+   "outlet": "CNBC",
+   "trust": 5,
+   "url": "https://www.cnbc.com/2026/10/12/oil-prics-today-iran-us-saudi-arabia-crude-.html",
+   "headline": "Gulf escalation: Houthi strike on Riyadh airport kills 12 and UKMTO reports six strikes on ships in one day; Brent closes at $106.65",
+   "lede": "Iran-backed Houthi militants attacked King Khalid International Airport in Riyadh on Saturday 10 October, leaving 12 dead and more than 300 injured; Brent rose 1.8% to close at $106.65 on 12 October (CNBC). UK Maritime Trade Operations reported a run of strikes on tankers and a container ship in and around the Strait of Hormuz on 11 October, which The Maritime Executive counts as six in one day, an unprecedented rate in the conflict, after three attacks on 9–10 October. Earlier in the window a tanker off Qatar was hit and Iran said it would close a bypass route along Oman's coast (The Guardian, 8 Oct); IEA members agreed on 7 October to speed up emergency stock releases (The Daily Energy).",
+   "reason": "Energy and diesel shock feeds inflation, rates and credit quality across Santander markets and the sovereign-bond stress hitting bank shares. Escalating, with Saudi territory now hit; High as a board-level macro driver, not a Santander incident.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Middle East",
+    "Hormuz",
+    "Oil",
+    "Diesel",
+    "US strikes"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 11,
+   "sources": [
+    {
+     "outlet": "CNBC",
+     "tier": 5,
+     "title": "Brent tops $106 after deadly Saudi airport attack, Ukraine says Russia violated energy ceasefire",
+     "url": "https://www.cnbc.com/2026/10/12/oil-prics-today-iran-us-saudi-arabia-crude-.html",
+     "published": "2026-10-12T02:16:58Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "BBC News",
+     "tier": 5,
+     "title": "G7 to release 100 million barrels of oil and diesel after Trump export ban threat",
+     "url": "https://www.bbc.co.uk/news/articles/ck87zg8jnwngo",
+     "published": "2026-10-02T17:29:56Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "France 24",
+     "tier": 4,
+     "title": "Iran says no military solution to war as peace talks with US stall",
+     "url": "https://www.france24.com/en/middle-east/20261004-iran-us-military-middle-east-war-peace-talks",
+     "published": "2026-10-04T21:41:00Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "CNBC",
+     "tier": 5,
+     "title": "Oil prices stable as market weighs supply risks, rising Middle East exports",
+     "url": "https://www.cnbc.com/2026/10/06/oil-fell-as-traders-weigh-strong-mideast-exports-against-gulf-tensions.html",
+     "published": "2026-10-06T10:00:00Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Bloomberg",
+     "tier": 5,
+     "title": "Iran Ramps Up Ship Attacks in Hormuz as Oil, Gas Flows Rise",
+     "url": "https://www.bloomberg.com/news/articles/2026-10-06/iran-ramps-up-ship-attacks-in-hormuz-as-oil-and-gas-flows-climb",
+     "published": "2026-10-06T16:18:00Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Reuters",
+     "tier": 5,
+     "title": "US EIA hikes oil price forecasts again as Iran war drains global stockpile",
+     "url": "https://www.reuters.com/business/energy/us-eia-hikes-oil-price-forecasts-again-iran-war-drains-global-stockpile-2026-10-06/",
+     "published": "2026-10-06T17:39:00Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "CNBC",
+     "tier": 5,
+     "title": "Oil rises as concerns over Houthi attacks on Saudi Arabia eclipse supply recovery",
+     "url": "https://www.cnbc.com/2026/10/07/oil-prices-today-brent-wti-hormuz.html",
+     "published": "2026-10-07T02:09:50Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Guardian",
+     "tier": 5,
+     "title": "Tanker attacked off Qatar as Iran claims route transporting oil through strait of Hormuz will be ‘closed’",
+     "url": "https://www.theguardian.com/world/2026/oct/08/tanker-attacked-qatar-coast-strait-of-hormuz-iran-oil-price",
+     "published": "2026-10-08T03:15:10Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The National",
+     "tier": 4,
+     "title": "Oil prices rise on potential US strikes in Iran ahead of midterm polls",
+     "url": "https://www.thenationalnews.com/business/energy/2026/10/08/oil-prices-rise-on-potential-us-strikes-in-iran-ahead-of-midterm-polls/",
+     "published": "2026-10-08T04:46:53Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Daily Energy",
+     "tier": 2,
+     "title": "Brent Tops $102 as Hormuz Tanker Attacks Hit Wartime High",
+     "url": "https://thedailyenergy.com/brent-oil-102-hormuz-tanker-attacks-wartime-high/",
+     "published": "2026-10-08T06:42:12Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Sharecast",
+     "tier": 3,
+     "title": "Brent crude tops $104 a barrel amid MidEast escalation, supply fears",
+     "url": "https://www.sharecast.com/news/commodities/brent-crude-tops-104-a-barrel-amid-mideast-escalation-supply-fears--23793332.html",
+     "published": "2026-10-08T09:33:49Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Maritime Executive",
+     "tier": 4,
+     "title": "UKMTO Reports Six Strikes in One Day on Tankers in the Mideast",
+     "url": "https://maritime-executive.com/article/ukmto-reports-third-strike-in-a-day-on-a-tanker-in-the-mideast",
+     "published": "2026-10-12T18:41:34Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "geopolitics"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Iran"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R07",
+   "sev": "Watch",
+   "published": "2026-10-09T19:20:59Z",
+   "latest": "2026-10-12T02:16:58Z",
+   "date": "9 Oct",
+   "time": "9 Oct",
+   "clock": "21:20",
+   "areas": [
+    "geopolitics"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [],
+   "theme": "RU–UA",
+   "angle": "War · energy infrastructure",
+   "source": "BBC News",
+   "outlet": "BBC News",
+   "trust": 5,
+   "url": "https://www.bbc.com/news/articles/cm1dwgr666wno",
+   "headline": "US–Russia diesel deal and a Trump-declared \"energy ceasefire\": Zelensky calls it a gift to Putin as Russia keeps striking Ukrainian energy sites",
+   "lede": "President Trump said Putin agreed to release 300,000 tonnes of diesel immediately to the US and global market, 500,000 tonnes in November and a further one million after that; the US Treasury is understood to be suspending sanctions on Russian diesel exports until 7 April, while other Russian assets in US banks stay frozen (BBC, 9 Oct). Zelensky called the deal \"an investment in a war that must be ended\" and was backed by European allies (BBC). On 12 October Zelensky said Russia had violated the energy ceasefire Trump declared, attacking a gas-production facility (CNBC).",
+   "reason": "A US carve-out from Russia sanctions that EU rules do not mirror widens the transatlantic sanctions gap banks must screen against, and a fragile ceasefire keeps energy-price colour volatile. No direct Santander exposure reported; Watch.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Russia",
+    "Ukraine",
+    "Sanctions",
+    "Diesel"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "BBC News",
+     "tier": 5,
+     "title": "Trump announces deal for Russian diesel as Zelensky calls it a gift to Putin",
+     "url": "https://www.bbc.com/news/articles/cm1dwgr666wno",
+     "published": "2026-10-09T19:20:59Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "CNBC",
+     "tier": 5,
+     "title": "Brent tops $106 after deadly Saudi airport attack, Ukraine says Russia violated energy ceasefire",
+     "url": "https://www.cnbc.com/2026/10/12/oil-prics-today-iran-us-saudi-arabia-crude-.html",
+     "published": "2026-10-12T02:16:58Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "geopolitics"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Ukraine"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R08",
+   "sev": "Watch",
+   "published": "2026-10-12T13:16:00Z",
+   "latest": "2026-10-12T13:16:00Z",
+   "date": "12 Oct",
+   "time": "12 Oct",
+   "clock": "15:16",
+   "areas": [
+    "geopolitics"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [],
+   "theme": "Deadlines",
+   "angle": "Negotiation / sanctions calendar",
+   "source": "TVP World",
+   "outlet": "TVP World",
+   "trust": 3,
+   "url": "https://tvpworld.com/95889414/eu-adopts-nearly-1600-new-sanctions-listings-targeting-russia",
+   "headline": "EU formally adopts its largest Russia sanctions expansion (about 1,600 listings, over half tied to ballistic-missile production); trilateral talks slip to late October",
+   "lede": "EU foreign ministers adopted on 12 October the expansion agreed by ambassadors on 7 October, adding about 1,600 individuals and entities; more than half of the new listings relate to Russian ballistic-missile production (TVP World). The package agreed by envoys covered 743 individuals, 826 entities and 77 lawmakers who stood in occupied Ukrainian territory (Euronews, 7 Oct). On talks, Washington wants the trilateral meeting in late October and Lavrov said Moscow first wants to see Kyiv's proposals (The Kyiv Independent; TASS).",
+   "reason": "The adopted listings are now live screening requirements for every EU bank, including Santander's European units. Routine compliance load rather than a Santander exposure; Watch.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Russia–Ukraine",
+    "Sanctions",
+    "Deadline 12 Oct",
+    "EU"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 5,
+   "sources": [
+    {
+     "outlet": "TVP World",
+     "tier": 3,
+     "title": "EU adopts nearly 1,600 new sanctions listings targeting Russia",
+     "url": "https://tvpworld.com/95889414/eu-adopts-nearly-1600-new-sanctions-listings-targeting-russia",
+     "published": "2026-10-12T13:16:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Kyiv Independent",
+     "tier": 4,
+     "title": "Trump's Ukraine-Russia peace gambit begins to unravel. Again",
+     "url": "https://kyivindependent.com/trumps-ukraine-russia-peace-gambit-begins-to-unravel-again/",
+     "published": "2026-10-05T15:43:14Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Yahoo News UK (Reuters)",
+     "tier": 5,
+     "title": "EU envoys set to approve major new Russia sanctions on Wednesday",
+     "url": "https://uk.news.yahoo.com/eu-envoys-set-approve-major-163725729.html",
+     "published": "2026-10-06T16:37:25Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Euronews",
+     "tier": 5,
+     "title": "EU agrees to sanction over 1,600 people and entities linked to Russia's war",
+     "url": "https://www.euronews.com/2026/10/07/eu-agrees-to-sanction-over-1600-people-and-entities-linked-to-russias-war",
+     "published": "2026-10-07T12:23:12Z",
+     "dateOnly": false,
+     "http_status": 406,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "TASS",
+     "tier": 3,
+     "title": "US acknowledges Russia's position on potential Ukraine meeting — Lavrov",
+     "url": "https://tass.com/politics/2198869",
+     "published": "2026-10-07T13:59:56Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Ukrainska Pravda",
+     "tier": 4,
+     "title": "New EU sanctions against Russia: ambassadors agree on record package of 1,646 listings",
+     "url": "https://www.pravda.com.ua/eng/news/2026/10/07/8056914/",
+     "published": "2026-10-07T15:05:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "geopolitics"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Ukraine"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R09",
+   "sev": "Watch",
+   "published": "2026-10-11T09:00:00Z",
+   "latest": "2026-10-11T09:00:00Z",
+   "date": "11 Oct",
+   "time": "11 Oct",
+   "clock": "",
+   "areas": [
+    "geopolitics",
+    "countries"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [
+    "BBVA"
+   ],
+   "vendors": [],
+   "theme": "Elections",
+   "angle": "Election / government change",
+   "source": "France 24",
+   "outlet": "France 24",
+   "trust": 4,
+   "url": "https://www.france24.com/en/europe/20261011-spanish-pm-sanchez-kicks-off-election-campaign-amid-housing-crisis-protests",
+   "headline": "Spain: Sánchez and Feijóo launch campaigns for the 29 November snap election amid housing protests",
+   "lede": "Prime Minister Pedro Sánchez kicked off his campaign on 11 October amid housing-crisis protests (France 24) for the snap election he called for 29 November after the defeat of his housing decrees (AP, BBC, 5 Oct). An NC Report poll for La Razón (8 Oct) puts the PP on 34.1%, the PSOE on 25% and Vox on 18.2%, with PP and Vox together above the 176 seats needed for a majority. Citi says a PP-led government could be more open to bank consolidation and a more market-friendly bank levy (PressDigital).",
+   "reason": "Domestic political change directly affects the Spanish bank levy, consolidation (BBVA–Sabadell history) and housing policy. Seven-week campaign; Watch.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Spain",
+    "Election 29 Nov",
+    "Bank levy",
+    "Housing"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 6,
+   "sources": [
+    {
+     "outlet": "France 24",
+     "tier": 4,
+     "title": "Spanish PM Sanchez kicks off election campaign amid housing crisis protests",
+     "url": "https://www.france24.com/en/europe/20261011-spanish-pm-sanchez-kicks-off-election-campaign-amid-housing-crisis-protests",
+     "published": "2026-10-11T09:00:00Z",
+     "dateOnly": true,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "AP News",
+     "tier": 5,
+     "title": "Spain's prime minister calls snap election aiming to seize momentum over housing crisis",
+     "url": "https://apnews.com/article/spain-sanchez-election-housing-7d8347e35f1a9e2965ea5b0f8c012bd8",
+     "published": "2026-10-05T07:14:24Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "PressDigital",
+     "tier": 3,
+     "title": "Un gobierno PP-Vox estaría más abierto a fusiones bancarias y contra el impuesto especial, según Citi",
+     "url": "https://www.pressdigital.es/articulo/economia/2026-10-05/6040423-gobierno-pp-vox-estaria-abierto-fusiones-bancarias-contra-impuesto-especial-segun-citi",
+     "published": "2026-10-05T15:02:04Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "BBC News",
+     "tier": 5,
+     "title": "Spain PM pins hopes on housing crisis to help win snap election",
+     "url": "https://www.bbc.co.uk/news/articles/ck5yn81qqde0o",
+     "published": "2026-10-05T19:30:50Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Reuters",
+     "tier": 5,
+     "title": "Spain's November snap election — what you need to know",
+     "url": "https://www.reuters.com/world/europe/what-know-about-spains-november-snap-election-2026-10-05/",
+     "published": "2026-10-05T22:11:00Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Reuters",
+     "tier": 5,
+     "title": "Spain approves housing decrees that triggered snap election",
+     "url": "https://www.reuters.com/world/europe/spain-expected-approve-housing-decrees-that-triggered-snap-election-2026-10-06/",
+     "published": "2026-10-06T12:26:00Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "La Razón",
+     "tier": 3,
+     "title": "Encuesta elecciones generales 29N: El adelanto electoral refuerza el bloque de PP, Vox y Junts",
+     "url": "https://www.larazon.es/espana/adelanto-electoral-refuerza-bloque-vox-junts_202610086ac69166b0108820e09b13b5.html",
+     "published": "2026-10-08T01:00:18Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": "Macro",
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "geopolitics",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R10",
+   "sev": "Watch",
+   "published": "2026-10-07T10:00:00Z",
+   "latest": "2026-10-07T19:09:33Z",
+   "date": "7 Oct",
+   "time": "7 Oct",
+   "clock": "",
+   "areas": [
+    "geopolitics",
+    "countries"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": "Callouts",
+   "angle": "General strike · 11 Nov",
+   "source": "CCOO",
+   "outlet": "CCOO",
+   "trust": 4,
+   "url": "https://www.ccoo.es/noticia:769574--11N_HUELGA_GENERAL_Salarios_Vivienda_Precios&opc_id=8c53f4de8f8f09d2e54f19daf8d8ed95",
+   "headline": "Spain general strike set for 11 November: CCOO and UGT call the first 24-hour national stoppage since 2012 over housing, wages and prices",
+   "lede": "CCOO and UGT confirmed on 7 October a 24-hour general strike on Wednesday 11 November to press for higher wages, a shorter working week, curbs on housing speculation and price controls (CCOO and UGT joint statement; El Mundo). It is the first general strike since 2012 and falls just over two weeks before the 29 November election, two days before the campaign starts (El Mundo, ABC). The Galician and Basque unions CIG, LAB and ELA join; civil servants, USO and the department-store union will not (ABC). The unions had agreed the strike in principle on 5 October (El Independiente).",
+   "reason": "A dated national strike in Santander's home market: branch staffing, cash logistics and contact-centre cover for a day, and it keeps housing — and banks' role in it — at the centre of the campaign. ABC notes the 2012 strikes had limited following. Watch; plan branch and operations cover.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Spain",
+    "General strike 11 Nov",
+    "Housing",
+    "Unions"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 5,
+   "sources": [
+    {
+     "outlet": "CCOO",
+     "tier": 4,
+     "title": "11N HUELGA GENERAL: Salarios - Vivienda - Precios",
+     "url": "https://www.ccoo.es/noticia:769574--11N_HUELGA_GENERAL_Salarios_Vivienda_Precios&opc_id=8c53f4de8f8f09d2e54f19daf8d8ed95",
+     "published": "2026-10-07T10:00:00Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "El Independiente",
+     "tier": 3,
+     "title": "CCOO y UGT dan el paso y acuerdan convocar una huelga general por la crisis de vivienda",
+     "url": "https://www.elindependiente.com/economia/2026/10/05/ccoo-y-ugt-dan-el-paso-y-acuerdan-convocar-una-huelga-general-por-la-crisis-de-vivienda/amp/",
+     "published": "2026-10-05T17:37:14Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "El Boletín",
+     "tier": 3,
+     "title": "CCOO y UGT acuerdan una huelga general de 24 horas por la vivienda y los salarios este otoño",
+     "url": "https://www.elboletin.com/ccoo-y-ugt-acuerdan-una-huelga-general-de-24-horas-por-la-vivienda-y-los-salarios-este-otono/amp/",
+     "published": "2026-10-05T19:03:37Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "UGT",
+     "tier": 4,
+     "title": "11N HUELGA GENERAL: Salarios - Vivienda - Precios",
+     "url": "https://www.ugt.es/11n-huelga-general-salarios-vivienda-precios",
+     "published": "2026-10-07T10:00:00Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "ABC",
+     "tier": 4,
+     "title": "UGT y CC.OO, convocarán huelga general por la vivienda el 11 de noviembre",
+     "url": "https://www.abc.es/economia/sindicato-inquilinas-propone-noviembre-convocar-huelga-general-20261007121403-nt.html",
+     "published": "2026-10-07T10:14:03Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "El Mundo",
+     "tier": 4,
+     "title": "CCOO y UGT llaman a la huelga general el 11-N para \"acabar con la especulación de la vivienda\" y que \"se ponga control a la deriva de los precios\"",
+     "url": "https://www.elmundo.es/economia/2026/10/07/6ac692dce4d4d8ea718b45a7.html",
+     "published": "2026-10-07T19:09:33Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": "Macro",
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "geopolitics",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R11",
+   "sev": "Watch",
+   "published": "2026-10-12T09:32:38Z",
+   "latest": "2026-10-12T09:32:38Z",
+   "date": "12 Oct",
+   "time": "12 Oct",
+   "clock": "11:32",
+   "areas": [
+    "countries",
+    "reputational",
+    "peers"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [
+    "BBVA"
+   ],
+   "vendors": [],
+   "theme": "Callouts",
+   "angle": "Labour protest at bank HQs",
+   "source": "Infobae (EFE)",
+   "outlet": "Infobae (EFE)",
+   "trust": 4,
+   "url": "https://www.infobae.com/espana/agencias/2026/10/12/ccoo-inicia-esta-semana-movilizaciones-en-la-banca-en-la-antesala-de-un-otono-caliente/",
+   "headline": "CCOO bank-sector protests start Thursday 15 October outside Santander, BBVA and CaixaBank headquarters; second day on 4 November",
+   "lede": "CCOO's bank-sector demonstrations begin on Thursday 15 October outside the headquarters of Santander, BBVA and CaixaBank in Madrid, Valencia and Valladolid, with further protests at Abanca, Sabadell, Santander and BBVA in A Coruña, Santander and Cajamar in Tenerife and Unicaja in Málaga; a second day follows on 4 November (EFE via Infobae, 12 Oct). The union wants record first-half profits reflected in staff conditions and sector-wide talks reopened; EFE notes the protests now coincide with the election and the general strike, neither foreseen when they were called.",
+   "reason": "Santander premises are named protest sites on two fixed dates; visible \"record profits vs staff\" framing during an election campaign. Watch for turnout and media pick-up.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Santander",
+    "Spain",
+    "Unions",
+    "Protest 15 Oct",
+    "Protest 4 Nov"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 3,
+   "sources": [
+    {
+     "outlet": "Infobae (EFE)",
+     "tier": 4,
+     "title": "CCOO inicia esta semana movilizaciones en la banca en la antesala de un 'otoño caliente'",
+     "url": "https://www.infobae.com/espana/agencias/2026/10/12/ccoo-inicia-esta-semana-movilizaciones-en-la-banca-en-la-antesala-de-un-otono-caliente/",
+     "published": "2026-10-12T09:32:38Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "CCOO Servicios (union flyer)",
+     "tier": 3,
+     "title": "15 de octubre y 4 de noviembre: Movilización sector financiero",
+     "url": "https://www.ccoo-servicios.es/archivos/bs/261001_movilizacion_cas.pdf",
+     "published": "2026-10-01T10:00:00Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "EFE",
+     "tier": 5,
+     "title": "CCOO convoca 2 jornadas de movilizaciones de trabajadores de banca en octubre y noviembre",
+     "url": "https://efe.com/economia/2026-10-01/ccoo-convoca-2-jornadas-movilizaciones-trabajadores-banca-octubre-noviembre/",
+     "published": "2026-10-01T10:00:00Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "El Obrero",
+     "tier": 2,
+     "title": "Basta ya de exprimir a las plantillas: CCOO anuncia una nueva escalada de movilizaciones en la banca este otoño",
+     "url": "https://elobrero.es/beatriz-talegon/184558-basta-ya-de-exprimir-a-las-plantillas-ccoo-anuncia-una-nueva-escalada-de-movilizaciones-en-la-banca-este-otono.html",
+     "published": "2026-10-02T01:06:12Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": "Banco Santander (headquarters named as CCOO protest sites on 15 Oct and 4 Nov)",
+   "peer_rep": [
+    "Reputation"
+   ],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "subject",
+   "san_direct": true,
+   "risk_types": [
+    "reputational",
+    "countries",
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [
+    "labour"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R12",
+   "sev": "Watch",
+   "published": "2026-10-10T06:08:44Z",
+   "latest": "2026-10-10T06:08:44Z",
+   "date": "10 Oct",
+   "time": "10 Oct",
+   "clock": "08:08",
+   "areas": [
+    "geopolitics",
+    "countries"
+   ],
+   "geo": [
+    "Brazil"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": "Elections",
+   "angle": "Election run-off",
+   "source": "Moncloa.com",
+   "outlet": "Moncloa.com",
+   "trust": 3,
+   "url": "https://www.moncloa.com/2026/10/10/balotaje-brasil-empresas-espanolas-3445652/",
+   "headline": "Brazil run-off on 25 October: campaign hardens between Flávio Bolsonaro and Lula; Spanish press flags Santander among the most exposed Spanish firms",
+   "lede": "The campaign for the 25 October run-off has entered its final stretch with an increasingly hard contest; Lula is running a high-contrast campaign after Flávio Bolsonaro led the first round, and a Supreme Court justice ordered the arrest of the candidate's brother Eduardo Bolsonaro, who lives in the US (Moncloa.com, 10 Oct). Spanish coverage names Santander, Iberdrola and Telefónica as the Spanish companies most exposed to the result. In the first round Bolsonaro took 47.03% to Lula's 45.16% (Anadolu, 5 Oct); Benzinga notes Brazil is about 20% of Santander revenue.",
+   "reason": "Brazil is a core Santander market; a close, polarised run-off brings FX and policy volatility for three weeks. Markets reacted positively, so Watch, not High.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Brazil",
+    "Election 25 Oct",
+    "Run-off",
+    "FX"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 6,
+   "sources": [
+    {
+     "outlet": "Moncloa.com",
+     "tier": 3,
+     "title": "El balotaje en Brasil del 25 de octubre que tiene en vilo a Iberdrola, Telefónica y Santander",
+     "url": "https://www.moncloa.com/2026/10/10/balotaje-brasil-empresas-espanolas-3445652/",
+     "published": "2026-10-10T06:08:44Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Latin Times",
+     "tier": 3,
+     "title": "U.S. shuts consular services in Brazil hours before election. Here's what to know.",
+     "url": "https://www.latintimes.com/no-visa-appointments-no-walk-ins-what-us-consular-shutdown-brazil-hours-before-elections-599793",
+     "published": "2026-10-03T18:01:03Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Anadolu Agency",
+     "tier": 4,
+     "title": "Bolsonaro, Lula head to runoff in Brazil's presidential election",
+     "url": "https://www.aa.com.tr/en/americas/bolsonaro-lula-head-to-runoff-in-brazils-presidential-election/4077925",
+     "published": "2026-10-05T00:26:59Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "BBC News",
+     "tier": 5,
+     "title": "Brazil election goes to run-off as Bolsonaro wins first round",
+     "url": "https://www.bbc.co.uk/news/videos/cr20w6y6yd1go",
+     "published": "2026-10-05T11:08:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Benzinga España",
+     "tier": 3,
+     "title": "Las acciones de Santander se disparan tras las elecciones de Brasil",
+     "url": "https://es.benzinga.com/news/spain/stocks/acciones-santander-elecciones-brasil-subidas-051026/",
+     "published": "2026-10-05T14:29:09Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Reuters",
+     "tier": 5,
+     "title": "Brazil markets' Bolsonaro rally sends stock exchange to record high",
+     "url": "https://www.reuters.com/world/americas/brazil-markets-set-rally-bolsonaro-leads-first-round-vote-2026-10-05/",
+     "published": "2026-10-05T21:34:00Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "InfoMoney",
+     "tier": 4,
+     "title": "Primeiro Datafolha de 2º turno sai nesta quinta; veja o que observar",
+     "url": "https://www.infomoney.com.br/politica/primeiro-datafolha-de-2o-turno-sai-nesta-quinta-veja-o-que-observar/",
+     "published": "2026-10-07T16:12:51Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": "Macro",
+   "incident": [],
+   "san_role": "named",
+   "san_direct": true,
+   "risk_types": [
+    "geopolitics",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Brazil"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R14",
+   "sev": "Low",
+   "published": "2026-10-08T16:33:12Z",
+   "latest": "2026-10-08T16:33:12Z",
+   "date": "8 Oct",
+   "time": "8 Oct",
+   "clock": "18:33",
+   "areas": [
+    "geopolitics",
+    "countries"
+   ],
+   "geo": [
+    "Portugal"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": "Elections",
+   "angle": "Government stability",
+   "source": "Investing.com",
+   "outlet": "Investing.com",
+   "trust": 3,
+   "url": "https://ng.investing.com/news/stock-market-news/portugal-unveils-2027-budget-with-tax-cuts-and-surplus-goal-93CH-2727900",
+   "headline": "Portugal unveils its 2027 State Budget with tax cuts and a surplus goal, with Socialist backing secured",
+   "lede": "Portugal's government presented its 2027 budget with tax cuts and a surplus target (Investing.com, 8 Oct), after securing the Socialists' backing for its approval, a deal President Seguro welcomed as a defence of political stability (Portugal Resident, 5 Oct).",
+   "reason": "Reduces near-term political risk in Portugal. Positive/stabilising; logged for completeness, Low.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Portugal",
+    "Budget 2027",
+    "Stability"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "Investing.com",
+     "tier": 3,
+     "title": "Portugal unveils 2027 budget with tax cuts and surplus goal",
+     "url": "https://ng.investing.com/news/stock-market-news/portugal-unveils-2027-budget-with-tax-cuts-and-surplus-goal-93CH-2727900",
+     "published": "2026-10-08T16:33:12Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Portugal Resident",
+     "tier": 3,
+     "title": "President welcomes deal between government and PS on State Budget",
+     "url": "https://www.portugalresident.com/president-welcomes-deal-between-government-and-ps-on-state-budget/",
+     "published": "2026-10-05T11:53:16Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": "Macro",
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "geopolitics",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Portugal"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R16",
+   "sev": "Low",
+   "published": "2026-10-06T23:24:13Z",
+   "latest": "2026-10-06T23:24:13Z",
+   "date": "7 Oct",
+   "time": "7 Oct",
+   "clock": "01:24",
+   "areas": [
+    "reputational",
+    "countries"
+   ],
+   "geo": [
+    "Argentina"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "Litigation colour",
+   "source": "La Política Online",
+   "outlet": "La Política Online",
+   "trust": 3,
+   "url": "https://www.lapoliticaonline.com/amp/358523-el-primo-de-bullrich-defiende-al-banco-santander-en-un-juicio-por-usura-y-el-juez-tiene-su-pliego-en-el-se",
+   "headline": "Argentina: senator's cousin defends Santander Argentina in usury case before a judge whose promotion awaits Senate approval",
+   "lede": "La Política Online reports that Rodolfo Bullrich, cousin of Senator Patricia Bullrich, is defending Banco Santander Argentina in a usury lawsuit heard by a judge whose nomination for promotion is pending in the Senate.",
+   "reason": "Santander named in a politically tinged litigation story from a single outlet. No ruling or allegation of wrongdoing by the bank; Low, monitor for pick-up.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Santander",
+    "Argentina",
+    "Litigation"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 0,
+   "sources": [
+    {
+     "outlet": "La Política Online",
+     "tier": 3,
+     "title": "El primo de Bullrich defiende al Banco Santander en un juicio por usura y el juez tiene su pliego en el Senado",
+     "url": "https://www.lapoliticaonline.com/amp/358523-el-primo-de-bullrich-defiende-al-banco-santander-en-un-juicio-por-usura-y-el-juez-tiene-su-pliego-en-el-se",
+     "published": "2026-10-06T23:24:13Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": "Banco Santander Argentina (defendant in usury lawsuit)",
+   "peer_rep": [],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "subject",
+   "san_direct": true,
+   "risk_types": [
+    "reputational",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Argentina"
+   ],
+   "filters": [
+    "fine"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R19",
+   "sev": "High",
+   "published": "2026-10-10T14:16:17Z",
+   "latest": "2026-10-13T01:35:21Z",
+   "date": "10 Oct",
+   "time": "10 Oct",
+   "clock": "16:16",
+   "areas": [
+    "cyber"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "AI-agent attacks on banks",
+   "source": "BleepingComputer",
+   "outlet": "BleepingComputer",
+   "trust": 4,
+   "url": "https://www.bleepingcomputer.com/news/security/hacker-used-artex-ai-and-claude-agents-to-target-south-korean-banks/",
+   "headline": "South Korea bank hacks: CrowdStrike finds a Chinese-speaking actor ran the ARTEX AI suite with Claude agents; FSS opens on-site inspection as bank CEOs face a 19 October audit",
+   "lede": "Breaches at seven South Korean financial firms — Shinhan, KB Kookmin, Hana and BNK Busan banks, Yegaram and Welcome savings banks and Hyundai Capital — exposed data on about 66,000 people and 2,200 corporate records, and the same attacker's IP addresses were found at all seven (The Korea Herald). Shinhan (25,729 customers) filed a cybersecurity notice with the US SEC on 1 October. CrowdStrike said on 7 October the attacker was likely a Chinese-speaking, financially motivated individual using the Chinese autonomous penetration-testing tool ARTEX with DeepSeek and other models (The Korea Times, 8 Oct). Regulators ordered sector-wide emergency checks due by 8 October, and parliament will question the heads of the five largest banks at the FSS audit on 19 October (The Korea Times). A law firm is recruiting Shinhan customers for a collective lawsuit (JoongAng Daily). On 10 October BleepingComputer reported CrowdStrike found open directories on the attacker's infrastructure with Claude Code session histories and ARTEX configuration files, with DeepSeek as the main model backend. The FSS began an on-site inspection of Yegaram Savings Bank on 13 October over a leak of about 50,000 customer records and may escalate it to a formal investigation (BigGo Finance).",
+   "reason": "First widely reported case of AI-driven attacks against several banks at once, entering through loan-agent and employee-support systems at the edge of the network: a direct template risk for any large retail bank. No European bank affected; High as a cyber read-across.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Cyber",
+    "AI",
+    "Banks",
+    "Data breach"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 12,
+   "sources": [
+    {
+     "outlet": "BleepingComputer",
+     "tier": 4,
+     "title": "ARTEX AI, Claude agents used in cyberattacks on South Korean banks",
+     "url": "https://www.bleepingcomputer.com/news/security/hacker-used-artex-ai-and-claude-agents-to-target-south-korean-banks/",
+     "published": "2026-10-10T14:16:17Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "US SEC (Shinhan 6-K)",
+     "tier": 5,
+     "title": "Cybersecurity Incident at Shinhan Bank (Form 6-K, Shinhan Financial Group)",
+     "url": "https://www.sec.gov/Archives/edgar/data/1263043/000119312526409712/6k_261001_cybersecurity.htm",
+     "published": "2026-10-01T03:00:00Z",
+     "dateOnly": true,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Korea Herald",
+     "tier": 4,
+     "title": "Korean banks on high alert after wave of cyberattacks",
+     "url": "https://www.koreaherald.com/article/10893326",
+     "published": "2026-10-05T05:47:15Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "CNA",
+     "tier": 4,
+     "title": "South Korea's Lee says AI appears to have been used in bank hacks",
+     "url": "https://www.channelnewsasia.com/east-asia/south-korea-ai-bank-hanks-data-breach-6434861",
+     "published": "2026-10-06T03:02:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The New York Times",
+     "tier": 5,
+     "title": "South Korea Investigates Possible Use of A.I. in Hackings on Its Banks",
+     "url": "https://www.nytimes.com/2026/10/06/world/asia/south-korea-banks-hacked-ai.html",
+     "published": "2026-10-06T05:18:57Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Financial Times",
+     "tier": 5,
+     "title": "AI models used in bank cyber attacks, warns South Korea's president",
+     "url": "https://www.ft.com/content/fb32e9f8-4bf7-44ad-983d-1a03f50f66f5",
+     "published": "2026-10-06T06:19:09Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Korea Herald",
+     "tier": 4,
+     "title": "Police launch major probe as suspected AI hacks sweep through banks",
+     "url": "https://www.koreaherald.com/article/10894542",
+     "published": "2026-10-06T07:30:20Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "WSJ",
+     "tier": 5,
+     "title": "Hackers Use Chinese AI Tool to Hit South Korean Banks, Exposing New Risk",
+     "url": "https://www.wsj.com/world/asia/hackers-use-chinese-ai-tool-to-hit-south-korean-banks-exposing-new-risk-5d4d3885",
+     "published": "2026-10-06T10:09:00Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Record (Recorded Future News)",
+     "tier": 4,
+     "title": "South Korean officials believe AI agents were used to hack several banks",
+     "url": "https://therecord.media/south-korean-bank-hacks-ai-agents",
+     "published": "2026-10-06T15:33:03Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "American Banker",
+     "tier": 4,
+     "title": "AI-linked hacks hit Korean banks through loan-agent sites",
+     "url": "https://www.americanbanker.com/news/ai-linked-hacks-hit-korean-banks-through-loan-agent-sites",
+     "published": "2026-10-06T21:17:33Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Korea JoongAng Daily",
+     "tier": 4,
+     "title": "Shinhan Bank likely to face collective lawsuit over customer data breach",
+     "url": "https://www.koreajoongangdaily.com/business/shinhan-bank-likely-to-face-collective-lawsuit-over-customer-data-breach/12908564",
+     "published": "2026-10-07T05:31:15Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "The Korea Times",
+     "tier": 4,
+     "title": "Korea intensifies efforts to track hackers behind bank cyberattacks",
+     "url": "https://www.koreatimes.co.kr/economy/20261008/korea-intensifies-efforts-to-track-hackers-behind-bank-cyberattacks",
+     "published": "2026-10-08T07:06:03Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "BigGo Finance",
+     "tier": 2,
+     "title": "South Korea's FSS Launches On-Site Inspection of Yegaram Savings Bank Over Hacking Data Breach",
+     "url": "https://finance.biggo.com/news/1292104d-3ee0-4dca-8171-a92533089069",
+     "published": "2026-10-13T01:35:21Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "AI-assisted intrusions at seven South Korean financial firms came to light on 1 October, when Shinhan disclosed a breach; the same attacker's IP addresses were found at all seven.",
+     "src": [
+      "The Korea Herald"
+     ]
+    },
+    "who": {
+     "text": "Shinhan Bank (25,729 customers), KB Kookmin (119 customers), Hana (89 customers) and BNK Busan banks; Yegaram Savings Bank (about 40,000 people), Welcome Savings Bank (up to 2,200 corporate records) and Hyundai Capital. Woori and NH NongHyup detected and blocked attempted intrusions.",
+     "src": [
+      "The Korea Herald",
+      "The Korea Times"
+     ]
+    },
+    "vector": {
+     "text": "CrowdStrike says the attacker used ARTEX, a Chinese-developed autonomous penetration-testing suite, with DeepSeek as the main model backend and Claude agents for further sessions; open directories on the attacker's infrastructure held Claude Code session histories and ARTEX configuration files. Regulators blame systems used by employees and outside personnel such as loan recruiters and contractors.",
+     "src": [
+      "BleepingComputer",
+      "The Korea Times",
+      "American Banker"
+     ]
+    },
+    "scale": {
+     "text": "About 66,000 individuals and 2,200 corporate records in total; Shinhan data included names, phone numbers, annual income and loan limits.",
+     "src": [
+      "The Korea Herald",
+      "The Korea Times"
+     ]
+    },
+    "status": {
+     "text": "Police investigation open since 6 October; the FSS began an on-site inspection of Yegaram Savings Bank on 13 October and may escalate it to a formal probe; the heads of the five largest banks are summoned to the FSS parliamentary audit on 19 October; a law firm is recruiting Shinhan customers for a collective lawsuit.",
+     "src": [
+      "BigGo Finance",
+      "The Korea Times",
+      "Korea JoongAng Daily"
+     ]
+    },
+    "read_across": {
+     "text": "First widely reported case of AI-driven attacks on several banks at once, entering through edge systems used by loan agents and contractors: a template risk for any large retail bank. No European bank affected.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "Attribution, the 19 October audit of bank CEOs, the Shinhan collective lawsuit, and copycat AI-driven attacks on banks elsewhere.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [
+    "South Korea"
+   ],
+   "filters": [
+    "deepfake",
+    "banks"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R21",
+   "sev": "Watch",
+   "published": "2026-10-13T05:02:00Z",
+   "latest": "2026-10-13T05:02:00Z",
+   "date": "13 Oct",
+   "time": "13 Oct",
+   "clock": "07:02",
+   "areas": [
+    "cyber"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "Supervisory scrutiny · AI and cyber",
+   "source": "The Straits Times (Reuters)",
+   "outlet": "The Straits Times (Reuters)",
+   "trust": 4,
+   "url": "https://www.straitstimes.com/world/banking-watchdogs-ramp-up-ai-scrutiny-as-stability-fears-mount-sources-say",
+   "headline": "US and European bank supervisors step up AI scrutiny: banks quizzed on frontier models, Chinese-developed tools and cyber-defence agents",
+   "lede": "Banking regulators in the US and Europe are stepping up efforts to contain AI risks, six people familiar with the matter told Reuters: three top US regulators, including the Federal Reserve, are asking banks how they use advanced AI models, whether they deploy Chinese-developed technology and how they control AI agents used in cyber defence, while European supervisors want stronger recovery plans and better mapping of AI use across banks and their providers (Reuters via The Straits Times, 13 Oct).",
+   "reason": "Supervisory expectations are moving in Santander's US and European markets in the same week the Korean AI-assisted bank hacks were attributed; expect questionnaires and recovery-plan asks. Not an incident; Watch.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "AI",
+    "Supervision",
+    "Fed",
+    "ECB"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 0,
+   "sources": [
+    {
+     "outlet": "The Straits Times (Reuters)",
+     "tier": 4,
+     "title": "Banking watchdogs ramp up AI scrutiny as stability fears mount, sources say",
+     "url": "https://www.straitstimes.com/world/banking-watchdogs-ramp-up-ai-scrutiny-as-stability-fears-mount-sources-say",
+     "published": "2026-10-13T05:02:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "US and European banking supervisors are stepping up checks on banks' use of advanced AI, citing cyber and financial-stability risks.",
+     "src": [
+      "The Straits Times (Reuters)"
+     ]
+    },
+    "who": {
+     "text": "Three top US regulators including the Federal Reserve; European supervisors. Banks in both regions are being questioned.",
+     "src": [
+      "The Straits Times (Reuters)"
+     ]
+    },
+    "vector": {
+     "text": "Concern centres on agentic AI weakening cyber defences, dependencies on external technology providers and rogue autonomous agents.",
+     "src": [
+      "The Straits Times (Reuters)"
+     ]
+    },
+    "scale": {
+     "text": "Not reported",
+     "src": [
+      "The Straits Times (Reuters)"
+     ]
+    },
+    "status": {
+     "text": "Supervisory questioning under way in the US; European supervisors seeking stronger recovery plans and mapping of AI use across banks and providers.",
+     "src": [
+      "The Straits Times (Reuters)"
+     ]
+    },
+    "read_across": {
+     "text": "Santander operates in both supervisory regimes; expect AI-inventory, vendor-dependency and cyber-recovery questions.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "Formal guidance or questionnaires from the Fed, OCC, FDIC or ECB.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [],
+   "filters": [
+    "deepfake"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R22",
+   "sev": "Watch",
+   "published": "2026-10-06T21:03:58Z",
+   "latest": "2026-10-11T08:00:49Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "23:03",
+   "areas": [
+    "cyber",
+    "third"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [
+    "Fortinet"
+   ],
+   "theme": null,
+   "angle": "Vendor exploitation campaign",
+   "source": "CyberScoop",
+   "outlet": "CyberScoop",
+   "trust": 4,
+   "url": "https://cyberscoop.com/fortibleed-fortinet-vpn-ransomware-fbi-warning/",
+   "headline": "FBI and Secret Service: \"FortiBleed\" credential campaign against Fortinet firewalls and VPNs is ongoing and a ransomware entry point",
+   "lede": "An FBI and US Secret Service alert says the FortiBleed credential-compromise campaign targeting Fortinet firewalls and VPN gateways remains active, can lock organisations out of their accounts and has been used as an initial entry point by ransomware affiliates (CyberScoop, 6 Oct).",
+   "reason": "Perimeter vendor widely used in financial services; exposure depends on Santander and supplier estates. Watch for patch/credential-reset confirmation.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Fortinet",
+    "VPN",
+    "Ransomware",
+    "Third party"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "CyberScoop",
+     "tier": 4,
+     "title": "Alert: FortiBleed remains active campaign, can lock out users or lead to ransomware attacks",
+     "url": "https://cyberscoop.com/fortibleed-fortinet-vpn-ransomware-fbi-warning/",
+     "published": "2026-10-06T21:03:58Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Help Net Security",
+     "tier": 4,
+     "title": "Week in review: FortiBleed is still active, Patch Tuesday forecast",
+     "url": "https://www.helpnetsecurity.com/2026/10/11/week-in-review-fortibleed-is-still-active-patch-tuesday-forecast/",
+     "published": "2026-10-11T08:00:49Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [
+    "Cyber attack",
+    "Ransomware"
+   ],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber",
+    "third"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "An FBI and US Secret Service alert says the FortiBleed credential-compromise campaign against Fortinet firewalls and VPN gateways remains active.",
+     "src": [
+      "CyberScoop"
+     ]
+    },
+    "who": {
+     "text": "Fortinet firewall and VPN customers; ransomware affiliates including INC/Lynx and Payload have bought access from initial-access brokers.",
+     "src": [
+      "CyberScoop"
+     ]
+    },
+    "vector": {
+     "text": "Stolen credentials used to log in to exposed Fortinet devices, create new administrator accounts, and disable accounts or change passwords to lock owners out.",
+     "src": [
+      "CyberScoop"
+     ]
+    },
+    "scale": {
+     "text": "SOCRadar verified more than 86,644 compromised devices across 194 countries when the campaign was first uncovered and says 400,000 to 450,000 firewalls were targeted by the wider operation.",
+     "src": [
+      "CyberScoop"
+     ]
+    },
+    "status": {
+     "text": "Ongoing. The agencies advise restricting or removing internet administration, resetting credentials, enabling MFA and reviewing users and logs; patching and password resets alone may not be enough.",
+     "src": [
+      "CyberScoop"
+     ]
+    },
+    "read_across": {
+     "text": "Perimeter vendor widely used in financial services; exposure depends on Santander and supplier estates.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "Confirmation that Fortinet credentials are reset and external management restricted; new ransomware cases traced to FortiBleed.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [],
+   "filters": [
+    "vendor"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R26",
+   "sev": "Low",
+   "published": "2026-10-06T16:57:59Z",
+   "latest": "2026-10-06T16:57:59Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "18:57",
+   "areas": [
+    "third",
+    "cyber"
+   ],
+   "geo": [
+    "United States"
+   ],
+   "peers": [],
+   "vendors": [
+    "Data holder: DriveWealth"
+   ],
+   "theme": null,
+   "angle": "Data holder breach",
+   "source": "Houston Chronicle",
+   "outlet": "Houston Chronicle",
+   "trust": 4,
+   "url": "https://www.houstonchronicle.com/news/houston-texas/trending/article/drivewealth-data-breach-texas-22464805.php",
+   "headline": "US broker-dealer DriveWealth breach may have exposed SSNs and financial data of 2.5 million Texans",
+   "lede": "A filing with the Texas attorney general says DriveWealth suffered a security incident on 4–5 September exposing names, Social Security numbers and financial information; more than 2.5 million Texans may be affected (Houston Chronicle, 6 Oct).",
+   "reason": "Financial-data holder breach in the US with fraud follow-on risk; no link to Santander reported. Low.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Data holder",
+    "United States",
+    "Brokerage"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 0,
+   "sources": [
+    {
+     "outlet": "Houston Chronicle",
+     "tier": 4,
+     "title": "DriveWealth data breach may have exposed the personal info of 2.5 million Texans",
+     "url": "https://www.houstonchronicle.com/news/houston-texas/trending/article/drivewealth-data-breach-texas-22464805.php",
+     "published": "2026-10-06T16:57:59Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [
+    "Data breach"
+   ],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber",
+    "third"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "New York broker-dealer DriveWealth had a security incident that exposed customers' personal information.",
+     "src": [
+      "Houston Chronicle"
+     ]
+    },
+    "who": {
+     "text": "DriveWealth customers; more than 2.5 million Texans may be affected (Texas attorney general report posted 2 October).",
+     "src": [
+      "Houston Chronicle"
+     ]
+    },
+    "vector": {
+     "text": "Not reported",
+     "src": []
+    },
+    "scale": {
+     "text": "Names, Social Security numbers and financial information; more than 2.5 million Texans.",
+     "src": [
+      "Houston Chronicle"
+     ]
+    },
+    "status": {
+     "text": "Contained on 5 September 2026 according to the company; it says it is not aware of identity fraud resulting from the breach.",
+     "src": [
+      "Houston Chronicle"
+     ]
+    },
+    "read_across": {
+     "text": "Financial-data holder breach with fraud follow-on risk; no link to Santander reported.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "National total of people affected and fraud reports.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [
+    "United States"
+   ],
+   "filters": [
+    "vendor"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R27",
+   "sev": "Watch",
+   "published": "2026-10-07T04:00:22Z",
+   "latest": "2026-10-12T14:00:00Z",
+   "date": "7 Oct",
+   "time": "7 Oct",
+   "clock": "06:00",
+   "areas": [
+    "peers"
+   ],
+   "geo": [
+    "United Kingdom"
+   ],
+   "peers": [
+    "HSBC"
+   ],
+   "vendors": [],
+   "theme": null,
+   "angle": "Peer · AI job cuts",
+   "source": "Financial Times",
+   "outlet": "Financial Times",
+   "trust": 5,
+   "url": "https://www.ft.com/content/dd553fc2-532c-4afc-a773-47cd7f786260",
+   "headline": "HSBC: UK wealth job cuts in AI push, then a shift to bigger bonuses replacing fixed-pay allowances",
+   "lede": "The FT reports HSBC is planning sweeping job cuts across its UK wealth business as it pushes AI (7 Oct; also carried by Reuters). Separately, Hong Kong authorities questioned HSBC over its decision to place an AI hub in Singapore (FT, 6 Oct). On 12 October HSBC told staff it will raise bonuses and phase out fixed-pay allowances to support \"a high-performance culture\", following Barclays after the UK removed the bonus cap (The Telegraph via Yahoo Finance).",
+   "reason": "Peer AI-driven job cuts alongside bigger bonuses sharpen the \"jobs vs pay\" narrative Spanish unions are already using against banks. Reputational read-across; Watch.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "HSBC",
+    "AI",
+    "Job cuts",
+    "UK"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 3,
+   "sources": [
+    {
+     "outlet": "Financial Times",
+     "tier": 5,
+     "title": "HSBC plans sweeping job cuts across UK wealth business in AI push",
+     "url": "https://www.ft.com/content/dd553fc2-532c-4afc-a773-47cd7f786260",
+     "published": "2026-10-07T04:00:22Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Financial Times",
+     "tier": 5,
+     "title": "Hong Kong quizzes HSBC over Singapore AI hub decision",
+     "url": "https://www.ft.com/content/1a4458ce-6317-4dce-a43e-95e724d7c33f",
+     "published": "2026-10-06T01:32:21Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "TradingView (Reuters)",
+     "tier": 4,
+     "title": "HSBC plans job cuts across UK wealth business in AI push, FT reports",
+     "url": "https://www.tradingview.com/news/reuters.com,2026:newsml_L4N45T07W:0-hsbc-plans-job-cuts-across-uk-wealth-business-in-ai-push-ft-reports/",
+     "published": "2026-10-07T05:05:29Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Yahoo Finance (The Telegraph)",
+     "tier": 4,
+     "title": "HSBC embraces bigger bonuses as bankers pushed to take more risks",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/hsbc-embraces-bigger-bonuses-bankers-125058576.html",
+     "published": "2026-10-12T14:00:00Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [
+    "Reputation"
+   ],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "United Kingdom"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R29",
+   "sev": "Watch",
+   "published": "2026-10-06T12:06:06Z",
+   "latest": "2026-10-06T12:06:06Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "14:06",
+   "areas": [
+    "peers",
+    "geopolitics"
+   ],
+   "geo": [],
+   "peers": [
+    "UniCredit"
+   ],
+   "vendors": [],
+   "theme": "RU–UA",
+   "angle": "Peer · Russia exit",
+   "source": "Euronews",
+   "outlet": "Euronews",
+   "trust": 5,
+   "url": "https://www.euronews.com/2026/10/06/unicredit-gets-putins-approval-to-sell-part-of-its-russian-business",
+   "headline": "Putin approves reorganisation and partial sale of UniCredit's Russian unit; bank keeps payments business",
+   "lede": "A Kremlin decree allows UniCredit to reorganise its Russian subsidiary and sell part of it, while keeping its payments business; the buyer is reportedly a UAE investor that Kommersant says represents Alfa Group (Euronews, Reuters, 5–6 Oct).",
+   "reason": "De-risking for a peer, but buyer links and residual Russian payments activity keep sanctions-reputation questions open. Watch.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "UniCredit",
+    "Russia",
+    "Sanctions"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "Euronews",
+     "tier": 5,
+     "title": "UniCredit gets Putin's approval to sell part of its Russian business",
+     "url": "https://www.euronews.com/2026/10/06/unicredit-gets-putins-approval-to-sell-part-of-its-russian-business",
+     "published": "2026-10-06T12:06:06Z",
+     "dateOnly": false,
+     "http_status": 406,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Reuters",
+     "tier": 5,
+     "title": "Putin grants approval for UniCredit Russia unit's reorganisation and sale",
+     "url": "https://www.reuters.com/business/finance/putin-grants-approval-unicredit-russia-units-reorganisation-sale-2026-10-05/",
+     "published": "2026-10-05T17:32:00Z",
+     "dateOnly": false,
+     "http_status": 401,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [
+    "Reputation"
+   ],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "geopolitics",
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Russia"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R30",
+   "sev": "Low",
+   "published": "2026-10-06T06:59:43Z",
+   "latest": "2026-10-06T08:16:42Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "08:59",
+   "areas": [
+    "peers"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [
+    "Groupe BPCE"
+   ],
+   "vendors": [],
+   "theme": null,
+   "angle": "Peer · consolidation",
+   "source": "Financial Times",
+   "outlet": "Financial Times",
+   "trust": 5,
+   "url": "https://www.ft.com/content/aba4589e-070a-493b-8c16-512070c20b60",
+   "headline": "BPCE buys \"friendly\" 7% stake in Sabadell, capped below 10%, shielding it from future bids",
+   "lede": "France's BPCE has bought about 7% of Banco Sabadell as a friendly shareholder, with a cap of 9.99% (FT; Deia, 6 Oct).",
+   "reason": "Reshapes Spanish consolidation dynamics days after the snap-election call; no crisis angle. Low.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Groupe BPCE",
+    "Sabadell",
+    "Spain",
+    "M&A"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "Financial Times",
+     "tier": 5,
+     "title": "France's BPCE buys 'friendly' stake in Spain's Sabadell",
+     "url": "https://www.ft.com/content/aba4589e-070a-493b-8c16-512070c20b60",
+     "published": "2026-10-06T06:59:43Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Deia",
+     "tier": 3,
+     "title": "El banco francés BPCE compra un 7% de Banco Sabadell y lo blinda ante futuras adquisiciones",
+     "url": "https://www.deia.eus/economia/2026/10/06/banco-frances-bpce-compra-7-11621979.amp.html",
+     "published": "2026-10-06T08:16:42Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R33",
+   "sev": "Watch",
+   "published": "2026-10-06T19:24:22Z",
+   "latest": "2026-10-08T18:39:37Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "21:24",
+   "areas": [
+    "third",
+    "cyber"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [
+    "EY"
+   ],
+   "theme": null,
+   "angle": "Professional-services data breach",
+   "source": "Financial Times",
+   "outlet": "Financial Times",
+   "trust": 5,
+   "url": "https://www.ft.com/content/2ad1ff25-f08e-4e78-83c9-90e7ea3844ee",
+   "headline": "EY breach exposed personal and financial data of Goldman Sachs wealth clients and Man Group clients via a tax-services support platform",
+   "lede": "EY letters sent at the end of September say an unauthorised party accessed a platform supporting EY's tax services between 28 March and 12 April 2026 and downloaded documents with names, addresses, tax identification numbers and financial details, including those of Goldman Sachs wealth-management clients and Man Group clients (Financial Times; CyberSecurityNews). Goldman Sachs and Man Group said their own systems were not compromised; Goldman's technology-risk team asked EY for evidence that its fixes work (CyberSecurityNews). EY first disclosed the incident in July. In a parallel case, an intruder at New Jersey bank auditor Mercadien stole data on more than 400,000 customers; at least nine banks and credit unions have confirmed it held their customers' data, some years after they stopped using the firm (American Banker, 8 Oct).",
+   "reason": "Bank client data exposed through a professional-services provider rather than the bank's own systems, the supplier route every bank faces with its advisers. No Santander link reported. Watch for further named financial-firm victims.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "EY",
+    "Data breach",
+    "Goldman Sachs",
+    "Client data"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 3,
+   "sources": [
+    {
+     "outlet": "Financial Times",
+     "tier": 5,
+     "title": "Goldman Sachs and Man Group exposed in EY data breach",
+     "url": "https://www.ft.com/content/2ad1ff25-f08e-4e78-83c9-90e7ea3844ee",
+     "published": "2026-10-06T19:24:22Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Bloomberg",
+     "tier": 5,
+     "title": "Goldman Sachs Ensnared in EY Data Breach Earlier This Year",
+     "url": "https://www.bloomberg.com/news/articles/2026-10-06/goldman-sachs-ensnared-in-ey-data-breach-earlier-this-year",
+     "published": "2026-10-06T21:05:40Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "CyberSecurityNews",
+     "tier": 3,
+     "title": "EY Data Breach Exposes Goldman Sachs and Man Group Clients' Data",
+     "url": "https://cybersecuritynews.com/ey-data-breach-exposed/",
+     "published": "2026-10-07T04:38:49Z",
+     "dateOnly": false,
+     "http_status": 202,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "American Banker",
+     "tier": 4,
+     "title": "Auditor's breach hit at least 9 banks, credit unions",
+     "url": "https://www.americanbanker.com/news/auditors-breach-hit-at-least-9-banks-credit-unions",
+     "published": "2026-10-08T18:39:37Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [
+    "Data breach"
+   ],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber",
+    "third"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "An unauthorised party accessed a platform supporting EY's tax services between 28 March and 12 April 2026 and downloaded client documents.",
+     "src": [
+      "CyberSecurityNews",
+      "Financial Times"
+     ]
+    },
+    "who": {
+     "text": "Clients of Goldman Sachs' wealth-management business and of Man Group, among multiple EY clients. Goldman Sachs and Man Group said their own systems were not compromised.",
+     "src": [
+      "CyberSecurityNews"
+     ]
+    },
+    "vector": {
+     "text": "A third-party IT service-management platform used by EY IT staff, where support tickets carried client tax attachments; EY attributed the incident to a vulnerability in Checkmarx software (no CVE identified).",
+     "src": [
+      "CyberSecurityNews"
+     ]
+    },
+    "scale": {
+     "text": "Names, addresses, tax identification numbers, email addresses and financial details; the number of individuals has not been reported.",
+     "src": [
+      "CyberSecurityNews"
+     ]
+    },
+    "status": {
+     "text": "EY detected unusual activity on 23 April, first disclosed the incident in July and sent letters at the end of September; reported to regulators in California, Texas, Massachusetts and Vermont; credit monitoring offered. Goldman asked EY for objective evidence that its fixes work.",
+     "src": [
+      "CyberSecurityNews"
+     ]
+    },
+    "read_across": {
+     "text": "Bank client data exposed through a professional-services provider rather than the bank's own systems.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "Further named financial-firm victims.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [],
+   "filters": [
+    "vendor"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R34",
+   "sev": "Low",
+   "published": "2026-10-06T16:41:44Z",
+   "latest": "2026-10-12T10:32:05Z",
+   "date": "6 Oct",
+   "time": "6 Oct",
+   "clock": "18:41",
+   "areas": [
+    "third",
+    "cyber"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [
+    "Accenture",
+    "Oracle PeopleSoft"
+   ],
+   "theme": null,
+   "angle": "Outsourcer missed patch · data breach",
+   "source": "Hackread",
+   "outlet": "Hackread",
+   "trust": 3,
+   "url": "https://hackread.com/fbi-removes-accenture-contractor-shinyhunters-data-breach/",
+   "headline": "FBI removes contractor after a missed Oracle PeopleSoft patch let ShinyHunters breach staff data; Reuters sources name Accenture as the platform manager",
+   "lede": "The FBI said a breach exposing data on thousands of its employees resulted from a security failure on a platform managed by a third party after a contractor failed to apply a security patch; Reuters sources identified the software as Oracle PeopleSoft and the provider as Accenture, which did not answer questions about the missed update (Hackread, citing Reuters). ShinyHunters had claimed it used a PeopleSoft flaw; Mandiant has documented the group exploiting CVE-2026-35273 (Hackread).",
+   "reason": "Outsourcer patch-discipline failure leading to client data loss at a large IT services provider. The victim is the FBI and no bank is reported affected, so Low.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Accenture",
+    "Oracle PeopleSoft",
+    "ShinyHunters",
+    "Outsourcer"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 3,
+   "sources": [
+    {
+     "outlet": "Hackread",
+     "tier": 3,
+     "title": "FBI Removes Accenture Contractor Over ShinyHunters Job Site Data Breach",
+     "url": "https://hackread.com/fbi-removes-accenture-contractor-shinyhunters-data-breach/",
+     "published": "2026-10-06T16:41:44Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Security Boulevard",
+     "tier": 3,
+     "title": "FBI Removes Accenture Contractor Over ShinyHunters Data Breach",
+     "url": "https://securityboulevard.com/2026/10/fbi-removes-accenture-contractor-over-shinyhunters-data-breach/",
+     "published": "2026-10-07T01:15:51Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "CyberSecurityNews",
+     "tier": 3,
+     "title": "FBI Cuts Accenture Contractor Over Unpatched PeopleSoft Flaw Exposing Thousands",
+     "url": "https://cybersecuritynews.com/fbi-removes-accenture-contractor/",
+     "published": "2026-10-07T04:32:04Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "SecurityWeek",
+     "tier": 4,
+     "title": "Ransomware Response Expert Arrested in ShinyHunters FBI Hack Probe",
+     "url": "https://www.securityweek.com/ransomware-response-expert-arrested-in-shinyhunters-fbi-hack-probe/",
+     "published": "2026-10-12T10:32:05Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [
+    "Data breach",
+    "Software flaw (exploited)"
+   ],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber",
+    "third"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "The FBI said a breach exposing data on thousands of its employees came from a third-party-managed platform after a contractor failed to apply a security patch; the contractor was removed.",
+     "src": [
+      "Hackread"
+     ]
+    },
+    "who": {
+     "text": "FBI employees; Reuters sources identified the software as Oracle PeopleSoft and the provider as Accenture.",
+     "src": [
+      "Hackread"
+     ]
+    },
+    "vector": {
+     "text": "Unpatched Oracle PeopleSoft. ShinyHunters claimed it used a PeopleSoft flaw; Mandiant has documented the group exploiting CVE-2026-35273 using URL encoding to slip past web-application-firewall rules, but has not linked this to the FBI breach.",
+     "src": [
+      "Hackread"
+     ]
+    },
+    "scale": {
+     "text": "Data on thousands of FBI employees.",
+     "src": [
+      "Hackread"
+     ]
+    },
+    "status": {
+     "text": "Contractor removed and steps taken to limit further risk; Accenture did not answer questions about the missed update.",
+     "src": [
+      "Hackread"
+     ]
+    },
+    "read_across": {
+     "text": "Outsourcer patch discipline leading to client data loss at a large IT services provider; no bank reported affected.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "Other PeopleSoft victims; patch obligations in outsourcing contracts.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [],
+   "filters": [
+    "vendor"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R36",
+   "sev": "Low",
+   "published": "2026-10-06T22:26:45Z",
+   "latest": "2026-10-06T22:26:45Z",
+   "date": "7 Oct",
+   "time": "7 Oct",
+   "clock": "00:26",
+   "areas": [
+    "third",
+    "cyber"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [
+    "Oracle"
+   ],
+   "theme": null,
+   "angle": "Data holder breach · enterprise vendor",
+   "source": "CNET",
+   "outlet": "CNET",
+   "trust": 4,
+   "url": "https://www.cnet.com/tech/services-and-software/oracle-health-care-data-breach/",
+   "headline": "Oracle Health breach on legacy Cerner servers exposed data of nearly 20 million people, Texas attorney general report shows",
+   "lede": "A Texas attorney general report says a 2025 attack on Oracle Health exposed personal data of almost 20 million people, including Social Security numbers, addresses and medical information; attackers used compromised customer credentials to reach legacy Cerner servers not yet migrated to Oracle's cloud (CNET and Gizmodo, citing Bloomberg).",
+   "reason": "Large data-holder breach at a major enterprise software vendor, but in healthcare and on legacy servers outside Oracle Cloud; no financial-services impact reported. Low.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Oracle",
+    "Data holder",
+    "Healthcare data"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 2,
+   "sources": [
+    {
+     "outlet": "CNET",
+     "tier": 4,
+     "title": "Oracle Health Hack Exposes Data of Nearly 20M People",
+     "url": "https://www.cnet.com/tech/services-and-software/oracle-health-care-data-breach/",
+     "published": "2026-10-06T22:26:45Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Bloomberg",
+     "tier": 5,
+     "title": "Oracle 2025 Health Breach Compromised Data of 20 Million People",
+     "url": "https://www.bloomberg.com/news/articles/2026-10-05/oracle-2025-health-breach-compromised-data-of-20-million-people",
+     "published": "2026-10-05T23:09:19Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Gizmodo",
+     "tier": 3,
+     "title": "Oracle Health Data Breach From Last Year Was Reportedly Huge",
+     "url": "https://gizmodo.com/oracle-health-data-breach-from-last-year-was-reportedly-huge-2000822029",
+     "published": "2026-10-06T09:30:50Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [
+    "Data breach"
+   ],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber",
+    "third"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "A Texas attorney general report says a 2025 attack on Oracle Health exposed personal data of almost 20 million people.",
+     "src": [
+      "CNET",
+      "Gizmodo"
+     ]
+    },
+    "who": {
+     "text": "Patients of Oracle Health (Cerner) customers; at least 29 hospital and health systems say they were affected (CyPro); about 3 million of those affected are Texans.",
+     "src": [
+      "CNET"
+     ]
+    },
+    "vector": {
+     "text": "Compromised customer credentials used to reach two legacy Cerner servers not yet migrated to Oracle Cloud.",
+     "src": [
+      "CNET",
+      "Gizmodo"
+     ]
+    },
+    "scale": {
+     "text": "Almost 20 million people; Social Security numbers, addresses and medical information.",
+     "src": [
+      "CNET"
+     ]
+    },
+    "status": {
+     "text": "Breach occurred after 22 January 2025; Oracle alerted some customers in March 2025; affected providers are notifying patients and offering credit monitoring.",
+     "src": [
+      "CNET"
+     ]
+    },
+    "read_across": {
+     "text": "Legacy infrastructure during a cloud migration as a third-party risk; no financial-services impact reported.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "Further disclosures by affected providers.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [],
+   "filters": [
+    "vendor"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R38",
+   "sev": "Low",
+   "published": "2026-10-08T07:09:00Z",
+   "latest": "2026-10-08T07:23:38Z",
+   "date": "8 Oct",
+   "time": "8 Oct",
+   "clock": "09:09",
+   "areas": [
+    "cyber"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "Deposit-taker · precautionary shutdown",
+   "source": "The Star",
+   "outlet": "The Star",
+   "trust": 4,
+   "url": "https://www.thestar.com.my/tech/tech-news/2026/10/08/tabung-haji-suspends-services-after-detecting-suspicious-cyber-activity",
+   "headline": "Malaysia: Tabung Haji suspends depositor services after detecting suspicious cyber activity; says savings and personal data are safe",
+   "lede": "Malaysia's Tabung Haji (TH) temporarily suspended services to depositors as a precaution after detecting suspicious cyber activity on 7 October, and is working with the National Cyber Security Agency (NACSA) and CyberSecurity Malaysia; it said depositors' savings and personal data remain safe and secure (The Star; Lowyat.NET, 8 Oct).",
+   "reason": "A deposit-taking institution taking all depositor services offline on suspicion of an attack: the containment-versus-availability call every bank faces. No intrusion or data loss confirmed, not a licensed bank and outside Santander's footprint, so Low and not added to the bank-victims tracker. Watch for a confirmed cause and restoration time.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Malaysia",
+    "Deposit-taker",
+    "Service suspension"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "The Star",
+     "tier": 4,
+     "title": "Tabung Haji suspends services after detecting suspicious cyber activity",
+     "url": "https://www.thestar.com.my/tech/tech-news/2026/10/08/tabung-haji-suspends-services-after-detecting-suspicious-cyber-activity",
+     "published": "2026-10-08T07:09:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Lowyat.NET",
+     "tier": 3,
+     "title": "Tabung Haji Temporarily Suspends Services After Detecting Suspicious Cyber Activity",
+     "url": "https://www.lowyat.net/2026/406734/tabung-haji-temp-suspends-services/",
+     "published": "2026-10-08T07:23:38Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "cyber"
+   ],
+   "cyber_detail": {
+    "what": {
+     "text": "Tabung Haji detected suspicious cyber activity on 7 October and temporarily suspended services to depositors while it monitors all its systems.",
+     "src": [
+      "The Star"
+     ]
+    },
+    "who": {
+     "text": "Tabung Haji (TH) and its depositors; no other institution named.",
+     "src": [
+      "The Star"
+     ]
+    },
+    "vector": {
+     "text": "Not reported",
+     "src": []
+    },
+    "scale": {
+     "text": "Not quantified; TH says depositors' savings and personal data remain safe and secure.",
+     "src": [
+      "The Star"
+     ]
+    },
+    "status": {
+     "text": "Services suspended as a precaution; TH is working with NACSA and CyberSecurity Malaysia and will post restoration updates on its official channels.",
+     "src": [
+      "The Star",
+      "Lowyat.NET"
+     ]
+    },
+    "read_across": {
+     "text": "A precautionary shutdown of depositor services on suspicion alone: the containment-versus-availability call any bank's incident team may have to make.",
+     "src": [
+      "Desk view"
+     ]
+    },
+    "watch": {
+     "text": "Confirmed cause, length of the outage and any data-loss disclosure.",
+     "src": [
+      "Desk view"
+     ]
+    }
+   },
+   "loc": [
+    "Malaysia"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R39",
+   "sev": "Low",
+   "published": "2026-10-07T16:30:55Z",
+   "latest": "2026-10-07T16:30:55Z",
+   "date": "7 Oct",
+   "time": "7 Oct",
+   "clock": "18:30",
+   "areas": [
+    "countries"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "Financial inclusion · sector",
+   "source": "El Periódico",
+   "outlet": "El Periódico",
+   "trust": 4,
+   "url": "https://www.elperiodico.com/es/economia/20261007/encuesta-cis-inclusion-exclusion-financiera-bancos-135109340",
+   "headline": "Spain: official CIS survey finds 55.7% of rural over-65s who visit a branch get no preferential service; one in five has had to switch branch after a closure",
+   "lede": "A financial-inclusion survey commissioned by the Economy Ministry from the CIS (1,597 interviews in municipalities of under 5,000 people) found that 55.7% of over-65s who go to their branch say it offers no preferential service and 62.8% that no staff are assigned to them; 21.6% have had to change branch because theirs closed, and 24.9% of respondents must travel more than 10 km to the nearest branch. 76.9% use their bank's app regularly (El Periódico, Infobae, 7 Oct). No bank is named.",
+   "reason": "Official sector-wide data on rural and elderly exclusion lands during an election campaign in which banks are already under fire over housing; no bank named. Low; watch for campaign pledges on branch access and senior-customer service.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Spain",
+    "Financial exclusion",
+    "Branches",
+    "Sector"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "El Periódico",
+     "tier": 4,
+     "title": "Encuesta CIS: El 77% de la población rural usa la banca online, pero los jubilados denuncian falta de atención de su entidad",
+     "url": "https://www.elperiodico.com/es/economia/20261007/encuesta-cis-inclusion-exclusion-financiera-bancos-135109340",
+     "published": "2026-10-07T16:30:55Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Infobae",
+     "tier": 4,
+     "title": "Los bancos dan la espalda a los mayores de 65 años que viven en pueblos: el 55,7% denuncia que no recibe atención preferente",
+     "url": "https://www.infobae.com/espana/2026/10/07/los-bancos-dan-la-espalda-a-los-mayores-de-65-anos-que-viven-en-pueblos-el-557-denuncia-que-no-recibe-atencion-preferente/",
+     "published": "2026-10-07T10:00:00Z",
+     "dateOnly": true,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": "Sector",
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R40",
+   "sev": "Watch",
+   "published": "2026-10-10T04:15:00Z",
+   "latest": "2026-10-13T03:15:00Z",
+   "date": "10 Oct",
+   "time": "10 Oct",
+   "clock": "06:15",
+   "areas": [
+    "countries",
+    "reputational"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "Santander workforce · ERE",
+   "source": "El Economista",
+   "outlet": "El Economista",
+   "trust": 4,
+   "url": "https://www.eleconomista.es/banca-finanzas/noticias/14020144/10/26/santander-retrasa-la-negociacion-del-ere-hasta-despues-de-las-elecciones-y-la-huelga.html",
+   "headline": "Santander delays the ERE at its Spanish technology units to 1 December, after the election and the general strike",
+   "lede": "Santander has moved the start of talks on its ERE (collective redundancy procedure) at Santander Digital Services, Santander Global Technologies and Operations and Gravity in Spain, about 8,000 staff in total, from 6 October to 1 December, after agreeing it with the unions; the bank cited \"the complex political and social moment\" (El Economista, 10 Oct). The number of affected employees has not been disclosed. The bank links the ERE to the near-complete ONE Transformation platform unification and AI-driven automation. El País reported on 13 October that Santander is pushing part of its planned staff savings in Spain into 2027.",
+   "reason": "A Santander-specific workforce reduction tied to AI and automation, now timed after the 29 November election and the 11 November general strike, while CCOO protests target Santander sites from 15 October. Agreed with unions and size undisclosed, so Watch rather than High; board-material for Spain.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Santander",
+    "Spain",
+    "ERE",
+    "Unions",
+    "AI"
+   ],
+   "material": true,
+   "monday": true,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "El Economista",
+     "tier": 4,
+     "title": "Santander retrasa la negociación del ERE hasta después de las elecciones y la huelga",
+     "url": "https://www.eleconomista.es/banca-finanzas/noticias/14020144/10/26/santander-retrasa-la-negociacion-del-ere-hasta-despues-de-las-elecciones-y-la-huelga.html",
+     "published": "2026-10-10T04:15:00Z",
+     "dateOnly": false,
+     "http_status": 403,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "EL PAÍS",
+     "tier": 5,
+     "title": "El Santander posterga para 2027 parte de los ahorros de personal que proyecta en España",
+     "url": "https://elpais.com/economia/2026-10-13/el-santander-posterga-para-2027-parte-de-los-ahorros-de-personal-que-proyecta-en-espana.html",
+     "published": "2026-10-13T03:15:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": "Banco Santander (ERE at its Spanish technology subsidiaries, about 8,000 staff in scope)",
+   "peer_rep": [],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "subject",
+   "san_direct": true,
+   "risk_types": [
+    "reputational",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R41",
+   "sev": "Low",
+   "published": "2026-10-12T12:00:00Z",
+   "latest": "2026-10-12T12:00:00Z",
+   "date": "12 Oct",
+   "time": "12 Oct",
+   "clock": "14:00",
+   "areas": [
+    "countries",
+    "reputational"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "Santander reputation · housing",
+   "source": "El Salto",
+   "outlet": "El Salto",
+   "trust": 3,
+   "url": "https://www.elsaltodiario.com/granada/banco-santander-quiere-desahuciar-martes-un-bebe-un-mes-junto-familia-granada",
+   "headline": "El Salto: Santander named as the bank seeking to evict a family with a one-month-old baby in Santa Fe, Granada, on 13 October",
+   "lede": "El Salto reported on 12 October that a family in Santa Fe (Granada) faced eviction on Tuesday 13 October at the request of Banco Santander, after mortgage arrears dating from the 2008 crisis; the mother says she sought social rent for years without success (El Salto).",
+   "reason": "Single case in an activist outlet, but evictions are at the centre of Spain's election campaign and the bank is named. Low; escalate if mainstream media or protest groups pick it up.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Santander",
+    "Spain",
+    "Housing",
+    "Eviction"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 0,
+   "sources": [
+    {
+     "outlet": "El Salto",
+     "tier": 3,
+     "title": "El Banco Santander quiere desahuciar este martes a un bebé de un mes junto a su familia en Granada",
+     "url": "https://www.elsaltodiario.com/granada/banco-santander-quiere-desahuciar-martes-un-bebe-un-mes-junto-familia-granada",
+     "published": "2026-10-12T12:00:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": "Banco Santander (named creditor in a Granada eviction case)",
+   "peer_rep": [],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "subject",
+   "san_direct": true,
+   "risk_types": [
+    "reputational",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R42",
+   "sev": "Low",
+   "published": "2026-10-12T19:30:00Z",
+   "latest": "2026-10-12T19:30:00Z",
+   "date": "12 Oct",
+   "time": "12 Oct",
+   "clock": "21:30",
+   "areas": [
+    "peers"
+   ],
+   "geo": [
+    "Germany"
+   ],
+   "peers": [
+    "Crédit Agricole"
+   ],
+   "vendors": [],
+   "theme": null,
+   "angle": "Peer M&A",
+   "source": "Yahoo Finance (Business Wire)",
+   "outlet": "Yahoo Finance (Business Wire)",
+   "trust": 4,
+   "url": "https://finance.yahoo.com/small-business/articles/lone-star-announces-sale-ikb-193000240.html",
+   "headline": "Crédit Agricole agrees to buy Germany's IKB Deutsche Industriebank from Lone Star",
+   "lede": "Lone Star agreed on 12 October to sell IKB Deutsche Industriebank, a Düsseldorf-based SME lender with €14.3bn of assets, a 17.7% CET1 ratio and nearly 600 staff, to Crédit Agricole (Business Wire via Yahoo Finance).",
+   "reason": "Peer expansion into German Mittelstand lending, a market where Santander Consumer operates. Strategic context, no risk event; Low.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Crédit Agricole",
+    "Germany",
+    "M&A"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 0,
+   "sources": [
+    {
+     "outlet": "Yahoo Finance (Business Wire)",
+     "tier": 4,
+     "title": "Lone Star Announces Sale of IKB Deutsche Industriebank AG to Crédit Agricole",
+     "url": "https://finance.yahoo.com/small-business/articles/lone-star-announces-sale-ikb-193000240.html",
+     "published": "2026-10-12T19:30:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "peers"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Germany"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R43",
+   "sev": "Low",
+   "published": "2026-10-08T13:07:00Z",
+   "latest": "2026-10-08T13:07:00Z",
+   "date": "8 Oct",
+   "time": "8 Oct",
+   "clock": "15:07",
+   "areas": [
+    "countries",
+    "reputational"
+   ],
+   "geo": [
+    "Spain"
+   ],
+   "peers": [],
+   "vendors": [],
+   "theme": null,
+   "angle": "Santander litigation · mortgage fees",
+   "source": "El Confidencial",
+   "outlet": "El Confidencial",
+   "trust": 4,
+   "url": "https://www.elconfidencial.com/empresas/2026-10-08/ts-condena-a-santander-a-devolver-comision-apertura_4441160/",
+   "headline": "Spanish Supreme Court voids a €1,270 mortgage opening fee charged by Santander for lack of transparency",
+   "lede": "The Supreme Court declared abusive and void the €1,270.20 opening fees on a 2007 Banesto mortgage and its 2017 extension, finding Santander had not shown it gave the borrowers enough prior information (El Confidencial, citing Europa Press, 8 Oct).",
+   "reason": "Small individual amount, but it adds to case law on mortgage-fee transparency that claimant firms use. Low.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Santander",
+    "Spain",
+    "Supreme Court",
+    "Mortgages"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 0,
+   "sources": [
+    {
+     "outlet": "El Confidencial",
+     "tier": 4,
+     "title": "El TS condena a Santander a devolver la comisión de apertura de una hipoteca por falta de transparencia",
+     "url": "https://www.elconfidencial.com/empresas/2026-10-08/ts-condena-a-santander-a-devolver-comision-apertura_4441160/",
+     "published": "2026-10-08T13:07:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": "Banco Santander (Supreme Court ruling on a mortgage opening fee)",
+   "peer_rep": [],
+   "country_scope": "Santander",
+   "incident": [],
+   "san_role": "subject",
+   "san_direct": true,
+   "risk_types": [
+    "reputational",
+    "countries"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Spain"
+   ],
+   "filters": [
+    "fine"
+   ],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "direct",
+   "escalation": null,
+   "pdf_override": null
+  },
+  {
+   "id": "R44",
+   "sev": "Watch",
+   "published": "2026-10-08T20:09:45Z",
+   "latest": "2026-10-09T17:32:00Z",
+   "date": "8 Oct",
+   "time": "8 Oct",
+   "clock": "22:09",
+   "areas": [
+    "third"
+   ],
+   "geo": [],
+   "peers": [],
+   "vendors": [
+    "IDC Frontier (SoftBank)"
+   ],
+   "theme": null,
+   "angle": "Cloud provider ransomware",
+   "source": "BleepingComputer",
+   "outlet": "BleepingComputer",
+   "trust": 4,
+   "url": "https://www.bleepingcomputer.com/news/security/ransomware-attack-disrupts-japans-idcf-cloud-used-by-govt-clients/",
+   "headline": "Ransomware at SoftBank-owned IDC Frontier takes down a Japanese cloud region, hitting 495 companies and public bodies",
+   "lede": "IDC Frontier said a ransomware attack that began on 7 October caused an outage in its IDCF Cloud East Japan Region 1 and affects 495 companies and local governments (BleepingComputer, 8 Oct). Cybernews reports four cloud zones were badly damaged, some customers may need to restore from their own backups, and services tied to railways, police and food logistics were disrupted; JR East and its card subsidiary View Card say up to 6.09 million records may have been accessed (Cybernews, 9 Oct).",
+   "reason": "A single cloud region failure cascading to hundreds of clients, including a card issuer: the concentration risk DORA targets. No Santander link reported; Watch.",
+   "adjusted": false,
+   "adjFrom": null,
+   "adjWhy": null,
+   "tags": [
+    "Cloud",
+    "Ransomware",
+    "Japan",
+    "Concentration risk"
+   ],
+   "material": false,
+   "monday": false,
+   "corroborating": 1,
+   "sources": [
+    {
+     "outlet": "BleepingComputer",
+     "tier": 4,
+     "title": "Ransomware attack disrupts Japan's IDCF Cloud used by govt clients",
+     "url": "https://www.bleepingcomputer.com/news/security/ransomware-attack-disrupts-japans-idcf-cloud-used-by-govt-clients/",
+     "published": "2026-10-08T20:09:45Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    },
+    {
+     "outlet": "Cybernews",
+     "tier": 4,
+     "title": "Cyberattack on Japanese cloud firm hits railways, police and food suppliers, 495 organizations exposed",
+     "url": "https://cybernews.com/security/japanese-cloud-cyberattack-railways-police-495-organizations-idcf/",
+     "published": "2026-10-09T17:32:00Z",
+     "dateOnly": false,
+     "http_status": 200,
+     "paywalled": false,
+     "lang": "en",
+     "status": "ok",
+     "archive_url": null,
+     "note": null
+    }
+   ],
+   "rep_subject": null,
+   "peer_rep": [],
+   "country_scope": null,
+   "incident": [
+    "Ransomware",
+    "Outage"
+   ],
+   "san_role": null,
+   "san_direct": false,
+   "risk_types": [
+    "third"
+   ],
+   "cyber_detail": null,
+   "loc": [
+    "Japan"
+   ],
+   "filters": [],
+   "status": "active",
+   "confidence": "confirmed",
+   "parent_id": null,
+   "duplicate_of": null,
+   "event_date": null,
+   "event_date_end": null,
+   "lang": "en",
+   "headline_original": null,
+   "lede_original": null,
+   "embargo_until": null,
+   "sensitivity": "public",
+   "updates": [],
+   "sev_history": [],
+   "corrections": [],
+   "relevance": "context",
+   "escalation": null,
+   "pdf_override": null
+  }
+ ],
+ "COUNTRY_ES": {
+  "_all": "Three markets are amber. In Spain, <a class=\"es-ref\" data-id=\"R40\" tabindex=\"0\">Santander moved its tech-unit ERE talks to 1 December</a>, <a class=\"es-ref\" data-id=\"R11\" tabindex=\"0\">CCOO protests at Santander headquarters start on 15 October</a>, <a class=\"es-ref\" data-id=\"R10\" tabindex=\"0\">a general strike is set for 11 November</a> and <a class=\"es-ref\" data-id=\"R09\" tabindex=\"0\">the snap election is on 29 November</a>, while <a class=\"es-ref\" data-id=\"R04\" tabindex=\"0\">Spanish banks’ sovereign exposure</a> is back in focus. In the United Kingdom, <a class=\"es-ref\" data-id=\"R02\" tabindex=\"0\">bank-tax changes remain possible at the 28 October Budget</a> and <a class=\"es-ref\" data-id=\"R03\" tabindex=\"0\">the motor-finance tribunal is fixed for 16–26 February 2027</a>. Brazil is amber on <a class=\"es-ref\" data-id=\"R12\" tabindex=\"0\">the 25 October run-off</a> (about 20% of Santander revenue); the other nine markets are green, the only Santander item among them being <a class=\"es-ref\" data-id=\"R16\" tabindex=\"0\">a Low-rated usury case against Santander Argentina</a>.",
+  "United Kingdom": "<a class=\"es-ref\" data-id=\"R02\" tabindex=\"0\">The Chancellor told bank chiefs, Santander UK among them, that no decision on bank tax has been made for the 28 October Budget</a>; a higher surcharge or limits on loss offsets are among the options. <a class=\"es-ref\" data-id=\"R03\" tabindex=\"0\">Santander UK will not challenge the FCA motor-finance scheme; the lenders’ challenge will be heard on 16–26 February 2027</a>. Watch the Budget.",
+  "Spain": "<a class=\"es-ref\" data-id=\"R40\" tabindex=\"0\">Santander moved the start of ERE talks at its technology units (about 8,000 staff in scope) from 6 October to 1 December</a>, and <a class=\"es-ref\" data-id=\"R11\" tabindex=\"0\">CCOO protests at Santander, BBVA and CaixaBank headquarters begin on 15 October</a>. <a class=\"es-ref\" data-id=\"R10\" tabindex=\"0\">A 24-hour general strike is set for 11 November</a> ahead of <a class=\"es-ref\" data-id=\"R09\" tabindex=\"0\">the 29 November snap election, with campaigns launched on 11 October</a>; <a class=\"es-ref\" data-id=\"R04\" tabindex=\"0\">Spanish banks are third in Europe for sovereign-debt exposure</a>. Lower-level: <a class=\"es-ref\" data-id=\"R43\" tabindex=\"0\">a Supreme Court ruling voiding a Santander mortgage opening fee</a>, <a class=\"es-ref\" data-id=\"R41\" tabindex=\"0\">a Granada eviction case naming Santander</a> and <a class=\"es-ref\" data-id=\"R39\" tabindex=\"0\">an official survey showing poor branch service for rural over-65s</a>.",
+  "Brazil": "<a class=\"es-ref\" data-id=\"R12\" tabindex=\"0\">The 25 October run-off campaign between Flávio Bolsonaro and Lula is hardening</a>, and Spanish coverage names Santander among the most exposed Spanish firms. Bolsonaro led round one with 47.0% to Lula’s 45.2%; Brazil is about 20% of Santander revenue (Benzinga), so the run-off is the date to watch.",
+  "Portugal": "<a class=\"es-ref\" data-id=\"R14\" tabindex=\"0\">The government presented its 2027 budget with tax cuts and a surplus goal</a>, with Socialist backing secured, which lowers political risk. Nothing Santander-specific in the past 7 days.",
+  "Argentina": "Low-level colour only: <a class=\"es-ref\" data-id=\"R16\" tabindex=\"0\">La Política Online reports a senator’s cousin is defending Santander Argentina in a usury case</a> before a judge whose promotion awaits Senate approval. Nothing material.",
+  "_none": "No qualifying Santander or sector news in the past 7 days (6–13 Oct 2026)."
+ },
+ "JURIS": [
+  {
+   "id": "Spain",
+   "label": "Spain",
+   "role": "Core market",
+   "status": "amber",
+   "detail": "Santander ERE talks moved to 1 Dec; CCOO protests from 15 Oct; general strike 11 Nov; snap election 29 Nov"
+  },
+  {
+   "id": "United Kingdom",
+   "label": "United Kingdom",
+   "role": "Core market",
+   "status": "amber",
+   "detail": "Bank-tax risk at 28 Oct Budget; motor-finance tribunal 16–26 Feb 2027"
+  },
+  {
+   "id": "Portugal",
+   "label": "Portugal",
+   "role": "Core market",
+   "status": "green",
+   "detail": "Nothing material — 2027 budget presented with Socialist backing"
+  },
+  {
+   "id": "Germany",
+   "label": "Germany",
+   "role": "Openbank Europe / Santander Consumer",
+   "status": "green",
+   "detail": "No qualifying news (searched 6–13 Oct)"
+  },
+  {
+   "id": "United States",
+   "label": "United States",
+   "role": "Core market",
+   "status": "green",
+   "detail": "No qualifying news for Santander (searched 6–13 Oct)"
+  },
+  {
+   "id": "Mexico",
+   "label": "Mexico",
+   "role": "Core market",
+   "status": "green",
+   "detail": "No qualifying news (searched 6–13 Oct)"
+  },
+  {
+   "id": "Brazil",
+   "label": "Brazil",
+   "role": "Core market",
+   "status": "amber",
+   "detail": "Presidential run-off 25 Oct; campaign hardening"
+  },
+  {
+   "id": "Chile",
+   "label": "Chile",
+   "role": "Core market",
+   "status": "green",
+   "detail": "No qualifying news (searched 6–13 Oct)"
+  },
+  {
+   "id": "Argentina",
+   "label": "Argentina",
+   "role": "Core market",
+   "status": "green",
+   "detail": "Nothing material — usury-case colour naming Santander (Low)"
+  },
+  {
+   "id": "Uruguay",
+   "label": "Uruguay",
+   "role": "Group operation",
+   "status": "green",
+   "detail": "No qualifying news (searched 6–13 Oct)"
+  },
+  {
+   "id": "Peru",
+   "label": "Peru",
+   "role": "Group operation",
+   "status": "green",
+   "detail": "No qualifying news (searched 6–13 Oct)"
+  },
+  {
+   "id": "Colombia",
+   "label": "Colombia",
+   "role": "Group operation",
+   "status": "green",
+   "detail": "No qualifying news (searched 6–13 Oct)"
+  }
+ ],
+ "EVENTS": [
+  {
+   "id": "E01",
+   "group": "Elections",
+   "date": "2026-10-25",
+   "label": "25 Oct",
+   "desc": "Brazil presidential run-off: Flávio Bolsonaro (47.0%) faces Lula (45.2%) after round one",
+   "country": "Brazil",
+   "story": "R12",
+   "outlet": "Anadolu Agency",
+   "url": "https://www.aa.com.tr/en/americas/bolsonaro-lula-head-to-runoff-in-brazils-presidential-election/4077925",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E02",
+   "group": "Elections",
+   "date": "2026-11-29",
+   "label": "29 Nov",
+   "desc": "Spain snap general election, called after the housing-decrees defeat",
+   "country": "Spain",
+   "story": "R09",
+   "outlet": "AP News",
+   "url": "https://apnews.com/article/spain-sanchez-election-housing-7d8347e35f1a9e2965ea5b0f8c012bd8",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E03",
+   "group": "War milestones",
+   "date": "2026-10-31",
+   "label": "Late Oct",
+   "desc": "US-proposed trilateral talks with Russia and Ukraine, pushed back to late October; Moscow first wants Kyiv's proposals",
+   "country": "Russia · Ukraine",
+   "story": "R08",
+   "outlet": "The Kyiv Independent",
+   "url": "https://kyivindependent.com/trumps-ukraine-russia-peace-gambit-begins-to-unravel-again/",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E04",
+   "group": "Negotiation & agreement deadlines",
+   "date": "2027-04-07",
+   "label": "7 Apr 2027",
+   "desc": "End of the US suspension of sanctions on Russian diesel exports agreed under the US–Russia diesel deal",
+   "country": "Russia · United States",
+   "story": "R07",
+   "outlet": "BBC News",
+   "url": "https://www.bbc.com/news/articles/cm1dwgr666wno",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E05",
+   "group": "Labour & union actions",
+   "date": "2026-10-15",
+   "label": "15 Oct",
+   "desc": "CCOO bank-sector protests begin outside Santander, BBVA and CaixaBank headquarters in Madrid, Valencia and Valladolid, and at other banks in A Coruña, Tenerife and Málaga",
+   "country": "Spain",
+   "story": "R11",
+   "outlet": "Infobae (EFE)",
+   "url": "https://www.infobae.com/espana/agencias/2026/10/12/ccoo-inicia-esta-semana-movilizaciones-en-la-banca-en-la-antesala-de-un-otono-caliente/",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E06",
+   "group": "Labour & union actions",
+   "date": "2026-11-04",
+   "label": "4 Nov",
+   "desc": "Second CCOO bank-sector protest day outside the main banks' headquarters",
+   "country": "Spain",
+   "story": "R11",
+   "outlet": "EFE",
+   "url": "https://efe.com/economia/2026-10-01/ccoo-convoca-2-jornadas-movilizaciones-trabajadores-banca-octubre-noviembre/",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E07",
+   "group": "Labour & union actions",
+   "date": "2026-11-11",
+   "label": "11 Nov",
+   "desc": "24-hour general strike called by CCOO and UGT over housing, wages and prices: the first since 2012, two days before the election campaign starts",
+   "country": "Spain",
+   "story": "R10",
+   "outlet": "El Mundo",
+   "url": "https://www.elmundo.es/economia/2026/10/07/6ac692dce4d4d8ea718b45a7.html",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E08",
+   "group": "Labour & union actions",
+   "date": "2026-12-01",
+   "label": "1 Dec",
+   "desc": "Santander ERE talks start at its Spanish technology units (about 8,000 staff in scope), moved from 6 October",
+   "country": "Spain",
+   "story": "R40",
+   "outlet": "El Economista",
+   "url": "https://www.eleconomista.es/banca-finanzas/noticias/14020144/10/26/santander-retrasa-la-negociacion-del-ere-hasta-despues-de-las-elecciones-y-la-huelga.html",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E09",
+   "group": "Budgets & fiscal dates",
+   "date": "2026-10-28",
+   "label": "28 Oct",
+   "desc": "UK Budget: the Chancellor told bank chiefs, Santander UK among them, that bank-tax changes remain possible",
+   "country": "United Kingdom",
+   "story": "R02",
+   "outlet": "The Independent",
+   "url": "https://www.independent.co.uk/news/business/john-healey-chancellor-hmrc-santander-uk-budget-b3059938.html",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E10",
+   "group": "Budgets & fiscal dates",
+   "date": null,
+   "label": "Date TBC",
+   "desc": "Portugal 2027 State Budget approval after the government secured Socialist backing; vote date not reported",
+   "country": "Portugal",
+   "story": "R14",
+   "outlet": "Portugal Resident",
+   "url": "https://www.portugalresident.com/president-welcomes-deal-between-government-and-ps-on-state-budget/",
+   "tbc": true,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E11",
+   "group": "Court & regulatory hearings",
+   "date": "2026-10-19",
+   "label": "19 Oct",
+   "desc": "South Korea FSS parliamentary audit: heads of KB Kookmin, Shinhan, Hana, Woori and NH NongHyup summoned over the AI-assisted bank hacks",
+   "country": "South Korea",
+   "story": "R19",
+   "outlet": "The Korea Times",
+   "url": "https://www.koreatimes.co.kr/economy/20261008/korea-intensifies-efforts-to-track-hackers-behind-bank-cyberattacks",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": null,
+   "rescheduled_from": null
+  },
+  {
+   "id": "E12",
+   "group": "Court & regulatory hearings",
+   "date": "2027-02-16",
+   "label": "16–26 Feb 2027",
+   "desc": "Upper Tribunal hearing of the challenges to the FCA motor-finance redress scheme (VW FS, Mercedes-Benz FS, Crédit Agricole Auto Finance, Consumer Voice)",
+   "country": "United Kingdom",
+   "story": "R03",
+   "outlet": "City AM",
+   "url": "https://www.cityam.com/motor-finance-legal-battle-set-for-february-2027/",
+   "tbc": false,
+   "status": "active",
+   "event_status": "scheduled",
+   "date_end": "2027-02-26",
+   "rescheduled_from": null
+  }
+ ],
+ "MAPGEO": {
+  "vb": {
+   "world": [
+    125,
+    35.5,
+    791.7,
+    403.6
+   ],
+   "eu": [
+    465.9,
+    64.7,
+    144.1,
+    84
+   ],
+   "am": [
+    147.2,
+    99.3,
+    275.5,
+    339.7
+   ],
+   "cee": [
+    467.4,
+    70.5,
+    95.3,
+    75
+   ]
+  },
+  "pts": {
+   "Spain": [
+    491.8,
+    131
+   ],
+   "Portugal": [
+    477.9,
+    132.3
+   ],
+   "United Kingdom": [
+    495.7,
+    91.3
+   ],
+   "Germany": [
+    524.9,
+    96.2
+   ],
+   "United States": [
+    246.5,
+    134.2
+   ],
+   "Mexico": [
+    224,
+    184.3
+   ],
+   "Brazil": [
+    359,
+    292.1
+   ],
+   "Chile": [
+    311.5,
+    358.3
+   ],
+   "Argentina": [
+    331.7,
+    374.5
+   ],
+   "Uruguay": [
+    352.7,
+    365.8
+   ],
+   "Peru": [
+    292.5,
+    290.5
+   ],
+   "Colombia": [
+    296.8,
+    247.1
+   ],
+   "Iran": [
+    641.7,
+    155.5
+   ],
+   "South Korea": [
+    816.6,
+    140.7
+   ],
+   "Italy": [
+    531.9,
+    122
+   ],
+   "Denmark": [
+    522,
+    81
+   ],
+   "Romania": [
+    562.3,
+    112.2
+   ],
+   "Ukraine": [
+    576.9,
+    102.4
+   ],
+   "Russia": [
+    588.2,
+    81.6
+   ],
+   "Malaysia": [
+    782.8,
+    246.5
+   ],
+   "Japan": [
+    867.7,
+    139
+   ]
+  }
+ },
+ "BANK_VICTIMS": [
+  {
+   "id": "BV01",
+   "bank": "Shinhan Bank, KB Kookmin, Hana, BNK Busan and other Korean lenders",
+   "country": "South Korea",
+   "date": "2026-09-30",
+   "date_label": "30 Sep 2026",
+   "month": "September 2026",
+   "date_note": "breached around 30 Sep; Shinhan disclosed 1 Oct; disclosures through 8 Oct",
+   "institutions": 7,
+   "types": [
+    "Intrusion",
+    "Data breach"
+   ],
+   "actor": "Not identified; CrowdStrike assesses a Chinese-speaking, financially motivated actor using the Chinese AI pen-testing tool ARTEX (attribution unconfirmed)",
+   "status": "Confirmed by the banks and regulators (Shinhan SEC filing 1 Oct)",
+   "scale": "About 66,000 people and 2,200 corporate records across seven firms; loan-agent, employee and sales-support systems, not core banking",
+   "why": "First reported wave of AI-assisted attacks across several banks at once: a template risk for any large retail bank.",
+   "story": "R19",
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "American Banker",
+     "url": "https://www.americanbanker.com/news/ai-linked-hacks-hit-korean-banks-through-loan-agent-sites",
+     "http_status": 200
+    },
+    {
+     "outlet": "The Korea Herald",
+     "url": "https://www.koreaherald.com/article/10894542",
+     "http_status": 200
+    },
+    {
+     "outlet": "The Korea Times",
+     "url": "https://www.koreatimes.co.kr/economy/20261008/korea-intensifies-efforts-to-track-hackers-behind-bank-cyberattacks",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-09-30"
+  },
+  {
+   "id": "BV02",
+   "bank": "PeoplesBank",
+   "country": "United States",
+   "date": "2026-09-28",
+   "date_label": "28 Sep 2026",
+   "month": "September 2026",
+   "date_note": "state breach filings from 28 Sep; vendor told the bank on 8 Sep",
+   "institutions": 1,
+   "types": [
+    "Supply chain",
+    "Data breach"
+   ],
+   "actor": "Not identified; intrusion at ID-verification vendor IDScan.net (Apr–Sep 2026)",
+   "status": "Confirmed by the bank (state attorney-general notices)",
+   "scale": "At least 23,731 people in Massachusetts; names, addresses, dates of birth, ID numbers; biometrics in the Vermont filing",
+   "why": "KYC vendor as a single point of failure: branch ID scans and biometrics exposed without the bank itself being breached.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "teiss",
+     "url": "https://www.teiss.co.uk/news/peoplesbank-discloses-data-breach-at-identity-verification-vendor-idscannet-18275",
+     "http_status": 200
+    },
+    {
+     "outlet": "AcidPeak (breach-notice tracker)",
+     "url": "https://www.acidpeak.com/notices/peoplesbank-2026-09-28/",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-09-28"
+  },
+  {
+   "id": "BV03",
+   "bank": "Fideuram (Intesa Sanpaolo)",
+   "country": "Italy",
+   "date": "2026-09-25",
+   "date_label": "25 Sep 2026",
+   "month": "September 2026",
+   "date_note": "first reported 25 Sep; transfers made 23–25 Feb 2026",
+   "institutions": 1,
+   "types": [
+    "Account takeover / fraud"
+   ],
+   "actor": "Fraud ring impersonating CEO Carlo Messina with an AI-cloned voice; Milan prosecutors investigating",
+   "status": "Confirmed by prosecutors and court records; Intesa says its systems were not breached",
+   "scale": "About €95m wired in 11 transfers; about €36m–€39m still missing",
+   "why": "Largest reported deepfake CEO-fraud loss at a European bank; the treasury-payment pattern applies to any bank's leadership.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "Il Fatto Quotidiano",
+     "url": "https://www.ilfattoquotidiano.it/2026/09/25/una-telefonata-dallad-di-intesa-via-ai-bonifici-per-95-milioni-ma-era-tutto-finto-la-storia-della-truffa-a-fideuram-indagato-informatico-israeliano/8518472/",
+     "http_status": 200
+    },
+    {
+     "outlet": "GreekReporter",
+     "url": "https://greekreporter.com/2026/10/05/scammers-ai-voice-cloning-steal-italian-bank/",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-09-25"
+  },
+  {
+   "id": "BV04",
+   "bank": "BRB – Banco de Brasília",
+   "country": "Brazil",
+   "date": "2026-09-17",
+   "date_label": "17 Sep 2026",
+   "month": "September 2026",
+   "date_note": "transfers on 17 Sep; made public 22 Sep",
+   "institutions": 1,
+   "types": [
+    "Intrusion",
+    "Account takeover / fraud"
+   ],
+   "actor": "Not identified; bank's main hypothesis is misuse of a digital certificate plus exploitation of a system interface",
+   "status": "Confirmed by the bank (letter to the Bahia court, filed at the Supreme Court)",
+   "scale": "520 unauthorised Pix transfers, R$53.1m, in about four hours from the BRBJUS judicial-deposits system; bank will make accounts whole",
+   "why": "Instant-payment rails drained of R$53m in four hours through one compromised credential, in a Santander core market.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "O Bastidor",
+     "url": "https://obastidor.com.br/economia/os-53-milhoes-sumidos-do-brb/",
+     "http_status": 403
+    },
+    {
+     "outlet": "Correio Braziliense",
+     "url": "https://www.correiobraziliense.com.br/economia/2026/09/7505841-hackers-invadem-sistema-do-brb-e-desviam-rs-43-milhoes.html",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-09-17"
+  },
+  {
+   "id": "BV05",
+   "bank": "Hilltop National Bank",
+   "country": "United States",
+   "date": "2026-09-09",
+   "date_label": "9 Sep 2026",
+   "month": "September 2026",
+   "date_note": "systems taken offline 9 Sep; restored 23 Sep",
+   "institutions": 1,
+   "types": [
+    "Intrusion"
+   ],
+   "actor": "Not disclosed; no leak-site claim (American Banker, 15 Sep); bank has not called it ransomware",
+   "status": "Confirmed by the bank; OCC and Federal Reserve notified",
+   "scale": "Online and mobile banking, phones and website down for about two weeks; debit cards capped at $1,000 a day",
+   "why": "Two weeks without digital banking at a regulated bank, with no public cause: the outage cost of a cyber incident even without confirmed data theft.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "American Banker",
+     "url": "https://www.americanbanker.com/news/wyoming-bank-has-been-offline-a-week-due-to-cyber-incident",
+     "http_status": 200
+    },
+    {
+     "outlet": "Oil City News",
+     "url": "https://oilcity.news/community/business/2026/09/23/hilltop-bank-restores-personal-business-banking-services/",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-09-09"
+  },
+  {
+   "id": "BV06",
+   "bank": "Zenith Bank",
+   "country": "Nigeria",
+   "date": "2026-08-04",
+   "date_label": "4 Aug 2026",
+   "month": "August 2026",
+   "date_note": "customer notice 4 Aug",
+   "institutions": 1,
+   "types": [
+    "Data breach"
+   ],
+   "actor": "Not identified; bank says part of a broader global cyberattack across sectors",
+   "status": "Confirmed by the bank (customer notice)",
+   "scale": "Customer email addresses and phone numbers; bank says no sensitive banking data taken and core systems unaffected; number not disclosed",
+   "why": "Tier-1 African lender; stolen contact data feeds phishing and one-time-password fraud against customers.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "Techeconomy",
+     "url": "https://techeconomy.ng/zenith-bank-confirms-data-breach-as-cyberattacks-on-nigerian-banks-intensify",
+     "http_status": 200
+    },
+    {
+     "outlet": "Sahara Reporters",
+     "url": "https://saharareporters.com/2026/08/04/hackers-access-zenith-bank-customers-email-addresses-phone-numbers-bank-investigates",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-08-04"
+  },
+  {
+   "id": "BV07",
+   "bank": "Techventures Bank (formerly Banca Feroviară)",
+   "country": "Romania",
+   "date": "2026-08-02",
+   "date_label": "2 Aug 2026",
+   "month": "August 2026",
+   "date_note": "DNSC notified 2 Aug",
+   "institutions": 1,
+   "types": [
+    "Ransomware",
+    "Data breach"
+   ],
+   "actor": "RansomHouse claimed the attack on 6 Aug (claim not officially confirmed)",
+   "status": "Confirmed by Romania's national cyber directorate (DNSC) and the bank",
+   "scale": "Customers' identification, contact and KYC data exposed; core banking system not compromised",
+   "why": "Confirmed ransomware with customer-data exposure at an EU bank, a rare case in the window.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "Financial Intelligence",
+     "url": "https://financialintelligence.ro/dnsc-ofera-asistenta-techventures-bank-dupa-un-atac-cibernetic-de-tip-ransomware/",
+     "http_status": 200
+    },
+    {
+     "outlet": "Techventures Bank (data-subject notice)",
+     "url": "https://www.techventures.bank/storage/files/Notificare%20persoane%20vizate.pdf",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-08-02"
+  },
+  {
+   "id": "BV08",
+   "bank": "Bank of Baroda",
+   "country": "India",
+   "date": "2026-07-27",
+   "date_label": "27 Jul 2026",
+   "month": "July 2026",
+   "date_note": "bank statement 27 Jul",
+   "institutions": 1,
+   "types": [
+    "Data breach"
+   ],
+   "actor": "Not identified; a compromised employee email account",
+   "status": "Confirmed by the bank",
+   "scale": "Bank confirms access to \"certain data\"; reports allege up to 1 TB including ID documents and loan papers (not confirmed by the bank)",
+   "why": "A large state-owned bank exposed customer records through one compromised mailbox: email remains a primary leak route.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "The Times of India",
+     "url": "https://timesofindia.indiatimes.com/technology/tech-news/bank-of-baroda-confirms-data-breach-employee-email-account-hacked-bank-says-core-banking-systems-untouched/articleshow/132667491.cms",
+     "http_status": 200
+    },
+    {
+     "outlet": "Moneycontrol",
+     "url": "https://www.moneycontrol.com/technology/bank-of-baroda-data-leak-bank-says-core-banking-systems-remain-secure-after-employee-email-compromise-article-13984933.html",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-07-27"
+  },
+  {
+   "id": "BV09",
+   "bank": "CAF Bank",
+   "country": "United Kingdom",
+   "date": "2026-07-24",
+   "date_label": "24 Jul 2026",
+   "month": "July 2026",
+   "date_note": "online banking suspended 24 Jul; restored 4 Aug",
+   "institutions": 1,
+   "types": [
+    "Account takeover / fraud",
+    "Supply chain"
+   ],
+   "actor": "Not identified; attempted fraud on accounts through a previously unknown flaw in the link to third-party software",
+   "status": "Confirmed by the bank (CEO statement)",
+   "scale": "Online banking down about 10 days for 14,000 charity customers; some could not pay staff; core bank unaffected",
+   "why": "A UK bank shut online banking for 10 days after account fraud through a supplier flaw: an operational-resilience case in Santander UK's market.",
+   "story": null,
+   "sp": null,
+   "sources": [
+    {
+     "outlet": "The Register",
+     "url": "https://www.theregister.com/security/2026/07/31/charities-remain-locked-out-of-caf-bank-online-accounts/5281711",
+     "http_status": 200
+    },
+    {
+     "outlet": "Third Sector",
+     "url": "https://www.thirdsector.co.uk/caf-bank-restores-online-service-10-day-outage/finance/article/1966493",
+     "http_status": 200
+    }
+   ],
+   "status_flag": "active",
+   "confidence": "confirmed",
+   "attack_date": null,
+   "confirmed_date": "2026-07-24"
+  }
+ ],
+ "BV_EXCL_N": 11,
+ "REP_CARD": "Santander only · nothing above Watch",
+ "SCOPE": {
+  "severities": [
+   "Critical",
+   "High",
+   "Watch",
+   "Low"
+  ],
+  "areas": [
+   "geopolitics",
+   "countries",
+   "peers",
+   "cyber",
+   "third",
+   "reputational"
+  ],
+  "categories": {
+   "reputational": "Reputational",
+   "geopolitics": "Geopolitics",
+   "countries": "Countries",
+   "peers": "Peers",
+   "cyber": "Cyber & fraud",
+   "third": "Third parties",
+   "operational": "Operational"
+  },
+  "peers": [
+   "BNP Paribas",
+   "Crédit Agricole",
+   "Deutsche Bank",
+   "Groupe BPCE",
+   "HSBC",
+   "ING",
+   "UniCredit",
+   "BBVA"
+  ],
+  "markets": [
+   "Spain",
+   "United Kingdom",
+   "Portugal",
+   "Germany",
+   "United States",
+   "Mexico",
+   "Brazil",
+   "Chile",
+   "Argentina",
+   "Uruguay",
+   "Peru",
+   "Colombia"
+  ],
+  "countries": {},
+  "display_tz": "Europe/Madrid",
+  "themes": [
+   {
+    "f": "Middle East",
+    "label": "Middle East"
+   },
+   {
+    "f": "RU–UA",
+    "label": "Russia–Ukraine"
+   },
+   {
+    "f": "Elections",
+    "label": "Elections / gov change"
+   },
+   {
+    "f": "Deadlines",
+    "label": "Negotiation deadlines"
+   },
+   {
+    "f": "Callouts",
+    "label": "Strikes & callouts"
+   }
+  ],
+  "cyber_filters": [
+   {
+    "f": "deepfake",
+    "label": "AI / deepfake"
+   },
+   {
+    "f": "banks",
+    "label": "Attacks on banks"
+   },
+   {
+    "f": "vendor",
+    "label": "Vendor / data holder"
+   },
+   {
+    "f": "santander",
+    "label": "Santander-named"
+   }
+  ],
+  "rep_filters": [
+   {
+    "f": "ops",
+    "label": "Service outage"
+   },
+   {
+    "f": "fine",
+    "label": "Conduct, rulings & litigation"
+   },
+   {
+    "f": "labour",
+    "label": "Labour protest"
+   }
+  ],
+  "third_incidents": [
+   "Outage",
+   "Cyber attack",
+   "Data breach",
+   "Ransomware",
+   "Software flaw (exploited)"
+  ],
+  "confidence": [
+   "confirmed",
+   "claimed",
+   "disputed",
+   "retracted"
+  ],
+  "status": [
+   "active",
+   "retired",
+   "archived"
+  ],
+  "sensitivity": [
+   "public",
+   "internal",
+   "restricted"
+  ],
+  "event_groups": [
+   "Elections",
+   "War milestones",
+   "Negotiation & agreement deadlines",
+   "Labour & union actions",
+   "Budgets & fiscal dates",
+   "Court & regulatory hearings"
+  ],
+  "bv_types": [
+   "Ransomware",
+   "Data breach",
+   "DDoS",
+   "Account takeover / fraud",
+   "Intrusion",
+   "Supply chain"
+  ],
+  "relevance": [
+   "direct",
+   "indirect",
+   "context"
+  ]
+ },
+ "SCHEMA_VERSION": 2
+}
