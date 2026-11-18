@@ -1,0 +1,45 @@
+# Crisis Pulse shell (Excel-driven)
+
+`index.html` is a fixed shell. Everything it shows comes from **`Crisis-Pulse-Data.xlsx`**.
+
+## Weekly use
+1. Open `Crisis-Pulse-Data.xlsx` in Excel and edit it: stories, sources, summaries, key messages, events, approval.
+2. Save.
+3. In the board press **Refresh data**.
+   - Chrome / Edge: choose the workbook once (Data source → Choose workbook). After that, Refresh re-reads the saved file, and "Update automatically" redraws the board within a few seconds of each save.
+   - Other browsers: Refresh asks you to pick the saved file again, or drop the file anywhere on the page.
+   - Served over http with the workbook next to `index.html`: the board loads it on open and Refresh fetches the latest copy.
+4. **Monday brief (PDF)** exports the brief. It stays locked while any row is held back, the summaries are not approved, or the summary is older than a new or changed story.
+
+## Where everything lives in the workbook
+| Sheet | Holds |
+|---|---|
+| Edition | Edition date and window, "as of" stamp, approval (status, approver, time, covered story ids), PDF title, prepared-by, audience |
+| Summaries | Executive summary and one summary per page (limited HTML; `<a class="es-ref" data-id="R40">` links open the story) |
+| Key_Messages | Numbered messages at the top of Executive and page 1 of the PDF |
+| Stories | One row per story: severity, headline, lede, why it matters, areas, markets, peers, vendors, filters, brief selection, confidence, sensitivity… |
+| Story_Sources | Sources per story, lead first |
+| Cyber_Detail | What / who / how / scale / status / why it matters / watch for cyber stories |
+| Events | Dated checkpoints |
+| Bank_Victims, Victim_Sources | 90-day attacks-on-banks tracker |
+| Country_Notes, Jurisdictions | Countries page desk notes and the market register |
+| Lists | Allowed values and labels (severities, areas, markets, peers, themes, filters, event groups…) |
+| Map_Points, Map_Views, Extra_Places | Map positions |
+
+Lists inside one cell are separated by ` | `. Datetimes are UTC text ending in `Z`.
+
+## Rules computed by the board
+- Threat level: Severe if any Critical; Elevated if 3+ High; Guarded if any High; otherwise Low.
+- Market status: Red if any Critical; Amber if any High or board-material story; Green otherwise.
+- Only `status = active`, not restricted, not retracted, not embargoed rows are shown. Rows that break a rule are listed under **Data source → Issues**.
+
+## Rebuild and verify
+```
+python3 shell/build_workbook.py            # edition JSON -> Crisis-Pulse-Data.xlsx
+python3 shell/build_shell.py               # src/shell.html + schema -> index.html
+python3 shell/tests/make_edited.py shell/Crisis-Pulse-Data.xlsx /tmp/edited.xlsx
+LIBS=<dir with node_modules/xlsx@0.18.5 and jspdf@2.5.1> node shell/tests/verify.js mockups/data/edition-2026-10-13.json shell/Crisis-Pulse-Data.xlsx /tmp/edited.xlsx /tmp
+```
+The check uploads the workbook through the page and confirms every field matches the edition JSON. It then confirms that every page and the PDF bytes are identical whether the board is fed from JSON or from Excel, and that an edited workbook changes the board on refresh.
+
+The page loads its Excel and PDF libraries and its fonts from public CDNs, so it needs internet access.

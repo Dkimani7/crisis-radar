@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crisis Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --red:#EC0000; --red-d:#CC0000; --red-s:#FDECEC; --ink:#1F1F1F; --ink-2:#4A4A4A; --ink-3:#767676; --line:#DADADA; --line-2:#ECECEC;
+  --bg:#F2F2F2; --panel:#FFFFFF; --head:#FAFAFA; --charcoal:#2B2B2B;
+  --crit:#8F0A1E; --high:#D9480F; --watch:#B7860B; --low:#8A8A8A; --green:#1E7B45; --amber:#C98A00;
+  --sans:"Open Sans",Arial,sans-serif; --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:13px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+
+.bar{height:56px;background:var(--red);color:#fff;display:flex;align-items:center;gap:16px;padding:0 20px 0 12px;position:sticky;top:0;z-index:20}
+.tog{width:36px;height:36px;border-radius:4px;display:grid;place-items:center;color:#fff;border:0;background:transparent}
+.tog:hover{background:rgba(255,255,255,.14)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
+.logo .m{width:30px;height:30px;border-radius:6px;background:#fff;color:var(--red);display:grid;place-items:center}
+.logo .m svg{width:18px;height:11px}
+.logo small{font-weight:400;opacity:.9;font-size:13px;padding-left:12px;border-left:1px solid rgba(255,255,255,.4)}
+.srch{margin-left:24px;flex:0 1 420px;height:34px;border-radius:4px;background:rgba(255,255,255,.16);display:flex;align-items:center;gap:8px;padding:0 12px}
+.srch input{background:transparent;border:0;color:#fff;font:inherit;flex:1;outline:0}
+.srch input::placeholder{color:rgba(255,255,255,.8)}
+.bar .sp{flex:1}
+.ed{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.45);border-radius:4px;font-size:12.5px;white-space:nowrap}
+.who{display:flex;align-items:center;gap:10px;font-size:12.5px;white-space:nowrap}
+.who b{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-size:12px}
+
+.frame{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 56px);background:linear-gradient(to right,#fff 239px,var(--line) 239px,var(--line) 240px,var(--bg) 240px)}
+body.collapsed .frame{background:linear-gradient(to right,#fff 63px,var(--line) 63px,var(--line) 64px,var(--bg) 64px)}
+body.collapsed .frame{grid-template-columns:64px minmax(0,1fr)}
+.nav{background:#fff;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
+.nav .g{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding:14px 10px 6px;white-space:nowrap}
+.nav a{display:flex;align-items:center;gap:12px;height:38px;padding:0 10px;border-radius:4px;color:var(--ink-2);font-size:13.5px;white-space:nowrap;position:relative}
+.nav a:hover{background:var(--bg)}
+.nav a .c{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--ink-3);background:var(--bg);border-radius:10px;padding:1px 8px}
+.nav a.on{background:var(--red-s);color:var(--red);font-weight:600}
+.nav a.on::before{content:"";position:absolute;left:-10px;top:6px;bottom:6px;width:3px;background:var(--red);border-radius:0 2px 2px 0}
+.nav a.on .c{background:#fff;color:var(--red)}
+.nav a .dot{display:none}
+.nav .foot{margin-top:auto;border-top:1px solid var(--line-2);padding-top:10px}
+body.collapsed .nav .g{visibility:hidden;height:14px;padding:0}
+body.collapsed .nav a{justify-content:center;padding:0}
+body.collapsed .nav a .t,body.collapsed .nav a .c{display:none}
+body.collapsed .nav a .dot{display:block;position:absolute;top:7px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+body.collapsed .nav .foot svg{transform:rotate(180deg)}
+
+.main{min-width:0;padding-bottom:48px}
+.sub{background:#fff;border-bottom:1px solid var(--line);padding:10px 28px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap}
+.sub b{color:var(--ink);font-weight:600}
+.sub .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:4px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:#bbb}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.red:hover{background:var(--red-d)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg.i{width:15px;height:15px}
+.src-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+.src-chip i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.wrap{padding:22px 28px 0}
+.banner{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:4px;margin-bottom:14px;font-size:13px;border:1px solid}
+.banner.warn{background:#FFF7E0;border-color:#F0D58A;color:#6B4E00}
+.banner.err{background:var(--red-s);border-color:#F3B1B1;color:#8F0A1E}
+.banner a{text-decoration:underline;font-weight:600}
+.ttl{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.ttl h1{font-size:26px;font-weight:700;letter-spacing:-.015em}
+.ttl p{color:var(--ink-3);margin-top:4px}
+.lvl{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px 16px}
+.lvl .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
+.lvl .v{font-size:20px;font-weight:800;color:var(--red);letter-spacing:.01em}
+.seg{display:flex;gap:3px}
+.seg span{width:34px;height:8px;background:var(--line-2)}
+.seg span.f{background:#F3B1B1}.seg span.on{background:var(--red)}
+.lvl small{color:var(--ink-3);font-size:11.5px;display:block;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px 16px;border-top:3px solid var(--line)}
+.kpi .l{font-size:12px;color:var(--ink-2);font-weight:600}
+.kpi .n{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px;line-height:1}
+.kpi .s{font-size:11.5px;color:var(--ink-3);margin-top:6px}
+.k-Critical{border-top-color:var(--crit)}.k-High{border-top-color:var(--high)}.k-Watch{border-top-color:var(--watch)}.k-Low{border-top-color:var(--low)}.k-m{border-top-color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
+.pnl{background:#fff;border:1px solid var(--line);border-radius:4px;min-width:0}
+.pnl + .pnl,.stack > .pnl + .pnl{margin-top:16px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--head)}
+.ph h2{font-size:13.5px;font-weight:700}
+.ph span{font-size:12px;color:var(--ink-3)}
+.pb{padding:14px 16px}
+.appr{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border-radius:3px;padding:2px 8px;white-space:nowrap}
+.appr.ok{color:var(--green);background:#E8F4EC}
+.appr.no{color:#8F0A1E;background:var(--red-s)}
+.km{list-style:none}
+.km li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line-2);font-size:13.5px;line-height:1.5}
+.km li:first-child{border-top:0;padding-top:0}
+.km li > span:first-child{color:var(--ink-3);font-weight:700}
+.km b{color:var(--red)}
+.summary{font-family:var(--serif);font-size:15px;line-height:1.6;color:var(--ink)}
+.summary p + p{margin-top:10px}
+.summary a.es-ref{border-bottom:1px dotted var(--ink-3);cursor:pointer}
+.summary a.es-ref:hover{color:var(--red);border-color:var(--red)}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse}
+.t th{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--head);white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top;font-size:13px}
+.t tbody tr:last-child td{border-bottom:0}
+.t tbody tr.click{cursor:pointer}
+.t tbody tr.click:hover td{background:#FCF6F6}
+.t td.m{color:var(--ink-3);white-space:nowrap}
+.t td.c2{width:150px;min-width:120px;color:var(--ink-2)}
+.t.sig td:nth-child(2){min-width:280px}
+.t .hl{font-weight:600;color:var(--ink);line-height:1.4}
+.t .sm{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.sv{display:inline-block;min-width:62px;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 6px;border-radius:2px;color:#fff}
+.sv-Critical{background:var(--crit)}.sv-High{background:var(--high)}.sv-Watch{background:var(--watch)}.sv-Low{background:#B5B5B5}
+.st{font-size:11.5px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-transform:capitalize}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.st.claimed::before,.st.disputed::before{background:var(--amber)}
+.heat{width:100%;border-collapse:separate;border-spacing:3px}
+.heat th{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:4px}
+.heat th.r{text-align:left;color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+.heat td{height:34px;text-align:center;font-weight:700;font-size:13px;border-radius:2px}
+.t td:first-child{white-space:nowrap}
+.rag{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.rg-red{background:var(--red)}.rg-amber{background:var(--amber)}.rg-green{background:var(--green)}
+.ev{list-style:none}
+.ev li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line-2);font-size:12.5px;line-height:1.4}
+.ev li:first-child{border-top:0;padding-top:0}
+.ev li b{font-weight:700}
+.ev li.hot b{color:var(--red)}
+.ev li small{display:block;color:var(--ink-3);margin-top:1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.chip{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:12.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
+.chip sup{font-size:11px;color:var(--ink-3);top:0}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip.on sup{color:rgba(255,255,255,.8)}
+.map svg{display:block;width:100%;height:auto}
+.map .pin{cursor:pointer}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-3)}
+.more{display:block;width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:var(--head);color:var(--red);font-weight:600}
+.drop{border:2px dashed #C9C9C9;border-radius:6px;padding:36px;text-align:center;background:#fff}
+.drop.over{border-color:var(--red);background:var(--red-s)}
+.drop h3{font-size:18px}
+.drop p{color:var(--ink-3);margin-top:6px}
+.drop .acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 16px;font-size:13px}
+.kv dt{color:var(--ink-3)}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
+.drawer{position:fixed;top:56px;right:0;bottom:0;width:min(620px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-20px 0 40px -20px rgba(0,0,0,.25);z-index:30;overflow:auto;transform:translateX(100%);transition:transform .2s ease}
+.drawer.on{transform:none}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--head);position:sticky;top:0}
+.drawer .db{padding:20px}
+.drawer h2{font-family:var(--serif);font-size:22px;line-height:1.25;margin-top:10px}
+.drawer .meta{color:var(--ink-3);font-size:12.5px;margin-top:8px}
+.drawer p.lede{font-family:var(--serif);font-size:15px;line-height:1.6;margin-top:14px}
+.why{background:#F7F7F7;border-left:3px solid var(--red);padding:10px 14px;margin-top:14px;font-size:13px;line-height:1.5}
+.why b{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.tags span{font-size:11.5px;background:var(--bg);border-radius:3px;padding:2px 8px;color:var(--ink-2)}
+.srcs{list-style:none;margin-top:8px}
+.srcs li{padding:8px 0;border-top:1px solid var(--line-2);font-size:12.5px}
+.srcs a{color:var(--red);word-break:break-all}
+.cd{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:13px;margin-top:8px}
+.cd dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding-top:2px}
+.h3{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--charcoal);color:#fff;padding:10px 16px;border-radius:4px;font-size:13px;z-index:40;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1}
+.chk{width:16px;height:16px;accent-color:var(--red)}
+@media (max-width:1100px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+  .frame{grid-template-columns:0 minmax(0,1fr)} body:not(.collapsed) .frame{grid-template-columns:0 minmax(0,1fr)}
+  .nav{position:fixed;left:0;top:56px;width:260px;z-index:25;transform:translateX(-100%);transition:transform .2s}
+  body.navopen .nav{transform:none}
+  .srch,.ed,.who span,.logo small{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap,.sub{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <button class="tog" id="navToggle" type="button" aria-label="Collapse navigation" aria-expanded="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="logo"><span class="m"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Crisis Pulse<small>Santander · Crisis Management</small></div>
+  <label class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search signals, markets, vendors" aria-label="Search signals"></label>
+  <div class="sp"></div>
+  <div class="ed" id="edLabel">No data loaded</div>
+  <div class="who"><span id="whoName">Crisis Manager</span><b>CM</b></div>
+</header>
+<div class="frame">
+  <nav class="nav" id="nav" aria-label="Sections"></nav>
+  <main class="main" id="main"></main>
+</div>
+<aside class="drawer" id="drawer" aria-label="Signal detail"></aside>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept=".xlsx,.xlsm,.xls" hidden>
+
+<script>
+const SCHEMA = /*SCHEMA*/null;
+const DOTS = /*DOTS*/[];
+</script>
+<script>
+"use strict";
+/* ============ state ============ */
+const S = {raw:null, issues:[], quarantined:new Set(), source:null, loadedAt:null, handle:null, watch:false, lastMod:0, page:'exec', filter:{}, shown:{}};
+const SEVS_DEFAULT = ['Critical','High','Watch','Low'];
+const AREA_LABEL = {geopolitics:'Geopolitics', reputational:'Reputational', cyber:'Cyber & fraud', third:'Third parties', countries:'Countries', peers:'Peers'};
+const AREA_ORDER = ['geopolitics','reputational','cyber','third','countries','peers'];
+const SHORT = {'United Kingdom':'UK','United States':'USA'};
+const LEVELS = ['Low','Guarded','Elevated','Severe'];
+const store = {get(k){try{return localStorage.getItem(k)}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ============ utils ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function clip(t, n){ t = String(t||'').trim(); if(t.length<=n) return t; return t.slice(0,n).replace(/\s+\S*$/,'').replace(/[,;:—–-]+$/,'')+'…'; }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),2600); }
+function ic(p){ return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`; }
+const ICON = {
+  exec:'<path d="M3 13h4v7H3zM10 9h4v11h-4zM17 4h4v16h-4z"/>', all:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  geopolitics:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  reputational:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  cyber:'<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  third:'<rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01M7 17h.01"/>',
+  countries:'<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  peers:'<path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/>', events:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  brief:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>', data:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  collapse:'<path d="M15 6l-6 6 6 6"/>', refresh:'<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>', dl:'<path d="M12 4v11m0 0l4-4m-4 4l-4-4M5 20h14"/>',
+  up:'<path d="M12 20V9m0 0l4 4m-4-4l-4 4M5 4h14"/>', check:'<path d="M5 12l5 5 9-10"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'
+};
+function fmtDT(iso){
+  if(!iso) return {date:'',clock:''};
+  const d = new Date(iso); if(isNaN(d)) return {date:'',clock:''};
+  const tz = (S.raw && S.raw.SCOPE.display_tz) || 'Europe/Madrid';
+  return {date:new Intl.DateTimeFormat('en-GB',{timeZone:tz,day:'numeric',month:'short'}).format(d),
+          clock:new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(d)};
+}
+function sanitize(html){
+  const t = document.createElement('template'); t.innerHTML = String(html||'');
+  const ok = new Set(['P','B','STRONG','I','EM','BR','A']);
+  (function walk(n){
+    [...n.childNodes].forEach(c=>{
+      if(c.nodeType===1){
+        if(!ok.has(c.tagName)){ walk(c); c.replaceWith(...c.childNodes); return; }
+        const id = c.tagName==='A' ? c.getAttribute('data-id') : null;
+        [...c.attributes].forEach(a=>c.removeAttribute(a.name));
+        if(c.tagName==='A'){ if(id && /^R\d+$/.test(id)){ c.setAttribute('class','es-ref'); c.setAttribute('data-id',id); c.setAttribute('tabindex','0'); c.setAttribute('role','button'); } else { c.replaceWith(...c.childNodes); return; } }
+        walk(c);
+      } else if(c.nodeType!==3) c.remove();
+    });
+  })(t.content);
+  return t.innerHTML;
+}
+const strip = h => { const t=document.createElement('template'); t.innerHTML=String(h||'').replace(/<\/p>\s*<p>/g,'\n\n').replace(/<br\s*\/?>/g,'\n'); return t.content.textContent.trim(); };
+
+/* ============ Excel → data ============ */
+const SEP_RE = /\s*\|\s*/;
+function pad(n){ return String(n).padStart(2,'0'); }
+function conv(v, f, issues, where){
+  const t = f.type;
+  if(v instanceof Date){
+    if(t==='datetime') return v.toISOString().replace(/\.\d{3}Z$/,'Z');
+    return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+  }
+  const blank = v===null || v===undefined || (typeof v==='string' && v.trim()==='');
+  if(t==='list') return blank ? [] : String(v).split(SEP_RE).map(x=>x.trim()).filter(Boolean);
+  if(t==='bool'){ if(blank) return false; if(typeof v==='boolean') return v; return /^(true|yes|y|1|x)$/i.test(String(v).trim()); }
+  if(t==='json'){ if(blank) return ('default' in f) ? JSON.parse(JSON.stringify(f.default)) : null; try{ return JSON.parse(v); }catch(e){ issues.push({where, msg:`${f.key}: not valid JSON`}); return ('default' in f) ? f.default : null; } }
+  if(blank) return ('blank' in f) ? f.blank : null;
+  if(t==='int'){ const n = Number(v); if(!isFinite(n)){ issues.push({where, msg:`${f.key}: "${v}" is not a number`}); return null; } return Math.round(n); }
+  if(t==='num'){ return Number(v); }
+  return typeof v==='string' ? v : String(v);
+}
+function sheetRows(wb, name){
+  const ws = wb.Sheets[name]; if(!ws) return null;
+  return XLSX.utils.sheet_to_json(ws, {defval:null, raw:true});
+}
+function parseWorkbook(wb){
+  const issues = [];
+  const spec = Object.fromEntries(SCHEMA.sheets.map(s=>[s.sheet,s]));
+  const need = n => { const r = sheetRows(wb, n); if(r===null){ issues.push({where:n, msg:'sheet missing', fatal:!['Key_Messages','Extra_Places','Cyber_Detail'].includes(n)}); return []; } return r; };
+  const rowsOf = (name) => need(name).filter(r => Object.values(r).some(v => v!==null && String(v).trim()!==''));
+  const typed = (name, r, i) => { const o={}; spec[name].fields.forEach(f=>{ o[f.key] = conv(r[f.key], f, issues, `${name} row ${i+2}`); }); return o; };
+  const checkCols = (name, rows) => { if(!rows.length) return; const have = new Set(Object.keys(rows[0])); const ws=wb.Sheets[name]; const hdr = ws ? (XLSX.utils.sheet_to_json(ws,{header:1})[0]||[]) : []; hdr.forEach(h=>have.add(h));
+    spec[name].fields.filter(f=>f.req && !have.has(f.key)).forEach(f=>issues.push({where:name, msg:`required column "${f.key}" missing`, fatal:true})); };
+
+  // Edition (key/value)
+  const ed = {}; const edRows = rowsOf('Edition');
+  edRows.forEach(r => { if(r.key) ed[String(r.key).trim()] = r.value; });
+  const E = {}; spec.Edition.fields.forEach(f => { E[f.key] = conv(ed[f.key], f, issues, `Edition ${f.key}`); if(f.req && (E[f.key]===null || (Array.isArray(E[f.key]) && !E[f.key].length && f.key!=='covers_ids'))) issues.push({where:'Edition', msg:`${f.key} is required`, fatal:true}); });
+
+  const mapSheet = (name) => { const s=spec[name], o={}; rowsOf(name).forEach(r=>{ if(r[s.key]!=null) o[String(r[s.key]).trim()] = r[s.value]==null ? '' : String(r[s.value]); }); return o; };
+  const summaries = mapSheet('Summaries');
+
+  // Lists
+  const L = SCHEMA.lists, lists = {};
+  L.string.forEach(n=>lists[n]=[]); L.objects.forEach(n=>lists[n]=[]); L.dict.forEach(n=>lists[n]={});
+  rowsOf('Lists').forEach((r,i)=>{ const n = String(r.list||'').trim(), v = r.value==null?null:String(r.value);
+    if(!n || v===null) return;
+    if(L.string.includes(n)) lists[n].push(v);
+    else if(L.objects.includes(n)) lists[n].push({f:v, label: r.label==null ? v : String(r.label)});
+    else if(L.dict.includes(n)) lists[n][v] = r.label==null ? v : String(r.label);
+    else issues.push({where:`Lists row ${i+2}`, msg:`unknown list "${n}"`}); });
+  if(!lists.severities.length) lists.severities = SEVS_DEFAULT.slice();
+  const places = {}; rowsOf('Extra_Places').forEach(r=>{ if(r.name) places[r.name]=[Number(r.lon),Number(r.lat)]; });
+  const SCOPE = Object.assign({}, lists, {countries:places, display_tz: E.display_tz || 'Europe/Madrid'});
+
+  // Stories + children
+  const stRows = rowsOf('Stories'); checkCols('Stories', stRows);
+  const stories = stRows.map((r,i)=>typed('Stories', r, i));
+  const byId = Object.fromEntries(stories.map(s=>[s.id, s]));
+  stories.forEach(s=>{ s.sources=[]; s.cyber_detail=null; });
+  const ss = rowsOf('Story_Sources').map((r,i)=>({r:typed('Story_Sources', r, i), i}));
+  ss.sort((a,b)=>(a.r.story_id||'').localeCompare(b.r.story_id||'') || (a.r.order??0)-(b.r.order??0));
+  ss.forEach(({r,i})=>{ const p = byId[r.story_id]; if(!p){ issues.push({where:`Story_Sources row ${i+2}`, msg:`story "${r.story_id}" not found`}); return; } const o={...r}; delete o.story_id; delete o.order; p.sources.push(o); });
+  rowsOf('Cyber_Detail').forEach((r0,i)=>{ const r = typed('Cyber_Detail', r0, i); const p = byId[r.story_id]; if(!p){ issues.push({where:`Cyber_Detail row ${i+2}`, msg:`story "${r.story_id}" not found`}); return; } (p.cyber_detail ||= {})[r.part] = {text:r.text, src:r.sources}; });
+
+  const events = rowsOf('Events').map((r,i)=>typed('Events', r, i));
+  const bv = rowsOf('Bank_Victims').map((r,i)=>typed('Bank_Victims', r, i));
+  const bvBy = Object.fromEntries(bv.map(b=>[b.id,b])); bv.forEach(b=>b.sources=[]);
+  rowsOf('Victim_Sources').map((r,i)=>typed('Victim_Sources', r, i)).sort((a,b)=>(a.victim_id||'').localeCompare(b.victim_id||'')||(a.order??0)-(b.order??0))
+    .forEach(r=>{ const p=bvBy[r.victim_id]; if(p){ const o={...r}; delete o.victim_id; delete o.order; p.sources.push(o);} });
+  const juris = rowsOf('Jurisdictions').map((r,i)=>typed('Jurisdictions', r, i));
+  const pts = {}; rowsOf('Map_Points').forEach(r=>{ if(r.name!=null) pts[String(r.name)] = [Number(r.x), Number(r.y)]; });
+  const vb = {}; rowsOf('Map_Views').forEach(r=>{ if(r.view!=null) vb[String(r.view)] = [Number(r.x),Number(r.y),Number(r.w),Number(r.h)]; });
+  const km = rowsOf('Key_Messages').map((r,i)=>typed('Key_Messages', r, i)).sort((a,b)=>(a.order??0)-(b.order??0));
+
+  const data = {
+    EDITION:{date:E.date, label:E.label, asOf:E.asOf, window:E.window, summaries, window_start:E.window_start, window_short:E.window_short,
+      approval:{status:E.approval_status, approved_by:E.approved_by, approved_at:E.approved_at, covers_ids:E.covers_ids}, page_size:E.page_size, archive_days:E.archive_days},
+    STORIES:stories, COUNTRY_ES:mapSheet('Country_Notes'), JURIS:juris, EVENTS:events, MAPGEO:{vb, pts}, BANK_VICTIMS:bv,
+    BV_EXCL_N:E.bv_excluded_count, REP_CARD:E.rep_card, SCOPE, SCHEMA_VERSION:E.schema_version,
+    KEY_MESSAGES:km, BRIEF:{title:E.brief_title||'Monday Crisis Brief', prepared_by:E.brief_prepared_by||E.approved_by||'', audience:E.brief_audience||'Internal'}
+  };
+  return {data, issues};
+}
+
+/* ============ validation & derived ============ */
+function validate(d){
+  const issues = [], q = new Set(), sc = d.SCOPE;
+  const inL = (n, v) => !sc[n] || !sc[n].length || sc[n].includes(v);
+  const seen = new Set();
+  d.STORIES.forEach(s=>{
+    const w = `Stories ${s.id||'(no id)'}`, bad = m => { issues.push({where:w, msg:m, id:s.id}); q.add(s); };
+    if(!s.id || !/^R\d+$/.test(s.id)) bad('id must be R + number');
+    else if(seen.has(s.id)) bad('duplicate id'); seen.add(s.id);
+    if(!inL('severities', s.sev)) bad(`severity "${s.sev}" not allowed`);
+    if(!inL('status', s.status)) bad(`status "${s.status}" not allowed`);
+    if(!s.headline) bad('headline is empty');
+    if(!s.published || isNaN(new Date(s.published))) bad('published is not a valid date-time');
+    if(!s.areas.length) bad('no areas');
+    s.areas.forEach(a=>{ if(!inL('areas', a)) bad(`area "${a}" not allowed`); });
+    s.geo.forEach(g=>{ if(sc.markets.length && !sc.markets.includes(g)) bad(`market "${g}" not in Lists → markets`); });
+    if(s.url && !/^https:\/\//.test(s.url)) bad('url must start with https://');
+    if(!s.sources.length) bad('needs at least one source (Story_Sources)');
+    if(s.confidence && !inL('confidence', s.confidence)) bad(`confidence "${s.confidence}" not allowed`);
+    if(s.sensitivity && !inL('sensitivity', s.sensitivity)) bad(`sensitivity "${s.sensitivity}" not allowed`);
+    if(s.relevance && !inL('relevance', s.relevance)) bad(`relevance "${s.relevance}" not allowed`);
+  });
+  d.EVENTS.forEach(e=>{ if(!e.date && !e.tbc) issues.push({where:`Events ${e.id}`, msg:'needs a date or tbc = TRUE'}); });
+  return {issues, q};
+}
+function sevRank(s){ const L = S.raw.SCOPE.severities; const i = L.indexOf(s); return i<0 ? 99 : i; }
+function active(){
+  const now = Date.now();
+  return S.raw.STORIES.filter(s=>!S.quarantined.has(s) && s.status==='active' && s.sensitivity!=='restricted' && s.confidence!=='retracted'
+    && !(s.embargo_until && new Date(s.embargo_until).getTime() > now) && !s.duplicate_of && !s.parent_id);
+}
+function sortS(a,b){ return sevRank(a.sev)-sevRank(b.sev) || (a.relevance!=='direct')-(b.relevance!=='direct') || String(b.published).localeCompare(String(a.published)); }
+function counts(list){ const c = {}; S.raw.SCOPE.severities.forEach(s=>c[s]=0); list.forEach(s=>c[s.sev]=(c[s.sev]||0)+1); return c; }
+function level(c){ if(c.Critical) return 'Severe'; if((c.High||0)>=3) return 'Elevated'; if(c.High) return 'Guarded'; return 'Low'; }
+function rag(m, list){ const rows = list.filter(s=>(s.geo||[]).includes(m) && s.areas.includes('countries'));
+  return {r: rows.some(s=>s.sev==='Critical') ? 'red' : rows.some(s=>s.sev==='High' || s.material) ? 'amber' : 'green', rows:rows.sort(sortS)}; }
+function markets(list){ const o={red:0,amber:1,green:2};
+  return S.raw.SCOPE.markets.map(m=>({m, ...rag(m,list)})).sort((a,b)=>o[a.r]-o[b.r] || b.rows.length-a.rows.length || a.m.localeCompare(b.m)); }
+function approvalState(list){
+  const ap = S.raw.EDITION.approval || {}, cov = new Set(ap.covers_ids||[]), at = ap.approved_at ? new Date(ap.approved_at) : null;
+  const missing = list.filter(s=>!cov.has(s.id));
+  const changed = at ? list.filter(s=>(s.latest && new Date(s.latest) > at) || (s.sev_history||[]).some(h=>new Date(h.at) > at)) : [];
+  return {approved: ap.status==='approved', missing, changed, stale: missing.length>0 || changed.length>0, ap};
+}
+function dateOf(s){ return s.date || fmtDT(s.published).date; }
+function clockOf(s){ return s.clock ? s.clock : (s.date ? '' : fmtDT(s.published).clock); }
+function upcoming(n){
+  const ed = S.raw.EDITION.date;
+  return S.raw.EVENTS.filter(e=>e.status==='active' && e.date && e.date>=ed).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,n);
+}
+function evLabel(e){ return e.label || (e.date ? new Date(e.date+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'}) : 'Date TBC'); }
+function coreMarketEvent(e){ const ms = S.raw.SCOPE.markets; return (e.country||'').split(/\s*·\s*/).some(c=>ms.includes(c)); }
+function areaOf(s){ return AREA_ORDER.find(a=>s.areas.includes(a)) ? AREA_LABEL[AREA_ORDER.find(a=>s.areas.includes(a))] : ''; }
+
+/* ============ load / refresh ============ */
+async function loadArrayBuffer(buf, label){
+  if(typeof XLSX==='undefined'){ toast('Excel reader not loaded (needs internet for cdnjs)'); return; }
+  const wb = XLSX.read(buf, {type:'array', cellDates:true});
+  const {data, issues} = parseWorkbook(wb);
+  setData(data, issues, label);
+}
+function setData(data, parseIssues, label){
+  S.raw = data;
+  const v = validate(data);
+  S.issues = (parseIssues||[]).concat(v.issues); S.quarantined = v.q;
+  S.source = label; S.loadedAt = new Date();
+  try{ store.set('cp.last', JSON.stringify({data, issues:parseIssues||[], label, at:S.loadedAt.toISOString()})); }catch(e){}
+  renderAll();
+}
+async function pickFile(){
+  if(window.showOpenFilePicker){
+    try{
+      const [h] = await showOpenFilePicker({types:[{description:'Excel workbook', accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx','.xlsm']}}]});
+      S.handle = h; const f = await h.getFile(); S.lastMod = f.lastModified;
+      await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Loaded '+f.name); return;
+    }catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  $('#file').click();
+}
+async function refresh(){
+  try{
+    if(S.handle){ const f = await S.handle.getFile(); S.lastMod = f.lastModified; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Refreshed from '+f.name); return; }
+    if(location.protocol.startsWith('http')){ const r = await fetch('Crisis-Pulse-Data.xlsx?ts='+Date.now(), {cache:'no-store'}); if(r.ok){ await loadArrayBuffer(await r.arrayBuffer(), 'Crisis-Pulse-Data.xlsx (server)'); toast('Refreshed'); return; } }
+  }catch(e){ console.warn(e); }
+  toast('Choose the saved workbook to refresh'); pickFile();
+}
+async function watchTick(){
+  if(!S.watch || !S.handle) return;
+  try{ const f = await S.handle.getFile(); if(f.lastModified !== S.lastMod){ S.lastMod = f.lastModified; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Workbook changed · board updated'); } }catch(e){}
+}
+setInterval(watchTick, 4000);
+$('#file').addEventListener('change', async e=>{ const f = e.target.files[0]; if(!f) return; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Loaded '+f.name); e.target.value=''; });
+document.addEventListener('dragover', e=>{ e.preventDefault(); document.querySelectorAll('.drop').forEach(d=>d.classList.add('over')); });
+document.addEventListener('dragleave', e=>{ if(e.target===document.documentElement || !e.relatedTarget) document.querySelectorAll('.drop').forEach(d=>d.classList.remove('over')); });
+document.addEventListener('drop', async e=>{ e.preventDefault(); document.querySelectorAll('.drop').forEach(d=>d.classList.remove('over'));
+  const it = [...(e.dataTransfer.items||[])].find(i=>i.kind==='file');
+  if(it && it.getAsFileSystemHandle){ try{ const h = await it.getAsFileSystemHandle(); if(h && h.kind==='file'){ S.handle=h; } }catch(err){} }
+  const f = e.dataTransfer.files[0]; if(f){ S.lastMod=f.lastModified; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Loaded '+f.name); } });
+
+/* ============ export workbook (round trip) ============ */
+function exportWorkbook(){
+  const d = S.raw, wb = XLSX.utils.book_new(), sep = SCHEMA.list_sep;
+  const out = (v, t) => v==null ? null : t==='list' ? (v.length ? v.join(sep) : null) : t==='json' ? ((v===null || (Array.isArray(v)&&!v.length)) ? null : JSON.stringify(v)) : v;
+  const sp = n => SCHEMA.sheets.find(s=>s.sheet===n);
+  const add = (name, rows, cols) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows, {header:cols}), name);
+  const E = d.EDITION, ap = E.approval||{};
+  const ev = {schema_version:d.SCHEMA_VERSION, approval_status:ap.status, approved_by:ap.approved_by, approved_at:ap.approved_at, covers_ids:ap.covers_ids, rep_card:d.REP_CARD,
+    bv_excluded_count:d.BV_EXCL_N, display_tz:d.SCOPE.display_tz, brief_title:d.BRIEF.title, brief_prepared_by:d.BRIEF.prepared_by, brief_audience:d.BRIEF.audience};
+  add('Edition', sp('Edition').fields.map(f=>({key:f.key, value:out(f.key in ev ? ev[f.key] : E[f.key], f.type), note:f.note||''})), ['key','value','note']);
+  add('Summaries', sp('Summaries').keys.map(k=>({section:k, html:E.summaries[k]??''})), ['section','html']);
+  add('Key_Messages', d.KEY_MESSAGES.map(k=>({order:k.order, text:k.text, story_ids:out(k.story_ids,'list')})), ['order','text','story_ids']);
+  const rowsFor = (n, list, extra) => { const f = sp(n).fields; add(n, list.map(r=>Object.fromEntries(f.map(x=>[x.key, out(extra && x.key in extra(r) ? extra(r)[x.key] : r[x.key], x.type)]))), f.map(x=>x.key)); };
+  rowsFor('Stories', d.STORIES);
+  add('Story_Sources', d.STORIES.flatMap(s=>s.sources.map((o,i)=>Object.fromEntries(sp('Story_Sources').fields.map(f=>[f.key, f.key==='story_id'?s.id: f.key==='order'?i+1 : out(o[f.key], f.type)])))), sp('Story_Sources').fields.map(f=>f.key));
+  add('Cyber_Detail', d.STORIES.flatMap(s=>Object.entries(s.cyber_detail||{}).map(([p,v])=>({story_id:s.id, part:p, text:v.text, sources:out(v.src||[], 'list')}))), ['story_id','part','text','sources']);
+  rowsFor('Events', d.EVENTS); rowsFor('Bank_Victims', d.BANK_VICTIMS);
+  add('Victim_Sources', d.BANK_VICTIMS.flatMap(b=>b.sources.map((o,i)=>({victim_id:b.id, order:i+1, outlet:o.outlet, url:o.url, http_status:o.http_status??null}))), ['victim_id','order','outlet','url','http_status']);
+  add('Country_Notes', Object.entries(d.COUNTRY_ES).map(([k,v])=>({country:k, html:v})), ['country','html']);
+  rowsFor('Jurisdictions', d.JURIS);
+  const L = SCHEMA.lists, lr = [];
+  L.string.forEach(n=>(d.SCOPE[n]||[]).forEach(v=>lr.push({list:n, value:v, label:null})));
+  L.objects.forEach(n=>(d.SCOPE[n]||[]).forEach(o=>lr.push({list:n, value:o.f, label:o.label})));
+  L.dict.forEach(n=>Object.entries(d.SCOPE[n]||{}).forEach(([k,v])=>lr.push({list:n, value:k, label:v})));
+  add('Lists', lr, ['list','value','label']);
+  add('Map_Points', Object.entries(d.MAPGEO.pts).map(([k,v])=>({name:k, x:v[0], y:v[1]})), ['name','x','y']);
+  add('Map_Views', Object.entries(d.MAPGEO.vb).map(([k,v])=>({view:k, x:v[0], y:v[1], w:v[2], h:v[3]})), ['view','x','y','w','h']);
+  add('Extra_Places', Object.entries(d.SCOPE.countries||{}).map(([k,v])=>({name:k, lon:v[0], lat:v[1]})), ['name','lon','lat']);
+  XLSX.writeFile(wb, `Crisis-Pulse-Data_${E.date}.xlsx`);
+}
+
+/* ============ render ============ */
+function navHTML(list){
+  const c = a => list.filter(s=>s.areas.includes(a)).length;
+  const hi = a => list.some(s=>s.areas.includes(a) && (s.sev==='High' || s.sev==='Critical'));
+  const item = (k, label, n, dot) => `<a href="#${k}" class="${S.page===k?'on':''}" title="${esc(label)}">${ic(ICON[k]||ICON.all)}<span class="t">${esc(label)}</span>${n!=null?`<span class="c num">${n}</span>`:''}${dot?'<span class="dot"></span>':''}</a>`;
+  return `<div class="g">Overview</div>${item('exec','Executive')}${item('all','All signals', list.length)}
+    <div class="g">Risk areas</div>${AREA_ORDER.map(a=>item(a, AREA_LABEL[a], c(a), hi(a))).join('')}
+    <div class="g">Outputs</div>${item('events','Events calendar')}${item('brief','Monday brief')}${item('data','Data source', S.issues.length||null, S.issues.length>0)}
+    <div class="foot"><a href="#" id="navToggle2">${ic(ICON.collapse)}<span class="t">${document.body.classList.contains('collapsed')?'Expand menu':'Collapse menu'}</span></a></div>`;
+}
+function subbar(crumb, list){
+  const ap = approvalState(list), ok = !S.issues.some(i=>i.fatal) && S.quarantined.size===0 && ap.approved && !ap.stale;
+  return `<div class="sub"><span>Crisis Pulse</span>›<b>${esc(crumb)}</b><span class="sp"></span>
+    <span class="src-chip"><i></i>${esc(S.source||'')} · loaded ${S.loadedAt?S.loadedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span>
+    <button class="btn" data-act="refresh">${ic(ICON.refresh)}Refresh data</button>
+    <button class="btn red" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}Monday brief (PDF)</button></div>`;
+}
+function banners(list){
+  const ap = approvalState(list), out = [];
+  if(S.quarantined.size || S.issues.length) out.push(`<div class="banner err">${ic(ICON.warn)}<span>${S.quarantined.size} row${S.quarantined.size===1?'':'s'} held back, ${S.issues.length} data issue${S.issues.length===1?'':'s'} in the workbook. <a href="#data">See Data source</a></span></div>`);
+  if(!ap.approved) out.push(`<div class="banner warn">${ic(ICON.warn)}<span>Summaries are <b>${esc(ap.ap.status||'draft')}</b>. Set approval_status to approved in the Edition sheet to unlock the PDF.</span></div>`);
+  else if(ap.stale) out.push(`<div class="banner warn">${ic(ICON.warn)}<span>Summary predates ${ap.missing.length+ap.changed.length} signal${ap.missing.length+ap.changed.length===1?'':'s'} (${esc([...ap.missing,...ap.changed].map(s=>s.id).join(', '))}). Re-approve in the Edition sheet.</span></div>`);
+  return out.join('');
+}
+function levelBox(c){
+  const lv = level(c), i = LEVELS.indexOf(lv);
+  return `<div class="lvl"><div><div class="k">THREAT LEVEL</div><div class="v">${lv.toUpperCase()}</div></div><div><div class="seg">${LEVELS.map((_,j)=>`<span class="${j===i?'on':j<i?'f':''}"></span>`).join('')}</div><small>Any Critical = Severe · 3+ High = Elevated</small></div></div>`;
+}
+function kpis(list){
+  const c = counts(list), ms = markets(list), am = ms.filter(x=>x.r!=='green');
+  return `<div class="kpis">${S.raw.SCOPE.severities.map(s=>`<div class="kpi k-${s}"><div class="l">${s}</div><div class="n num">${c[s]||0}</div><div class="s">${s==='Critical'&&!c[s]?'No Critical signals':`${list.length?Math.round((c[s]||0)/list.length*100):0}% of ${list.length} signals`}</div></div>`).join('')}
+    <div class="kpi k-m"><div class="l">Markets at Amber or Red</div><div class="n num">${am.length}<span style="font-size:16px;color:var(--ink-3);font-weight:600"> / ${ms.length}</span></div><div class="s">${esc(am.map(x=>SHORT[x.m]||x.m).join(' · ')||'All green')}</div></div></div>`;
+}
+function table(rows, opts={}){
+  if(!rows.length) return `<div class="empty">No signals match.</div>`;
+  const lim = opts.limit || rows.length, key = opts.key;
+  const shown = key ? (S.shown[key] || lim) : lim;
+  const tr = rows.slice(0, shown).map(s=>{
+    const mk = (s.geo||[]).map(g=>SHORT[g]||g).join(', ') || 'Sector';
+    return `<tr class="click" data-id="${esc(s.id)}" tabindex="0"><td><span class="sv sv-${esc(s.sev)}">${esc(s.sev)}</span></td><td><span class="hl">${esc(s.headline)}</span><span class="sm">${esc(s.angle||'')}</span></td>
+      <td class="c2">${esc(areaOf(s))}<span class="sm">${esc(mk)}</span></td><td class="c2">${esc(s.source)}<span class="sm">+${Math.max(0,s.sources.length-1)} sources</span></td><td class="m num">${esc(dateOf(s))}<span class="sm">${esc(clockOf(s))}</span></td><td><span class="st ${esc(s.confidence)}">${esc(s.confidence||'')}</span></td></tr>`; }).join('');
+  const more = rows.length > shown ? `<button class="more" data-more="${key}" data-n="${shown + lim}">Show more (${rows.length-shown} left)</button>` : '';
+  return `<div class="tw"><table class="t sig"><thead><tr><th>Severity</th><th>Signal</th><th>Area · market</th><th>Source</th><th>Published</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table></div>${more}`;
+}
+function heat(list){
+  const col = {Critical:'143,10,30', High:'217,72,15', Watch:'183,134,11', Low:'138,138,138'}, sevs = S.raw.SCOPE.severities;
+  const m = {}; let mx = 1; AREA_ORDER.forEach(a=>sevs.forEach(s=>{ const n = list.filter(x=>x.areas.includes(a) && x.sev===s).length; m[a+s]=n; mx=Math.max(mx,n); }));
+  return `<table class="heat"><thead><tr><th></th>${sevs.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${AREA_ORDER.map(a=>`<tr><th class="r"><a href="#${a}">${AREA_LABEL[a]}</a></th>${sevs.map(s=>{ const n=m[a+s], al = n ? .12+.8*n/mx : 0; return `<td class="num" style="background:${n?`rgba(${col[s]||'138,138,138'},${al.toFixed(2)})`:'var(--bg)'};color:${n?(al>.45?'#fff':'var(--ink)'):'var(--ink-3)'}">${n||'–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function eventsList(n){ const ev = upcoming(n); if(!ev.length) return '<div class="empty">No dated events ahead.</div>';
+  return `<ul class="ev">${ev.map(e=>`<li class="${coreMarketEvent(e)?'hot':''}"><b class="num">${esc(evLabel(e))}</b><span>${esc(clip(String(e.desc).split(':')[0],80))}<small>${esc(e.group)} · ${esc(e.country||'')}</small></span></li>`).join('')}</ul>`; }
+function marketTable(list, full){
+  const J = Object.fromEntries((S.raw.JURIS||[]).map(j=>[j.id,j]));
+  return `<div class="tw"><table class="t"><thead><tr><th>Market</th><th>Status</th><th>Signals</th><th>Highest</th>${full?'<th>Desk note</th>':''}</tr></thead><tbody>${markets(list).slice(0, full?99:8).map(x=>`<tr class="${full?'click':''}" data-market="${esc(x.m)}"><td><span class="rag rg-${x.r}"></span>${esc(SHORT[x.m]||x.m)}</td><td style="text-transform:capitalize">${x.r}</td><td class="num">${x.rows.length}</td><td>${x.rows[0]?`<span class="sv sv-${x.rows[0].sev}">${x.rows[0].sev}</span>`:'<span style="color:var(--ink-3)">—</span>'}</td>${full?`<td>${esc((J[x.m]||{}).detail||'')}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+}
+function summaryPanel(key, title){
+  const h = S.raw.EDITION.summaries[key]; if(!h) return '';
+  const ap = approvalState(active());
+  return `<section class="pnl"><div class="ph"><h2>${esc(title)}</h2>${ap.approved?`<span class="appr ok">${ic(ICON.check)}Approved · ${esc(ap.ap.approved_by||'')}</span>`:`<span class="appr no">${esc(ap.ap.status||'draft')}</span>`}</div><div class="pb summary">${sanitize(h)}</div></section>`;
+}
+function pageHead(title, sub, list){ return `${subbar(title, list)}<div class="wrap">${banners(list)}<div class="ttl"><div><h1>${esc(title)}</h1><p>${sub}</p></div>${levelBox(counts(list))}</div>`; }
+
+function pExec(list){
+  const E = S.raw.EDITION, ap = approvalState(list);
+  const pri = list.filter(s=>s.sev==='Critical'||s.sev==='High'||s.monday).sort(sortS);
+  const km = S.raw.KEY_MESSAGES.length ? `<section class="pnl"><div class="ph"><h2>Key messages</h2>${ap.approved?`<span class="appr ok">${ic(ICON.check)}Approved · ${esc(ap.ap.approved_by||'')}</span>`:`<span class="appr no">${esc(ap.ap.status||'draft')}</span>`}</div><div class="pb"><ul class="km">${S.raw.KEY_MESSAGES.map((k,i)=>`<li><span class="num">${i+1}</span><span>${sanitize(k.text)}</span></li>`).join('')}</ul></div></section>` : '';
+  return pageHead('Executive overview', `${esc(E.window)} · As of ${esc(E.asOf)} · ${list.length} signals from ${list.reduce((n,s)=>n+s.sources.length,0)} sources`, list) + kpis(list) +
+   `<div class="cols"><div class="stack">${km}
+     <section class="pnl"><div class="ph"><h2>Priority signals</h2><span>Critical, High and brief-selected · by severity</span></div>${table(pri,{limit:S.raw.EDITION.page_size||50,key:'exec'})}</section>${summaryPanel('exec','Executive summary')}</div>
+    <div class="stack"><section class="pnl"><div class="ph"><h2>Risk heat map</h2><span>Area × severity</span></div><div class="pb" style="padding:10px 12px">${heat(list)}</div></section>
+     <section class="pnl"><div class="ph"><h2>Upcoming events</h2><span>Red = core market</span></div><div class="pb">${eventsList(7)}</div></section>
+     <section class="pnl"><div class="ph"><h2>Markets</h2><a href="#countries" style="font-size:12px;color:var(--red)">All markets →</a></div>${marketTable(list,false)}</section></div></div></div>`;
+}
+function filterChips(key, opts, rows, test){
+  const cur = S.filter[key] || '';
+  return `<div class="chips">${[['', 'All', rows.length]].concat(opts.map(o=>[o.f, o.label, rows.filter(s=>test(s,o.f)).length])).filter(x=>x[0]===''||x[2]>0).map(([f,l,n])=>`<button class="chip ${cur===f?'on':''}" data-filter="${esc(key)}" data-v="${esc(f)}">${esc(l)}<sup>${n}</sup></button>`).join('')}</div>`;
+}
+function pArea(a, list){
+  const sc = S.raw.SCOPE; let rows = list.filter(s=>s.areas.includes(a)).sort(sortS), chips = '', extra = '';
+  const cfg = {
+    geopolitics:[sc.themes, (s,f)=>s.theme===f], reputational:[sc.rep_filters, (s,f)=>(s.filters||[]).includes(f)],
+    cyber:[sc.cyber_filters, (s,f)=>(s.filters||[]).includes(f)], third:[(sc.third_incidents||[]).map(x=>({f:x,label:x})), (s,f)=>(s.incident||[]).includes(f)],
+    peers:[(sc.peers||[]).map(x=>({f:x,label:x})), (s,f)=>(s.peers||[]).includes(f)], countries:[(sc.markets||[]).map(x=>({f:x,label:SHORT[x]||x})), (s,f)=>(s.geo||[]).includes(f)]
+  }[a];
+  if(cfg){ chips = filterChips(a, cfg[0]||[], rows, cfg[1]); if(S.filter[a]) rows = rows.filter(s=>cfg[1](s, S.filter[a])); }
+  if(a==='cyber') extra = bvPanel();
+  if(a==='countries') return pCountries(list, rows, chips);
+  if(a==='reputational' && S.raw.REP_CARD) extra = `<section class="pnl"><div class="ph"><h2>Reputation status</h2></div><div class="pb">${esc(S.raw.REP_CARD)}</div></section>`;
+  return pageHead(AREA_LABEL[a], `${esc(S.raw.EDITION.window)} · ${list.filter(s=>s.areas.includes(a)).length} signals`, list) +
+    `<div class="cols"><div class="stack">${summaryPanel(a, 'Summary')}${chips}<section class="pnl" style="margin-top:16px"><div class="ph"><h2>Signals</h2><span>${rows.length} shown · by severity</span></div>${table(rows,{limit:S.raw.EDITION.page_size||50,key:a})}</section></div>
+     <div class="stack">${extra}<section class="pnl"><div class="ph"><h2>Severity mix</h2></div><div class="pb">${S.raw.SCOPE.severities.map(s=>{const n=list.filter(x=>x.areas.includes(a)&&x.sev===s).length;return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line-2)"><span class="sv sv-${s}">${s}</span><b class="num">${n}</b></div>`}).join('')}</div></section></div></div></div>`;
+}
+function bvPanel(){
+  const ed = new Date(S.raw.EDITION.date+'T00:00:00Z'), days = 90;
+  const rows = S.raw.BANK_VICTIMS.filter(b=>b.status_flag==='active' && (ed - new Date(b.date+'T00:00:00Z'))/864e5 <= days).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<section class="pnl"><div class="ph"><h2>Attacks on banks</h2><span>Confirmed · last ${days} days</span></div><div class="tw"><table class="t"><thead><tr><th>Date</th><th>Bank</th><th>Type</th></tr></thead><tbody>${rows.map(b=>`<tr><td class="m num">${esc(b.date_label||b.date)}</td><td><span class="hl">${esc(clip(b.bank,48))}</span><span class="sm">${esc(b.country)}</span></td><td>${esc(b.types.join(' · '))}</td></tr>`).join('')}</tbody></table></div><div class="pb" style="color:var(--ink-3);font-size:12px;border-top:1px solid var(--line)">${S.raw.BV_EXCL_N||0} further reports excluded as unconfirmed.</div></section>`;
+}
+function mapSVG(list){
+  const vb = (S.raw.MAPGEO.vb||{}).world || [125,35.5,791.7,403.6], pts = S.raw.MAPGEO.pts || {};
+  const ms = markets(list), pins = ms.filter(x=>x.rows.length && pts[x.m]);
+  const col = {red:'var(--red)', amber:'var(--amber)', green:'var(--green)'};
+  const locC = {}; list.forEach(s=>(s.loc||[]).forEach(l=>{ if(!S.raw.SCOPE.markets.includes(l)) locC[l]=(locC[l]||0)+1; }));
+  const sel = S.filter.countries;
+  return `<svg viewBox="${vb.join(' ')}" role="img" aria-label="Map of markets"><g fill="#DCDCDC">${DOTS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7"/>`).join('')}</g>
+   ${Object.entries(locC).filter(([k])=>pts[k]).map(([k,n])=>`<g><circle cx="${pts[k][0]}" cy="${pts[k][1]}" r="${4+n}" fill="none" stroke="#9A9A9A" stroke-width="1" stroke-dasharray="2 2"/><text x="${pts[k][0]+8}" y="${pts[k][1]+3}" font-size="7" fill="#767676">${esc(k)}</text></g>`).join('')}
+   ${pins.map(x=>{ const [cx,cy]=pts[x.m], r=7+Math.min(x.rows.length,9)*.7; return `<g class="pin" data-market="${esc(x.m)}"><circle cx="${cx}" cy="${cy}" r="${r*2}" fill="${col[x.r]}" opacity=".15"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col[x.r]}" stroke="${sel===x.m?'#1F1F1F':'#fff'}" stroke-width="${sel===x.m?1.6:1}"/><text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${x.rows.length}</text></g>`; }).join('')}</svg>`;
+}
+function pCountries(list, rows, chips){
+  const sel = S.filter.countries, note = sel ? S.raw.COUNTRY_ES[sel] : S.raw.COUNTRY_ES._all;
+  return pageHead('Countries', `Red if any Critical · Amber if any High or board-material signal · Green otherwise`, list) +
+   `<div class="cols"><section class="pnl"><div class="ph"><h2>Where the news is</h2><span>Circle = signals per market · dashed = other places named · click a market to filter</span></div><div class="pb map">${mapSVG(list)}</div></section>
+     <section class="pnl">${note?`<div class="ph"><h2>${sel?esc(sel):'All markets'} · desk note</h2></div><div class="pb summary" style="font-size:14px">${sanitize(note)}</div>`:'<div class="empty">No desk note for this market.</div>'}</section></div>
+    <section class="pnl" style="margin-top:16px"><div class="ph"><h2>Market register</h2><span>${S.raw.SCOPE.markets.length} markets · click a row to filter</span></div>${marketTable(list,true)}</section>
+    ${chips}<section class="pnl" style="margin-top:16px"><div class="ph"><h2>${sel?esc(sel)+' · signals':'Signals'}</h2><span>${rows.length}</span></div>${table(rows,{limit:S.raw.EDITION.page_size||50,key:'countries'})}</section></div>`;
+}
+function pAll(list){
+  const q = ($('#q').value||'').trim().toLowerCase(), sv = S.filter.all || '';
+  let rows = list.slice().sort(sortS);
+  if(q) rows = rows.filter(s=>[s.headline,s.lede,s.angle,s.source,(s.geo||[]).join(' '),(s.vendors||[]).join(' '),(s.peers||[]).join(' '),(s.tags||[]).join(' ')].join(' ').toLowerCase().includes(q));
+  const base = rows; if(sv) rows = rows.filter(s=>s.sev===sv);
+  return pageHead('All signals', `${list.length} active signals${q?` · search “${esc(q)}”`:''}`, list) +
+   `${filterChips('all', S.raw.SCOPE.severities.map(s=>({f:s,label:s})), base, (s,f)=>s.sev===f)}<section class="pnl" style="margin-top:16px"><div class="ph"><h2>Signals</h2><span>${rows.length}</span></div>${table(rows,{limit:S.raw.EDITION.page_size||50,key:'all'})}</section></div>`;
+}
+function pEvents(list){
+  const groups = S.raw.SCOPE.event_groups.length ? S.raw.SCOPE.event_groups : [...new Set(S.raw.EVENTS.map(e=>e.group))];
+  const ev = S.raw.EVENTS.filter(e=>e.status==='active');
+  const extra = [...new Set(ev.map(e=>e.group))].filter(g=>!groups.includes(g));
+  return pageHead('Events calendar', 'Dated checkpoints, earliest first', list) + groups.concat(extra).map(g=>{ const rows = ev.filter(e=>e.group===g).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')); if(!rows.length) return '';
+    return `<section class="pnl" style="margin-top:16px"><div class="ph"><h2>${esc(g)}</h2><span>${rows.length}</span></div><div class="tw"><table class="t"><thead><tr><th style="width:120px">Date</th><th>What happens</th><th>Where</th><th>Source</th><th>Linked signal</th></tr></thead><tbody>${rows.map(e=>`<tr><td class="num"><b>${esc(e.date?evLabel(e):'Date TBC')}</b>${e.event_status && e.event_status!=='scheduled'?`<span class="sm">${esc(e.event_status)}</span>`:''}</td><td>${esc(e.desc)}</td><td class="m">${esc(e.country||'')}</td><td class="m"><a href="${esc(e.url)}" target="_blank" rel="noopener" style="color:var(--red)">${esc(e.outlet)}</a></td><td>${e.story && S.raw.STORIES.some(s=>s.id===e.story)?`<a href="#" data-open="${esc(e.story)}" style="color:var(--red)">${esc(e.story)}</a>`:''}</td></tr>`).join('')}</tbody></table></div></section>`; }).join('') + '</div>';
+}
+function briefSel(list){
+  const k = 'cp.brief.'+S.raw.EDITION.date, saved = store.get(k);
+  let ids = null; try{ ids = saved ? JSON.parse(saved) : null; }catch(e){}
+  const valid = new Set(list.map(s=>s.id));
+  return (ids || list.filter(s=>s.monday).sort((a,b)=>(a.relevance!=='direct')-(b.relevance!=='direct')||sortS(a,b)).map(s=>s.id)).filter(id=>valid.has(id));
+}
+function pBrief(list){
+  const sel = briefSel(list), ap = approvalState(list), selSet = new Set(sel);
+  const gate = [
+    [!S.issues.some(i=>i.fatal) && S.quarantined.size===0, 'No data issues', `${S.quarantined.size} rows held back`],
+    [ap.approved, 'Summaries approved', `Approval is ${ap.ap.status||'draft'}`],
+    [!ap.stale, 'Summaries up to date', 'Summary predates new or changed signals'],
+    [sel.length>0, `${sel.length} signals selected`, 'Select at least one signal']];
+  return pageHead(S.raw.BRIEF.title, `${esc(S.raw.EDITION.label)} · Prepared by ${esc(S.raw.BRIEF.prepared_by)} · ${esc(S.raw.BRIEF.audience)}`, list) +
+   `<div class="cols"><section class="pnl"><div class="ph"><h2>Signals in the brief</h2><span>Default from the monday column · ticks stay in this browser</span></div><div class="tw"><table class="t"><thead><tr><th></th><th>Severity</th><th>Signal</th><th>Area</th><th>Date</th></tr></thead><tbody>
+     ${list.slice().sort(sortS).map(s=>`<tr><td><input type="checkbox" class="chk" data-brief="${esc(s.id)}" ${selSet.has(s.id)?'checked':''} aria-label="Include ${esc(s.id)}"></td><td><span class="sv sv-${s.sev}">${s.sev}</span></td><td><span class="hl">${esc(s.headline)}</span></td><td>${esc(areaOf(s))}</td><td class="m">${esc(dateOf(s))}</td></tr>`).join('')}</tbody></table></div></section>
+    <div class="stack"><section class="pnl"><div class="ph"><h2>Ready to export?</h2></div><div class="pb">${gate.map(([ok,y,n])=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;color:${ok?'var(--green)':'#8F0A1E'}">${ic(ok?ICON.check:ICON.x)}<span>${esc(ok?y:n)}</span></div>`).join('')}
+      <button class="btn red" data-act="pdf" style="margin-top:12px;width:100%;justify-content:center" ${gate.every(g=>g[0])?'':'disabled'}>${ic(ICON.dl)}Download PDF</button>
+      <button class="btn" data-act="brief-reset" style="margin-top:8px;width:100%;justify-content:center">Reset to workbook selection</button></div></section>
+     <section class="pnl"><div class="ph"><h2>What the PDF contains</h2></div><div class="pb" style="font-size:12.5px;color:var(--ink-2);line-height:1.6">Page 1: threat level, counts, key messages, contents.<br>Then: executive summary, events ahead, and each selected signal with why it matters and its source.</div></section></div></div></div>`;
+}
+function pData(){
+  const d = S.raw, sheets = d ? [['Stories', d.STORIES.length], ['Story sources', d.STORIES.reduce((n,s)=>n+s.sources.length,0)], ['Events', d.EVENTS.length], ['Bank victims', d.BANK_VICTIMS.length], ['Key messages', d.KEY_MESSAGES.length], ['Summaries', Object.keys(d.EDITION.summaries).length], ['Markets', d.SCOPE.markets.length]] : [];
+  const fsa = !!window.showOpenFilePicker;
+  return `${d?subbar('Data source', active()):''}<div class="wrap"><div class="ttl"><div><h1>Data source</h1><p>The board is driven entirely by the Crisis Pulse workbook. Edit it in Excel, save, then Refresh.</p></div></div>
+   <div class="drop" style="margin-top:18px"><h3>${d?'Load a newer workbook':'Load the Crisis Pulse workbook'}</h3><p>Drop the .xlsx file here, or choose it. ${fsa?'Chrome and Edge remember the file so Refresh re-reads it after you save.':'Refresh asks you to choose the saved file again.'}</p>
+    <div class="acts"><button class="btn red" data-act="pick">${ic(ICON.up)}Choose workbook</button>${d?`<button class="btn" data-act="refresh">${ic(ICON.refresh)}Refresh</button><button class="btn" data-act="export">${ic(ICON.dl)}Download current data as Excel</button>`:''}</div>
+    ${d && fsa?`<label class="toggle" style="margin-top:14px"><input type="checkbox" class="chk" id="watch" ${S.watch?'checked':''} ${S.handle?'':'disabled'}> Update automatically when the saved file changes${S.handle?'':' (choose the file with the button above first)'}</label>`:''}</div>
+   ${d?`<div class="cols"><section class="pnl"><div class="ph"><h2>Issues</h2><span>${S.issues.length}</span></div>${S.issues.length?`<div class="tw"><table class="t"><thead><tr><th>Where</th><th>Problem</th></tr></thead><tbody>${S.issues.map(i=>`<tr><td class="m">${esc(i.where)}</td><td>${esc(i.msg)}${i.fatal?' <b style="color:#8F0A1E">(blocks the board)</b>':''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No issues. Every row passed the checks.</div>'}</section>
+    <section class="pnl"><div class="ph"><h2>Loaded</h2></div><div class="pb"><dl class="kv"><dt>File</dt><dd>${esc(S.source)}</dd><dt>Loaded</dt><dd>${S.loadedAt?S.loadedAt.toLocaleString('en-GB'):''}</dd><dt>Edition</dt><dd>${esc(d.EDITION.label)} · ${esc(d.EDITION.window)}</dd><dt>Approval</dt><dd>${esc(d.EDITION.approval.status)} · ${esc(d.EDITION.approval.approved_by||'')}</dd>${sheets.map(([k,v])=>`<dt>${k}</dt><dd class="num">${v}</dd>`).join('')}</dl></div></section></div>`:''}</div>`;
+}
+
+function renderAll(){
+  const page = (location.hash||'#exec').slice(1) || 'exec';
+  S.page = page;
+  if(!S.raw){ $('#nav').innerHTML = navEmpty(); $('#main').innerHTML = pData(); $('#edLabel').textContent='No data loaded'; return; }
+  const list = active();
+  $('#edLabel').textContent = `Edition ${S.raw.EDITION.label}`;
+  $('#whoName').textContent = S.raw.BRIEF.prepared_by || 'Crisis Manager';
+  $('#nav').innerHTML = navHTML(list);
+  let html;
+  if(page==='exec') html = pExec(list);
+  else if(AREA_ORDER.includes(page)) html = pArea(page, list);
+  else if(page==='all') html = pAll(list);
+  else if(page==='events') html = pEvents(list);
+  else if(page==='brief') html = pBrief(list);
+  else if(page==='data') html = pData();
+  else html = pExec(list);
+  $('#main').innerHTML = html;
+  document.title = `Crisis Pulse · ${S.raw.EDITION.label}`;
+}
+function navEmpty(){ return `<div class="g">Get started</div><a class="on" href="#data">${ic(ICON.data)}<span class="t">Data source</span></a><div class="foot"><a href="#" id="navToggle2">${ic(ICON.collapse)}<span class="t">Collapse menu</span></a></div>`; }
+
+/* ============ drawer ============ */
+function openStory(id){
+  const s = S.raw.STORIES.find(x=>x.id===id); if(!s) return;
+  const cd = s.cyber_detail ? Object.entries(s.cyber_detail) : [];
+  const order = ['read_across','what','who','vector','scale','status','watch'], lab = {read_across:'Why it matters', what:'What', who:'Who', vector:'How', scale:'Scale', status:'Status', watch:'Watch'};
+  cd.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
+  $('#drawer').innerHTML = `<div class="dh"><span><span class="sv sv-${esc(s.sev)}">${esc(s.sev)}</span> <span style="color:var(--ink-3);font-size:12px;margin-left:8px">${esc(s.id)} · ${esc(s.angle||'')}</span></span><button class="tog" style="color:var(--ink)" data-act="close" aria-label="Close">${ic(ICON.x)}</button></div>
+   <div class="db"><h2>${esc(s.headline)}</h2><div class="meta">${esc(s.source)} · ${esc(dateOf(s))} ${esc(clockOf(s))} · trust ${s.trust??'–'}/5 · ${s.sources.length} source${s.sources.length===1?'':'s'} · ${esc(s.confidence||'')}</div>
+   ${s.headline_original?`<div class="meta" style="font-style:italic">${esc(s.headline_original)}</div>`:''}
+   <p class="lede">${esc(s.lede)}</p><div class="why"><b>Why it matters</b>${esc(s.reason)}</div>
+   ${cd.length?`<div class="h3">Incident detail</div><dl class="cd">${cd.map(([k,v])=>`<dt>${esc(lab[k]||k)}</dt><dd>${esc(v.text)}${v.src&&v.src.length?`<span style="display:block;color:var(--ink-3);font-size:12px">${esc(v.src.join(' · '))}</span>`:''}</dd>`).join('')}</dl>`:''}
+   <div class="tags">${[...s.areas.map(a=>AREA_LABEL[a]||a), ...(s.geo||[]), ...(s.peers||[]), ...(s.vendors||[]), ...(s.tags||[])].map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   <div class="h3">Sources</div><ul class="srcs">${s.sources.map(o=>`<li><b>${esc(o.outlet)}</b>${o.tier?` · tier ${o.tier}`:''}${o.paywalled?' · paywalled':''}<br>${o.title?esc(o.title)+'<br>':''}<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.url)}</a></li>`).join('')}</ul></div>`;
+  $('#drawer').classList.add('on');
+}
+
+/* ============ PDF ============ */
+function pdfText(s){ return String(s??'').replace(/€/g,'EUR ').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/—/g,' - ').replace(/–/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/[ŁŃŚŹŻłńśźż]/g,c=>c.normalize('NFD')[0]).replace(/[^\x00-\xFF]/g,''); }
+function buildPdf(){
+  const {jsPDF} = window.jspdf, d = S.raw, list = active(), c = counts(list), lv = level(c);
+  const sel = briefSel(list).map(id=>list.find(s=>s.id===id)).filter(Boolean);
+  const doc = new jsPDF({unit:'mm', format:'a4', compress:true});
+  try{ doc.setCreationDate(new Date(d.EDITION.date+'T00:00:00Z')); doc.setFileId('C0FFEE00C0FFEE00C0FFEE00C0FFEE00'); }catch(e){}
+  doc.setProperties({title:`${d.BRIEF.title} - ${d.EDITION.label}`, subject:d.BRIEF.title, author:d.BRIEF.prepared_by, creator:'Crisis Pulse'});
+  const W = 210, M = 18, CW = W-2*M, RED=[236,0,0], INK=[31,31,31], INK2=[74,74,74], INK3=[118,118,118], LINE=[218,218,218];
+  const SEVC = {Critical:[143,10,30], High:[217,72,15], Watch:[183,134,11], Low:[160,160,160]};
+  let y = 0;
+  const T = (t,x,yy,o) => doc.text(pdfText(t), x, yy, o);
+  const font = (sz, st='normal', col=INK) => { doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...col); };
+  const lines = (t, w, sz, st) => { if(sz){ doc.setFont('helvetica', st||'normal'); doc.setFontSize(sz); } return doc.splitTextToSize(pdfText(t), w); };
+  const pulse = (x, y, s, col) => { doc.setDrawColor(...col); doc.setLineWidth(s*.09); doc.lines([[s*.2,0],[s*.1,-s*.2],[s*.16,s*.4],[s*.12,-s*.28],[s*.08,s*.08],[s*.24,0]], x+s*.05, y, [1,1], 'S', false); };
+  const header = (label) => { doc.setFillColor(...RED); doc.roundedRect(M, 10, 6, 6, 1, 1, 'F'); pulse(M, 13.1, 6, [255,255,255]); font(9,'bold'); T('Crisis Pulse', M+8, 14.4); font(7.5,'bold',INK3); T(label.toUpperCase(), W-M, 14.4, {align:'right'}); doc.setDrawColor(...RED); doc.setLineWidth(.6); doc.line(M, 19, W-M, 19); y = 27; };
+  const ensure = (h, label) => { if(y + h > 280){ doc.addPage(); header(label); } };
+  const section = (t, label) => { ensure(14, label); font(8,'bold',RED); T(t.toUpperCase(), M, y); doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y+2, W-M, y+2); y += 7; };
+  const pill = (sev, x, yy) => { doc.setFillColor(...(SEVC[sev]||SEVC.Low)); doc.rect(x, yy-3.4, 15, 4.6, 'F'); font(6.5,'bold',[255,255,255]); T(sev.toUpperCase(), x+7.5, yy, {align:'center'}); };
+
+  // ---- page 1
+  doc.setFillColor(...RED); doc.rect(0, 0, W, 62, 'F');
+  doc.setFillColor(255,255,255); doc.roundedRect(M, 12, 7, 7, 1.2, 1.2, 'F'); pulse(M, 15.6, 7, RED); font(10,'bold',[255,255,255]); T('Crisis Pulse', M+10, 17);
+  font(7.5,'bold',[255,220,220]); T('BANCO SANTANDER  ·  CRISIS MANAGEMENT'.replace('·','-'), M, 30);
+  font(26,'bold',[255,255,255]); T(d.BRIEF.title, M, 41);
+  const meta = [['EDITION', d.EDITION.label], ['NEWS WINDOW', d.EDITION.window], ['PREPARED BY', d.BRIEF.prepared_by], ['SIGNALS', `${sel.length} selected of ${list.length}`]];
+  meta.forEach(([k,v],i)=>{ const x = M + i*CW/4; font(6.5,'bold',[255,210,210]); T(k, x, 50); font(9,'normal',[255,255,255]); T(v, x, 55); });
+  y = 72;
+  // left column: level + counts + markets
+  const LW = 52;
+  doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.rect(M, y, LW, 26); doc.setFillColor(...RED); doc.rect(M, y, 1.4, 26, 'F');
+  font(6.5,'bold',INK3); T('THREAT LEVEL', M+5, y+6); font(16,'bold',RED); T(lv.toUpperCase(), M+5, y+14);
+  LEVELS.forEach((l,i)=>{ const on = l===lv, past = LEVELS.indexOf(l) < LEVELS.indexOf(lv); doc.setFillColor(...(on?RED:past?[243,177,177]:[236,236,236])); doc.rect(M+5+i*10.5, y+17.5, 9.5, 2.2, 'F'); });
+  font(6,'normal',INK3); T('Any Critical = Severe - 3+ High = Elevated', M+5, y+23.5);
+  let ly = y+32; font(6.5,'bold',INK3); T('SEVERITY', M, ly); T('COUNT', M+LW, ly, {align:'right'}); ly += 2; doc.line(M, ly, M+LW, ly);
+  d.SCOPE.severities.forEach(s=>{ ly += 5.5; doc.setFillColor(...(SEVC[s]||SEVC.Low)); doc.rect(M, ly-2.6, 2.2, 2.2, 'F'); font(8.5,'normal',INK); T(s, M+4, ly); font(8.5,'bold',INK); T(String(c[s]||0), M+LW, ly, {align:'right'}); });
+  ly += 7; const am = markets(list).filter(x=>x.r!=='green');
+  doc.setDrawColor(...LINE); doc.rect(M, ly, LW, 16); doc.setFillColor(201,138,0); doc.rect(M, ly, 1.4, 16, 'F');
+  font(6.5,'bold',INK3); T('MARKETS AT AMBER / RED', M+5, ly+5.5); font(8.5,'bold',INK); doc.text(lines(am.map(x=>SHORT[x.m]||x.m).join(', ')||'None', LW-8), M+5, ly+10.5);
+  // right column: key messages
+  const RX = M+LW+8, RW = CW-LW-8; let ry = y;
+  font(8,'bold',RED); T('KEY MESSAGES', RX, ry+3); doc.setDrawColor(...LINE); doc.line(RX, ry+5, W-M, ry+5); ry += 11;
+  const kms = d.KEY_MESSAGES.length ? d.KEY_MESSAGES.map(k=>strip(k.text)) : [strip(d.EDITION.summaries.exec).split(/\n\n/)[0]];
+  kms.forEach((t,i)=>{ font(9,'bold',RED); T(String(i+1), RX, ry); font(9.5,'normal',INK); const L = lines(t, RW-7); doc.text(L, RX+6, ry); ry += L.length*4.4 + 3.5; });
+  y = Math.max(ly+22, ry+4);
+  section('In this brief', 'Monday Crisis Brief');
+  font(6.5,'bold',INK3); T('#', M, y); T('SEVERITY', M+7, y); T('SIGNAL', M+27, y); T('AREA', W-M-26, y); y += 2; doc.line(M, y, W-M, y); y += 5;
+  sel.forEach((s,i)=>{ const L = lines(s.headline, CW-60, 8.2).slice(0,2); ensure(L.length*3.8+3,'Monday Crisis Brief'); font(8,'normal',INK3); T(String(i+1), M, y); pill(s.sev, M+7, y); font(8.2,'normal',INK); doc.text(L, M+27, y); font(7.5,'normal',INK3); T(areaOf(s), W-M-26, y); y += L.length*3.8 + 2.6; });
+
+  // ---- summary + events
+  doc.addPage(); header('Executive summary');
+  section('Executive summary', 'Executive summary');
+  strip(d.EDITION.summaries.exec).split(/\n\n+/).forEach(p=>{ font(10,'normal',INK); const L = lines(p, CW); ensure(L.length*4.6+3,'Executive summary'); doc.text(L, M, y); y += L.length*4.6 + 3; });
+  y += 3; section('Events ahead - dated, earliest first', 'Events ahead');
+  const groups = d.SCOPE.event_groups.length ? d.SCOPE.event_groups : [...new Set(d.EVENTS.map(e=>e.group))];
+  groups.forEach(g=>{ const rows = d.EVENTS.filter(e=>e.status==='active' && e.group===g).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')); if(!rows.length) return;
+    ensure(12,'Events ahead'); doc.setFillColor(250,250,250); doc.rect(M, y-3.6, CW, 5.2, 'F'); font(7,'bold',INK2); T(g.toUpperCase(), M+2, y); y += 5;
+    rows.forEach(e=>{ const L = lines(`${e.desc} - ${e.country||''} - ${e.outlet}`, CW-34, 8.2); ensure(L.length*3.7+2.5,'Events ahead'); font(8.2,'bold',INK); T(e.date?evLabel(e):'Date TBC', M+2, y); font(8.2,'normal',INK2); doc.text(L, M+32, y); y += L.length*3.7 + 2.4; doc.setDrawColor(236,236,236); doc.line(M, y-1.4, W-M, y-1.4); y += 1; }); y += 2; });
+
+  // ---- signals in detail
+  doc.addPage(); header('Signals in detail');
+  section('Signals in detail', 'Signals in detail');
+  sel.forEach((s,i)=>{
+    const H = lines(s.headline, CW-44, 12, 'bold'), Ld = lines(s.lede, CW-44, 8.8), Wy = lines(s.reason, CW-50, 8.4);
+    const need = 8 + H.length*5.2 + Ld.length*3.9 + Wy.length*3.8 + 16;
+    ensure(Math.min(need, 120), 'Signals in detail');
+    const top = y, mk = (s.geo||[]).map(g=>SHORT[g]||g).join(', ') || 'Sector-wide';
+    pill(s.sev, M, y+1);
+    const mc = [['SIGNAL', `${i+1} - ${s.id}`], ['AREA', areaOf(s)], ['MARKET', mk], ['LEAD SOURCE', s.source], ['PUBLISHED', `${dateOf(s)} - ${clockOf(s)}`], ['TRUST', `${s.trust??'-'}/5 - +${Math.max(0,s.sources.length-1)} sources`]];
+    let my = y+8; mc.forEach(([k,v])=>{ font(5.8,'bold',INK3); T(k, M, my); font(7.6,'normal',INK2); const L = lines(v, 36, 7.6).slice(0,2); doc.text(L, M, my+3.2); my += 4 + L.length*3.2; });
+    const X = M+44; let cy = y+1;
+    font(12,'bold',INK); doc.text(H, X, cy+1); cy += H.length*5.2 + 1.5;
+    font(8.8,'normal',INK2); Ld.forEach(l=>{ if(cy > 278){ doc.addPage(); header('Signals in detail'); cy = y = 27; } doc.text(l, X, cy); cy += 3.9; });
+    cy += 2; const wh = Wy.length*3.8 + 7; if(cy + wh > 280){ doc.addPage(); header('Signals in detail'); cy = 27; }
+    doc.setFillColor(247,247,247); doc.rect(X, cy-1, CW-44, wh, 'F'); doc.setFillColor(...RED); doc.rect(X, cy-1, .9, wh, 'F');
+    font(6,'bold',RED); T('WHY IT MATTERS', X+3, cy+2.6); font(8.4,'normal',INK); doc.text(Wy, X+3, cy+6.6); cy += wh + 2.5;
+    font(6.5,'normal',INK3); const U = lines(s.url, CW-44, 6.5).slice(0,2); doc.text(U, X, cy); cy += U.length*2.8 + 2;
+    y = Math.max(cy, my) + 3; doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y-2, W-M, y-2); y += 4;
+  });
+  // footers
+  const n = doc.getNumberOfPages();
+  for(let p=1; p<=n; p++){ doc.setPage(p); doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, 287, W-M, 287); font(7,'normal',INK3);
+    T(`Crisis Pulse - ${d.BRIEF.title} - ${d.EDITION.label} - ${d.BRIEF.audience}`, M, 291.5); T(`Page ${p} of ${n}`, W-M, 291.5, {align:'right'}); }
+  return doc;
+}
+function exportPdf(){
+  if(!window.jspdf){ toast('PDF library not loaded (needs internet for cdnjs)'); return; }
+  const doc = buildPdf(), fn = `${S.raw.BRIEF.title.replace(/\s+/g,'-')}_${S.raw.EDITION.date}.pdf`;
+  doc.save(fn); toast('PDF downloaded · '+fn);
+}
+
+/* ============ events ============ */
+function setCollapsed(c){ document.body.classList.toggle('collapsed', c); const t=$('#navToggle'); t.setAttribute('aria-expanded', String(!c)); t.setAttribute('aria-label', c?'Expand navigation':'Collapse navigation'); store.set('cp.nav', c?'1':'0'); const l=document.querySelector('#navToggle2 .t'); if(l) l.textContent = c?'Expand menu':'Collapse menu'; }
+$('#navToggle').addEventListener('click', ()=>{ if(matchMedia('(max-width:760px)').matches) document.body.classList.toggle('navopen'); else setCollapsed(!document.body.classList.contains('collapsed')); });
+document.addEventListener('click', e=>{
+  const a = e.target.closest('[data-act],[data-id],[data-filter],[data-more],[data-open],[data-market],#navToggle2,.es-ref,.nav a');
+  if(!a) return;
+  if(a.id==='navToggle2'){ e.preventDefault(); setCollapsed(!document.body.classList.contains('collapsed')); return; }
+  if(a.matches('.nav a')){ document.body.classList.remove('navopen'); return; }
+  if(a.classList.contains('es-ref')){ openStory(a.dataset.id); return; }
+  if(a.dataset.open){ e.preventDefault(); openStory(a.dataset.open); return; }
+  if(a.dataset.act){ const k=a.dataset.act;
+    if(k==='refresh') refresh(); else if(k==='pick') pickFile(); else if(k==='export') exportWorkbook(); else if(k==='pdf') exportPdf();
+    else if(k==='close') $('#drawer').classList.remove('on'); else if(k==='brief-reset'){ try{localStorage.removeItem('cp.brief.'+S.raw.EDITION.date)}catch(err){} renderAll(); }
+    return; }
+  if(a.dataset.filter){ S.filter[a.dataset.filter] = a.dataset.v; renderAll(); return; }
+  if(a.dataset.more){ S.shown[a.dataset.more] = Number(a.dataset.n); renderAll(); return; }
+  if(a.dataset.market){ S.filter.countries = S.filter.countries===a.dataset.market ? '' : a.dataset.market; if(S.page!=='countries') location.hash='#countries'; else renderAll(); return; }
+  if(a.dataset.id && a.tagName==='TR'){ openStory(a.dataset.id); }
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('#drawer').classList.remove('on'); if(e.key==='Enter' && e.target.matches('tr[data-id],.es-ref')) openStory(e.target.dataset.id); });
+document.addEventListener('change', e=>{
+  if(e.target.matches('[data-brief]')){ const list = active(), cur = new Set(briefSel(list)); e.target.checked ? cur.add(e.target.dataset.brief) : cur.delete(e.target.dataset.brief);
+    store.set('cp.brief.'+S.raw.EDITION.date, JSON.stringify(list.slice().sort(sortS).map(s=>s.id).filter(id=>cur.has(id)))); renderAll(); }
+  if(e.target.id==='watch'){ S.watch = e.target.checked; toast(S.watch?'Watching the workbook for changes':'Stopped watching'); }
+});
+$('#q').addEventListener('input', ()=>{ if(S.page!=='all'){ location.hash='#all'; } else renderAll(); });
+window.addEventListener('hashchange', ()=>{ $('#drawer').classList.remove('on'); renderAll(); window.scrollTo(0,0); });
+
+/* ============ boot ============ */
+(async function boot(){
+  if(store.get('cp.nav')==='1') setCollapsed(true);
+  if(location.protocol.startsWith('http')){
+    try{ const r = await fetch('Crisis-Pulse-Data.xlsx?ts='+Date.now(), {cache:'no-store'}); if(r.ok && typeof XLSX!=='undefined'){ await loadArrayBuffer(await r.arrayBuffer(), 'Crisis-Pulse-Data.xlsx (server)'); return; } }catch(e){}
+  }
+  try{ const last = JSON.parse(store.get('cp.last')||'null'); if(last && last.data){ S.raw = last.data; const v = validate(S.raw); S.issues = (last.issues||[]).concat(v.issues); S.quarantined = v.q; S.source = last.label+' (last loaded)'; S.loadedAt = new Date(last.at); } }catch(e){}
+  renderAll();
+})();
+window.CP = {S, parseWorkbook, loadArrayBuffer, setData, buildPdf, renderAll, active, counts, level, markets};
+</script>
+</body>
+</html>
