@@ -4,7 +4,7 @@ const [wb,out]=process.argv.slice(2); let ok=true; const log=(g,m)=>{console.log
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1600,height:1000},acceptDownloads:true});
 const blocked=[]; await ctx.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')||u.startsWith('blob:')||u.startsWith('data:')) return r.continue(); blocked.push(u); return r.abort(); });
 const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+path.resolve(__dirname,'../index.html')); await p.waitForFunction(()=>window.CP && CP.S.raw,null,{timeout:20000});
+await p.goto('file://'+path.resolve(__dirname,'../index-offline.html')); await p.waitForFunction(()=>window.CP && CP.S.raw,null,{timeout:20000});
 log(await p.evaluate(()=>!!window.XLSX && !!window.jspdf), 'Excel reader and PDF library present with no network');
 log(await p.evaluate(()=>CP.S.seed && CP.level(CP.counts(CP.active()))==='Elevated'), 'opens filled from the built-in database');
 await p.setInputFiles('#file', wb); await p.waitForFunction(()=>!CP.S.seed); log(true,'Excel workbook loads offline');
