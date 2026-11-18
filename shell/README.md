@@ -85,4 +85,6 @@ The check uploads the workbook through the page and confirms every field matches
 
 The layout is fluid: it fills the screen from a 1366px laptop up to a 2560px monitor, moves the right rail below the content on narrower windows, and works at phone width.
 
-The page loads its Excel, PDF and preview libraries and its fonts from public CDNs, so it needs internet access.
+**Works offline.** `index.html` is one self-contained file (about 2.7 MB): the Excel reader (SheetJS 0.18.5), the PDF library (jsPDF 2.5.1) and the PDF preview (pdf.js 3.11.174) are built in, with their licences in `vendor/`. Nothing is fetched at run time except the web fonts, which fall back to system fonts when offline. A page saved with "Save page with this data" is self-contained too.
+
+**Does the page need db.py?** No. `index.html` runs on its own. `db.py` is an optional helper for agents or scripts that want to change the built-in data without a browser; a person can do the same in the page (upload or link Excel, then "Save page with this data").

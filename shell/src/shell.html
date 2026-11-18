@@ -575,7 +575,7 @@ function useEmbedded(){ try{ localStorage.removeItem('cp.last'); localStorage.re
 
 /* ============ load / refresh ============ */
 async function loadArrayBuffer(buf, label, seed){
-  if(typeof XLSX==='undefined'){ toast('Excel reader not loaded (needs internet for cdnjs)'); return; }
+  if(typeof XLSX==='undefined'){ toast('Excel reader not loaded'); return; }
   const wb = XLSX.read(buf, {type:'array', cellDates:true});
   const {data, issues} = parseWorkbook(wb);
   setData(data, issues, label, seed);
@@ -995,8 +995,10 @@ function pBrief(list){
 let PV_T = null, PV_N = 0;
 function schedulePreview(ms){ clearTimeout(PV_T); PV_T = setTimeout(renderPreview, ms==null ? 500 : ms); }
 function loadPdfJs(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib); if(loadPdfJs.p) return loadPdfJs.p;
-  loadPdfJs.p = new Promise((res, rej)=>{ const s = document.createElement('script'); s.src = PDFJS_URL;
-    s.onload = ()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; res(window.pdfjsLib); }catch(e){ rej(e); } }; s.onerror = ()=>{ loadPdfJs.p = null; rej(new Error('preview library not loaded')); }; document.head.appendChild(s); });
+  const inl = document.getElementById('vendor-pdfjs'), inw = document.getElementById('vendor-pdfjs-worker');
+  const blobUrl = el => URL.createObjectURL(new Blob([el.textContent], {type:'text/javascript'}));
+  loadPdfJs.p = new Promise((res, rej)=>{ const s = document.createElement('script'); s.src = inl ? blobUrl(inl) : PDFJS_URL;
+    s.onload = ()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = inw ? blobUrl(inw) : PDFJS_WORKER; res(window.pdfjsLib); }catch(e){ rej(e); } }; s.onerror = ()=>{ loadPdfJs.p = null; rej(new Error('preview library not loaded')); }; document.head.appendChild(s); });
   return loadPdfJs.p; }
 async function renderPreview(){
   const box = $('#pvpages'), st = $('#pvst'); if(!box || S.page!=='brief') return; const my = ++PV_N;
@@ -1116,7 +1118,7 @@ function buildPdf(){
   return doc;
 }
 function exportPdf(){
-  if(!window.jspdf){ toast('PDF library not loaded (needs internet for cdnjs)'); return; }
+  if(!window.jspdf){ toast('PDF library not loaded'); return; }
   if(edAdjMissing().length){ toast('Add a one-line reason for each severity change'); location.hash='#brief'; return; }
   const doc = buildPdf(), fn = `${edTitle().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}_${S.raw.EDITION.date}.pdf`;
   doc.save(fn); toast('PDF downloaded · '+fn);

@@ -11,5 +11,16 @@ d, issues = dbtool.from_xlsx(H / "Crisis-Pulse-Data.xlsx")
 import datetime as dt
 d["_meta"] = {"updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "Excel (Crisis-Pulse-Data.xlsx)", "schema_version": d.get("SCHEMA_VERSION")}
 out = out.replace("/*DB*/", dbtool.dumps(d))
+def safe(js):
+    # keep library code from ending the <script> early or opening an HTML comment
+    return js.replace("</script", "<\\/script").replace("<!--", "<\\x21--")
+V = H / "vendor"
+xlsx, jspdf = (V / "xlsx-0.18.5.full.min.js").read_text(), (V / "jspdf-2.5.1.umd.min.js").read_text()
+pdfjs, worker = (V / "pdfjs-3.11.174.min.js").read_text(), (V / "pdfjs-3.11.174.worker.min.js").read_text()
+out = out.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>', "<!-- SheetJS 0.18.5 (Apache-2.0), inlined so the page works offline -->\n<script>" + safe(xlsx) + "</script>")
+out = out.replace('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>', "<!-- jsPDF 2.5.1 (MIT), inlined -->\n<script>" + safe(jspdf) + "</script>")
+i = out.rindex("</body>")
+out = out[:i] + '<!-- pdf.js 3.11.174 (Apache-2.0), inlined for the PDF preview -->\n<script type="text/plain" id="vendor-pdfjs">' + safe(pdfjs) + '</script>\n<script type="text/plain" id="vendor-pdfjs-worker">' + safe(worker) + "</script>\n" + out[i:]
+assert 'src="https://cdnjs' not in out.split('<!-- SheetJS')[0] and '<script src="https://' not in out[:out.index('<!-- SheetJS')], 'external script tag left in the page'
 (H / "index.html").write_text(out)
 print("wrote index.html", len(out) // 1024, "KB")
