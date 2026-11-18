@@ -44,9 +44,10 @@ body.collapsed .shell{grid-template-columns:72px minmax(0,1fr) 300px}
 .side a.nv.on{background:var(--red-s);color:var(--red);font-weight:600;box-shadow:inset 3px 0 0 var(--red)}
 .side a.nv.on span.c{background:#fff;color:var(--red);font-weight:700}
 .side .dot{display:none}
-.side .pdf{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:9px;background:var(--red);color:#fff;font-weight:600;font-size:15px;position:relative}
+.side .pdf{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:8px 14px;border-radius:9px;background:var(--red);color:#fff;font-weight:600;font-size:14.5px;position:relative}
 .side .pdf[disabled]{opacity:.5;cursor:not-allowed}
-.side .pdf svg{position:absolute;left:18px}
+.side .pdf svg{position:static;flex:none}
+.side .pdf .t{white-space:normal;line-height:1.2;text-align:left}
 .side .tools{margin-top:14px;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line-2);padding-top:12px}
 .side .tools a,.side .tools button{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--ink-3);font-size:13px;text-align:left}
 .side .tools a:hover,.side .tools button:hover{background:var(--panel-2);color:var(--ink)}
@@ -5751,7 +5752,7 @@ body.collapsed .shell{--navw:72px}
   "audience": "Internal"
  },
  "_meta": {
-  "updated_at": "2026-11-18T11:14:55Z",
+  "updated_at": "2026-11-18T13:39:58Z",
   "source": "Excel (Crisis-Pulse-Data.xlsx)",
   "schema_version": 2
  }
@@ -6107,7 +6108,7 @@ function sideHTML(list){
     return `<a class="nv ${S.page===k?'on':''}" href="#${k}" title="${esc(l)}"><span class="ico">${ic(ICON[k]||ICON.all)}</span><span class="t">${esc(l)}</span>${n!=null?`<span class="c">${n}</span>`:''}${k!=='exec'&&k!=='all'&&hi(k)?'<span class="dot"></span>':''}</a>`; }).join('');
   return `<div class="brand"><span class="mark"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Crisis Pulse</b><small>Santander · Crisis Management</small></span></div>
    <div class="grp">Edition ${esc(fmtShort(S.raw.EDITION.date))}</div>${items}
-   <button class="pdf" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}<span class="t">Monday brief (PDF)</span></button>
+   <button class="pdf" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}<span class="t">Monday brief PDF</span></button>
    <button class="sel${S.bump?' bump':''}" data-act="cart" title="Open the brief cart">${ic(CART_SVG)}<span class="t">Brief cart</span><b class="cnt">${briefSel(list).length + briefBV().length}</b></button>
    <div class="tools"><a href="#events" title="Events calendar">${ic(ICON.events)}<span class="t">Events calendar</span></a>
     <a href="#data" title="Data source">${ic(ICON.data)}<span class="t">Data source${S.issues.length?` · ${S.issues.length} issue${S.issues.length===1?'':'s'}`:''}</span></a>
