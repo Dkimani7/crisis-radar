@@ -634,7 +634,7 @@
   {
    "sheet": "Events",
    "kind": "rows",
-   "about": "Dated checkpoints shown on Executive, Events and in the PDF.",
+   "about": "Calendar items. Every active row appears on the Events calendar, Executive and the PDF. Add a row to add an event.",
    "fields": [
     {
      "key": "id",
@@ -661,6 +661,13 @@
      "key": "date_end",
      "type": "date",
      "req": false
+    },
+    {
+     "key": "time",
+     "type": "str",
+     "req": false,
+     "extra": true,
+     "note": "Optional start time, HH:MM in Madrid time. Blank = all-day."
     },
     {
      "key": "label",

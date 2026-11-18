@@ -52,6 +52,8 @@ async function snapshot(p){
   const EXTRA = ['why_points','stage','lead'];
   const storyExtras = Object.fromEntries(core.STORIES.map(s=>[s.id, Object.fromEntries(EXTRA.map(k=>[k, s[k]]))]));
   core.STORIES = core.STORIES.map(s=>{ const o = {...s}; EXTRA.forEach(k=>delete o[k]); return o; });
+  const evExtras = Object.fromEntries(core.EVENTS.map(e=>[e.id, {time:e.time}]));
+  core.EVENTS = core.EVENTS.map(e=>{ const o = {...e}; delete o.time; return o; });
   const d = diff(core, original);
   log(d.length===0, `data parity: workbook reproduces every field of the edition JSON (${original.STORIES.length} stories, ${original.STORIES.reduce((n,s)=>n+s.sources.length,0)} sources, ${original.EVENTS.length} events, ${original.BANK_VICTIMS.length} bank-attack rows)`);
   d.slice(0,15).forEach(x=>console.log('   ', x));
@@ -59,7 +61,7 @@ async function snapshot(p){
 
   // B: same board fed straight from the JSON (plus the workbook's new key messages / brief settings)
   const B = await page(browser);
-  await B.evaluate(([j, km, br, pg, ex])=>{ j.STORIES.forEach(s=>Object.assign(s, ex[s.id])); CP.setData(Object.assign(j, {KEY_MESSAGES:km, BRIEF:br, PAGES:pg}), [], 'edition.json'); }, [original, KEY_MESSAGES, BRIEF, PAGES, storyExtras]);
+  await B.evaluate(([j, km, br, pg, ex, evx])=>{ j.STORIES.forEach(s=>Object.assign(s, ex[s.id])); j.EVENTS.forEach(e=>Object.assign(e, evx[e.id])); CP.setData(Object.assign(j, {KEY_MESSAGES:km, BRIEF:br, PAGES:pg}), [], 'edition.json'); }, [original, KEY_MESSAGES, BRIEF, PAGES, storyExtras, evExtras]);
   const sa = await snapshot(A), sb = await snapshot(B);
   for(const k of Object.keys(sa)) log(sa[k]===sb[k], `board parity: ${k === 'pdf' ? 'Monday brief PDF bytes' : 'page #'+k} identical (JSON vs Excel)`);
   const head = await A.evaluate(()=>{ location.hash='#exec'; const c = CP.counts(CP.active()); return {level:CP.level(c), c}; });

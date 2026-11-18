@@ -35,6 +35,17 @@ Change the database and the board changes. Nothing else needs rebuilding.
    - Served over http with the workbook next to `index.html`: the board loads it on open and Refresh fetches the latest copy.
 4. **Monday brief (PDF)** exports the brief. It stays locked while any row is held back, the summaries are not approved, or the summary is older than a new or changed story.
 
+## Events calendar
+- **Month** view (Monday-first grid, today marked, multi-day items span their days) and **Agenda** view (a list by month). Navigate with ‹ Today ›.
+- **Filters:** colour-coded event types (click to hide or show) and **Core markets only**.
+- **Click an item** for its date, time, place, source and linked signal, plus **Add to brief** and **Add to Outlook (.ics)**. **Export to Outlook (.ics)** downloads every item that matches the filters.
+- **Where items come from:** every active row in the **Events** sheet, plus any story with an `event_date` (shown as "From signals"). Rows with no date or `tbc = TRUE` go under **Date to be confirmed**.
+- **To add an item in Excel**, add a row to Events with:
+  - `id`, `status` = active, `group` (from Lists → event_groups), `date` (YYYY-MM-DD), `desc`, `outlet` and `url`;
+  - optionally `date_end`, `time` (HH:MM, Madrid), `country`, `story` (a story id), `event_status` (scheduled, rescheduled or cancelled) and `rescheduled_from`.
+
+  Save, then Refresh.
+
 ## Monday brief: shopping cart for news
 1. **Add to brief** on any lead card, the bookmark on any signal row, the button in a story's detail panel, or a bank-attack row on the Cyber page. The **Brief cart** count in the sidebar goes up.
 2. **Brief cart** (sidebar) slides out the selected items, with × to remove.
