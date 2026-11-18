@@ -1,6 +1,7 @@
 // Six-sheet database workbook: same board, page reader == db.py, history, download round trip, old format still loads.
 //   LIBS=... node shell/tests/database_v2.js <database.xlsx> <old-format.xlsx> <two-editions.xlsx> <outdir>
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const {execFileSync}=require('child_process');
+require('./_print');
 const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
 const [dbx, oldx, two, out]=process.argv.slice(2); const SHELL=path.resolve(__dirname,'..'); let ok=true; const log=(g,m)=>{console.log((g?'PASS ':'FAIL ')+m); if(!g) ok=false;};
 const canon=v=>Array.isArray(v)?v.map(canon):(v&&typeof v==='object')?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v;

@@ -61,7 +61,7 @@ SIGNALS_T = [
     ("why_points", "Why It Matters Bullets", "Up to three short bullets, separated by |. Blank = taken from Why It Matters."),
     ("trust", "Source Tier", "Source tier 1–5."),
     ("other_sources", "Other Sources", "One per line: Outlet | URL | optional title (and optional tier=, lang=, published=)."),
-    ("in_brief", "In Monday Brief", "TRUE = pre-selected for the Monday PDF brief."),
+    ("in_brief", "In Crisis Brief", "TRUE = pre-selected for the Crisis Brief PDF."),
     ("board_material", "Board Material", "TRUE = board-material (makes a market Amber)."),
     ("confidence", "Confidence", "confirmed, claimed, disputed or retracted."),
     ("stage", "Stage", "Detected, Confirmed or Contained. Blank = from confidence."),
@@ -462,7 +462,7 @@ def db_to_xlsx(db, path):
 # ---------------------------------------------------------------- workbook -> database
 ALIAS = {h.lower(): k for k, h, _ in SIGNALS_T}
 ALIAS.update({k: k for k, _, _ in SIGNALS_T})
-ALIAS.update({"area": "risk_type", "risk_types": "risk_type"})   # earlier column names
+ALIAS.update({"area": "risk_type", "risk_types": "risk_type", "in monday brief": "in_brief"})   # earlier column names
 
 
 def _rows(wb, name, issues):
@@ -670,7 +670,7 @@ def xlsx_to_db(path):
         "STORIES": stories, "COUNTRY_ES": notes, "JURIS": juris, "EVENTS": events, "MAPGEO": {"vb": vb, "pts": pts}, "BANK_VICTIMS": bv,
         "BV_EXCL_N": cur.get("unconfirmed_bank_reports"), "REP_CARD": cur.get("reputation_status"), "SCOPE": sc,
         "SCHEMA_VERSION": as_int(settings.get("schema_version")) or 2, "KEY_MESSAGES": km, "PAGES": pages,
-        "BRIEF": {"title": cur.get("brief_title") or "Monday Crisis Brief", "prepared_by": cur.get("brief_prepared_by") or cur.get("approved_by") or "",
+        "BRIEF": {"title": cur.get("brief_title") or "Crisis Brief", "prepared_by": cur.get("brief_prepared_by") or cur.get("approved_by") or "",
                   "audience": cur.get("brief_audience") or "Internal"},
         "EDITIONS": editions, "HISTORY": history,
         "HISTORY_ROWS": [{k: raw(v) for k, v in r.items() if v is not None and str(v).strip() != ""} for r, s in zip(R["Signals"], all_rows) if s["_edition"] != cur["edition_date"]],

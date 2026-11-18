@@ -1,6 +1,7 @@
 // Events calendar: items come from the Events sheet; adding a row in Excel adds it to the calendar.
 //   LIBS=... node shell/tests/calendar.js <workbook.xlsx> <outdir>
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const {execFileSync}=require('child_process');
+require('./_print');
 const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
 const [wb,out]=process.argv.slice(2); let ok=true; const log=(g,m)=>{console.log((g?'PASS ':'FAIL ')+m); if(!g) ok=false;};
 (async()=>{
@@ -9,7 +10,10 @@ const [wb,out]=process.argv.slice(2); let ok=true; const log=(g,m)=>{console.log
   execFileSync('python3',['-c',`
 from openpyxl import load_workbook
 wb=load_workbook(${JSON.stringify(wb)}); ws=wb['Events']; h=[c.value for c in ws[1]]
-row={k:None for k in h}; row.update(id='E13',status='active',group='Court & regulatory hearings',date='2026-10-22',time='10:30',tbc=False,event_status='scheduled',desc='Test hearing added in Excel: Bank of Spain briefing on sovereign exposure',country='Spain',story='R04',outlet='Test outlet',url='https://example.com/e13')
+new_fmt='description' in h
+row={k:None for k in h}; v=dict(id='E13',status='active',group='Court & regulatory hearings',date='2026-10-22',time='10:30',tbc=False,event_status='scheduled',desc='Test hearing added in Excel: Bank of Spain briefing on sovereign exposure',country='Spain',story='R04',outlet='Test outlet',url='https://example.com/e13')
+M=dict(group='type',tbc='to_be_confirmed',desc='description',story='linked_signal',outlet='source',url='source_url') if new_fmt else {}
+row.update({M.get(k,k):x for k,x in v.items()})
 ws.append([row[k] for k in h]); wb.save(${JSON.stringify(added)})`]);
   const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:1600,height:1100},acceptDownloads:true}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'application/javascript',body:r.request().url().includes('xlsx')?lib('xlsx/dist/xlsx.full.min.js'):lib('jspdf/dist/jspdf.umd.min.js')}));

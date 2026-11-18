@@ -194,7 +194,7 @@ def from_xlsx(path):
         "STORIES": stories, "COUNTRY_ES": map_sheet("Country_Notes"), "JURIS": juris, "EVENTS": events, "MAPGEO": {"vb": vb, "pts": pts},
         "BANK_VICTIMS": bv, "BV_EXCL_N": E["bv_excluded_count"], "REP_CARD": E["rep_card"], "SCOPE": scope, "SCHEMA_VERSION": E["schema_version"],
         "KEY_MESSAGES": km, "PAGES": pages,
-        "BRIEF": {"title": E.get("brief_title") or "Monday Crisis Brief", "prepared_by": E.get("brief_prepared_by") or E.get("approved_by") or "", "audience": E.get("brief_audience") or "Internal"},
+        "BRIEF": {"title": E.get("brief_title") or "Crisis Brief", "prepared_by": E.get("brief_prepared_by") or E.get("approved_by") or "", "audience": E.get("brief_audience") or "Internal"},
     }
     return db, issues
 

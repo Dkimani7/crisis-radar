@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+require('./_print');
 const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
 const [live, edited]=process.argv.slice(2);
 (async()=>{const b=await chromium.launch();const p=await b.newPage();

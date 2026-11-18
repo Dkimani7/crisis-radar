@@ -456,7 +456,7 @@ body.collapsed .shell{grid-template-columns:72px minmax(0,1fr) 300px}
 .brand{display:flex;align-items:flex-start;gap:12px;padding:0 4px 26px}
 .brand .mark{width:42px;height:42px;border-radius:10px;background:var(--red);display:grid;place-items:center;color:#fff;flex:none}
 .brand .mark svg{width:22px;height:13px}
-.brand b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.brand b{display:block;font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
 .brand small{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.35;margin-top:2px}
 .side .grp{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:4px 12px 10px}
 .side a.nv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:var(--ink-2);font-size:15px;position:relative}
@@ -477,7 +477,7 @@ body.collapsed .shell{grid-template-columns:72px minmax(0,1fr) 300px}
 .side .tools .src i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
 body.collapsed .side{padding:30px 10px 24px}
 body.collapsed .brand{padding:0 5px 22px}
-body.collapsed .brand > span:last-child,body.collapsed .side .grp,body.collapsed .side a.nv .t,body.collapsed .side a.nv span.c,body.collapsed .side .tools .t,body.collapsed .side .tools .src,body.collapsed .side .pdf .t{display:none}
+body.collapsed .brand,body.collapsed .side .grp,body.collapsed .side a.nv .t,body.collapsed .side a.nv span.c,body.collapsed .side .tools .t,body.collapsed .side .tools .src,body.collapsed .side .pdf .t{display:none}
 body.collapsed .side a.nv{justify-content:center;padding:10px 0}
 body.collapsed .side a.nv .ico{display:block}
 body.collapsed .side .dot{display:block;position:absolute;top:7px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--red)}
@@ -505,6 +505,20 @@ body.collapsed .side .sel .t{display:none}
 .crumb{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:var(--ink-3)}
 .crumb b{color:var(--ink-2);font-weight:500}
 .crumb .live{display:inline-flex;align-items:center;gap:9px;text-align:right}
+.crumb .cl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.geo-sel{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-2);font-size:14px}
+.geo-sel svg{width:16px;height:16px;flex:none}
+.geo-sel select{border:0;background:transparent;font:inherit;color:var(--ink);outline:0;cursor:pointer;max-width:230px}
+.geo-sel.on{border-color:var(--red);box-shadow:0 0 0 3px var(--red-s)}
+.geo-x{height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--red);color:#fff;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.geo-x svg{width:14px;height:14px}
+.geo-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.geo-chips .chip{height:36px;padding:0 14px;font-size:14px}
+.geo-chips .chip i{width:9px;height:9px;border-radius:50%;flex:none}
+.geo-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.geo-kpi div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff}
+.geo-kpi b{display:block;font-size:28px;font-weight:600;color:var(--ink)}
+.geo-kpi span{font-size:13px;color:var(--ink-3)}
 .crumb .live i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px var(--red-s);flex:none}
 .h1{font-size:88px;font-weight:800;letter-spacing:-.055em;line-height:.95;margin-top:28px;text-wrap:balance}
 .h1 em{font-style:normal;color:var(--red)}
@@ -622,6 +636,7 @@ body.collapsed .side .sel .t{display:none}
 /* map, tables, data page */
 .map svg{display:block;width:100%;height:auto}
 .map .pin{cursor:pointer}
+.map .pin:hover circle:nth-child(2){stroke:#222}
 table.t{width:100%;border-collapse:collapse}
 .t th{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
 .t td{padding:13px 16px;border-bottom:1px solid var(--line-2);vertical-align:top;font-size:14.5px}
@@ -6313,7 +6328,7 @@ body.collapsed .shell{--navw:72px}
   }
  },
  "BRIEF": {
-  "title": "Monday Crisis Brief",
+  "title": "Crisis Pulse",
   "prepared_by": "Crisis Manager",
   "audience": "Internal"
  },
@@ -6792,7 +6807,7 @@ body.collapsed .shell{--navw:72px}
  "HISTORY_ROWS": [],
  "EDITION_ROWS": [],
  "_meta": {
-  "updated_at": "2026-11-18T15:38:40Z",
+  "updated_at": "2026-11-18T16:06:54Z",
   "source": "Excel (Crisis-Pulse-Database.xlsx)",
   "schema_version": 2
  }
@@ -6935,14 +6950,14 @@ function parseWorkbook(wb){
       approval:{status:E.approval_status, approved_by:E.approved_by, approved_at:E.approved_at, covers_ids:E.covers_ids}, page_size:E.page_size, archive_days:E.archive_days},
     STORIES:stories, COUNTRY_ES:mapSheet('Country_Notes'), JURIS:juris, EVENTS:events, MAPGEO:{vb, pts}, BANK_VICTIMS:bv,
     BV_EXCL_N:E.bv_excluded_count, REP_CARD:E.rep_card, SCOPE, SCHEMA_VERSION:E.schema_version,
-    KEY_MESSAGES:km, PAGES:pages, BRIEF:{title:E.brief_title||'Monday Crisis Brief', prepared_by:E.brief_prepared_by||E.approved_by||'', audience:E.brief_audience||'Internal'}
+    KEY_MESSAGES:km, PAGES:pages, BRIEF:{title:E.brief_title||'Crisis Brief', prepared_by:E.brief_prepared_by||E.approved_by||'', audience:E.brief_audience||'Internal'}
   };
   return {data, issues};
 }
 
 /* ============ database workbook (six plain sheets) — mirrors cpdb.py ============ */
 const DBW = {
-  SIG:[["id", "Signal ID"], ["headline", "Headline"], ["published_date", "First Publication Date"], ["summary", "Summary"], ["why_it_matters", "Why It Matters"], ["lead_source", "Source"], ["lead_url", "Source URL"], ["severity", "Severity"], ["risk_type", "Risk Type"], ["theme", "Signal Theme"], ["other_places", "Countries"], ["markets", "Santander Countries"], ["relevance", "Santander Impact"], ["san_entity", "Santander Entity"], ["santander_direct", "Santander Direct"], ["santander_role", "Santander Role / Exposure"], ["peers", "Peers"], ["peer_group", "Peer Group"], ["vendors", "Third Parties"], ["edition_date", "Edition Date"], ["status", "Status"], ["published_time_utc", "First Publication Time (UTC)"], ["why_points", "Why It Matters Bullets"], ["trust", "Source Tier"], ["other_sources", "Other Sources"], ["in_brief", "In Monday Brief"], ["board_material", "Board Material"], ["confidence", "Confidence"], ["stage", "Stage"], ["lead", "Lead Story"], ["angle", "Angle"], ["filters", "Filters"], ["incident_types", "Incident Types"], ["tags", "Tags"], ["event_date", "Event Date"], ["event_date_end", "Event End Date"], ["sensitivity", "Sensitivity"], ["language", "Language"], ["lead_title", "Source Title"], ["latest_utc", "Latest Update (UTC)"], ["cyber_what", "Cyber: What"], ["cyber_who", "Cyber: Who"], ["cyber_how", "Cyber: How"], ["cyber_scale", "Cyber: Scale"], ["cyber_status", "Cyber: Status"], ["cyber_why", "Cyber: Why It Matters"], ["cyber_watch", "Cyber: What To Watch"], ["board_pages", "Board Pages (override)"], ["published_utc", "Published (UTC, full)"], ["time_unknown", "Publication Time Unknown"], ["rep_subject", "Reputational Subject"], ["peer_rep", "Peer Angle"], ["country_scope", "Country Scope"], ["headline_original", "Headline (Original Language)"], ["summary_original", "Summary (Original Language)"], ["embargo_until", "Embargo Until (UTC)"], ["update_of", "Update Of"], ["duplicate_of", "Duplicate Of"], ["severity_history", "Severity History (JSON)"], ["updates", "Updates (JSON)"], ["corrections", "Corrections (JSON)"], ["escalation", "Escalation (JSON)"], ["pdf_override", "PDF Override (JSON)"], ["adjusted", "Adjusted (legacy)"], ["adjusted_from", "Adjusted From (legacy)"], ["adjusted_why", "Adjusted Why (legacy)"]],
+  SIG:[["id", "Signal ID"], ["headline", "Headline"], ["published_date", "First Publication Date"], ["summary", "Summary"], ["why_it_matters", "Why It Matters"], ["lead_source", "Source"], ["lead_url", "Source URL"], ["severity", "Severity"], ["risk_type", "Risk Type"], ["theme", "Signal Theme"], ["other_places", "Countries"], ["markets", "Santander Countries"], ["relevance", "Santander Impact"], ["san_entity", "Santander Entity"], ["santander_direct", "Santander Direct"], ["santander_role", "Santander Role / Exposure"], ["peers", "Peers"], ["peer_group", "Peer Group"], ["vendors", "Third Parties"], ["edition_date", "Edition Date"], ["status", "Status"], ["published_time_utc", "First Publication Time (UTC)"], ["why_points", "Why It Matters Bullets"], ["trust", "Source Tier"], ["other_sources", "Other Sources"], ["in_brief", "In Crisis Brief"], ["board_material", "Board Material"], ["confidence", "Confidence"], ["stage", "Stage"], ["lead", "Lead Story"], ["angle", "Angle"], ["filters", "Filters"], ["incident_types", "Incident Types"], ["tags", "Tags"], ["event_date", "Event Date"], ["event_date_end", "Event End Date"], ["sensitivity", "Sensitivity"], ["language", "Language"], ["lead_title", "Source Title"], ["latest_utc", "Latest Update (UTC)"], ["cyber_what", "Cyber: What"], ["cyber_who", "Cyber: Who"], ["cyber_how", "Cyber: How"], ["cyber_scale", "Cyber: Scale"], ["cyber_status", "Cyber: Status"], ["cyber_why", "Cyber: Why It Matters"], ["cyber_watch", "Cyber: What To Watch"], ["board_pages", "Board Pages (override)"], ["published_utc", "Published (UTC, full)"], ["time_unknown", "Publication Time Unknown"], ["rep_subject", "Reputational Subject"], ["peer_rep", "Peer Angle"], ["country_scope", "Country Scope"], ["headline_original", "Headline (Original Language)"], ["summary_original", "Summary (Original Language)"], ["embargo_until", "Embargo Until (UTC)"], ["update_of", "Update Of"], ["duplicate_of", "Duplicate Of"], ["severity_history", "Severity History (JSON)"], ["updates", "Updates (JSON)"], ["corrections", "Corrections (JSON)"], ["escalation", "Escalation (JSON)"], ["pdf_override", "PDF Override (JSON)"], ["adjusted", "Adjusted (legacy)"], ["adjusted_from", "Adjusted From (legacy)"], ["adjusted_why", "Adjusted Why (legacy)"]],
   EDITIONS:['edition_date','edition_label','window_start','window_label','window_short','as_of','approval_status','approved_by','approved_at_utc','approved_signal_ids','exec_summary','key_message_1','key_message_2','key_message_3','key_message_4','key_message_5','summary_geopolitics','summary_reputational','summary_cyber','summary_third_parties','summary_countries','summary_peers','summary_all_signals','countries_note','countries_note_none','reputation_status','unconfirmed_bank_reports','brief_title','brief_prepared_by','brief_audience'],
   EVENTS:['id','status','type','date','end_date','time','to_be_confirmed','description','country','linked_signal','source','source_url','event_status','rescheduled_from','display_label'],
   ATTACKS:['id','status','bank','country','date','date_label','date_note','attack_date','confirmed_date','institutions','attack_types','actor','confirmation','scale','why_it_matters','confidence','linked_signal','sources','month','sp'],
@@ -7006,7 +7021,7 @@ function parseDatabase(wb){
   const issues = [];
   const rows = name => { const ws = wb.Sheets[name]; if(!ws){ issues.push({where:name, msg:'sheet missing', fatal:name==='Signals'||name==='Editions'}); return []; }
     return XLSX.utils.sheet_to_json(ws, {defval:null, raw:true}).filter(r=>Object.values(r).some(v=>!dbv.blank(v))); };
-  const alias = {}; DBW.SIG.forEach(([k,h])=>{ alias[h.toLowerCase()] = k; alias[k] = k; }); alias.area = 'risk_type'; alias.risk_types = 'risk_type';
+  const alias = {}; DBW.SIG.forEach(([k,h])=>{ alias[h.toLowerCase()] = k; alias[k] = k; }); alias.area = 'risk_type'; alias.risk_types = 'risk_type'; alias['in monday brief'] = 'in_brief';
   const sigRows = rows('Signals').map(r=>{ const o = {}; Object.entries(r).forEach(([h,v])=>{ o[alias[String(h).trim().toLowerCase()] || alias[String(h).trim()] || h] = v; }); return o; });
   const R = {Signals:sigRows, Editions:rows('Editions'), Events:rows('Events'), Attacks:rows('Bank attacks'), Markets:rows('Markets'), Settings:rows('Settings')};
   const sc = {}; DBW.STRING_LISTS.concat(DBW.OBJECT_LISTS).forEach(n=>sc[n]=[]); sc.categories = {};
@@ -7075,7 +7090,7 @@ function parseDatabase(wb){
       approval:{status:cur.approval_status, approved_by:cur.approved_by, approved_at:cur.approved_at_utc, covers_ids:covers}, page_size:dbv.int(settings.page_size)||50, archive_days:dbv.int(settings.archive_days)||90},
     STORIES:stories, COUNTRY_ES:cnotes, JURIS:juris, EVENTS:events, MAPGEO:{vb, pts}, BANK_VICTIMS:bv, BV_EXCL_N:cur.unconfirmed_bank_reports, REP_CARD:cur.reputation_status, SCOPE:sc,
     SCHEMA_VERSION:dbv.int(settings.schema_version)||2, KEY_MESSAGES:km, PAGES:pages,
-    BRIEF:{title:cur.brief_title||'Monday Crisis Brief', prepared_by:cur.brief_prepared_by||cur.approved_by||'', audience:cur.brief_audience||'Internal'},
+    BRIEF:{title:cur.brief_title||'Crisis Brief', prepared_by:cur.brief_prepared_by||cur.approved_by||'', audience:cur.brief_audience||'Internal'},
     EDITIONS: eds.map(e=>({edition_date:e.edition_date, edition_label:e.edition_label, window_label:e.window_label, approval_status:e.approval_status, approved_by:e.approved_by, approved_at_utc:e.approved_at_utc})),
     HISTORY: history,
     HISTORY_ROWS: R.Signals.filter((r,i)=>all[i]._edition!==cur.edition_date).map(dbRaw),
@@ -7237,6 +7252,8 @@ function active(){
   return S.raw.STORIES.filter(s=>!S.quarantined.has(s) && s.status==='active' && s.sensitivity!=='restricted' && s.confidence!=='retracted'
     && !(s.embargo_until && new Date(s.embargo_until).getTime() > now) && !s.duplicate_of && !s.parent_id);
 }
+/* default brief order, as in the original brief: Santander-direct first, then severity, Santander as subject, newest */
+function sanFirst(a,b){ return ((a.san_direct?0:1)-(b.san_direct?0:1)) || (sevRank(a.sev)-sevRank(b.sev)) || ((a.san_role==='subject'?0:1)-(b.san_role==='subject'?0:1)) || String(b.published||'').localeCompare(String(a.published||'')); }
 function sortS(a,b){ return sevRank(a.sev)-sevRank(b.sev) || (a.relevance!=='direct')-(b.relevance!=='direct') || String(b.published).localeCompare(String(a.published)); }
 function counts(list){ const c = {}; S.raw.SCOPE.severities.forEach(s=>c[s]=0); list.forEach(s=>c[s.sev]=(c[s.sev]||0)+1); return c; }
 function level(c){ if(c.Critical) return 'Severe'; if((c.High||0)>=3) return 'Elevated'; if(c.High) return 'Guarded'; return 'Low'; }
@@ -7244,6 +7261,14 @@ function rag(m, list){ const rows = list.filter(s=>(s.geo||[]).includes(m) && s.
   return {r: rows.some(s=>s.sev==='Critical') ? 'red' : rows.some(s=>s.sev==='High' || s.material) ? 'amber' : 'green', rows:rows.sort(sortS)}; }
 function markets(list){ const o={red:0,amber:1,green:2};
   return S.raw.SCOPE.markets.map(m=>({m, ...rag(m,list)})).sort((a,b)=>o[a.r]-o[b.r] || b.rows.length-a.rows.length || a.m.localeCompare(b.m)); }
+/* ---- geography: every signal carries Countries (loc) and Santander Countries (geo); the global filter matches either ---- */
+function geosOf(s){ return [...new Set([...(s.geo||[]), ...(s.loc||[])])]; }
+function inCountry(s, c){ return geosOf(s).includes(c); }
+function scoped(list){ return S.country ? list.filter(s=>inCountry(s, S.country)) : list; }
+function evCountries(e){ return String(e.country||'').split(/\s*[·,|\/]\s*/).filter(Boolean); }
+function geoCounts(list){ const m = {}; list.forEach(s=>geosOf(s).forEach(g=>m[g]=(m[g]||0)+1)); return Object.entries(m).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])); }
+function geoColor(g, all){ if(!S.raw.SCOPE.markets.includes(g)) return '#6F6F6F'; return {red:'var(--red)', amber:'var(--amber)', green:'var(--green)'}[rag(g, all).r]; }
+function setCountry(c){ S.country = c || ''; store.set('cp.country', S.country); S.shown = {}; renderAll(); }
 function approvalState(list){
   const ap = S.raw.EDITION.approval || {}, cov = new Set(ap.covers_ids||[]), at = ap.approved_at ? new Date(ap.approved_at) : null;
   const missing = list.filter(s=>!cov.has(s.id));
@@ -7407,14 +7432,14 @@ function stepper(s){ const st = ['Detected','Confirmed','Contained'], i = Math.m
   return `<div class="steps">${st.map((x,j)=>`<span class="${j===i?'on':j<i?'done':''}">${x}</span>`).join('<em></em>')}</div>`; }
 
 function sideHTML(list){
-  const c = a => list.filter(s=>s.areas.includes(a)).length, hi = a => list.some(s=>s.areas.includes(a) && (s.sev==='High'||s.sev==='Critical'));
-  const ap = approvalState(list), ok = !S.issues.some(i=>i.fatal) && S.quarantined.size===0 && ap.approved && !ap.stale;
+  const all = active(), c = a => a==='countries' ? list.filter(s=>geosOf(s).length).length : list.filter(s=>s.areas.includes(a)).length, hi = a => list.some(s=>s.areas.includes(a) && (s.sev==='High'||s.sev==='Critical'));
+  const ap = approvalState(all), ok = !S.issues.some(i=>i.fatal) && S.quarantined.size===0 && ap.approved && !ap.stale;
   const items = NAV.map(([k,l])=>{ const n = k==='exec' ? null : k==='all' ? list.length : c(k);
     return `<a class="nv ${S.page===k?'on':''}" href="#${k}" title="${esc(l)}"><span class="ico">${ic(ICON[k]||ICON.all)}</span><span class="t">${esc(l)}</span>${n!=null?`<span class="c">${n}</span>`:''}${k!=='exec'&&k!=='all'&&hi(k)?'<span class="dot"></span>':''}</a>`; }).join('');
-  return `<div class="brand"><span class="mark"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Crisis Pulse</b><small>Santander · Crisis Management</small></span></div>
+  return `<div class="brand"><b>Crisis Pulse</b></div>
    <div class="grp">Edition ${esc(fmtShort(S.raw.EDITION.date))}</div>${items}
-   <button class="pdf" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}<span class="t">Monday brief PDF</span></button>
-   <button class="sel${S.bump?' bump':''}" data-act="cart" title="Open the brief cart">${ic(CART_SVG)}<span class="t">Brief cart</span><b class="cnt">${briefSel(list).length + briefBV().length}</b></button>
+   <button class="pdf" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}<span class="t">Crisis brief PDF</span></button>
+   <button class="sel${S.bump?' bump':''}" data-act="cart" title="Open the brief cart">${ic(CART_SVG)}<span class="t">Brief cart</span><b class="cnt">${briefSel(all).length + briefBV().length}</b></button>
    <div class="tools"><a href="#events" title="Events calendar">${ic(ICON.events)}<span class="t">Events calendar</span></a><a href="#history" title="Edition history">${ic('<path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.4"/><path d="M3 4v4h4M12 7v5l3 2"/>')}<span class="t">Edition history</span></a>
     <a href="#data" title="Data source">${ic(ICON.data)}<span class="t">Data source${S.issues.length?` · ${S.issues.length} issue${S.issues.length===1?'':'s'}`:''}</span></a>
     <button data-act="refresh" title="Refresh data">${ic(ICON.refresh)}<span class="t">Refresh data</span></button>
@@ -7439,8 +7464,11 @@ function banners(list){
   if(S.quarantined.size || S.issues.length) out.push(`<div class="banner err">${ic(ICON.warn)}<span>${S.quarantined.size} row${S.quarantined.size===1?'':'s'} held back, ${S.issues.length} data issue${S.issues.length===1?'':'s'} in the workbook. <a href="#data">See Data source</a></span></div>`);
   return out.join('');
 }
+const GLOBE = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/>';
+function geoSelect(){ const gc = geoCounts(active());
+  return `<label class="geo-sel ${S.country?'on':''}" title="Filter every page by country">${ic(GLOBE)}<select data-country-select aria-label="Filter by country"><option value="">All geographies</option>${gc.map(([g,n])=>`<option value="${esc(g)}" ${S.country===g?'selected':''}>${esc(g)} (${n})</option>`).join('')}${S.country && !gc.some(([g])=>g===S.country)?`<option value="${esc(S.country)}" selected>${esc(S.country)} (0)</option>`:''}</select></label>${S.country?`<button class="geo-x" data-country="" title="Clear the country filter">${esc(S.country)} ${ic(ICON.x)}</button>`:''}`; }
 function crumb(title, status){ const E = S.raw.EDITION;
-  return `<div class="crumb"><span><b>${esc(title)}</b> · Week of ${esc(E.window)}</span>${status?`<span class="live"><i></i>${esc(status)}</span>`:''}</div>`; }
+  return `<div class="crumb"><span class="cl"><span><b>${esc(title)}</b> · Week of ${esc(E.window)}</span>${geoSelect()}</span>${status?`<span class="live"><i></i>${esc(status)}</span>`:''}</div>`; }
 function leadCard(s, page){
   const tags = [];
   if(page==='third' || page==='cyber') (s.incident||[]).slice(0,2).forEach(t=>tags.push(t));
@@ -7502,9 +7530,10 @@ function areaConf(a){ const sc = S.raw.SCOPE; return {
     all:[sc.severities.map(x=>({f:x,label:x})), (s,f)=>s.sev===f, 'Search all signals'] }[a]; }
 function pArea(a, list){
   const cfg = pageCfg(a), conf = areaConf(a);
-  const base = (a==='all' ? list : list.filter(s=>s.areas.includes(a))).slice().sort(sortS);
-  let rows = base; const f = S.filter[a], q = (S.filter[a+'_q']||'').trim().toLowerCase();
-  if(f) rows = rows.filter(s=>conf[1](s,f)); if(q) rows = rows.filter(s=>textMatch(s,q));
+  const base = (a==='all' ? list : a==='countries' ? list.filter(s=>geosOf(s).length) : list.filter(s=>s.areas.includes(a))).slice().sort(sortS);
+  const fk = a==='countries' ? 'countries_sev' : a;
+  let rows = base; const f = S.filter[fk], q = (S.filter[fk+'_q']||'').trim().toLowerCase();
+  if(f) rows = rows.filter(s=>a==='countries' ? s.sev===f : conf[1](s,f)); if(q) rows = rows.filter(s=>textMatch(s,q));
   const high = base.filter(s=>s.sev==='High'||s.sev==='Critical').length;
   const status = cfg.status_line || `${base.length} signal${base.length===1?'':'s'} · ${high} High or Critical`;
   const lead = a==='all' ? null : pickLead(rows), rest = lead ? rows.filter(s=>s!==lead) : rows;
@@ -7513,33 +7542,40 @@ function pArea(a, list){
   if(a==='cyber') extraBottom = bvBlock();
   if(a==='reputational' && S.raw.REP_CARD) extraTop = `<div class="banner warn" style="background:#fff;border-color:var(--line);color:var(--ink-2)">${ic(ICON.check)}<span>Reputation status: <b>${esc(S.raw.REP_CARD)}</b></span></div>`;
   return `${crumb(cfg.title, status)}${banners(list)}<div class="h1">${esc(cfg.title)}</div>${cfg.subtitle?`<p class="subt">${esc(cfg.subtitle)}</p>`:''}
-   ${extraTop}${chipsRow(a, conf[0], base, conf[1], conf[2])}
+   ${extraTop}${a==='countries' ? `<div class="sec"><h2>${S.country?`Incidents · ${esc(S.country)}`:'All incidents'}</h2><span>${base.length} across every risk type</span></div>`+chipsRow('countries_sev', S.raw.SCOPE.severities.map(x=>({f:x,label:x})), base, (s,f)=>s.sev===f, 'Search incidents') : chipsRow(a, conf[0], base, conf[1], conf[2])}
    ${lead?`<div class="sec"><h2>${esc(cfg.lead_label)}</h2><span>Highest-rated ${a==='third'?'vendor ':''}signal${f||q?' in this view':' this week'}</span></div>${leadCard(lead, a)}`:''}
    <div class="sec"><h2>${esc(cfg.list_label)}</h2><span>${rest.length} · sorted by severity</span></div>${rowsHTML(rest, a, a)}
    ${extraBottom}${summaryBlock(a, 'Desk summary')}`;
 }
 function countriesBlock(list){
-  const sel = S.filter.countries, note = sel ? S.raw.COUNTRY_ES[sel] : S.raw.COUNTRY_ES._all, J = Object.fromEntries((S.raw.JURIS||[]).map(j=>[j.id,j]));
-  return `<div class="grid2 mapgrid" style="margin-top:30px"><div class="panel pb map">${mapSVG(list)}</div>
-    <div class="panel pb">${note?`<div style="font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600">${esc(sel||'All markets')} · desk note</div><div class="summary" style="font-size:15.5px;margin-top:8px">${sanitize(note)}</div>`:`<div style="color:var(--ink-3)">No desk note for ${esc(sel||'all markets')}.</div>`}</div></div>
-   <div class="sec"><h2>Market register</h2><span>${S.raw.SCOPE.markets.length} markets · click to filter</span></div>
-   <div class="panel tw"><table class="t"><thead><tr><th>Market</th><th>Status</th><th>Signals</th><th>Highest</th><th>Desk note</th></tr></thead><tbody>${markets(list).map(x=>`<tr class="click" data-market="${esc(x.m)}"><td><i class="ring rg-${x.r}" style="vertical-align:-2px;margin-right:10px"></i>${esc(SHORT[x.m]||x.m)}</td><td style="text-transform:capitalize">${x.r}</td><td class="num">${x.rows.length}</td><td>${x.rows[0]?`<span class="sv s-${x.rows[0].sev}">${x.rows[0].sev}</span>`:'<span style="color:var(--ink-3)">—</span>'}</td><td>${esc((J[x.m]||{}).detail||'')}</td></tr>`).join('')}</tbody></table></div>`;
+  const all = active(), sel = S.country, note = sel ? S.raw.COUNTRY_ES[sel] : S.raw.COUNTRY_ES._all, J = Object.fromEntries((S.raw.JURIS||[]).map(j=>[j.id,j]));
+  const gc = geoCounts(all), mk = S.raw.SCOPE.markets, inMk = gc.filter(([g])=>mk.includes(g)).length;
+  const rows = scoped(all), hi = rows.filter(s=>s.sev==='Critical'||s.sev==='High').length;
+  return `<div class="geo-kpi"><div><b class="num">${gc.length}</b><span>geographies with incidents · ${inMk} Santander market${inMk===1?'':'s'}</span></div>
+     <div><b class="num">${rows.length}</b><span>${sel?`incidents in ${esc(sel)}`:'incidents across all geographies'}</span></div>
+     <div><b class="num">${hi}</b><span>High or Critical${sel?` in ${esc(sel)}`:''}</span></div></div>
+   <div class="grid2 mapgrid" style="margin-top:18px"><div class="panel pb map">${mapSVG(all)}</div>
+    <div class="panel pb">${note?`<div style="font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600">${esc(sel||'All markets')} · desk note</div><div class="summary" style="font-size:15.5px;margin-top:8px">${sanitize(note)}</div>`:`<div style="color:var(--ink-3)">No desk note for ${esc(sel||'all markets')}.</div>`}
+     <div style="margin-top:16px;color:var(--ink-3);font-size:13px">Click a pin or a country below to filter every page. The filter stays on as you move between pages.</div></div></div>
+   <div class="sec"><h2>Geographies</h2><span>${gc.length} with incidents · click to filter</span></div>
+   <div class="geo-chips"><button class="chip ${sel?'':'on'}" data-country="">All<sup>${all.length}</sup></button>${gc.map(([g,n])=>`<button class="chip ${sel===g?'on':''}" data-country="${esc(g)}"><i style="background:${geoColor(g, all)}"></i>${esc(g)}<sup>${n}</sup></button>`).join('')}</div>
+   <div class="sec"><h2>Market register</h2><span>${mk.length} Santander markets · click to filter</span></div>
+   <div class="panel tw"><table class="t"><thead><tr><th>Market</th><th>Status</th><th>Incidents</th><th>Highest</th><th>Desk note</th></tr></thead><tbody>${markets(all).map(x=>{ const r = all.filter(s=>inCountry(s, x.m)).sort(sortS); return `<tr class="click${sel===x.m?' on':''}" data-market="${esc(x.m)}"><td><i class="ring rg-${x.r}" style="vertical-align:-2px;margin-right:10px"></i>${esc(SHORT[x.m]||x.m)}</td><td style="text-transform:capitalize">${x.r}</td><td class="num">${r.length}</td><td>${r[0]?`<span class="sv s-${r[0].sev}">${r[0].sev}</span>`:'<span style="color:var(--ink-3)">—</span>'}</td><td>${esc((J[x.m]||{}).detail||'')}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function bvBlock(){
   const ed = new Date(S.raw.EDITION.date+'T00:00:00Z'), days = S.raw.EDITION.archive_days || 90;
-  const rows = S.raw.BANK_VICTIMS.filter(b=>b.status_flag==='active' && b.date && (ed - new Date(b.date+'T00:00:00Z'))/DAY <= days).sort((a,b)=>b.date.localeCompare(a.date));
+  const rows = S.raw.BANK_VICTIMS.filter(b=>b.status_flag==='active' && b.date && (!S.country || b.country===S.country) && (ed - new Date(b.date+'T00:00:00Z'))/DAY <= days).sort((a,b)=>b.date.localeCompare(a.date));
   return `<div class="sec"><h2>Attacks on banks</h2><span>Confirmed · last ${days} days · ${S.raw.BV_EXCL_N||0} unconfirmed reports excluded</span></div>
    <div class="panel tw"><table class="t"><thead><tr><th>Date</th><th>Bank</th><th>Type</th><th>Scale</th><th>Brief</th></tr></thead><tbody>${rows.map(b=>`<tr${b.story?` class="click" data-open="${esc(b.story)}"`:''}><td class="m num">${esc(b.date_label||b.date)}</td><td><b style="font-weight:600">${esc(clip(b.bank,60))}</b><small>${esc(b.country)}</small></td><td>${esc(b.types.join(' · '))}</td><td style="color:var(--ink-2)">${esc(clip(b.scale||'',110))}</td><td>${briefBtn({id:b.id}, true)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function mapSVG(list){
   const vb = (S.raw.MAPGEO.vb||{}).world || [125,35.5,791.7,403.6], pts = S.raw.MAPGEO.pts || {};
-  const ms = markets(list), pins = ms.filter(x=>x.rows.length && pts[x.m]);
-  const col = {red:'var(--red)', amber:'var(--amber)', green:'var(--green)'};
-  const locC = {}; list.forEach(s=>(s.loc||[]).forEach(l=>{ if(!S.raw.SCOPE.markets.includes(l)) locC[l]=(locC[l]||0)+1; }));
-  const sel = S.filter.countries;
-  return `<svg viewBox="${vb.join(' ')}" role="img" aria-label="Map of markets with signals"><g fill="#DEDEDE">${DOTS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7"/>`).join('')}</g>
-   ${Object.entries(locC).filter(([k])=>pts[k]).map(([k,n])=>`<g><circle cx="${pts[k][0]}" cy="${pts[k][1]}" r="${5+n}" fill="none" stroke="#9A9A9A" stroke-width="1" stroke-dasharray="2 2"/><text x="${pts[k][0]+9}" y="${pts[k][1]+3}" font-size="8" fill="#8F8F8F" font-family="Inter,sans-serif">${esc(k)}</text></g>`).join('')}
-   ${pins.map(x=>{ const [cx,cy]=pts[x.m], r=7+Math.min(x.rows.length,9)*.7; return `<g class="pin" data-market="${esc(x.m)}"><circle cx="${cx}" cy="${cy}" r="${r*1.9}" fill="${col[x.r]}" opacity=".16"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col[x.r]}" stroke="${sel===x.m?'#222':'#fff'}" stroke-width="${sel===x.m?1.8:1.2}"/><text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Inter,sans-serif">${x.rows.length}</text></g>`; }).join('')}</svg>`;
+  const gc = geoCounts(list).filter(([g])=>pts[g]), sel = S.country;
+  const quiet = S.raw.SCOPE.markets.filter(m=>pts[m] && !gc.some(([g])=>g===m));
+  return `<svg viewBox="${vb.join(' ')}" role="img" aria-label="Map of geographies with incidents"><g fill="#DEDEDE">${DOTS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7"/>`).join('')}</g>
+   ${quiet.map(m=>{ const [cx,cy] = pts[m]; return `<g class="pin" data-country="${esc(m)}"><circle cx="${cx}" cy="${cy}" r="4.5" fill="#fff" stroke="var(--green)" stroke-width="1.4"/><circle cx="${cx}" cy="${cy}" r="0" fill="none"/><title>${esc(m)} · no incidents</title></g>`; }).join('')}
+   ${gc.slice().reverse().map(([g,n])=>{ const [cx,cy] = pts[g], r = 6.5+Math.min(n,9)*.75, col = geoColor(g, list), on = sel===g;
+     return `<g class="pin" data-country="${esc(g)}"><circle cx="${cx}" cy="${cy}" r="${r*1.9}" fill="${col}" opacity="${on?.3:.14}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="${on?'#222':'#fff'}" stroke-width="${on?2:1.2}"/><text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Inter,sans-serif" pointer-events="none">${n}</text>${on||!S.raw.SCOPE.markets.includes(g)?`<text x="${cx+r+3}" y="${cy+3}" font-size="8" fill="${on?'#222':'#8F8F8F'}" font-weight="${on?700:400}" font-family="Inter,sans-serif" pointer-events="none">${esc(SHORT[g]||g)}</text>`:''}<title>${esc(g)} · ${n} incident${n===1?'':'s'}</title></g>`; }).join('')}</svg>`;
 }
 /* ============ events calendar ============ */
 const CAL_COL = {'Elections':'#2F6FB0','War milestones':'#8F0A1E','Negotiation & agreement deadlines':'#6B4FA0','Labour & union actions':'#E06A00','Budgets & fiscal dates':'#1E8A4C','Court & regulatory hearings':'#5A5A5A','From signals':'#C99700'};
@@ -7548,9 +7584,9 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 function calColor(g){ if(CAL_COL[g]) return CAL_COL[g]; const gs = (S.raw.SCOPE.event_groups||[]); const i = Math.max(0, gs.indexOf(g)); return CAL_EXTRA[i % CAL_EXTRA.length]; }
 function calItems(){
   const out = [], seen = new Set();
-  S.raw.EVENTS.filter(e=>e.status==='active').forEach(e=>{ out.push({key:'e:'+e.id, id:e.id, title:String(e.desc||'').split(':')[0], desc:e.desc||'', start:e.date||null, end:e.date_end||e.date||null, time:e.time||'',
+  S.raw.EVENTS.filter(e=>e.status==='active' && (!S.country || evCountries(e).includes(S.country))).forEach(e=>{ out.push({key:'e:'+e.id, id:e.id, title:String(e.desc||'').split(':')[0], desc:e.desc||'', start:e.date||null, end:e.date_end||e.date||null, time:e.time||'',
     group:e.group||'Other', country:e.country||'', url:e.url||'', outlet:e.outlet||'', story:e.story||'', tbc:!!e.tbc || !e.date, status:e.event_status||'scheduled', from:e.rescheduled_from||'', core:coreMarketEvent(e), kind:'event'}); if(e.story && e.date) seen.add(e.story+'|'+e.date); });
-  active().filter(s=>s.event_date && !seen.has(s.id+'|'+s.event_date)).forEach(s=>out.push({key:'s:'+s.id, id:s.id, title:clip(s.headline,90), desc:s.headline, start:s.event_date, end:s.event_date_end||s.event_date, time:'',
+  scoped(active()).filter(s=>s.event_date && !seen.has(s.id+'|'+s.event_date)).forEach(s=>out.push({key:'s:'+s.id, id:s.id, title:clip(s.headline,90), desc:s.headline, start:s.event_date, end:s.event_date_end||s.event_date, time:'',
     group:'From signals', country:(s.geo||[]).join(' · '), url:s.url, outlet:s.source, story:s.id, tbc:false, status:'scheduled', from:'', core:(s.geo||[]).length>0, kind:'signal'}));
   return out;
 }
@@ -7644,19 +7680,19 @@ function pData(){
 }
 
 function renderAll(){
-  const page = (location.hash||'#exec').slice(1) || 'exec';
-  S.page = page;
-  if(!S.raw){ $('#side').innerHTML = `<div class="brand"><span class="mark"><svg viewBox="0 0 28 16"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Crisis Pulse</b><small>Santander · Crisis Management</small></span></div><a class="nv on" href="#data"><span class="ico">${ic(ICON.data)}</span><span class="t">Data source</span></a>`;
+  { const hh = (location.hash||'').slice(1); if(hh !== S.lastHash){ if(PAGES_OK.includes(hh)) S.page = hh; S.lastHash = hh; } }
+  const page = S.page || 'exec';
+  if(!S.raw){ $('#side').innerHTML = `<div class="brand"><b>Crisis Pulse</b></div><a class="nv on" href="#data"><span class="ico">${ic(ICON.data)}</span><span class="t">Data source</span></a>`;
     $('#main').innerHTML = pData(); $('#rail').innerHTML = `<div class="panel ok"><i>${ic(ICON.warn)}</i><div><b>No data loaded</b>Load the workbook to fill the board</div></div>`; return; }
-  const list = active();
+  const all = active(), list = scoped(all);
   $('#side').innerHTML = sideHTML(list);
-  $('#rail').innerHTML = railHTML(list);
+  $('#rail').innerHTML = railHTML(all);
   let html;
   if(page==='exec') html = pExec(list);
   else if(AREA_ORDER.includes(page) || page==='all') html = pArea(page, list);
   else if(page==='events') html = pEvents(list);
   else if(page==='history') html = pHistory(list);
-  else if(page==='brief') html = pBrief(list);
+  else if(page==='brief') html = pBrief(all);
   else if(page==='data') html = pData();
   else html = pExec(list);
   $('#main').innerHTML = html; S.bump = false;
@@ -7683,7 +7719,7 @@ function openStory(id){
   $('#drawer').classList.add('on');
 }
 
-/* ============ Monday brief cart + editor ============ */
+/* ============ Crisis brief cart + editor ============ */
 const ED_SEVS = ['Critical','High','Watch','Low'];
 const ED_SECS = [['cover',"Cover page & editor's view"],['threat','Threat level & counts'],['events','Events list'],['bv','Bank-attack rows'],['sources','Source list (appendix)']];
 const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
@@ -7694,7 +7730,7 @@ function edState(){
   if(S.ed && S.ed._k===bkKey()) return S.ed;
   let raw = null; try{ raw = JSON.parse(store.get(bkKey())||'null'); }catch(e){}
   const list = active(), ids = new Set(list.map(s=>s.id)), bvIds = new Set(S.raw.BANK_VICTIMS.map(b=>b.id));
-  const def = list.filter(s=>s.monday).sort((a,b)=>(a.relevance!=='direct')-(b.relevance!=='direct')||sortS(a,b)).map(s=>s.id);
+  const def = list.filter(s=>s.monday).sort(sanFirst).map(s=>s.id);
   const e = {_k:bkKey(), order: raw && Array.isArray(raw.order) ? raw.order.filter(id=>ids.has(id)||bvIds.has(id)) : def, notes:{}, edits:{}, adj:{}, opts:{}, title:'', view:'', prep:'', date:''};
   if(raw){ ['notes','edits','adj'].forEach(k=>{ if(raw[k] && typeof raw[k]==='object') e[k] = raw[k]; }); ['title','view','prep','date'].forEach(k=>{ if(typeof raw[k]==='string') e[k] = raw[k]; }); }
   ED_SECS.forEach(([k])=>{ e.opts[k] = !(raw && raw.opts && raw.opts[k]===false); });
@@ -7710,7 +7746,7 @@ function toggleBrief(id){ const e = edState();
   edSave(); }
 function briefBtn(s, small){ const on = inBrief(s.id);
   return small ? `<button class="bkr ${on?'on':''}" data-brieftoggle="${esc(s.id)}" title="${on?'In the brief · click to remove':'Add to brief'}" aria-label="${on?'Remove from':'Add to'} brief">${ic(on?ICON.check:BK_SVG)}</button>`
-    : `<button class="bk ${on?'on':''}" data-brieftoggle="${esc(s.id)}" title="${on?'Remove from':'Add to'} the Monday brief PDF">${ic(on?ICON.check:BK_SVG)}${on?'In brief · remove':'Add to brief'}</button>`; }
+    : `<button class="bk ${on?'on':''}" data-brieftoggle="${esc(s.id)}" title="${on?'Remove from':'Add to'} the Crisis brief PDF">${ic(on?ICON.check:BK_SVG)}${on?'In brief · remove':'Add to brief'}</button>`; }
 function edTitle(){ return (edState().title||'').trim() || S.raw.BRIEF.title; }
 function edDefaultView(){ return strip(S.raw.EDITION.summaries.exec||''); }
 function edView(){ return (edState().view||'').trim() ? edState().view : edDefaultView(); }
@@ -7719,7 +7755,7 @@ function edDate(){ return (edState().date||'').trim() || S.raw.EDITION.label; }
 function pdfView(s){ const E = edState(), e = E.edits[s.id] || {}, a = E.adj[s.id];
   const ok = !!(a && a.sev && a.sev!==s.sev && (a.why||'').trim());
   return Object.assign({}, s, {headline: e.headline!=null ? e.headline : s.headline, lede: e.lede!=null ? e.lede : s.lede, sev: ok ? a.sev : s.sev,
-    edAdj: ok ? {from:s.sev, to:a.sev, why:a.why.trim()} : null, edNote:(E.notes[s.id]||'').trim()}); }
+    edAdj: ok ? {from:s.sev, to:a.sev, why:a.why.trim()} : null, edNote:(E.notes[s.id]||'').trim(), edEdited: !!(E.edits[s.id] && Object.keys(E.edits[s.id]).length)}); }
 function edAdjMissing(){ const E = edState(); return briefSel().filter(id=>{ const a = E.adj[id], s = S.raw.STORIES.find(x=>x.id===id); return a && s && a.sev && a.sev!==s.sev && !(a.why||'').trim(); }); }
 function pdfGate(list){ const ap = approvalState(list), sel = briefSel(list), miss = edAdjMissing();
   return [[!S.issues.some(i=>i.fatal) && S.quarantined.size===0, 'No data issues', `${S.quarantined.size} rows held back`],
@@ -7751,7 +7787,7 @@ function edItemHTML(s0, k, n){ const E = edState(), s = s0, e = E.edits[s.id] ||
     <div class="tctr"><button data-act="mup" data-id="${esc(s.id)}" ${k===0?'disabled':''} title="Move up" aria-label="Move up">▲</button><button data-act="mdown" data-id="${esc(s.id)}" ${k===n-1?'disabled':''} title="Move down" aria-label="Move down">▼</button><button data-brieftoggle="${esc(s.id)}" title="Remove" aria-label="Remove">×</button></div></div>`; }
 function pBrief(list){
   const E = edState(), sel = briefSel(list).map(id=>list.find(s=>s.id===id)), bv = briefBV(), gate = pdfGate(list), ok = gate.every(g=>g[0]);
-  return `${crumb('Monday brief', `${sel.length+bv.length} items in the cart · edits stay in this browser and never change the workbook`)}<div class="h1">Review &amp; edit</div>
+  return `${crumb('Crisis brief', `${sel.length+bv.length} items in the cart · edits stay in this browser and never change the workbook`)}<div class="h1">Review &amp; edit</div>
    <p class="subt">Shape the PDF: cover, sections, order and wording. The board and the workbook are not changed.</p>
    <div class="ted">
     <div class="ted-ed">
@@ -7795,110 +7831,280 @@ function edMove(id, target, after){ const E = edState(), isS = x=>S.raw.STORIES.
   E.order = o.concat(bv); edSave(); renderAll(); }
 function edStep(id, dir){ const st = briefSel(); const i = st.indexOf(id), j = i+dir; if(i<0||j<0||j>=st.length) return; edMove(id, st[j], dir>0); }
 
-/* ============ PDF ============ */
-function pdfText(s){ return String(s??'').replace(/€/g,'EUR ').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/—/g,' - ').replace(/–/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/[ŁŃŚŹŻłńśźż]/g,c=>c.normalize('NFD')[0]).replace(/[^\x00-\xFF]/g,''); }
-function buildPdf(){
-  const {jsPDF} = window.jspdf, d = S.raw, list = active(), c = counts(list), lv = level(c);
-  const E = edState(), O = E.opts, TITLE = edTitle();
-  const sel = briefSel(list).map(id=>list.find(s=>s.id===id)).filter(Boolean).map(pdfView), bvSel = O.bv ? briefBV() : [];
+/* ============ PDF: the original brief layout (ported from the Crisis Radar build), fed from the database ============ */
+const RT_META = {reputational:'Reputational', geopolitics:'Geopolitics', countries:'Countries', peers:'Peers', cyber:'Cyber & fraud', third:'Third parties', operational:'Operational'};
+const SHORT_GEO = {'United Kingdom':'UK','United States':'US'};
+function riskTypes(s){ const out = [];
+  ((s.risk_types&&s.risk_types.length) ? s.risk_types : (s.areas||[])).forEach(k=>{
+    if(k==='countries'){ (s.geo||[]).forEach(g=>out.push({k, label:SHORT_GEO[g]||g})); if(!(s.geo||[]).length) out.push({k, label:'Countries'}); }
+    else out.push({k, label:RT_META[k]||AREA_LABEL[k]||k}); });
+  return out; }
+function fmtPub(iso, dateOnly){ if(!iso) return '-'; const d = new Date(iso); if(isNaN(d)) return String(iso);
+  const tz = (S.raw && S.raw.SCOPE.display_tz) || 'Europe/Madrid';
+  const P = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:tz, year:'numeric', month:'numeric', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23', timeZoneName:'short'}).formatToParts(d).map(x=>[x.type,x.value]));
+  const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+P.month-1];
+  return `${P.day} ${mon} ${P.year}` + (dateOnly || /^\d{4}-\d{2}-\d{2}$/.test(String(iso)) ? '' : ` · ${P.hour}:${P.minute} ${P.timeZoneName}`); }
+function pubOf(s){ return fmtPub(s.published, !s.clock); }
+function cleanPdf(s){
+  return String(s??'').replace(/€/g,'EUR ').replace(/[ŁŃŚŹŻ]/g,c=>({Ł:'L',Ń:'N',Ś:'S',Ź:'Z',Ż:'Z'})[c]).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/—|–/g,'-').replace(/·/g,'-').replace(/…/g,'...').replace(/→/g,'to').replace(/[^\x00-\xFF]/g,'');
+}
+function threatWhy(c){
+  if(c.Critical) return c.Critical+' Critical: any Critical';
+  if((c.High||0)>=3) return '0 Critical · '+c.High+' High: 3 or more High';
+  if(c.High) return '0 Critical · '+c.High+' High: fewer than 3 High';
+  return 'No Critical or High stories';
+}
+/* Every PDF says when it was printed (Madrid time). Tests pin the clock with window.CP_PRINT_AT. */
+function printedLabel(at){ return 'Printed '+fmtPub(new Date(at || window.CP_PRINT_AT || Date.now()).toISOString()); }
+function buildPdf(at){
+  const PRINTED = printedLabel(at);
+  const {jsPDF} = window.jspdf, R = S.raw, EDITION = R.EDITION, all = active(), cnt = counts(all);
+  const E = edState(), O = E.opts;
+  const list = briefSel(all).map(id=>all.find(s=>s.id===id)).filter(Boolean).map(pdfView), bvl = O.bv ? briefBV() : [];
+  const EVENTS = R.EVENTS.filter(e=>e.status==='active').slice().sort((a,b)=>(a.tbc||!a.date)-(b.tbc||!b.date) || String(a.date||'').localeCompare(String(b.date||'')));
+  const EVENT_GROUPS = (R.SCOPE.event_groups&&R.SCOPE.event_groups.length) ? R.SCOPE.event_groups : [...new Set(EVENTS.map(e=>e.group))];
+  const CONSULTANCY = R.BRIEF.curated_by || 'Crisis Pulse desk';
   const doc = new jsPDF({unit:'mm', format:'a4', compress:true});
-  try{ doc.setCreationDate(new Date(d.EDITION.date+'T00:00:00Z')); doc.setFileId('C0FFEE00C0FFEE00C0FFEE00C0FFEE00'); }catch(e){}
-  doc.setProperties({title:`${TITLE} - ${edDate()}`, subject:TITLE, author:edPrep(), creator:'Crisis Pulse'});
-  const W = 210, M = 18, CW = W-2*M, RED=[236,0,0], INK=[31,31,31], INK2=[74,74,74], INK3=[118,118,118], LINE=[218,218,218];
-  const SEVC = {Critical:[143,10,30], High:[217,72,15], Watch:[183,134,11], Low:[160,160,160]};
-  let y = 0;
-  const T = (t,x,yy,o) => doc.text(pdfText(t), x, yy, o);
-  const font = (sz, st='normal', col=INK) => { doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...col); };
-  const lines = (t, w, sz, st) => { if(sz){ doc.setFont('helvetica', st||'normal'); doc.setFontSize(sz); } return doc.splitTextToSize(pdfText(t), w); };
-  const pulse = (x, y, s, col) => { doc.setDrawColor(...col); doc.setLineWidth(s*.09); doc.lines([[s*.2,0],[s*.1,-s*.2],[s*.16,s*.4],[s*.12,-s*.28],[s*.08,s*.08],[s*.24,0]], x+s*.05, y, [1,1], 'S', false); };
-  const header = (label) => { doc.setFillColor(...RED); doc.roundedRect(M, 10, 6, 6, 1, 1, 'F'); pulse(M, 13.1, 6, [255,255,255]); font(9,'bold'); T('Crisis Pulse', M+8, 14.4); font(7.5,'bold',INK3); T(label.toUpperCase(), W-M, 14.4, {align:'right'}); doc.setDrawColor(...RED); doc.setLineWidth(.6); doc.line(M, 19, W-M, 19); y = 27; };
-  const ensure = (h, label) => { if(y + h > 280){ doc.addPage(); header(label); } };
-  const section = (t, label) => { ensure(14, label); font(8,'bold',RED); T(t.toUpperCase(), M, y); doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y+2, W-M, y+2); y += 7; };
-  const pill = (sev, x, yy) => { doc.setFillColor(...(SEVC[sev]||SEVC.Low)); doc.rect(x, yy-3.4, 15, 4.6, 'F'); font(6.5,'bold',[255,255,255]); T(sev.toUpperCase(), x+7.5, yy, {align:'center'}); };
-
-  // ---- page 1
+  try{ doc.setCreationDate(new Date(EDITION.date+'T00:00:00Z')); doc.setFileId('C0FFEE00C0FFEE00C0FFEE00C0FFEE00'); }catch(e){}
+  const INK=[26,26,26], META=[110,106,99], ACC=[236,0,0], NAVY=[31,58,95];
+  const CR={Critical:[163,0,22], High:[194,65,12], Watch:[154,106,0], Low:[125,125,125]};
+  const W=210, H=297, M=16, CW=W-2*M, BOT=H-16;
+  let y = M;
+  const set = (st,sz,col=INK)=>{ doc.setFont('helvetica', st); doc.setFontSize(sz); doc.setTextColor(...col); };
+  const need = (h)=>{ if(y+h>BOT){ const f=doc.getFont(), fs=doc.getFontSize(), tc=doc.getTextColor(); doc.addPage(); y=M+8; runHead(); doc.setFont(f.fontName,f.fontStyle); doc.setFontSize(fs); doc.setTextColor(tc); } };
+  const drawJ = (ln, x, yy, w, last)=>{
+    const words = String(ln).trim().split(/\s+/);
+    if(last || words.length<2){ doc.text(ln, x, yy, {baseline:'top'}); return; }
+    const ww = words.map(t=>doc.getTextWidth(t)), tot = ww.reduce((a,b)=>a+b,0), gap = (w-tot)/(words.length-1);
+    if(gap > doc.getTextWidth(' ')*3.5){ doc.text(ln, x, yy, {baseline:'top'}); return; }
+    let xx = x; words.forEach((t,i)=>{ doc.text(t, xx, yy, {baseline:'top'}); xx += ww[i]+gap; });
+  };
+  const jlines = (lines, x, w, nd, lh)=>{ lines.forEach((ln,i)=>{ need(nd); drawJ(ln, x, y, w, i===lines.length-1); y += lh; }); };
+  const paras = (txt, lh)=>{ String(txt||'').split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).forEach((p,i)=>{ if(i) y += 1.8; jlines(doc.splitTextToSize(cleanPdf(p), CW), M, CW, lh+.2, lh); }); };
+  const runHead = ()=>{
+    set('bold',6.6,META);
+    doc.text(cleanPdf("CRISIS PULSE · CRISIS BRIEF · BANCO SANTANDER"), M, M, {baseline:'top', charSpace:.2});
+    doc.text(cleanPdf(edDate().toUpperCase()), W-M, M, {baseline:'top', align:'right', charSpace:.2});
+    doc.setDrawColor(...ACC); doc.setLineWidth(.6); doc.line(M, M+5, W-M, M+5);
+    y = M+10;
+  };
+  const countTxt = `${list.length} signal${list.length===1?'':'s'}${bvl.length?' + '+bvl.length+' tracker row'+(bvl.length===1?'':'s'):''}`;
   if(O.cover){
-    doc.setFillColor(...RED); doc.rect(0, 0, W, 62, 'F');
-    doc.setFillColor(255,255,255); doc.roundedRect(M, 12, 7, 7, 1.2, 1.2, 'F'); pulse(M, 15.6, 7, RED); font(10,'bold',[255,255,255]); T('Crisis Pulse', M+10, 17);
-    font(7.5,'bold',[255,220,220]); T('BANCO SANTANDER  -  CRISIS MANAGEMENT', M, 30);
-    font(26,'bold',[255,255,255]); T(TITLE, M, 41);
-    const meta = [['EDITION', edDate()], ['NEWS WINDOW', d.EDITION.window], ['PREPARED BY', edPrep()], ['SIGNALS', `${sel.length} selected of ${list.length}`]];
-    meta.forEach(([k,v],i)=>{ const x = M + i*CW/4; font(6.5,'bold',[255,210,210]); T(k, x, 50); font(9,'normal',[255,255,255]); T(v, x, 55); });
-    y = 72;
-  } else { header(TITLE); font(16,'bold',INK); T(TITLE, M, y+4); font(8.5,'normal',INK3); T(`${edDate()} - ${d.EDITION.window} - Prepared by ${edPrep()}`, M, y+10); y += 18; }
-  const LW = O.threat ? 52 : 0; let ly = y;
+    set('bold',6.6,META);
+    doc.text(cleanPdf('CRISIS BRIEF · PREPARED FOR BANCO SANTANDER'), M, y, {baseline:'top', charSpace:.25});
+    doc.text(cleanPdf('Curated by '+CONSULTANCY), W-M, y, {baseline:'top', align:'right'});
+    y += 8;
+    set('bold',32,INK); doc.setFont('times','bold');
+    let tsz = 32; while(tsz>18 && doc.getTextWidth(cleanPdf(edTitle()))>CW){ tsz -= 2; doc.setFontSize(tsz); }
+    doc.splitTextToSize(cleanPdf(edTitle()), CW).slice(0,2).forEach(ln=>{ doc.text(ln, W/2, y, {baseline:'top', align:'center'}); y += tsz*.42; });
+    y += 1;
+    set('italic',11,META); doc.setFont('times','italic');
+    doc.text(cleanPdf("Crisis Brief · Banco Santander · real-news edition"), W/2, y, {baseline:'top', align:'center'});
+    y += 8;
+    doc.setFillColor(...ACC); doc.rect(M, y, CW, 1.1, 'F');
+    doc.setDrawColor(...INK); doc.setLineWidth(.25); doc.line(M, y+2.2, W-M, y+2.2);
+    y += 6;
+    set('bold',7.4,INK); doc.setFont('helvetica','bold');
+    doc.text(cleanPdf(edDate()), M, y, {baseline:'top'});
+    set('normal',7.4,META);
+    doc.text(cleanPdf(`${countTxt} · sources ${EDITION.window} · ${PRINTED}`), W/2, y, {baseline:'top', align:'center'});
+    set('bold',7.4,INK);
+    doc.text(cleanPdf('Editor: '+edPrep()), W-M, y, {baseline:'top', align:'right'});
+    y += 8;
+    doc.setDrawColor(200,195,187); doc.setLineWidth(.2); doc.line(M, y, W-M, y);
+    y += 6;
+    set('bold',7,ACC); doc.setFont('helvetica','bold');
+    doc.text("EDITOR'S VIEW", M, y, {baseline:'top', charSpace:.3});
+    y += 5;
+    set('normal',10.5,INK); doc.setFont('times','italic');
+    paras(edView(), 5);
+    y += 4;
+  } else {
+    runHead();
+  }
   if(O.threat){
-    doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.rect(M, y, LW, 26); doc.setFillColor(...RED); doc.rect(M, y, 1.4, 26, 'F');
-    font(6.5,'bold',INK3); T('THREAT LEVEL', M+5, y+6); font(16,'bold',RED); T(lv.toUpperCase(), M+5, y+14);
-    LEVELS.forEach((l,i)=>{ const on = l===lv, past = LEVELS.indexOf(l) < LEVELS.indexOf(lv); doc.setFillColor(...(on?RED:past?[243,177,177]:[236,236,236])); doc.rect(M+5+i*10.5, y+17.5, 9.5, 2.2, 'F'); });
-    font(6,'normal',INK3); T('Any Critical = Severe - 3+ High = Elevated', M+5, y+23.5);
-    ly = y+32; font(6.5,'bold',INK3); T('SEVERITY', M, ly); T('COUNT', M+LW, ly, {align:'right'}); ly += 2; doc.line(M, ly, M+LW, ly);
-    d.SCOPE.severities.forEach(s=>{ ly += 5.5; doc.setFillColor(...(SEVC[s]||SEVC.Low)); doc.rect(M, ly-2.6, 2.2, 2.2, 'F'); font(8.5,'normal',INK); T(s, M+4, ly); font(8.5,'bold',INK); T(String(c[s]||0), M+LW, ly, {align:'right'}); });
-    ly += 7; const am = markets(list).filter(x=>x.r!=='green');
-    doc.setDrawColor(...LINE); doc.rect(M, ly, LW, 16); doc.setFillColor(201,138,0); doc.rect(M, ly, 1.4, 16, 'F');
-    font(6.5,'bold',INK3); T('MARKETS AT AMBER / RED', M+5, ly+5.5); font(8.5,'bold',INK); doc.text(lines(am.map(x=>SHORT[x.m]||x.m).join(', ')||'None', LW-8), M+5, ly+10.5);
-    ly += 22;
+    need(19);
+    const lvl = level(cnt).toUpperCase();
+    doc.setFillColor(250,240,238); doc.rect(M, y, CW, 15, 'F'); doc.setFillColor(...ACC); doc.rect(M, y, 1, 15, 'F');
+    set('bold',6.2,META); doc.text('THREAT LEVEL', M+4, y+2, {baseline:'top', charSpace:.3});
+    set('bold',13,ACC); doc.text(lvl, M+4, y+4.8, {baseline:'top'});
+    const lw = doc.getTextWidth(lvl);
+    set('normal',8.2,INK); doc.text(cleanPdf(threatWhy(cnt)+' (desk ratings on the board)'), M+8+lw, y+6, {baseline:'top'});
+    set('normal',6.2,META); doc.text(cleanPdf('Rule: any Critical = Severe · 3 or more High = Elevated · any High = Guarded · otherwise Low · as of '+EDITION.asOf), M+4, y+11, {baseline:'top'});
+    y += 19;
   }
-  let ry = y;
   if(O.cover){
-    const RX = O.threat ? M+LW+8 : M, RW = O.threat ? CW-LW-8 : CW;
-    font(8,'bold',RED); T('KEY MESSAGES', RX, ry+3); doc.setDrawColor(...LINE); doc.line(RX, ry+5, W-M, ry+5); ry += 11;
-    const kms = d.KEY_MESSAGES.length ? d.KEY_MESSAGES.map(k=>strip(k.text)) : [edView().split(/\n\n/)[0]];
-    kms.forEach((t,i)=>{ font(9,'bold',RED); T(String(i+1), RX, ry); font(9.5,'normal',INK); const L = lines(t, RW-7); doc.text(L, RX+6, ry); ry += L.length*4.4 + 3.5; });
-    ry += 4;
+    set('bold',7,INK); doc.setFont('helvetica','bold');
+    need(10); doc.text('IN THIS BRIEF', M, y, {baseline:'top', charSpace:.3});
+    y += 5;
+    list.forEach((s,k)=>{
+      need(5);
+      set('bold',7.6,INK); doc.setFont('helvetica','bold');
+      doc.text(String(k+1), M, y, {baseline:'top'});
+      set('bold',6.2,CR[s.sev]||META);
+      doc.text(cleanPdf(s.sev.toUpperCase()), M+5, y+.4, {baseline:'top', charSpace:.12});
+      set('normal',8.8,INK); doc.setFont('times','normal');
+      const hs = doc.splitTextToSize(cleanPdf(s.headline), CW-28);
+      doc.text(hs[0]+(hs.length>1?'...':''), M+26, y-.2, {baseline:'top'});
+      y += 4.6;
+    });
+    if(bvl.length){ need(5); set('normal',7.6,META); doc.setFont('helvetica','italic'); doc.text(cleanPdf(`+ ${bvl.length} bank-victims tracker row${bvl.length===1?'':'s'} (short lines after the signals)`), M+5, y, {baseline:'top'}); y += 4.6; }
+    y += 3;
   }
-  y = Math.max(ly, ry);
-  section('In this brief', 'Monday Crisis Brief');
-  font(6.5,'bold',INK3); T('#', M, y); T('SEVERITY', M+7, y); T('SIGNAL', M+27, y); T('AREA', W-M-26, y); y += 2; doc.line(M, y, W-M, y); y += 5;
-  sel.forEach((s,i)=>{ const L = lines(s.headline, CW-60, 8.2).slice(0,2); ensure(L.length*3.8+3,'Monday Crisis Brief'); font(8,'normal',INK3); T(String(i+1), M, y); pill(s.sev, M+7, y); font(8.2,'normal',INK); doc.text(L, M+27, y); font(7.5,'normal',INK3); T(areaOf(s), W-M-26, y); y += L.length*3.8 + 2.6; });
-
-  // ---- editor's view + events + bank rows
-  const viewLabel = (E.view||'').trim() ? "Editor's view" : 'Executive summary';
-  if(O.cover || O.events || bvSel.length){ doc.addPage(); header(O.cover ? viewLabel : 'Events ahead'); }
-  if(O.cover){ section(viewLabel, viewLabel);
-    edView().split(/\n\n+/).forEach(p=>{ font(10,'normal',INK); const L = lines(p, CW); ensure(L.length*4.6+3, viewLabel); doc.text(L, M, y); y += L.length*4.6 + 3; }); y += 3; }
-  if(O.events){ section('Events ahead - dated, earliest first', 'Events ahead');
-  const groups = d.SCOPE.event_groups.length ? d.SCOPE.event_groups : [...new Set(d.EVENTS.map(e=>e.group))];
-  groups.forEach(g=>{ const rows = d.EVENTS.filter(e=>e.status==='active' && e.group===g).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')); if(!rows.length) return;
-    ensure(12,'Events ahead'); doc.setFillColor(250,250,250); doc.rect(M, y-3.6, CW, 5.2, 'F'); font(7,'bold',INK2); T(g.toUpperCase(), M+2, y); y += 5;
-    rows.forEach(e=>{ const L = lines(`${e.desc} - ${e.country||''} - ${e.outlet}`, CW-34, 8.2); ensure(L.length*3.7+2.5,'Events ahead'); font(8.2,'bold',INK); T(e.date?evLabel(e):'Date TBC', M+2, y); font(8.2,'normal',INK2); doc.text(L, M+32, y); y += L.length*3.7 + 2.4; doc.setDrawColor(236,236,236); doc.line(M, y-1.4, W-M, y-1.4); y += 1; }); y += 2; }); }
-  if(bvSel.length){ y += 2; section('Attacks on banks - confirmed tracker rows', 'Attacks on banks');
-    bvSel.forEach((b,i)=>{ const L = lines(`${b.bank} (${b.country}) - ${b.types.join(', ')}. ${b.why||''}`, CW-30, 8.2); ensure(L.length*3.7+3,'Attacks on banks'); font(8.2,'bold',INK); T(`T${i+1}  ${b.date_label||b.date}`, M, y); font(8.2,'normal',INK2); doc.text(L, M+30, y); y += L.length*3.7 + 3; }); }
-
-  // ---- signals in detail
-  doc.addPage(); header('Signals in detail');
-  section('Signals in detail', 'Signals in detail');
-  sel.forEach((s,i)=>{
-    const H = lines(s.headline, CW-44, 12, 'bold'), Ld = lines(s.lede, CW-44, 8.8), Wy = lines(s.reason, CW-50, 8.4);
-    const need = 8 + H.length*5.2 + Ld.length*3.9 + Wy.length*3.8 + 16;
-    ensure(Math.min(need, 120), 'Signals in detail');
-    const top = y, mk = (s.geo||[]).map(g=>SHORT[g]||g).join(', ') || 'Sector-wide';
-    pill(s.sev, M, y+1);
-    const mc = [...(s.edAdj?[['ADJUSTED BY EDITOR', `Desk rating ${s.edAdj.from}: ${s.edAdj.why}`]]:[]), ['SIGNAL', `${i+1} - ${s.id}`], ['AREA', areaOf(s)], ['MARKET', mk], ['LEAD SOURCE', s.source], ['PUBLISHED', `${dateOf(s)} - ${clockOf(s)}`], ['TRUST', `${s.trust??'-'}/5 - +${Math.max(0,s.sources.length-1)} sources`]];
-    let my = y+8; mc.forEach(([k,v])=>{ font(5.8,'bold',INK3); T(k, M, my); font(7.6,'normal',INK2); const L = lines(v, 36, 7.6).slice(0,2); doc.text(L, M, my+3.2); my += 4 + L.length*3.2; });
-    const X = M+44; let cy = y+1;
-    font(12,'bold',INK); doc.text(H, X, cy+1); cy += H.length*5.2 + 1.5;
-    font(8.8,'normal',INK2); Ld.forEach(l=>{ if(cy > 278){ doc.addPage(); header('Signals in detail'); cy = y = 27; } doc.text(l, X, cy); cy += 3.9; });
-    cy += 2; const wh = Wy.length*3.8 + 7; if(cy + wh > 280){ doc.addPage(); header('Signals in detail'); cy = 27; }
-    doc.setFillColor(247,247,247); doc.rect(X, cy-1, CW-44, wh, 'F'); doc.setFillColor(...RED); doc.rect(X, cy-1, .9, wh, 'F');
-    font(6,'bold',RED); T('WHY IT MATTERS', X+3, cy+2.6); font(8.4,'normal',INK); doc.text(Wy, X+3, cy+6.6); cy += wh + 2.5;
-    if(s.edNote){ const NL = lines(s.edNote, CW-50, 8.4), nh = NL.length*3.8 + 7; if(cy + nh > 280){ doc.addPage(); header('Signals in detail'); cy = 27; }
-      doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.rect(X, cy-1, CW-44, nh); font(6,'bold',INK3); T("EDITOR'S NOTE", X+3, cy+2.6); font(8.4,'italic',INK); doc.text(NL, X+3, cy+6.6); cy += nh + 2.5; }
-    font(6.5,'normal',INK3); const U = lines(s.url, CW-44, 6.5).slice(0,2); doc.text(U, X, cy); cy += U.length*2.8 + 2;
-    y = Math.max(cy, my) + 3; doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y-2, W-M, y-2); y += 4;
+  if(O.events && EVENTS.length){
+    need(16);
+    set('bold',7,INK); doc.setFont('helvetica','bold');
+    doc.text('EVENTS AHEAD · DATED, EARLIEST FIRST', M, y, {baseline:'top', charSpace:.3});
+    y += 5;
+    EVENT_GROUPS.forEach(g=>{
+      const evs = EVENTS.filter(e=>e.group===g); if(!evs.length) return;
+      need(8); set('bold',6.4,ACC); doc.text(cleanPdf(g.toUpperCase()), M, y, {baseline:'top', charSpace:.2}); y += 3.8;
+      evs.forEach(e=>{
+        set('normal',7.6,INK); doc.setFont('times','normal');
+        const tl = doc.splitTextToSize(cleanPdf(`${e.desc} · ${e.country||''} · ${e.outlet||''}`), CW-30);
+        need(tl.length*3.5+.8);
+        set('bold',7.2,INK); doc.text(cleanPdf((e.tbc||!e.date)?'Date TBC':evLabel(e)), M+1, y+.2, {baseline:'top'});
+        set('normal',7.6,INK); doc.setFont('times','normal');
+        tl.forEach((ln,i)=>doc.text(ln, M+30, y+i*3.5, {baseline:'top'}));
+        y += tl.length*3.5 + .8;
+      });
+      y += 1.6;
+    });
+    y += 3;
+  }
+  // Signal pages
+  list.forEach((s,k)=>{
+    need(42);
+    doc.setDrawColor(...INK); doc.setLineWidth(.35); doc.line(M, y, W-M, y);
+    y += 5;
+    const col = CR[s.sev]||META;
+    set('bold',6.2,[255,255,255]); doc.setFont('helvetica','bold');
+    const bt = cleanPdf(s.sev.toUpperCase());
+    const bw = doc.getTextWidth(bt)+4;
+    doc.setFillColor(...col); doc.rect(M, y, bw, 3.8, 'F');
+    doc.text(bt, M+2, y+.8, {baseline:'top', charSpace:.12});
+    set('bold',6.4,ACC);
+    doc.text(cleanPdf(`${k+1}  ·  ${s.source}  ·  ${pubOf(s)}`).toUpperCase(), M+bw+2.5, y+.8, {baseline:'top', charSpace:.15});
+    y += 5.6;
+    if(s.edAdj){
+      set('bold',6.4,ACC); doc.setFont('helvetica','bold');
+      const al = doc.splitTextToSize(cleanPdf(`ADJUSTED BY EDITOR · desk rating ${s.edAdj.from}, printed as ${s.edAdj.to} · reason: ${s.edAdj.why}`), CW);
+      al.forEach(ln=>{ doc.text(ln, M, y, {baseline:'top'}); y += 3.4; });
+      y += 1;
+    }
+    { let x = M; set('bold',5.8,[60,57,52]); doc.setFont('helvetica','bold');
+      riskTypes(s).forEach(t=>{ const lb = cleanPdf(t.label); const w = doc.getTextWidth(lb)+3.4; if(x+w>W-M){ x=M; y+=4.4; }
+        doc.setDrawColor(200,195,187); doc.setLineWidth(.2); doc.roundedRect(x, y, w, 3.5, .5, .5, 'S'); doc.text(lb, x+1.7, y+.75, {baseline:'top'}); x += w+1.6; });
+      y += 6; }
+    set('bold',14,INK); doc.setFont('times','bold');
+    const hl = doc.splitTextToSize(cleanPdf(s.headline), CW);
+    hl.forEach(ln=>{ need(6); doc.text(ln, M, y, {baseline:'top'}); y += 5.8; });
+    y += 2;
+    const corr = s.corroborating!=null ? s.corroborating : Math.max(0, (s.sources||[]).length-1);
+    set('normal',6.9,META); doc.setFont('helvetica','normal');
+    doc.text(cleanPdf(`${s.outlet||s.source} · ${pubOf(s)} · Trust ${s.trust??'-'}/5 · ${corr} corroborating source${corr===1?'':'s'} · ${s.id}${s.edEdited?' · wording edited by editor (source text on the board)':''}`), M, y, {baseline:'top'});
+    y += 3.6;
+    if(s.url){ set('normal',6.4,NAVY); doc.setFont('helvetica','normal');
+      const uline = doc.splitTextToSize(cleanPdf(s.url), CW)[0];
+      doc.textWithLink(uline, M, y, {url:s.url, baseline:'top'}); }
+    y += 5;
+    set('italic',10,[60,57,52]); doc.setFont('times','italic');
+    paras(s.lede, 4.8);
+    y += 2;
+    need(13);
+    set('bold',6.6,ACC); doc.setFont('helvetica','bold');
+    doc.text('WHY IT MATTERS', M, y, {baseline:'top', charSpace:.25});
+    y += 4.5;
+    set('normal',9,INK); doc.setFont('times','normal');
+    jlines(doc.splitTextToSize(cleanPdf(s.reason), CW), M, CW, 4.5, 4.2);
+    const note = s.edNote || '';
+    if(note){
+      y += 2; need(14);
+      const nl = doc.splitTextToSize(cleanPdf(note), CW-6);
+      const nh = nl.length*4.2 + 8;
+      doc.setFillColor(254,242,242); doc.rect(M, y, CW, nh, 'F');
+      doc.setFillColor(...ACC); doc.rect(M, y, .8, nh, 'F');
+      set('bold',6.2,ACC); doc.setFont('helvetica','bold');
+      doc.text("EDITOR'S NOTE", M+3, y+2, {baseline:'top', charSpace:.2});
+      set('italic',8.8,INK); doc.setFont('times','italic');
+      nl.forEach((ln,i)=>drawJ(ln, M+3, y+5.5+i*4.2, CW-6, i===nl.length-1));
+      y += nh + 2;
+    }
+    y += 4;
   });
-  if(O.sources && sel.length){ doc.addPage(); header('Sources'); section('Sources - appendix', 'Sources');
-    sel.forEach((s,i)=>{ ensure(10,'Sources'); font(8.5,'bold',INK); const H2 = lines(`${i+1}. ${s.headline}`, CW, 8.5, 'bold').slice(0,2); doc.text(H2, M, y); y += H2.length*3.8 + 1;
-      s.sources.forEach(o=>{ const L = lines(`${o.outlet}${o.title?' - '+o.title:''} - ${o.url}`, CW-6, 7.2); ensure(L.length*3.2+1.5,'Sources'); font(7.2,'normal',INK2); doc.text(L, M+4, y); y += L.length*3.2 + 1.2; }); y += 2.5; }); }
-  // footers
-  const n = doc.getNumberOfPages();
-  for(let p=1; p<=n; p++){ doc.setPage(p); doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, 287, W-M, 287); font(7,'normal',INK3);
-    T(`Crisis Pulse - ${TITLE} - ${edDate()} - ${d.BRIEF.audience}`, M, 291.5); T(`Page ${p} of ${n}`, W-M, 291.5, {align:'right'}); }
+  // Bank victims tracker: selected rows as short lines
+  if(bvl.length){
+    need(18);
+    doc.setDrawColor(...INK); doc.setLineWidth(.35); doc.line(M, y, W-M, y);
+    y += 5;
+    set('bold',7,ACC); doc.setFont('helvetica','bold');
+    doc.text(cleanPdf('BANK VICTIMS TRACKER · SELECTED ROWS · CONFIRMED INCIDENTS'), M, y, {baseline:'top', charSpace:.3});
+    y += 5.5;
+    bvl.forEach((v,k)=>{
+      const head = cleanPdf(`T${k+1}  ${v.bank} · ${v.country} · ${v.date_label||v.date||''} · ${(v.types||[]).join(', ')} · Confirmed`);
+      set('normal',8.4,[60,57,52]); doc.setFont('times','normal');
+      const why = doc.splitTextToSize(cleanPdf(v.why), CW-6);
+      need(8 + why.length*3.8);
+      set('bold',8.4,INK); doc.setFont('helvetica','bold');
+      doc.splitTextToSize(head, CW).forEach(ln=>{ doc.text(ln, M, y, {baseline:'top'}); y += 3.9; });
+      set('normal',8.4,[60,57,52]); doc.setFont('times','normal');
+      why.forEach(ln=>{ doc.text(ln, M+3, y, {baseline:'top'}); y += 3.8; });
+      const s0 = (v.sources||[])[0];
+      if(s0){ set('normal',6.4,NAVY); doc.setFont('helvetica','normal');
+        const ul = doc.splitTextToSize(cleanPdf(s0.outlet+': '+s0.url), CW-6)[0];
+        doc.textWithLink(ul, M+3, y, {url:s0.url, baseline:'top'}); }
+      y += 5;
+    });
+    y += 2;
+  }
+  // Appendix (always): method, editor changes; source list optional
+  need(30);
+  doc.setDrawColor(...INK); doc.setLineWidth(.5); doc.line(M, y, W-M, y);
+  y += 5;
+  set('bold',12,INK); doc.setFont('times','bold');
+  doc.text('Appendix', M, y, {baseline:'top'});
+  y += 7;
+  set('normal',8,META); doc.setFont('helvetica','normal');
+  const nEd = list.filter(s=>s.edEdited).length, nAdj = list.filter(s=>s.edAdj).length;
+  const method = 'Crisis-only external news channel for Banco Santander. Real-news edition: every item is a published article dated '+EDITION.window+' with outlet, publish time (CEST) and original URL; links were HTTP-checked on '+EDITION.label+' (some publishers block automated checks). Criticality ratings are the desk view with a stated reason. '
+    + (nEd||nAdj ? 'Editor changes in this PDF: '+nEd+' item'+(nEd===1?'':'s')+' with edited wording, '+nAdj+' severity adjustment'+(nAdj===1?'':'s')+' (desk rating and reason printed on the item); outlets, dates and links are printed unchanged. ' : '');
+  jlines(doc.splitTextToSize(cleanPdf(method.trim()), CW), M, CW, 4, 3.8);
+  if(O.sources){
+    y += 3; need(10);
+    set('bold',7,INK); doc.setFont('helvetica','bold');
+    doc.text('SOURCES FOR SELECTED ITEMS', M, y, {baseline:'top', charSpace:.3});
+    y += 5;
+    list.forEach((s,k)=>{
+      (s.sources||[]).forEach(src=>{
+        need(4);
+        set('normal',6.6,META); doc.setFont('helvetica','normal');
+        const line = cleanPdf(`${k+1}. ${src.outlet} · ${fmtPub(src.published, src.dateOnly)} · ${src.title||''}`);
+        const l1 = doc.splitTextToSize(line, CW)[0];
+        doc.textWithLink(l1, M, y, {url:src.url, baseline:'top'});
+        y += 3.5;
+      });
+    });
+    bvl.forEach((v,k)=>(v.sources||[]).forEach(src=>{ need(4); set('normal',6.6,META); doc.setFont('helvetica','normal'); doc.textWithLink(doc.splitTextToSize(cleanPdf(`T${k+1}. ${src.outlet} · ${src.url}`), CW)[0], M, y, {url:src.url, baseline:'top'}); y += 3.5; }));
+  }
+  const np = doc.getNumberOfPages();
+  for(let p=1;p<=np;p++){
+    doc.setPage(p);
+    doc.setDrawColor(200,195,187); doc.setLineWidth(.2); doc.line(M, H-12.5, W-M, H-12.5);
+    set('normal',6.6,META); doc.setFont('helvetica','normal');
+    doc.text(cleanPdf('Crisis Brief · Banco Santander · Crisis Pulse · '+PRINTED), M, H-11, {baseline:'top'});
+    doc.text(`Page ${p} of ${np}`, W-M, H-11, {baseline:'top', align:'right'});
+  }
+  doc.setProperties({
+    title: cleanPdf(edTitle())+" - Crisis Brief - Banco Santander",
+    author: edPrep(),
+    creator: 'Crisis Pulse',
+    subject: "Crisis Brief · "+PRINTED
+  });
   return doc;
 }
 function exportPdf(){
   if(!window.jspdf){ toast('PDF library not loaded'); return; }
-  if(edAdjMissing().length){ toast('Add a one-line reason for each severity change'); location.hash='#brief'; return; }
+  if(edAdjMissing().length){ toast('Add a one-line reason for each severity change'); go('brief'); return; }
   const doc = buildPdf(), fn = `${edTitle().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}_${S.raw.EDITION.date}.pdf`;
   doc.save(fn); toast('PDF downloaded · '+fn);
 }
@@ -7918,6 +8124,8 @@ document.addEventListener('click', e=>{
     else if(ce.dataset.ics){ const it = calItems().find(i=>i.key===ce.dataset.ics); if(it) downloadIcs([it], `${it.id}.ics`); return; }
     else if(ce.hasAttribute('data-icsall')){ downloadIcs(calVisible(), `Crisis-Pulse-events_${S.raw.EDITION.date}.ics`); return; }
     renderAll(); return; }
+  const gc = e.target.closest('[data-country]'); if(gc){ e.preventDefault(); setCountry(gc.dataset.country); return; }
+  const hl = e.target.closest('a[href^="#"]'); if(hl && !hl.dataset.act && !hl.dataset.open && (hl.getAttribute('href')||'').length>1){ e.preventDefault(); document.body.classList.remove('navopen'); go(hl.getAttribute('href').slice(1)); return; }
   const bt = e.target.closest('[data-brieftoggle]'); if(bt){ e.preventDefault(); e.stopPropagation(); const id = bt.dataset.brieftoggle; toggleBrief(id); renderAll(); if($('#drawer').classList.contains('on') && !$('#cart').classList.contains('on')) openStory(id); return; }
   const a = e.target.closest('[data-act],[data-filter],[data-more],[data-open],[data-market],#navToggle2,.es-ref,.side a');
   if(!a){ if(document.body.classList.contains('navopen') && !e.target.closest('.side,#menuBtn')) document.body.classList.remove('navopen'); return; }
@@ -7926,7 +8134,7 @@ document.addEventListener('click', e=>{
     if(k==='savepage') savePage(); else if(k==='useembedded') useEmbedded(); else if(k==='refresh') refresh(); else if(k==='pick') pickFile(); else if(k==='export') exportDatabase(); else if(k==='pdf') exportPdf(); else if(k==='loadpath') loadFromPath($('#wbPath').value);
     else if(k==='close') $('#drawer').classList.remove('on');
     else if(k==='brief-reset'){ try{localStorage.removeItem(bkKey())}catch(err){} S.ed = null; renderAll(); toast('Brief reset to the workbook selection'); }
-    else if(k==='cart') openCart(); else if(k==='cart-close'){ $('#cart').classList.remove('on'); if(a.getAttribute('href')) location.hash = a.getAttribute('href'); }
+    else if(k==='cart') openCart(); else if(k==='cart-close'){ $('#cart').classList.remove('on'); if((a.getAttribute('href')||'').length>1) go(a.getAttribute('href').slice(1)); }
     else if(k==='mup') edStep(a.dataset.id, -1); else if(k==='mdown') edStep(a.dataset.id, 1);
     else if(k==='treset'){ delete edState().edits[a.dataset.id]; edSave(); renderAll(); } else if(k==='vreset'){ edState().view = ''; edSave(); renderAll(); }
     return; }
@@ -7934,7 +8142,7 @@ document.addEventListener('click', e=>{
   if(a.classList.contains('es-ref')){ openStory(a.dataset.id); return; }
   if(a.dataset.filter){ S.filter[a.dataset.filter] = a.dataset.v; renderAll(); return; }
   if(a.dataset.more){ S.shown[a.dataset.more] = Number(a.dataset.n); renderAll(); return; }
-  if(a.dataset.market){ S.filter.countries = (S.filter.countries===a.dataset.market && S.page==='countries') ? '' : a.dataset.market; if(S.page!=='countries') location.hash='#countries'; else renderAll(); return; }
+  if(a.dataset.market){ const m = a.dataset.market; S.country = (S.country===m && S.page==='countries') ? '' : m; store.set('cp.country', S.country); if(S.page!=='countries') go('countries'); else renderAll(); return; }
   if(a.dataset.open){ e.preventDefault(); openStory(a.dataset.open); return; }
 });
 document.addEventListener('keydown', e=>{
@@ -7957,6 +8165,7 @@ document.addEventListener('input', e=>{
 document.addEventListener('change', e=>{
   if(e.target.matches('[data-sev]')){ const id = e.target.dataset.sev, s = S.raw.STORIES.find(x=>x.id===id), E = edState(), prev = E.adj[id]||{};
     if(e.target.value===s.sev) delete E.adj[id]; else E.adj[id] = {sev:e.target.value, why:prev.why||''}; edSave(); renderAll(); const w = document.querySelector(`[data-why="${id}"]`); if(w) w.focus(); return; }
+  if(e.target.matches('[data-country-select]')){ setCountry(e.target.value); return; }
   if(e.target.matches('[data-histlatest]')){ S.filter.history_latest = e.target.checked ? '1' : '0'; renderAll(); return; }
   if(e.target.matches('[data-calcore]')){ calState().core = e.target.checked; renderAll(); return; }
   if(e.target.matches('[data-opt]')){ edState().opts[e.target.dataset.opt] = e.target.checked; edSave(); renderAll(); return; }
@@ -7970,11 +8179,19 @@ document.addEventListener('dragend', ()=>{ DRAG = null; document.querySelectorAl
 document.addEventListener('dragover', e=>{ const it = e.target.closest && e.target.closest('.ted-item'); if(!DRAG || !it || it.dataset.tid===DRAG) return; e.preventDefault(); const r = it.getBoundingClientRect(), after = e.clientY > r.top + r.height/2; it.classList.toggle('drop-a', after); it.classList.toggle('drop-b', !after); });
 document.addEventListener('dragleave', e=>{ const it = e.target.closest && e.target.closest('.ted-item'); if(it) it.classList.remove('drop-a','drop-b'); });
 document.addEventListener('drop', e=>{ const it = e.target.closest && e.target.closest('.ted-item'); if(!DRAG || !it) return; e.preventDefault(); e.stopPropagation(); if(it.dataset.tid===DRAG) return; const r = it.getBoundingClientRect(), id = DRAG; DRAG = null; edMove(id, it.dataset.tid, e.clientY > r.top + r.height/2); }, true);
-window.addEventListener('hashchange', ()=>{ $('#drawer').classList.remove('on'); renderAll(); window.scrollTo(0,0); });
+/* Pages switch in script, not through the address bar: some previews (sandboxed frames) block hash navigation. The hash is kept in sync when the browser allows it. */
+const PAGES_OK = ['exec','all','geopolitics','reputational','cyber','third','countries','peers','events','history','brief','data'];
+function go(p, keepScroll){ p = PAGES_OK.includes(p) ? p : 'exec'; S.page = p; $('#drawer').classList.remove('on'); $('#cart').classList.remove('on');
+  try{ if(location.hash !== '#'+p) history.replaceState(null, '', '#'+p); }catch(e){}
+  try{ S.lastHash = (location.hash||'').slice(1); }catch(e){}
+  renderAll(); if(!keepScroll){ try{ window.scrollTo(0,0); }catch(e){} } }
+window.addEventListener('hashchange', ()=>{ const p = (location.hash||'').slice(1); if(p && p!==S.page) go(p); });
 
 /* ============ boot ============ */
 (async function boot(){
   if(store.get('cp.nav')==='1') setCollapsed(true);
+  { const h0 = (location.hash||'').slice(1); S.page = PAGES_OK.includes(h0) ? h0 : 'exec'; }
+  S.country = new URLSearchParams(location.search).get('country') || store.get('cp.country') || '';
   const qp = new URLSearchParams(location.search).get('data');
   let def = '';
   if(location.protocol.startsWith('http')){ try{ const r = await fetch('/api/ping', {cache:'no-store'}); if(r.ok){ const j = await r.json(); if(j.ok){ S.server = true; def = j.default_path||''; } } }catch(e){} }
@@ -7986,7 +8203,7 @@ window.addEventListener('hashchange', ()=>{ $('#drawer').classList.remove('on');
   try{ if(last && last.data){ S.raw = last.data; const v = validate(S.raw); S.issues = (last.issues||[]).concat(v.issues); S.quarantined = v.q; S.source = last.label+' (last loaded)'; S.loadedAt = new Date(last.at); } }catch(e){}
   renderAll();
 })();
-window.CP = {S, parseWorkbook, loadArrayBuffer, setData, buildPdf, renderAll, active, counts, level, markets};
+window.CP = {S, go, setCountry, scoped, geoCounts, parseWorkbook, loadArrayBuffer, setData, buildPdf, renderAll, active, counts, level, markets};
 </script>
 <!-- pdf.js 3.11.174 (Apache-2.0), inlined for the PDF preview -->
 <script type="text/plain" id="vendor-pdfjs">/**

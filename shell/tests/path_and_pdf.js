@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const crypto=require('crypto');
+require('./_print');
 const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
 const [wbPath, refPdf, out] = process.argv.slice(2);
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();

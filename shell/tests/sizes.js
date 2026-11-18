@@ -1,4 +1,5 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+require('./_print');
 const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
 (async()=>{const b=await chromium.launch();
 for(const [w,h,dsf] of [[1366,768,1],[1440,900,1],[1920,1080,1],[2560,1440,1],[390,844,2]]){const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:dsf});

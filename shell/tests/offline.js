@@ -1,5 +1,6 @@
 // Every network request blocked: the page must still open, load Excel, preview and export the PDF.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+require('./_print');
 const [wb,out]=process.argv.slice(2); let ok=true; const log=(g,m)=>{console.log((g?'PASS ':'FAIL ')+m); if(!g) ok=false;};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1600,height:1000},acceptDownloads:true});
 const blocked=[]; await ctx.route('**/*',r=>{ const u=r.request().url(); if(u.startsWith('file:')||u.startsWith('blob:')||u.startsWith('data:')) return r.continue(); blocked.push(u); return r.abort(); });

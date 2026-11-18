@@ -1,5 +1,6 @@
 // Double-click scenario: a fresh browser opens index.html with no workbook chosen.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+require('./_print');
 const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
 const out=process.argv[2]; let ok=true; const log=(g,m)=>{console.log((g?'PASS ':'FAIL ')+m); if(!g) ok=false;};
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});const errs=[];p.on('pageerror',e=>errs.push(e.message));

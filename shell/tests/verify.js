@@ -4,6 +4,7 @@
 // 2. Board parity: every page and the PDF are identical whether fed from the JSON or the workbook.
 // 3. Refresh: an edited workbook changes what the board shows.
 const {chromium} = require('playwright');
+require('./_print');
 const fs = require('fs'), path = require('path');
 const [jsonPath, xlsxPath, editedPath, outDir = '.'] = process.argv.slice(2);
 const LIBS = process.env.LIBS;
@@ -63,7 +64,7 @@ async function snapshot(p){
   const B = await page(browser);
   await B.evaluate(([j, km, br, pg, ex, evx])=>{ j.STORIES.forEach(s=>Object.assign(s, ex[s.id])); j.EVENTS.forEach(e=>Object.assign(e, evx[e.id])); CP.setData(Object.assign(j, {KEY_MESSAGES:km, BRIEF:br, PAGES:pg}), [], 'edition.json'); }, [original, KEY_MESSAGES, BRIEF, PAGES, storyExtras, evExtras]);
   const sa = await snapshot(A), sb = await snapshot(B);
-  for(const k of Object.keys(sa)) log(sa[k]===sb[k], `board parity: ${k === 'pdf' ? 'Monday brief PDF bytes' : 'page #'+k} identical (JSON vs Excel)`);
+  for(const k of Object.keys(sa)) log(sa[k]===sb[k], `board parity: ${k === 'pdf' ? 'Crisis brief PDF bytes' : 'page #'+k} identical (JSON vs Excel)`);
   const head = await A.evaluate(()=>{ location.hash='#exec'; const c = CP.counts(CP.active()); return {level:CP.level(c), c}; });
   console.log('   threat level', head.level, JSON.stringify(head.c));
 
@@ -74,7 +75,7 @@ async function snapshot(p){
   await A.evaluate(()=>{ document.body.classList.remove('collapsed'); location.hash='#exec'; CP.renderAll(); document.querySelector('.card .body[data-open]').click(); });
   await A.waitForTimeout(300); await A.screenshot({path:path.join(outDir, 'shell-drawer.png')});
   const pdf = await A.evaluate(()=>CP.buildPdf().output('datauristring'));
-  fs.writeFileSync(path.join(outDir, 'Monday-Crisis-Brief_2026-10-13.pdf'), Buffer.from(pdf.split(',')[1], 'base64'));
+  fs.writeFileSync(path.join(outDir, 'Crisis-Brief_2026-10-13.pdf'), Buffer.from(pdf.split(',')[1], 'base64'));
 
   // C: refresh with an edited workbook
   if(editedPath){

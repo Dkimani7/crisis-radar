@@ -1,6 +1,7 @@
 // Cart-style brief workflow: add -> cart -> review & edit -> preview -> download.
 //   LIBS=<dir with node_modules/{xlsx,jspdf,pdfjs-dist}> node shell/tests/cart_editor.js <workbook.xlsx> <outdir>
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+require('./_print');
 const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
 const [wb,out]=process.argv.slice(2); let ok=true; const log=(g,m)=>{console.log((g?'PASS ':'FAIL ')+m); if(!g) ok=false;};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1920,height:1080},acceptDownloads:true});const p=await ctx.newPage();

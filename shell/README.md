@@ -33,7 +33,7 @@ Change the database and the board changes. Nothing else needs rebuilding.
    - Chrome / Edge: choose the workbook once (Data source → Choose workbook). After that, Refresh re-reads the saved file, and "Update automatically" redraws the board within a few seconds of each save.
    - Other browsers: Refresh asks you to pick the saved file again, or drop the file anywhere on the page.
    - Served over http with the workbook next to `index.html`: the board loads it on open and Refresh fetches the latest copy.
-4. **Monday brief (PDF)** exports the brief. It stays locked while any row is held back, the summaries are not approved, or the summary is older than a new or changed story.
+4. **Crisis brief (PDF)** exports the brief. It stays locked while any row is held back, the summaries are not approved, or the summary is older than a new or changed story.
 
 ## Events calendar
 - **Month** view (Monday-first grid, today marked, multi-day items span their days) and **Agenda** view (a list by month). Navigate with ‹ Today ›.
@@ -46,7 +46,7 @@ Change the database and the board changes. Nothing else needs rebuilding.
 
   Save, then Refresh.
 
-## Monday brief: shopping cart for news
+## Crisis brief: shopping cart for news
 1. **Add to brief** on any lead card, the bookmark on any signal row, the button in a story's detail panel, or a bank-attack row on the Cyber page. The **Brief cart** count in the sidebar goes up.
 2. **Brief cart** (sidebar) slides out the selected items, with × to remove.
 3. **Review & edit the brief** opens the editor. There you can:
@@ -121,3 +121,13 @@ The layout is fluid: it fills the screen from a 1366px laptop up to a 2560px mon
 **Works offline.** `index.html` is one self-contained file (about 2.7 MB): the Excel reader (SheetJS 0.18.5), the PDF library (jsPDF 2.5.1) and the PDF preview (pdf.js 3.11.174) are built in, with their licences in `vendor/`. Nothing is fetched at run time except the web fonts, which fall back to system fonts when offline. A page saved with "Save page with this data" is self-contained too.
 
 **Does the page need db.py?** No. `index.html` runs on its own. `db.py` is an optional helper for agents or scripts that want to change the built-in data without a browser; a person can do the same in the page (upload or link Excel, then "Save page with this data").
+
+## Country filter and Countries dashboard
+
+- The **geography picker** at the top of every page filters the whole board (all pages, side counts, calendar, bank attacks) to one country. A signal matches if the country is in its *Countries* or *Santander Countries* column. The red chip next to the picker clears it. The right rail (approval, threat level, markets) always shows the whole edition.
+- **Countries** is the dashboard: a map with a pin for every geography that has incidents (Santander markets in RAG colour, others grey), a chip per geography with its count, the market register, then the incidents for the selected country across every risk type. Click a pin, chip or register row to select.
+- Pages switch in script, not through the address bar, so tabs also work inside previews that block link navigation.
+
+## PDF
+
+The brief uses the original Crisis Radar report layout (cover, editor's view, threat level, in this brief, events ahead, one block per signal, bank-attack rows, appendix). Every page footer and the cover carry the print date and time (Madrid). No disclaimer.
