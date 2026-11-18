@@ -45,7 +45,7 @@ async function snapshot(p){
 
   // A: upload the workbook through the file input
   const A = await page(browser);
-  await A.setInputFiles('#file', xlsxPath); await A.waitForFunction(()=>CP.S.raw);
+  await A.setInputFiles('#file', xlsxPath); await A.waitForFunction(()=>CP.S.raw && !CP.S.seed);
   const fromXlsx = await A.evaluate(()=>CP.S.raw);
   const issuesA = await A.evaluate(()=>CP.S.issues);
   const {KEY_MESSAGES, BRIEF, PAGES, ...core} = fromXlsx;

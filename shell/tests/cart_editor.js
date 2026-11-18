@@ -7,7 +7,7 @@ const [wb,out]=process.argv.slice(2); let ok=true; const log=(g,m)=>{console.log
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'application/javascript',body:r.request().url().includes('xlsx')?lib('xlsx/dist/xlsx.full.min.js'):lib('jspdf/dist/jspdf.umd.min.js')}));
 await p.route('**/cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/*',r=>r.fulfill({contentType:'application/javascript',body:lib('pdfjs-dist/build/'+path.basename(new URL(r.request().url()).pathname))}));
-await p.goto('file://'+path.resolve(__dirname,'../index.html')); await p.setInputFiles('#file',wb); await p.waitForFunction(()=>CP.S.raw);
+await p.goto('file://'+path.resolve(__dirname,'../index.html')); await p.setInputFiles('#file',wb); await p.waitForFunction(()=>CP.S.raw && !CP.S.seed);
 const cnt=()=>p.evaluate(()=>document.querySelector('.side .sel .cnt').textContent);
 log(await cnt()==='8', 'cart starts with the 8 stories marked monday in the workbook');
 await p.evaluate(()=>{location.hash='#third'}); await p.waitForTimeout(200);
@@ -41,6 +41,6 @@ await p.evaluate(()=>document.getElementById('toast').classList.remove('on')); a
 const dl=p.waitForEvent('download'); await p.click('.ted-pv [data-act=pdf]'); const d=await dl; const f=path.join(out,'edited-'+d.suggestedFilename()); await d.saveAs(f);
 log(fs.statSync(f).size>5000, `downloaded ${d.suggestedFilename()} (${fs.statSync(f).size} bytes)`);
 const board=await p.evaluate(()=>CP.S.raw.STORIES.find(s=>s.id===briefSel()[1]).headline); log(board!=='EDITED HEADLINE for the board','edits did not change the board or the workbook data');
-await p.reload(); await p.waitForFunction(()=>CP.S.raw); log(await cnt()==='10','cart and edits survive a page reload');
+await p.reload(); await p.waitForFunction(()=>CP.S.raw && !CP.S.seed); log(await cnt()==='10','cart and edits survive a page reload');
 await p.evaluate(()=>{location.hash='#brief'}); await p.waitForTimeout(200); await p.click('.ted-pv [data-act=brief-reset]'); await p.waitForTimeout(150); log(await cnt()==='8','Reset brief returns to the workbook selection');
 log(errs.length===0, 'no script errors '+JSON.stringify(errs)); await b.close(); process.exit(ok?0:1);})();

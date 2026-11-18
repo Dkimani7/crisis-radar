@@ -109,7 +109,9 @@ def build(d, out):
                 "schema_version": d.get("SCHEMA_VERSION"), "approval_status": ap.get("status"), "approved_by": ap.get("approved_by"),
                 "approved_at": ap.get("approved_at"), "covers_ids": ap.get("covers_ids", []), "rep_card": d.get("REP_CARD"),
                 "bv_excluded_count": d.get("BV_EXCL_N"), "display_tz": d["SCOPE"].get("display_tz"),
-                "brief_title": "Monday Crisis Brief", "brief_prepared_by": "Crisis Manager", "brief_audience": "Internal",
+                "brief_title": (d.get("BRIEF") or {}).get("title", "Monday Crisis Brief"),
+                "brief_prepared_by": (d.get("BRIEF") or {}).get("prepared_by", "Crisis Manager"),
+                "brief_audience": (d.get("BRIEF") or {}).get("audience", "Internal"),
             }
             for f in spec["fields"]:
                 v = vals[f["key"]] if f["key"] in vals else E.get(f["key"])
@@ -127,20 +129,23 @@ def build(d, out):
                 r[1].alignment = Alignment(wrap_text=True, vertical="top")
         elif kind == "rows" and name == "Pages":
             header(ws, [f["key"] for f in spec["fields"]])
-            for r in PAGES:
+            pages = d.get("PAGES")
+            rows = [[pg.get(f["key"]) for f in spec["fields"]] for pg in pages.values()] if pages else [list(r) for r in PAGES]
+            for r in rows:
                 ws.append([v or None for v in r])
             widths(ws, wide={"page": 14, "title": 18, "subtitle": 90, "status_line": 40, "lead_label": 18, "list_label": 26})
         elif kind == "rows" and name == "Key_Messages":
             header(ws, [f["key"] for f in spec["fields"]])
-            for i, (t, ids) in enumerate(KEY_MESSAGES, 1):
-                ws.append([i, t, SEP.join(ids)])
+            kms = [(k.get("order") or i, k["text"], k.get("story_ids") or []) for i, k in enumerate(d["KEY_MESSAGES"], 1)] if "KEY_MESSAGES" in d else [(i, t, ids) for i, (t, ids) in enumerate(KEY_MESSAGES, 1)]
+            for o, t, ids in kms:
+                ws.append([o, t, SEP.join(ids) or None])
             widths(ws, wide={"order": 8, "text": 120, "story_ids": 30})
         elif kind == "rows":
             src = {"Stories": d["STORIES"], "Events": d["EVENTS"], "Bank_Victims": d["BANK_VICTIMS"], "Jurisdictions": d["JURIS"]}[name]
             cols = [f["key"] for f in spec["fields"]]
             header(ws, cols)
             for r in src:
-                ex = {"why_points": WHY.get(r.get("id"), [])} if name == "Stories" else {}
+                ex = {"why_points": WHY.get(r.get("id"), [])} if name == "Stories" and "why_points" not in r else {}
                 ws.append([cell(ex[f["key"]] if f["key"] in ex else r.get(f["key"]), f["type"]) for f in spec["fields"]])
             widths(ws, wide={"headline": 60, "lede": 70, "reason": 60, "desc": 60, "url": 40, "detail": 70, "bank": 40, "scale": 50, "why": 50, "actor": 40})
             for i, f in enumerate(spec["fields"], 1):

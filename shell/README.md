@@ -1,6 +1,25 @@
-# Crisis Pulse shell (Excel-driven)
+# Crisis Pulse shell
 
-`index.html` is a fixed shell. Everything it shows comes from **`Crisis-Pulse-Data.xlsx`**.
+`index.html` is a fixed shell with its **own database built in**: one readable JSON block,
+`<script id="cp-db" type="application/json">`. Open the page and every screen, the map, the summaries and the brief cart are already filled.
+Change the database and the board changes. Nothing else needs rebuilding.
+
+## Three ways to change the data
+| Route | How | Result |
+|---|---|---|
+| **Excel upload** | Data source → Choose workbook (or drop the file) | Board shows the workbook; **Save page with this data** downloads a new `index.html` with it built in |
+| **Direct edit** (agents) | Edit the JSON block, or `python3 db.py extract` → edit `db.json` → `python3 db.py inject` | Reload the page |
+| **Link to Excel** | Start `serve.py`, then Data source → Load from a file path (or a web link) | Re-read on open and on Refresh; "Update automatically" redraws on save |
+
+`python3 db.py from-xlsx <workbook.xlsx>` puts a workbook into the page without a browser; `python3 db.py to-xlsx` writes the page's data back out as a workbook; `python3 db.py check` validates and prints the threat level.
+
+**Which data shows:** the page database is the default. A workbook uploaded in the browser shows until the page database is updated again (its `_meta.updated_at` is newer). **Use the page's database** on the Data source page switches back at once.
+
+## For agents
+- The database is the JSON between `<script id="cp-db" type="application/json">` and `</script>`. Its shape: `EDITION` (dates, `summaries` per page, `approval`), `KEY_MESSAGES`, `PAGES`, `STORIES` (with `sources`, `cyber_detail`, `why_points`, `stage`, `lead`), `EVENTS`, `BANK_VICTIMS`, `COUNTRY_ES`, `JURIS`, `SCOPE` (allowed values), `MAPGEO`, `BRIEF`, `_meta`.
+- Prefer `db.py extract` / `inject`: inject escapes `<` and stamps `_meta.updated_at` so the page picks the change up. Run `db.py check` after editing.
+- Rules the board enforces: ids `R` + number and never reused; severity from `SCOPE.severities`; markets from `SCOPE.markets`; at least one source per story; datetimes in UTC ending in `Z`. A new or changed story not in `EDITION.approval.covers_ids` flags the summaries for re-approval and locks the PDF.
+
 
 ## Open it
 - **To load from any file path (recommended):** double-click `Start Crisis Pulse.bat` (Windows) or `Start Crisis Pulse.command` (Mac), or run `python3 serve.py`. The board opens at http://127.0.0.1:8765. Go to **Data source → Load from a file path**, type the workbook path (for example `C:\Crisis\Crisis-Pulse-Data.xlsx`) and press **Load from path**. The path is remembered. Only this computer can reach the board.
