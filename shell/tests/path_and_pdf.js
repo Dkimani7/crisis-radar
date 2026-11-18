@@ -6,13 +6,13 @@ await p.route('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.
 await p.route('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',r=>r.fulfill({contentType:'application/javascript',body:lib('jspdf/dist/jspdf.umd.min.js')}));
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('http://127.0.0.1:8765/#data');await p.waitForSelector('#wbPath');
-console.log('server mode:', await p.evaluate(()=>CP.S.server), '| page before load:', (await p.textContent('.ph span')).trim());
+console.log('server mode:', await p.evaluate(()=>CP.S.server), '| page before load:', (await p.textContent('.sec span')).trim());
 await p.fill('#wbPath', wbPath); await p.click('[data-act=loadpath]'); await p.waitForFunction(()=>CP.S.raw);
 console.log('loaded from path:', await p.evaluate(()=>CP.S.source));
 await p.evaluate(()=>{location.hash='#data'}); await p.waitForTimeout(300); await p.evaluate(()=>document.getElementById('toast').classList.remove('on'));
 await p.screenshot({path:path.join(out,'shell-data-path.png'),fullPage:true});
 await p.evaluate(()=>{location.hash='#exec'}); await p.waitForTimeout(200);
-const dl=p.waitForEvent('download'); await p.click('.sub [data-act=pdf]'); const d=await dl;
+const dl=p.waitForEvent('download'); await p.click('.side .pdf'); const d=await dl;
 const f=path.join(out,'button-'+d.suggestedFilename()); await d.saveAs(f);
 const h=x=>crypto.createHash('sha256').update(fs.readFileSync(x)).digest('hex');
 console.log('downloaded:', d.suggestedFilename(), fs.statSync(f).size,'bytes');

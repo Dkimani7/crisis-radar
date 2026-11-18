@@ -26,6 +26,23 @@ KEY_MESSAGES = [
      "<b>AI-driven attacks on Korean banks</b> set the cyber pattern.", ["R06", "R07", "R08", "R19"]),
 ]
 
+WHY = {
+    "R02": ["Santander UK named in coverage", "Live until the 28 Oct Budget", "No figures announced yet"],
+    "R06": ["Brent at $106.65 feeds inflation and rates", "Credit quality across core markets", "Board-level macro driver, not a Santander incident"],
+    "R19": ["Same entry route exists at any large retail bank", "First AI-agent attack wave on several banks", "Watch the 19 Oct CEO audit in Seoul"],
+    "R44": ["Cloud concentration: one region, 495 clients down", "Same failure mode as any single-region core supplier", "No Santander supplier named; check exit plans"],
+}
+PAGES = [
+    ("exec", "", "", "", "Needs attention", "Santander in the news"),
+    ("geopolitics", "Geopolitics", "Wars, sanctions, elections and deadlines, read for what they do to rates, energy, credit and our markets.", "", "Lead signal", "Other geopolitical signals"),
+    ("reputational", "Reputational", "Conduct, litigation, labour and service issues that put Santander's name in the news.", "", "Lead signal", "Other reputational signals"),
+    ("cyber", "Cyber & fraud", "Attacks, breaches and AI-enabled fraud that could reach our customers or our playbook.", "No Santander cyber incident reported", "Lead incident", "Other cyber signals"),
+    ("third", "Third parties", "Vendor, cloud and data-holder incidents that could reach our services.", "No Santander supplier incident reported", "Lead incident", "Other vendor signals"),
+    ("countries", "Countries", "Red if any Critical, Amber if any High or board-material signal, Green otherwise.", "", "Lead signal", "Other market signals"),
+    ("peers", "Peers", "What is happening to the banks we are compared with, and the read-across for us.", "", "Lead signal", "Other peer signals"),
+    ("all", "All signals", "Every active signal in this edition, by severity.", "", "", "Signals"),
+]
+
 RED = PatternFill("solid", fgColor="EC0000")
 GREY = PatternFill("solid", fgColor="F2F2F2")
 HFONT = Font(bold=True, color="FFFFFF")
@@ -108,6 +125,11 @@ def build(d, out):
             widths(ws, wide={spec["key"]: 18, spec["value"]: 140})
             for r in ws.iter_rows(min_row=2):
                 r[1].alignment = Alignment(wrap_text=True, vertical="top")
+        elif kind == "rows" and name == "Pages":
+            header(ws, [f["key"] for f in spec["fields"]])
+            for r in PAGES:
+                ws.append([v or None for v in r])
+            widths(ws, wide={"page": 14, "title": 18, "subtitle": 90, "status_line": 40, "lead_label": 18, "list_label": 26})
         elif kind == "rows" and name == "Key_Messages":
             header(ws, [f["key"] for f in spec["fields"]])
             for i, (t, ids) in enumerate(KEY_MESSAGES, 1):
@@ -118,7 +140,8 @@ def build(d, out):
             cols = [f["key"] for f in spec["fields"]]
             header(ws, cols)
             for r in src:
-                ws.append([cell(r.get(f["key"]), f["type"]) for f in spec["fields"]])
+                ex = {"why_points": WHY.get(r.get("id"), [])} if name == "Stories" else {}
+                ws.append([cell(ex[f["key"]] if f["key"] in ex else r.get(f["key"]), f["type"]) for f in spec["fields"]])
             widths(ws, wide={"headline": 60, "lede": 70, "reason": 60, "desc": 60, "url": 40, "detail": 70, "bank": 40, "scale": 50, "why": 50, "actor": 40})
             for i, f in enumerate(spec["fields"], 1):
                 if f.get("enum") and f["type"] != "list":

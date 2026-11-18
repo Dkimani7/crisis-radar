@@ -1,138 +1,945 @@
 {
-  "version": 2,
-  "list_sep": " | ",
-  "sheets": [
-    {"sheet": "Edition", "kind": "keyvalue", "about": "One value per row: the edition window, labels, approval and brief settings.",
-     "fields": [
-      {"key": "schema_version", "type": "int", "req": true, "note": "Data schema version. Keep at 2."},
-      {"key": "date", "type": "date", "req": true, "note": "Edition day (YYYY-MM-DD). Anchors 'today' and the 90-day tracker."},
-      {"key": "window_start", "type": "date", "req": true, "note": "First day of the news window (YYYY-MM-DD)."},
-      {"key": "label", "type": "str", "req": true, "note": "Long edition date, e.g. 13 October 2026."},
-      {"key": "asOf", "type": "str", "req": true, "note": "Desk 'as of' stamp, Madrid time."},
-      {"key": "window", "type": "str", "req": true, "note": "Long window label, e.g. 6–13 Oct 2026."},
-      {"key": "window_short", "type": "str", "req": true, "note": "Short window label, e.g. 6–13 Oct."},
-      {"key": "page_size", "type": "int", "req": false, "note": "Rows per list before 'Show more' (default 50)."},
-      {"key": "archive_days", "type": "int", "req": false, "note": "Retention guide in days (default 90)."},
-      {"key": "approval_status", "type": "str", "req": true, "enum": "approval_status", "note": "draft · in_review · approved. Only 'approved' unlocks the PDF."},
-      {"key": "approved_by", "type": "str", "req": false, "note": "Approver name or role."},
-      {"key": "approved_at", "type": "datetime", "req": false, "note": "When the summaries were approved (UTC, ending in Z)."},
-      {"key": "covers_ids", "type": "list", "req": true, "note": "Story ids the summaries were written against, separated by ' | '."},
-      {"key": "rep_card", "type": "str", "req": false, "note": "Reputational status card text."},
-      {"key": "bv_excluded_count", "type": "int", "req": false, "note": "Unconfirmed bank-attack reports left out of the tracker."},
-      {"key": "display_tz", "type": "str", "req": false, "note": "Display time zone (Europe/Madrid)."},
-      {"key": "brief_title", "type": "str", "req": false, "extra": true, "note": "PDF title. Default: Monday Crisis Brief."},
-      {"key": "brief_prepared_by", "type": "str", "req": false, "extra": true, "note": "PDF 'Prepared by' line."},
-      {"key": "brief_audience", "type": "str", "req": false, "extra": true, "note": "PDF classification line, e.g. Internal."}
-     ]},
-    {"sheet": "Summaries", "kind": "map", "key": "section", "value": "html", "about": "Approved written summaries, one per page. Limited HTML: p, b, i, br and <a class=\"es-ref\" data-id=\"R40\"> links to stories.",
-     "keys": ["exec", "geopolitics", "reputational", "cyber", "third", "countries", "peers", "all"]},
-    {"sheet": "Key_Messages", "kind": "rows", "extra": true, "about": "Three to five numbered messages shown at the top of the Executive page and page 1 of the PDF. Bold with <b>.",
-     "fields": [{"key": "order", "type": "int", "req": true}, {"key": "text", "type": "str", "req": true}, {"key": "story_ids", "type": "list", "req": false}]},
-    {"sheet": "Stories", "kind": "rows", "about": "One row per news story. Every card, count, badge, the threat level and country status come from here.",
-     "fields": [
-      {"key": "id", "type": "str", "req": true, "note": "R + number, unique, never reused."},
-      {"key": "status", "type": "str", "req": true, "enum": "status"},
-      {"key": "sev", "type": "str", "req": true, "enum": "severities"},
-      {"key": "headline", "type": "str", "req": true},
-      {"key": "lede", "type": "str", "req": true},
-      {"key": "reason", "type": "str", "req": true, "note": "Why it matters to Santander and why this severity."},
-      {"key": "angle", "type": "str", "req": true},
-      {"key": "published", "type": "datetime", "req": true},
-      {"key": "latest", "type": "datetime", "req": false},
-      {"key": "date", "type": "str", "req": false, "blank": "", "note": "Display label; leave blank to derive from published."},
-      {"key": "time", "type": "str", "req": false, "blank": "", "note": "Display label; leave blank to derive from published."},
-      {"key": "clock", "type": "str", "req": false, "blank": "", "note": "Display label; leave blank to derive from published."},
-      {"key": "areas", "type": "list", "req": true, "enum": "areas"},
-      {"key": "risk_types", "type": "list", "req": false},
-      {"key": "geo", "type": "list", "req": false, "enum": "markets"},
-      {"key": "loc", "type": "list", "req": false},
-      {"key": "peers", "type": "list", "req": false, "enum": "peers"},
-      {"key": "vendors", "type": "list", "req": false},
-      {"key": "theme", "type": "str", "req": false},
-      {"key": "filters", "type": "list", "req": false},
-      {"key": "incident", "type": "list", "req": false},
-      {"key": "tags", "type": "list", "req": false},
-      {"key": "source", "type": "str", "req": true},
-      {"key": "outlet", "type": "str", "req": false},
-      {"key": "trust", "type": "int", "req": true},
-      {"key": "url", "type": "str", "req": true},
-      {"key": "corroborating", "type": "int", "req": false},
-      {"key": "material", "type": "bool", "req": false},
-      {"key": "monday", "type": "bool", "req": false, "note": "TRUE = pre-selected for the Monday PDF brief."},
-      {"key": "relevance", "type": "str", "req": true, "enum": "relevance"},
-      {"key": "san_direct", "type": "bool", "req": false},
-      {"key": "san_role", "type": "str", "req": false},
-      {"key": "rep_subject", "type": "str", "req": false},
-      {"key": "peer_rep", "type": "list", "req": false},
-      {"key": "country_scope", "type": "str", "req": false},
-      {"key": "confidence", "type": "str", "req": true, "enum": "confidence"},
-      {"key": "sensitivity", "type": "str", "req": true, "enum": "sensitivity"},
-      {"key": "lang", "type": "str", "req": false},
-      {"key": "headline_original", "type": "str", "req": false},
-      {"key": "lede_original", "type": "str", "req": false},
-      {"key": "parent_id", "type": "str", "req": false},
-      {"key": "duplicate_of", "type": "str", "req": false},
-      {"key": "event_date", "type": "date", "req": false},
-      {"key": "event_date_end", "type": "date", "req": false},
-      {"key": "embargo_until", "type": "datetime", "req": false},
-      {"key": "adjusted", "type": "bool", "req": false},
-      {"key": "adjFrom", "type": "str", "req": false},
-      {"key": "adjWhy", "type": "str", "req": false},
-      {"key": "escalation", "type": "json", "default": null, "req": false},
-      {"key": "pdf_override", "type": "json", "default": null, "req": false},
-      {"key": "updates", "type": "json", "default": [], "req": false},
-      {"key": "sev_history", "type": "json", "default": [], "req": false},
-      {"key": "corrections", "type": "json", "default": [], "req": false}
-     ]},
-    {"sheet": "Story_Sources", "kind": "child", "parent": "Stories", "parent_key": "story_id", "into": "sources", "about": "Sources for each story, lead source first (order 1).",
-     "fields": [
-      {"key": "story_id", "type": "str", "req": true}, {"key": "order", "type": "int", "req": true},
-      {"key": "outlet", "type": "str", "req": true}, {"key": "url", "type": "str", "req": true},
-      {"key": "title", "type": "str", "req": false}, {"key": "published", "type": "str", "req": false},
-      {"key": "dateOnly", "type": "bool", "req": false}, {"key": "tier", "type": "int", "req": false},
-      {"key": "lang", "type": "str", "req": false}, {"key": "paywalled", "type": "bool", "req": false},
-      {"key": "status", "type": "str", "req": false}, {"key": "http_status", "type": "int", "req": false},
-      {"key": "archive_url", "type": "str", "req": false}, {"key": "note", "type": "str", "req": false}
-     ]},
-    {"sheet": "Cyber_Detail", "kind": "detail", "parent": "Stories", "parent_key": "story_id", "into": "cyber_detail", "about": "Structured incident detail for cyber stories. Parts: what, who, vector, scale, status, read_across, watch.",
-     "fields": [{"key": "story_id", "type": "str", "req": true}, {"key": "part", "type": "str", "req": true}, {"key": "text", "type": "str", "req": true}, {"key": "sources", "type": "list", "req": false}]},
-    {"sheet": "Events", "kind": "rows", "about": "Dated checkpoints shown on Executive, Events and in the PDF.",
-     "fields": [
-      {"key": "id", "type": "str", "req": true}, {"key": "status", "type": "str", "req": true},
-      {"key": "group", "type": "str", "req": true, "enum": "event_groups"}, {"key": "date", "type": "date", "req": false},
-      {"key": "date_end", "type": "date", "req": false}, {"key": "label", "type": "str", "req": false},
-      {"key": "tbc", "type": "bool", "req": false}, {"key": "event_status", "type": "str", "req": false},
-      {"key": "rescheduled_from", "type": "date", "req": false}, {"key": "desc", "type": "str", "req": true},
-      {"key": "country", "type": "str", "req": false}, {"key": "story", "type": "str", "req": false},
-      {"key": "outlet", "type": "str", "req": true}, {"key": "url", "type": "str", "req": true}
-     ]},
-    {"sheet": "Bank_Victims", "kind": "rows", "about": "Confirmed attacks on banks, last 90 days.",
-     "fields": [
-      {"key": "id", "type": "str", "req": true}, {"key": "status_flag", "type": "str", "req": true},
-      {"key": "bank", "type": "str", "req": true}, {"key": "country", "type": "str", "req": true},
-      {"key": "date", "type": "date", "req": true}, {"key": "date_label", "type": "str", "req": false},
-      {"key": "month", "type": "str", "req": false}, {"key": "date_note", "type": "str", "req": false},
-      {"key": "attack_date", "type": "date", "req": false}, {"key": "confirmed_date", "type": "date", "req": false},
-      {"key": "institutions", "type": "int", "req": false}, {"key": "types", "type": "list", "req": true, "enum": "bv_types"},
-      {"key": "actor", "type": "str", "req": false}, {"key": "status", "type": "str", "req": false},
-      {"key": "scale", "type": "str", "req": false}, {"key": "why", "type": "str", "req": false},
-      {"key": "confidence", "type": "str", "req": false}, {"key": "story", "type": "str", "req": false},
-      {"key": "sp", "type": "str", "req": false}
-     ]},
-    {"sheet": "Victim_Sources", "kind": "child", "parent": "Bank_Victims", "parent_key": "victim_id", "into": "sources", "about": "Sources for each bank-attack row.",
-     "fields": [{"key": "victim_id", "type": "str", "req": true}, {"key": "order", "type": "int", "req": true}, {"key": "outlet", "type": "str", "req": true}, {"key": "url", "type": "str", "req": true}, {"key": "http_status", "type": "int", "req": false}]},
-    {"sheet": "Country_Notes", "kind": "map", "key": "country", "value": "html", "about": "Countries page summary per market (_all = all markets, _none = nothing to report)."},
-    {"sheet": "Jurisdictions", "kind": "rows", "about": "Market register: role, status (red/amber/green) and one-line detail.",
-     "fields": [{"key": "id", "type": "str", "req": true}, {"key": "label", "type": "str", "req": true}, {"key": "role", "type": "str", "req": false}, {"key": "status", "type": "str", "req": false}, {"key": "detail", "type": "str", "req": false}]},
-    {"sheet": "Lists", "kind": "lists", "about": "Allowed values and labels: severities, areas, markets, peers, themes, filters, event groups and more. Row order is display order."},
-    {"sheet": "Map_Points", "kind": "points", "about": "Map position for each country circle (x, y on the board map)."},
-    {"sheet": "Map_Views", "kind": "views", "about": "Map frames: x, y, width, height."},
-    {"sheet": "Extra_Places", "kind": "places", "about": "Optional extra places for the map (name, lon, lat)."}
-  ],
-  "lists": {
-    "string": ["severities", "areas", "peers", "markets", "third_incidents", "confidence", "status", "sensitivity", "event_groups", "bv_types", "relevance"],
-    "objects": ["themes", "cyber_filters", "rep_filters"],
-    "dict": ["categories"],
-    "fixed": {"approval_status": ["draft", "in_review", "approved"]}
+ "version": 2,
+ "list_sep": " | ",
+ "sheets": [
+  {
+   "sheet": "Edition",
+   "kind": "keyvalue",
+   "about": "One value per row: the edition window, labels, approval and brief settings.",
+   "fields": [
+    {
+     "key": "schema_version",
+     "type": "int",
+     "req": true,
+     "note": "Data schema version. Keep at 2."
+    },
+    {
+     "key": "date",
+     "type": "date",
+     "req": true,
+     "note": "Edition day (YYYY-MM-DD). Anchors 'today' and the 90-day tracker."
+    },
+    {
+     "key": "window_start",
+     "type": "date",
+     "req": true,
+     "note": "First day of the news window (YYYY-MM-DD)."
+    },
+    {
+     "key": "label",
+     "type": "str",
+     "req": true,
+     "note": "Long edition date, e.g. 13 October 2026."
+    },
+    {
+     "key": "asOf",
+     "type": "str",
+     "req": true,
+     "note": "Desk 'as of' stamp, Madrid time."
+    },
+    {
+     "key": "window",
+     "type": "str",
+     "req": true,
+     "note": "Long window label, e.g. 6–13 Oct 2026."
+    },
+    {
+     "key": "window_short",
+     "type": "str",
+     "req": true,
+     "note": "Short window label, e.g. 6–13 Oct."
+    },
+    {
+     "key": "page_size",
+     "type": "int",
+     "req": false,
+     "note": "Rows per list before 'Show more' (default 50)."
+    },
+    {
+     "key": "archive_days",
+     "type": "int",
+     "req": false,
+     "note": "Retention guide in days (default 90)."
+    },
+    {
+     "key": "approval_status",
+     "type": "str",
+     "req": true,
+     "enum": "approval_status",
+     "note": "draft · in_review · approved. Only 'approved' unlocks the PDF."
+    },
+    {
+     "key": "approved_by",
+     "type": "str",
+     "req": false,
+     "note": "Approver name or role."
+    },
+    {
+     "key": "approved_at",
+     "type": "datetime",
+     "req": false,
+     "note": "When the summaries were approved (UTC, ending in Z)."
+    },
+    {
+     "key": "covers_ids",
+     "type": "list",
+     "req": true,
+     "note": "Story ids the summaries were written against, separated by ' | '."
+    },
+    {
+     "key": "rep_card",
+     "type": "str",
+     "req": false,
+     "note": "Reputational status card text."
+    },
+    {
+     "key": "bv_excluded_count",
+     "type": "int",
+     "req": false,
+     "note": "Unconfirmed bank-attack reports left out of the tracker."
+    },
+    {
+     "key": "display_tz",
+     "type": "str",
+     "req": false,
+     "note": "Display time zone (Europe/Madrid)."
+    },
+    {
+     "key": "brief_title",
+     "type": "str",
+     "req": false,
+     "extra": true,
+     "note": "PDF title. Default: Monday Crisis Brief."
+    },
+    {
+     "key": "brief_prepared_by",
+     "type": "str",
+     "req": false,
+     "extra": true,
+     "note": "PDF 'Prepared by' line."
+    },
+    {
+     "key": "brief_audience",
+     "type": "str",
+     "req": false,
+     "extra": true,
+     "note": "PDF classification line, e.g. Internal."
+    }
+   ]
+  },
+  {
+   "sheet": "Summaries",
+   "kind": "map",
+   "key": "section",
+   "value": "html",
+   "about": "Approved written summaries, one per page. Limited HTML: p, b, i, br and <a class=\"es-ref\" data-id=\"R40\"> links to stories.",
+   "keys": [
+    "exec",
+    "geopolitics",
+    "reputational",
+    "cyber",
+    "third",
+    "countries",
+    "peers",
+    "all"
+   ]
+  },
+  {
+   "sheet": "Key_Messages",
+   "kind": "rows",
+   "extra": true,
+   "about": "Three to five numbered messages shown at the top of the Executive page and page 1 of the PDF. Bold with <b>.",
+   "fields": [
+    {
+     "key": "order",
+     "type": "int",
+     "req": true
+    },
+    {
+     "key": "text",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "story_ids",
+     "type": "list",
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Pages",
+   "kind": "rows",
+   "extra": true,
+   "about": "Title, subtitle and status line for each page. Blank cells fall back to defaults.",
+   "fields": [
+    {
+     "key": "page",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "title",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "subtitle",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "status_line",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "lead_label",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "list_label",
+     "type": "str",
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Stories",
+   "kind": "rows",
+   "about": "One row per news story. Every card, count, badge, the threat level and country status come from here.",
+   "fields": [
+    {
+     "key": "id",
+     "type": "str",
+     "req": true,
+     "note": "R + number, unique, never reused."
+    },
+    {
+     "key": "status",
+     "type": "str",
+     "req": true,
+     "enum": "status"
+    },
+    {
+     "key": "sev",
+     "type": "str",
+     "req": true,
+     "enum": "severities"
+    },
+    {
+     "key": "headline",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "lede",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "reason",
+     "type": "str",
+     "req": true,
+     "note": "Why it matters to Santander and why this severity."
+    },
+    {
+     "key": "why_points",
+     "type": "list",
+     "req": false,
+     "extra": true,
+     "note": "Up to three short 'Why it matters' bullets, separated by ' | '. Blank = taken from reason."
+    },
+    {
+     "key": "stage",
+     "type": "str",
+     "req": false,
+     "extra": true,
+     "enum": "stages",
+     "note": "Detected · Confirmed · Contained. Blank = from confidence."
+    },
+    {
+     "key": "lead",
+     "type": "bool",
+     "req": false,
+     "extra": true,
+     "note": "TRUE pins this story as the lead incident on its pages."
+    },
+    {
+     "key": "angle",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "published",
+     "type": "datetime",
+     "req": true
+    },
+    {
+     "key": "latest",
+     "type": "datetime",
+     "req": false
+    },
+    {
+     "key": "date",
+     "type": "str",
+     "req": false,
+     "blank": "",
+     "note": "Display label; leave blank to derive from published."
+    },
+    {
+     "key": "time",
+     "type": "str",
+     "req": false,
+     "blank": "",
+     "note": "Display label; leave blank to derive from published."
+    },
+    {
+     "key": "clock",
+     "type": "str",
+     "req": false,
+     "blank": "",
+     "note": "Display label; leave blank to derive from published."
+    },
+    {
+     "key": "areas",
+     "type": "list",
+     "req": true,
+     "enum": "areas"
+    },
+    {
+     "key": "risk_types",
+     "type": "list",
+     "req": false
+    },
+    {
+     "key": "geo",
+     "type": "list",
+     "req": false,
+     "enum": "markets"
+    },
+    {
+     "key": "loc",
+     "type": "list",
+     "req": false
+    },
+    {
+     "key": "peers",
+     "type": "list",
+     "req": false,
+     "enum": "peers"
+    },
+    {
+     "key": "vendors",
+     "type": "list",
+     "req": false
+    },
+    {
+     "key": "theme",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "filters",
+     "type": "list",
+     "req": false
+    },
+    {
+     "key": "incident",
+     "type": "list",
+     "req": false
+    },
+    {
+     "key": "tags",
+     "type": "list",
+     "req": false
+    },
+    {
+     "key": "source",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "outlet",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "trust",
+     "type": "int",
+     "req": true
+    },
+    {
+     "key": "url",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "corroborating",
+     "type": "int",
+     "req": false
+    },
+    {
+     "key": "material",
+     "type": "bool",
+     "req": false
+    },
+    {
+     "key": "monday",
+     "type": "bool",
+     "req": false,
+     "note": "TRUE = pre-selected for the Monday PDF brief."
+    },
+    {
+     "key": "relevance",
+     "type": "str",
+     "req": true,
+     "enum": "relevance"
+    },
+    {
+     "key": "san_direct",
+     "type": "bool",
+     "req": false
+    },
+    {
+     "key": "san_role",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "rep_subject",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "peer_rep",
+     "type": "list",
+     "req": false
+    },
+    {
+     "key": "country_scope",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "confidence",
+     "type": "str",
+     "req": true,
+     "enum": "confidence"
+    },
+    {
+     "key": "sensitivity",
+     "type": "str",
+     "req": true,
+     "enum": "sensitivity"
+    },
+    {
+     "key": "lang",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "headline_original",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "lede_original",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "parent_id",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "duplicate_of",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "event_date",
+     "type": "date",
+     "req": false
+    },
+    {
+     "key": "event_date_end",
+     "type": "date",
+     "req": false
+    },
+    {
+     "key": "embargo_until",
+     "type": "datetime",
+     "req": false
+    },
+    {
+     "key": "adjusted",
+     "type": "bool",
+     "req": false
+    },
+    {
+     "key": "adjFrom",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "adjWhy",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "escalation",
+     "type": "json",
+     "default": null,
+     "req": false
+    },
+    {
+     "key": "pdf_override",
+     "type": "json",
+     "default": null,
+     "req": false
+    },
+    {
+     "key": "updates",
+     "type": "json",
+     "default": [],
+     "req": false
+    },
+    {
+     "key": "sev_history",
+     "type": "json",
+     "default": [],
+     "req": false
+    },
+    {
+     "key": "corrections",
+     "type": "json",
+     "default": [],
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Story_Sources",
+   "kind": "child",
+   "parent": "Stories",
+   "parent_key": "story_id",
+   "into": "sources",
+   "about": "Sources for each story, lead source first (order 1).",
+   "fields": [
+    {
+     "key": "story_id",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "order",
+     "type": "int",
+     "req": true
+    },
+    {
+     "key": "outlet",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "url",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "title",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "published",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "dateOnly",
+     "type": "bool",
+     "req": false
+    },
+    {
+     "key": "tier",
+     "type": "int",
+     "req": false
+    },
+    {
+     "key": "lang",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "paywalled",
+     "type": "bool",
+     "req": false
+    },
+    {
+     "key": "status",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "http_status",
+     "type": "int",
+     "req": false
+    },
+    {
+     "key": "archive_url",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "note",
+     "type": "str",
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Cyber_Detail",
+   "kind": "detail",
+   "parent": "Stories",
+   "parent_key": "story_id",
+   "into": "cyber_detail",
+   "about": "Structured incident detail for cyber stories. Parts: what, who, vector, scale, status, read_across, watch.",
+   "fields": [
+    {
+     "key": "story_id",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "part",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "text",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "sources",
+     "type": "list",
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Events",
+   "kind": "rows",
+   "about": "Dated checkpoints shown on Executive, Events and in the PDF.",
+   "fields": [
+    {
+     "key": "id",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "status",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "group",
+     "type": "str",
+     "req": true,
+     "enum": "event_groups"
+    },
+    {
+     "key": "date",
+     "type": "date",
+     "req": false
+    },
+    {
+     "key": "date_end",
+     "type": "date",
+     "req": false
+    },
+    {
+     "key": "label",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "tbc",
+     "type": "bool",
+     "req": false
+    },
+    {
+     "key": "event_status",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "rescheduled_from",
+     "type": "date",
+     "req": false
+    },
+    {
+     "key": "desc",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "country",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "story",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "outlet",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "url",
+     "type": "str",
+     "req": true
+    }
+   ]
+  },
+  {
+   "sheet": "Bank_Victims",
+   "kind": "rows",
+   "about": "Confirmed attacks on banks, last 90 days.",
+   "fields": [
+    {
+     "key": "id",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "status_flag",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "bank",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "country",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "date",
+     "type": "date",
+     "req": true
+    },
+    {
+     "key": "date_label",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "month",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "date_note",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "attack_date",
+     "type": "date",
+     "req": false
+    },
+    {
+     "key": "confirmed_date",
+     "type": "date",
+     "req": false
+    },
+    {
+     "key": "institutions",
+     "type": "int",
+     "req": false
+    },
+    {
+     "key": "types",
+     "type": "list",
+     "req": true,
+     "enum": "bv_types"
+    },
+    {
+     "key": "actor",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "status",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "scale",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "why",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "confidence",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "story",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "sp",
+     "type": "str",
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Victim_Sources",
+   "kind": "child",
+   "parent": "Bank_Victims",
+   "parent_key": "victim_id",
+   "into": "sources",
+   "about": "Sources for each bank-attack row.",
+   "fields": [
+    {
+     "key": "victim_id",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "order",
+     "type": "int",
+     "req": true
+    },
+    {
+     "key": "outlet",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "url",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "http_status",
+     "type": "int",
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Country_Notes",
+   "kind": "map",
+   "key": "country",
+   "value": "html",
+   "about": "Countries page summary per market (_all = all markets, _none = nothing to report)."
+  },
+  {
+   "sheet": "Jurisdictions",
+   "kind": "rows",
+   "about": "Market register: role, status (red/amber/green) and one-line detail.",
+   "fields": [
+    {
+     "key": "id",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "label",
+     "type": "str",
+     "req": true
+    },
+    {
+     "key": "role",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "status",
+     "type": "str",
+     "req": false
+    },
+    {
+     "key": "detail",
+     "type": "str",
+     "req": false
+    }
+   ]
+  },
+  {
+   "sheet": "Lists",
+   "kind": "lists",
+   "about": "Allowed values and labels: severities, areas, markets, peers, themes, filters, event groups and more. Row order is display order."
+  },
+  {
+   "sheet": "Map_Points",
+   "kind": "points",
+   "about": "Map position for each country circle (x, y on the board map)."
+  },
+  {
+   "sheet": "Map_Views",
+   "kind": "views",
+   "about": "Map frames: x, y, width, height."
+  },
+  {
+   "sheet": "Extra_Places",
+   "kind": "places",
+   "about": "Optional extra places for the map (name, lon, lat)."
   }
+ ],
+ "lists": {
+  "string": [
+   "severities",
+   "areas",
+   "peers",
+   "markets",
+   "third_incidents",
+   "confidence",
+   "status",
+   "sensitivity",
+   "event_groups",
+   "bv_types",
+   "relevance"
+  ],
+  "objects": [
+   "themes",
+   "cyber_filters",
+   "rep_filters"
+  ],
+  "dict": [
+   "categories"
+  ],
+  "fixed": {
+   "approval_status": [
+    "draft",
+    "in_review",
+    "approved"
+   ],
+   "stages": [
+    "Detected",
+    "Confirmed",
+    "Contained"
+   ]
+  }
+ }
 }

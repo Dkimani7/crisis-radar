@@ -16,13 +16,30 @@
    - Served over http with the workbook next to `index.html`: the board loads it on open and Refresh fetches the latest copy.
 4. **Monday brief (PDF)** exports the brief. It stays locked while any row is held back, the summaries are not approved, or the summary is older than a new or changed story.
 
+## Monday brief: shopping cart for news
+1. **Add to brief** on any lead card, the bookmark on any signal row, the button in a story's detail panel, or a bank-attack row on the Cyber page. The **Brief cart** count in the sidebar goes up.
+2. **Brief cart** (sidebar) slides out the selected items, with × to remove.
+3. **Review & edit the brief** opens the editor. There you can:
+   - edit the cover: title, editor's view (starts from the executive summary, with a reset), editor and date;
+   - switch sections on or off: cover, threat level, events, bank-attack rows, source appendix;
+   - reorder items by dragging ⋮⋮ or with ▲ ▼;
+   - edit a headline or summary, with "Reset to source";
+   - change a severity (a one-line reason is required);
+   - add an editor's note.
+
+   A live preview of the real PDF updates as you type.
+4. **Download PDF.** It stays blocked while a severity change has no reason, data has issues, or the summaries are not approved.
+
+The starting selection is the `monday` column in Stories. Cart and edits are kept in this browser for the edition and never change the workbook or the board. **Reset brief** returns to the workbook selection.
+
 ## Where everything lives in the workbook
 | Sheet | Holds |
 |---|---|
 | Edition | Edition date and window, "as of" stamp, approval (status, approver, time, covered story ids), PDF title, prepared-by, audience |
 | Summaries | Executive summary and one summary per page (limited HTML; `<a class="es-ref" data-id="R40">` links open the story) |
 | Key_Messages | Numbered messages at the top of Executive and page 1 of the PDF |
-| Stories | One row per story: severity, headline, lede, why it matters, areas, markets, peers, vendors, filters, brief selection, confidence, sensitivity… |
+| Pages | Title, subtitle, status line and section labels for each page (blank = default) |
+| Stories | One row per story: severity, headline, lede, why it matters (`reason`, plus up to three `why_points` bullets), `stage` (Detected/Confirmed/Contained), `lead` (pin as a page's lead), areas, markets, peers, vendors, filters, brief selection, confidence, sensitivity… |
 | Story_Sources | Sources per story, lead first |
 | Cyber_Detail | What / who / how / scale / status / why it matters / watch for cyber stories |
 | Events | Dated checkpoints |
@@ -47,4 +64,6 @@ LIBS=<dir with node_modules/xlsx@0.18.5 and jspdf@2.5.1> node shell/tests/verify
 ```
 The check uploads the workbook through the page and confirms every field matches the edition JSON. It then confirms that every page and the PDF bytes are identical whether the board is fed from JSON or from Excel, and that an edited workbook changes the board on refresh.
 
-The page loads its Excel and PDF libraries and its fonts from public CDNs, so it needs internet access.
+The layout is fluid: it fills the screen from a 1366px laptop up to a 2560px monitor, moves the right rail below the content on narrower windows, and works at phone width.
+
+The page loads its Excel, PDF and preview libraries and its fonts from public CDNs, so it needs internet access.

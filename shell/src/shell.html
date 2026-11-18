@@ -5,206 +5,354 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crisis Pulse</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
-  --red:#EC0000; --red-d:#CC0000; --red-s:#FDECEC; --ink:#1F1F1F; --ink-2:#4A4A4A; --ink-3:#767676; --line:#DADADA; --line-2:#ECECEC;
-  --bg:#F2F2F2; --panel:#FFFFFF; --head:#FAFAFA; --charcoal:#2B2B2B;
-  --crit:#8F0A1E; --high:#D9480F; --watch:#B7860B; --low:#8A8A8A; --green:#1E7B45; --amber:#C98A00;
-  --sans:"Open Sans",Arial,sans-serif; --serif:"Source Serif 4",Georgia,serif;
+  --bg:#F6F6F6; --panel:#FFFFFF; --panel-2:#FAFAFA; --ink:#222222; --ink-2:#5A5A5A; --ink-3:#8F8F8F; --line:#E3E3E3; --line-2:#EEEEEE;
+  --red:#EC0000; --red-d:#CC0000; --red-s:#FDEBEB; --chip:#F2F2F2;
+  --crit:#8F0A1E; --high:#E06A00; --watch:#C99700; --low:#9A9A9A; --green:#1E8A4C; --amber:#E0A100;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif; --serif:"Source Serif 4",Georgia,serif;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px -10px rgba(0,0,0,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--ink)}
-body{font:13px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:4px;background:var(--red);z-index:40}
 a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 
-.bar{height:56px;background:var(--red);color:#fff;display:flex;align-items:center;gap:16px;padding:0 20px 0 12px;position:sticky;top:0;z-index:20}
-.tog{width:36px;height:36px;border-radius:4px;display:grid;place-items:center;color:#fff;border:0;background:transparent}
-.tog:hover{background:rgba(255,255,255,.14)}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;white-space:nowrap}
-.logo .m{width:30px;height:30px;border-radius:6px;background:#fff;color:var(--red);display:grid;place-items:center}
-.logo .m svg{width:18px;height:11px}
-.logo small{font-weight:400;opacity:.9;font-size:13px;padding-left:12px;border-left:1px solid rgba(255,255,255,.4)}
-.srch{margin-left:24px;flex:0 1 420px;height:34px;border-radius:4px;background:rgba(255,255,255,.16);display:flex;align-items:center;gap:8px;padding:0 12px}
-.srch input{background:transparent;border:0;color:#fff;font:inherit;flex:1;outline:0}
-.srch input::placeholder{color:rgba(255,255,255,.8)}
-.bar .sp{flex:1}
-.ed{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.45);border-radius:4px;font-size:12.5px;white-space:nowrap}
-.who{display:flex;align-items:center;gap:10px;font-size:12.5px;white-space:nowrap}
-.who b{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--red);display:grid;place-items:center;font-size:12px}
+/* shell: nav · main · rail */
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr) 300px;min-height:100vh}
+body.collapsed .shell{grid-template-columns:72px minmax(0,1fr) 300px}
+.side{background:transparent;padding:30px 16px 24px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:flex-start;gap:12px;padding:0 4px 26px}
+.brand .mark{width:42px;height:42px;border-radius:10px;background:var(--red);display:grid;place-items:center;color:#fff;flex:none}
+.brand .mark svg{width:22px;height:13px}
+.brand b{display:block;font-size:17px;font-weight:700;line-height:1.2}
+.brand small{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.35;margin-top:2px}
+.side .grp{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3);padding:4px 12px 10px}
+.side a.nv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:var(--ink-2);font-size:15px;position:relative}
+.side a.nv:hover{background:var(--panel-2)}
+.side a.nv .ico{display:none}
+.side a.nv span.c{margin-left:auto;font-size:12px;color:var(--ink-3);min-width:24px;height:22px;border-radius:7px;background:var(--chip);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.side a.nv.on{background:var(--red-s);color:var(--red);font-weight:600;box-shadow:inset 3px 0 0 var(--red)}
+.side a.nv.on span.c{background:#fff;color:var(--red);font-weight:700}
+.side .dot{display:none}
+.side .pdf{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border-radius:9px;background:var(--red);color:#fff;font-weight:600;font-size:15px;position:relative}
+.side .pdf[disabled]{opacity:.5;cursor:not-allowed}
+.side .pdf svg{position:absolute;left:18px}
+.side .tools{margin-top:14px;display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line-2);padding-top:12px}
+.side .tools a,.side .tools button{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:8px;color:var(--ink-3);font-size:13px;text-align:left}
+.side .tools a:hover,.side .tools button:hover{background:var(--panel-2);color:var(--ink)}
+.side .tools .src{font-size:11.5px;color:var(--ink-3);padding:4px 12px 0;line-height:1.4;word-break:break-all}
+.side .tools .src i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px}
+body.collapsed .side{padding:30px 10px 24px}
+body.collapsed .brand{padding:0 5px 22px}
+body.collapsed .brand > span:last-child,body.collapsed .side .grp,body.collapsed .side a.nv .t,body.collapsed .side a.nv span.c,body.collapsed .side .tools .t,body.collapsed .side .tools .src,body.collapsed .side .pdf .t{display:none}
+body.collapsed .side a.nv{justify-content:center;padding:10px 0}
+body.collapsed .side a.nv .ico{display:block}
+body.collapsed .side .dot{display:block;position:absolute;top:7px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+body.collapsed .side .pdf svg{position:static}
+body.collapsed .side .tools a,body.collapsed .side .tools button{justify-content:center;padding:8px 0}
+body.collapsed .side .tools .fold svg{transform:rotate(180deg)}
 
-.frame{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 56px);background:linear-gradient(to right,#fff 239px,var(--line) 239px,var(--line) 240px,var(--bg) 240px)}
-body.collapsed .frame{background:linear-gradient(to right,#fff 63px,var(--line) 63px,var(--line) 64px,var(--bg) 64px)}
-body.collapsed .frame{grid-template-columns:64px minmax(0,1fr)}
-.nav{background:#fff;border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;position:sticky;top:56px;height:calc(100vh - 56px);overflow:auto}
-.nav .g{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);padding:14px 10px 6px;white-space:nowrap}
-.nav a{display:flex;align-items:center;gap:12px;height:38px;padding:0 10px;border-radius:4px;color:var(--ink-2);font-size:13.5px;white-space:nowrap;position:relative}
-.nav a:hover{background:var(--bg)}
-.nav a .c{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--ink-3);background:var(--bg);border-radius:10px;padding:1px 8px}
-.nav a.on{background:var(--red-s);color:var(--red);font-weight:600}
-.nav a.on::before{content:"";position:absolute;left:-10px;top:6px;bottom:6px;width:3px;background:var(--red);border-radius:0 2px 2px 0}
-.nav a.on .c{background:#fff;color:var(--red)}
-.nav a .dot{display:none}
-.nav .foot{margin-top:auto;border-top:1px solid var(--line-2);padding-top:10px}
-body.collapsed .nav .g{visibility:hidden;height:14px;padding:0}
-body.collapsed .nav a{justify-content:center;padding:0}
-body.collapsed .nav a .t,body.collapsed .nav a .c{display:none}
-body.collapsed .nav a .dot{display:block;position:absolute;top:7px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red)}
-body.collapsed .nav .foot svg{transform:rotate(180deg)}
+.main{min-width:0;padding:44px 48px 96px}
+.rail{border-left:1px solid var(--line);padding:44px 24px 40px;display:flex;flex-direction:column;gap:22px;min-width:0}
 
-.main{min-width:0;padding-bottom:48px}
-.sub{background:#fff;border-bottom:1px solid var(--line);padding:10px 28px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3);flex-wrap:wrap}
-.sub b{color:var(--ink);font-weight:600}
-.sub .sp{flex:1}
-.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:4px;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
-.btn:hover{border-color:#bbb}
-.btn.red{background:var(--red);border-color:var(--red);color:#fff}
-.btn.red:hover{background:var(--red-d)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}
-.btn svg.i{width:15px;height:15px}
-.src-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
-.src-chip i{width:8px;height:8px;border-radius:50%;background:var(--green)}
-.wrap{padding:22px 28px 0}
-.banner{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:4px;margin-bottom:14px;font-size:13px;border:1px solid}
+.shell{position:relative;--navw:248px}
+body.collapsed .shell{--navw:72px}
+.shell::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--navw);background:#fff;border-right:1px solid var(--line);z-index:0;pointer-events:none}
+.side,.main,.rail{position:relative;z-index:1}
+.side{position:sticky}
+.side .sel{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:8px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;color:var(--ink-2);background:#fff}
+.side .sel:hover{border-color:var(--red);color:var(--red)}
+.side .sel b{color:var(--red);font-weight:700}
+body.collapsed .side .sel .t{display:none}
+.bk{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink-2);font-weight:500}
+.bk svg{width:15px;height:15px}
+.bk.on{border-color:var(--red);background:var(--red-s);color:var(--red)}
+.row .bkm{color:var(--red);font-size:11.5px;font-weight:600;margin-left:8px;letter-spacing:.04em;white-space:nowrap}
+/* page header */
+.crumb{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:var(--ink-3)}
+.crumb b{color:var(--ink-2);font-weight:500}
+.crumb .live{display:inline-flex;align-items:center;gap:9px;text-align:right}
+.crumb .live i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px var(--red-s);flex:none}
+.h1{font-size:88px;font-weight:800;letter-spacing:-.055em;line-height:.95;margin-top:28px;text-wrap:balance}
+.h1 em{font-style:normal;color:var(--red)}
+.h1.big{font-size:132px;letter-spacing:-.06em}
+.subt{font-family:var(--serif);font-size:24px;line-height:1.4;color:var(--ink-2);margin-top:18px;max-width:820px}
+.subt b{color:var(--ink);font-weight:600}
+.banner{display:flex;gap:10px;align-items:center;padding:11px 14px;border-radius:9px;margin-top:22px;font-size:13.5px;border:1px solid}
 .banner.warn{background:#FFF7E0;border-color:#F0D58A;color:#6B4E00}
 .banner.err{background:var(--red-s);border-color:#F3B1B1;color:#8F0A1E}
 .banner a{text-decoration:underline;font-weight:600}
-.ttl{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-.ttl h1{font-size:26px;font-weight:700;letter-spacing:-.015em}
-.ttl p{color:var(--ink-3);margin-top:4px}
-.lvl{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px 16px}
-.lvl .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--ink-3)}
-.lvl .v{font-size:20px;font-weight:800;color:var(--red);letter-spacing:.01em}
-.seg{display:flex;gap:3px}
-.seg span{width:34px;height:8px;background:var(--line-2)}
-.seg span.f{background:#F3B1B1}.seg span.on{background:var(--red)}
-.lvl small{color:var(--ink-3);font-size:11.5px;display:block;margin-top:2px}
-.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px 16px;border-top:3px solid var(--line)}
-.kpi .l{font-size:12px;color:var(--ink-2);font-weight:600}
-.kpi .n{font-size:30px;font-weight:700;letter-spacing:-.02em;margin-top:6px;line-height:1}
-.kpi .s{font-size:11.5px;color:var(--ink-3);margin-top:6px}
-.k-Critical{border-top-color:var(--crit)}.k-High{border-top-color:var(--high)}.k-Watch{border-top-color:var(--watch)}.k-Low{border-top-color:var(--low)}.k-m{border-top-color:var(--red)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
-.pnl{background:#fff;border:1px solid var(--line);border-radius:4px;min-width:0}
-.pnl + .pnl,.stack > .pnl + .pnl{margin-top:16px}
-.cols > .pnl{margin-top:0}
-.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--head)}
-.ph h2{font-size:13.5px;font-weight:700}
-.ph span{font-size:12px;color:var(--ink-3)}
-.pb{padding:14px 16px}
-.appr{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;border-radius:3px;padding:2px 8px;white-space:nowrap}
-.appr.ok{color:var(--green);background:#E8F4EC}
-.appr.no{color:#8F0A1E;background:var(--red-s)}
-.km{list-style:none}
-.km li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:8px 0;border-top:1px solid var(--line-2);font-size:13.5px;line-height:1.5}
-.km li:first-child{border-top:0;padding-top:0}
-.km li > span:first-child{color:var(--ink-3);font-weight:700}
-.km b{color:var(--red)}
-.summary{font-family:var(--serif);font-size:15px;line-height:1.6;color:var(--ink)}
-.summary p + p{margin-top:10px}
-.summary a.es-ref{border-bottom:1px dotted var(--ink-3);cursor:pointer}
-.summary a.es-ref:hover{color:var(--red);border-color:var(--red)}
-.tw{overflow-x:auto}
-table.t{width:100%;border-collapse:collapse}
-.t th{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--head);white-space:nowrap}
-.t td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:top;font-size:13px}
-.t tbody tr:last-child td{border-bottom:0}
-.t tbody tr.click{cursor:pointer}
-.t tbody tr.click:hover td{background:#FCF6F6}
-.t td.m{color:var(--ink-3);white-space:nowrap}
-.t td.c2{width:150px;min-width:120px;color:var(--ink-2)}
-.t.sig td:nth-child(2){min-width:280px}
-.t .hl{font-weight:600;color:var(--ink);line-height:1.4}
-.t .sm{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
-.sv{display:inline-block;min-width:62px;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 6px;border-radius:2px;color:#fff}
-.sv-Critical{background:var(--crit)}.sv-High{background:var(--high)}.sv-Watch{background:var(--watch)}.sv-Low{background:#B5B5B5}
-.st{font-size:11.5px;font-weight:600;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;text-transform:capitalize}
-.st::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
-.st.claimed::before,.st.disputed::before{background:var(--amber)}
-.heat{width:100%;border-collapse:separate;border-spacing:3px}
-.heat th{font-size:11px;font-weight:600;color:var(--ink-3);text-align:center;padding:4px}
-.heat th.r{text-align:left;color:var(--ink-2);font-size:12.5px;white-space:nowrap}
-.heat td{height:34px;text-align:center;font-weight:700;font-size:13px;border-radius:2px}
-.t td:first-child{white-space:nowrap}
-.rag{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:-1px}
-.rg-red{background:var(--red)}.rg-amber{background:var(--amber)}.rg-green{background:var(--green)}
-.ev{list-style:none}
-.ev li{display:grid;grid-template-columns:72px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line-2);font-size:12.5px;line-height:1.4}
-.ev li:first-child{border-top:0;padding-top:0}
-.ev li b{font-weight:700}
-.ev li.hot b{color:var(--red)}
-.ev li small{display:block;color:var(--ink-3);margin-top:1px}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
-.chip{height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line);background:#fff;font-size:12.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:6px}
-.chip sup{font-size:11px;color:var(--ink-3);top:0}
+
+.tools-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:34px}
+.chip{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:15px;color:var(--ink-2);display:inline-flex;align-items:center;gap:8px}
+.chip sup{font-size:12px;color:var(--ink-3);top:0}
 .chip.on{background:var(--red);border-color:var(--red);color:#fff}
 .chip.on sup{color:rgba(255,255,255,.8)}
+.search{margin-left:auto;height:42px;width:324px;max-width:100%;border-radius:10px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--ink-3)}
+.search input{border:0;outline:0;font:inherit;font-size:15px;flex:1;min-width:0;background:transparent;color:var(--ink)}
+.tools-row .search{margin-left:auto}
+
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:46px 0 16px}
+.sec h2{font-size:18px;font-weight:600}
+.sec span{font-size:14px;color:var(--ink-3)}
+
+/* lead card */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.card{display:grid;grid-template-columns:minmax(0,1fr) 290px}
+.card + .card{margin-top:16px}
+.card .body{padding:30px 32px;cursor:pointer}
+.card .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card .top .src{margin-left:auto;font-size:14px;color:var(--ink-3);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:7px;font-size:12.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.p-Critical{background:#F7E3E6;color:var(--crit)}.p-High{background:#FCEBDD;color:var(--high)}.p-Watch{background:#FBF2D9;color:#A97F00}.p-Low{background:var(--chip);color:var(--ink-2)}
+.tag{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:999px;background:var(--chip);font-size:13.5px;color:var(--ink-2)}
+.card h3{font-family:var(--serif);font-weight:500;font-size:27px;line-height:1.25;letter-spacing:-.01em;margin-top:20px}
+.card p{color:var(--ink-2);margin-top:14px;font-size:16px;line-height:1.6}
+.card .foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--ink-3)}
+.card .why{border-left:1px solid var(--line);padding:30px 28px;background:var(--panel-2)}
+.card .why h4{font-size:14.5px;font-weight:600;color:var(--red)}
+.card .why ul{list-style:none;margin-top:14px}
+.card .why li{font-size:14.5px;color:var(--ink-2);padding:12px 0;border-top:1px solid var(--line);line-height:1.45}
+.card .why li:first-child{border-top:0;padding-top:0}
+.steps{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-3)}
+.steps span{display:flex;align-items:center;gap:7px}
+.steps span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line)}
+.steps span.done::before{background:var(--ink-2)}
+.steps span.on{color:var(--red);font-weight:600}
+.steps span.on::before{background:var(--red);box-shadow:0 0 0 3px var(--red-s)}
+.steps em{width:32px;height:1px;background:var(--line)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 28px;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.facts dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.facts dd{margin-top:6px;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.facts dd small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:4px}
+
+/* rows */
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:100px minmax(0,1fr) 200px 64px;gap:20px;padding:18px 0;border-bottom:1px solid var(--line);align-items:baseline;cursor:pointer}
+.row:hover .h{color:var(--red)}
+.row .h{font-size:16px;line-height:1.5;color:var(--ink)}
+.row .e{font-size:15px;color:var(--ink-3)}
+.row .d{font-size:15px;color:var(--ink-3);text-align:right;white-space:nowrap}
+.sv{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.sv::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.s-Critical{color:var(--crit)}.s-High{color:var(--high)}.s-Watch{color:var(--watch)}.s-Low{color:var(--low)}
+.more{display:block;width:100%;padding:14px;border-bottom:1px solid var(--line);color:var(--red);font-weight:600;text-align:center}
+.empty{padding:28px 0;color:var(--ink-3);border-bottom:1px solid var(--line)}
+
+/* executive */
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px}
+.counts > div{padding:20px 22px;border-right:1px solid var(--line)}
+.counts > div:last-child{border-right:0}
+.counts .t{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--ink-2)}
+.counts .t i{width:8px;height:8px;border-radius:50%}
+.counts .n{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1;margin-top:10px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:28px;margin-top:16px}
+.bars span{flex:1;border-radius:2px;background:var(--line);min-height:2px}
+.counts .cap{font-size:11.5px;color:var(--ink-3);margin-top:6px;display:flex;justify-content:space-between}
+.km{list-style:none;margin-top:4px}
+.km li{display:grid;grid-template-columns:26px 1fr;gap:6px;padding:14px 0;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:18px;line-height:1.5}
+.km li > span:first-child{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--red);padding-top:3px}
+.km b{font-weight:600}
+.summary{font-family:var(--serif);font-size:17px;line-height:1.65;color:var(--ink)}
+.summary p + p{margin-top:12px}
+.summary a.es-ref{border-bottom:1px dotted var(--ink-3);cursor:pointer}
+.summary a.es-ref:hover{color:var(--red);border-color:var(--red)}
+.pb{padding:24px 28px}
+
+/* rail */
+.rail h5{font-size:15px;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.rail h5 span,.rail h5 a{font-weight:400;color:var(--ink-3);font-size:13.5px}
+.ok{display:flex;gap:12px;align-items:center;padding:18px;font-size:14px;color:var(--ink-2)}
+.ok i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--red-s);color:var(--red);flex:none}
+.ok i.g{background:#E7F4EC;color:var(--green)}
+.ok svg{width:15px;height:15px}
+.ok b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.vl{list-style:none;padding:10px;position:relative}
+.vl::before{content:"";position:absolute;left:27px;top:28px;bottom:28px;width:1px;background:var(--line)}
+.vl li{display:flex;align-items:center;gap:14px;padding:10px 10px;border-radius:8px;font-size:15.5px;color:var(--ink-3);position:relative}
+.vl li i{width:15px;height:15px;border-radius:50%;background:#fff;border:2px solid var(--ink-3);z-index:1}
+.vl li.on{background:var(--red-s);color:var(--red);font-weight:600}
+.vl li.on i{border-color:var(--red);background:var(--red)}
+.mkt{list-style:none}
+.mkt li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line-2);font-size:15.5px;cursor:pointer}
+.mkt li:first-child{border-top:0}
+.mkt li b{margin-left:auto;font-weight:400;color:var(--ink-3);font-size:14px}
+.ring{width:14px;height:14px;border-radius:50%;border:2.5px solid;flex:none;display:inline-block}
+.rg-red{border-color:var(--red)}.rg-amber{border-color:var(--amber)}.rg-green{border-color:var(--green)}
+.ck{list-style:none}
+.ck li{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:11px 0;border-top:1px solid var(--line-2);font-size:14.5px;line-height:1.4}
+.ck li:first-child{border-top:0}
+.ck li b{font-weight:600}
+.ck li.hot b{color:var(--red)}
+.ck li small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}
+
+/* map, tables, data page */
 .map svg{display:block;width:100%;height:auto}
 .map .pin{cursor:pointer}
-.empty{padding:28px 16px;text-align:center;color:var(--ink-3)}
-.more{display:block;width:100%;padding:10px;border:0;border-top:1px solid var(--line);background:var(--head);color:var(--red);font-weight:600}
-.drop{border:2px dashed #C9C9C9;border-radius:6px;padding:36px;text-align:center;background:#fff}
+table.t{width:100%;border-collapse:collapse}
+.t th{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
+.t td{padding:13px 16px;border-bottom:1px solid var(--line-2);vertical-align:top;font-size:14.5px}
+.t tbody tr:last-child td{border-bottom:0}
+.t tr.click{cursor:pointer}
+.t tr.click:hover td{background:var(--panel-2)}
+.t td.m{color:var(--ink-3);white-space:nowrap}
+.t td:first-child{white-space:nowrap}
+.t td small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}
+.tw{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:9px;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg.i{width:16px;height:16px}
+.drop{border:2px dashed #CFCFCF;border-radius:16px;padding:34px;text-align:center;background:#fff;margin-top:30px}
 .drop.over{border-color:var(--red);background:var(--red-s)}
-.drop h3{font-size:18px}
+.drop h3{font-size:19px}
 .drop p{color:var(--ink-3);margin-top:6px}
 .drop .acts{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-.kv{display:grid;grid-template-columns:180px 1fr;gap:6px 16px;font-size:13px}
+.field{flex:1;min-width:260px;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 14px;font:inherit}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 16px;font-size:14px}
 .kv dt{color:var(--ink-3)}
-.toggle{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
-.drawer{position:fixed;top:56px;right:0;bottom:0;width:min(620px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-20px 0 40px -20px rgba(0,0,0,.25);z-index:30;overflow:auto;transform:translateX(100%);transition:transform .2s ease}
+.kv dd{word-break:break-word}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.chk{width:17px;height:17px;accent-color:var(--red)}
+
+/* drawer + toast */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-20px 0 40px -20px rgba(0,0,0,.25);z-index:50;overflow:auto;transform:translateX(100%);transition:transform .2s ease}
 .drawer.on{transform:none}
-.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--head);position:sticky;top:0}
-.drawer .db{padding:20px}
-.drawer h2{font-family:var(--serif);font-size:22px;line-height:1.25;margin-top:10px}
-.drawer .meta{color:var(--ink-3);font-size:12.5px;margin-top:8px}
-.drawer p.lede{font-family:var(--serif);font-size:15px;line-height:1.6;margin-top:14px}
-.why{background:#F7F7F7;border-left:3px solid var(--red);padding:10px 14px;margin-top:14px;font-size:13px;line-height:1.5}
-.why b{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:2px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.tags span{font-size:11.5px;background:var(--bg);border-radius:3px;padding:2px 8px;color:var(--ink-2)}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);background:var(--panel-2);position:sticky;top:0}
+.drawer .db{padding:24px}
+.drawer h2{font-family:var(--serif);font-size:25px;line-height:1.25;font-weight:500;margin-top:6px}
+.drawer .meta{color:var(--ink-3);font-size:13.5px;margin-top:10px}
+.drawer p.lede{font-family:var(--serif);font-size:17px;line-height:1.6;margin-top:16px}
+.drawer .why{background:var(--panel-2);border-left:3px solid var(--red);padding:12px 16px;margin-top:16px;font-size:14.5px;line-height:1.55}
+.drawer .why b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tags span{font-size:12.5px;background:var(--chip);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+.h3{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:22px}
 .srcs{list-style:none;margin-top:8px}
-.srcs li{padding:8px 0;border-top:1px solid var(--line-2);font-size:12.5px}
+.srcs li{padding:10px 0;border-top:1px solid var(--line-2);font-size:13.5px}
 .srcs a{color:var(--red);word-break:break-all}
-.cd{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:13px;margin-top:8px}
-.cd dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding-top:2px}
-.h3{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:20px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--charcoal);color:#fff;padding:10px 16px;border-radius:4px;font-size:13px;z-index:40;opacity:0;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:11px 18px;border-radius:9px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
-.chk{width:16px;height:16px;accent-color:var(--red)}
-@media (max-width:1100px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:760px){
-  .frame{grid-template-columns:0 minmax(0,1fr)} body:not(.collapsed) .frame{grid-template-columns:0 minmax(0,1fr)}
-  .nav{position:fixed;left:0;top:56px;width:260px;z-index:25;transform:translateX(-100%);transition:transform .2s}
-  body.navopen .nav{transform:none}
-  .srch,.ed,.who span,.logo small{display:none}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .wrap,.sub{padding-left:16px;padding-right:16px}
+.mtop{display:none}
+
+/* brief cart + editor */
+.side .sel{position:relative}
+.side .sel .cnt{margin-left:auto;min-width:26px;height:22px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 7px}
+.side .sel.bump .cnt{animation:bump .5s ease}
+@keyframes bump{30%{transform:scale(1.35)}100%{transform:none}}
+body.collapsed .side .sel .cnt{position:absolute;top:2px;right:6px;margin:0;min-width:18px;height:18px;font-size:10.5px}
+.bkr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-3);margin-left:10px;vertical-align:middle}
+.bkr svg{width:15px;height:15px}
+.bkr:hover{border-color:var(--red);color:var(--red)}
+.bkr.on{background:var(--red);border-color:var(--red);color:#fff}
+.row .d{display:flex;align-items:center;justify-content:flex-end;gap:0}
+.cart{width:min(480px,100%)}
+.cartl{list-style:none}
+.cartl li{display:grid;grid-template-columns:30px 1fr 40px;gap:10px;padding:14px 0;border-bottom:1px solid var(--line-2);align-items:start}
+.cartl .ci{font-weight:700;color:var(--ink-3);padding-top:2px}
+.cartl .ch{font-size:14.5px;line-height:1.45;margin-top:4px}
+.cartl small{display:block;color:var(--ink-3);font-size:12.5px;margin-top:2px}
+.cartf{position:sticky;bottom:0;background:#fff;padding:16px 0 4px;border-top:1px solid var(--line);margin-top:8px}
+.ted{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:28px;margin-top:8px;align-items:start}
+.ted-pv{position:sticky;top:20px;align-self:start}
+.pvh{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px;font-size:14px;color:var(--ink-3)}
+.pvh b{color:var(--ink);font-size:16px}
+.pvpages{display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 300px);overflow:auto;padding-right:4px}
+.pvpages canvas{background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
+.tform label,.ted-item label{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:14px 0 6px}
+.tform label:first-child{margin-top:0}
+.tform input,.tform textarea,.ted-item textarea,.ted-item select,.why-in{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit;font-size:14.5px;background:#fff;color:var(--ink);resize:vertical}
+.tform textarea{font-family:var(--serif);font-size:15.5px;line-height:1.55}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tgl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.tlink{font-size:12.5px;color:var(--red);font-weight:600;text-transform:none;letter-spacing:0}
+.tlink[disabled]{color:var(--ink-3);cursor:default}
+.tmeta{font-size:12.5px;color:var(--ink-3)}
+.ted-item{display:grid;grid-template-columns:52px minmax(0,1fr) 44px;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:12px;box-shadow:var(--shadow)}
+.ted-item.miss{border-color:var(--red);box-shadow:0 0 0 3px var(--red-s)}
+.ted-item.dragging{opacity:.45}
+.ted-item.drop-b{box-shadow:0 -3px 0 var(--red)}
+.ted-item.drop-a{box-shadow:0 3px 0 var(--red)}
+.tno{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;color:var(--ink-3)}
+.drag{cursor:grab;letter-spacing:-2px;font-size:16px;color:var(--ink-3);user-select:none}
+.kick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.adjk{color:var(--red);font-weight:600}
+.ted-item textarea[data-edf="headline"]{font-family:var(--serif);font-size:17px;font-weight:500}
+.trow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.trow select{width:auto;padding:6px 10px}
+.trow .why-in{flex:1;min-width:200px;width:auto;padding:7px 10px}
+.tctr{display:flex;flex-direction:column;gap:6px}
+.tctr button{width:36px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink-2)}
+.tctr button:hover:not([disabled]){border-color:var(--red);color:var(--red)}
+.tctr button[disabled]{opacity:.35;cursor:default}
+@media (max-width:1100px){ .ted{grid-template-columns:1fr} .ted-pv{position:static} .pvpages{max-height:none} }
+/* fluid, full-screen layout */
+.side > *{flex-shrink:0}
+.shell{--navw:clamp(224px,14vw,300px);--railw:clamp(272px,19vw,400px);grid-template-columns:var(--navw) minmax(0,1fr) var(--railw)!important}
+body.collapsed .shell{--navw:72px}
+.main{padding:clamp(28px,3vw,56px) clamp(24px,3.6vw,88px) 110px!important}
+.rail{padding:clamp(28px,3vw,56px) clamp(18px,1.6vw,32px)!important}
+.h1{font-size:clamp(52px,5.4vw,132px)}
+.h1.big{font-size:clamp(76px,8.4vw,200px)}
+.subt{font-size:clamp(19px,1.45vw,28px);max-width:min(1100px,90%)}
+.card{grid-template-columns:minmax(0,1fr) clamp(260px,24%,400px)!important}
+.card h3{font-size:clamp(23px,1.75vw,36px)!important}
+.card p{font-size:clamp(15px,.95vw,18px)}
+.row{grid-template-columns:clamp(92px,7vw,130px) minmax(0,1fr) clamp(150px,15vw,300px) clamp(60px,4vw,90px)!important}
+.row .h{font-size:clamp(15px,.95vw,18px)}
+.counts .n{font-size:clamp(36px,2.8vw,60px)}
+.summary{font-size:clamp(16px,1vw,19px)}
+.grid2.mapgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media (max-width:1100px){
+  .shell,body.collapsed .shell{grid-template-columns:var(--navw) minmax(0,1fr)!important}
+  .rail{grid-column:2;border-top:1px solid var(--line);display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+  .card{grid-template-columns:1fr!important} .card .why{border-left:0;border-top:1px solid var(--line)}
+  .grid2.mapgrid{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .shell,body.collapsed .shell{grid-template-columns:minmax(0,1fr)!important}
+  .shell::before{display:none}
+  .side{background:#fff!important}
+  .main,.rail{grid-column:1;padding:24px 16px!important}
+  .row{grid-template-columns:1fr!important}
+  .search{width:100%}
+}
+@media (max-width:820px){
+  .shell,body.collapsed .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;width:280px;z-index:45;transform:translateX(-100%);transition:transform .2s;box-shadow:20px 0 40px -20px rgba(0,0,0,.3)}
+  body.navopen .side{transform:none}
+  .mtop{display:flex;align-items:center;gap:12px;padding:16px max(16px,env(safe-area-inset-left,0px));background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+  .mtop b{font-size:16px}
+  .main,.rail{padding:28px 16px;grid-column:1}
+  .h1{font-size:54px} .h1.big{font-size:72px} .subt{font-size:19px}
+  .counts{grid-template-columns:repeat(2,minmax(0,1fr))} .counts > div:nth-child(2){border-right:0}
+  .row{grid-template-columns:1fr;gap:4px} .row .d{text-align:left}
+  .facts,.grid2{grid-template-columns:1fr}
+  .search{width:100%;margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="bar">
-  <button class="tog" id="navToggle" type="button" aria-label="Collapse navigation" aria-expanded="true"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="logo"><span class="m"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Crisis Pulse<small>Santander · Crisis Management</small></div>
-  <label class="srch"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search signals, markets, vendors" aria-label="Search signals"></label>
-  <div class="sp"></div>
-  <div class="ed" id="edLabel">No data loaded</div>
-  <div class="who"><span id="whoName">Crisis Manager</span><b>CM</b></div>
-</header>
-<div class="frame">
-  <nav class="nav" id="nav" aria-label="Sections"></nav>
+<div class="mtop"><button id="menuBtn" aria-label="Open menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Crisis Pulse</b></div>
+<div class="shell">
+  <nav class="side" id="side" aria-label="Sections"></nav>
   <main class="main" id="main"></main>
+  <aside class="rail" id="rail" aria-label="Edition status"></aside>
 </div>
 <aside class="drawer" id="drawer" aria-label="Signal detail"></aside>
+<aside class="drawer cart" id="cart" aria-label="Brief cart"></aside>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="file" accept=".xlsx,.xlsm,.xls" hidden>
 
@@ -291,7 +439,7 @@ function sheetRows(wb, name){
 function parseWorkbook(wb){
   const issues = [];
   const spec = Object.fromEntries(SCHEMA.sheets.map(s=>[s.sheet,s]));
-  const need = n => { const r = sheetRows(wb, n); if(r===null){ issues.push({where:n, msg:'sheet missing', fatal:!['Key_Messages','Extra_Places','Cyber_Detail'].includes(n)}); return []; } return r; };
+  const need = n => { const r = sheetRows(wb, n); if(r===null){ if(n==='Pages') return []; issues.push({where:n, msg:'sheet missing', fatal:!['Key_Messages','Extra_Places','Cyber_Detail'].includes(n)}); return []; } return r; };
   const rowsOf = (name) => need(name).filter(r => Object.values(r).some(v => v!==null && String(v).trim()!==''));
   const typed = (name, r, i) => { const o={}; spec[name].fields.forEach(f=>{ o[f.key] = conv(r[f.key], f, issues, `${name} row ${i+2}`); }); return o; };
   const checkCols = (name, rows) => { if(!rows.length) return; const have = new Set(Object.keys(rows[0])); const ws=wb.Sheets[name]; const hdr = ws ? (XLSX.utils.sheet_to_json(ws,{header:1})[0]||[]) : []; hdr.forEach(h=>have.add(h));
@@ -336,6 +484,7 @@ function parseWorkbook(wb){
   const juris = rowsOf('Jurisdictions').map((r,i)=>typed('Jurisdictions', r, i));
   const pts = {}; rowsOf('Map_Points').forEach(r=>{ if(r.name!=null) pts[String(r.name)] = [Number(r.x), Number(r.y)]; });
   const vb = {}; rowsOf('Map_Views').forEach(r=>{ if(r.view!=null) vb[String(r.view)] = [Number(r.x),Number(r.y),Number(r.w),Number(r.h)]; });
+  const pages = {}; rowsOf('Pages').map((r,i)=>typed('Pages', r, i)).forEach(p=>{ if(p.page) pages[p.page] = p; });
   const km = rowsOf('Key_Messages').map((r,i)=>typed('Key_Messages', r, i)).sort((a,b)=>(a.order??0)-(b.order??0));
 
   const data = {
@@ -343,7 +492,7 @@ function parseWorkbook(wb){
       approval:{status:E.approval_status, approved_by:E.approved_by, approved_at:E.approved_at, covers_ids:E.covers_ids}, page_size:E.page_size, archive_days:E.archive_days},
     STORIES:stories, COUNTRY_ES:mapSheet('Country_Notes'), JURIS:juris, EVENTS:events, MAPGEO:{vb, pts}, BANK_VICTIMS:bv,
     BV_EXCL_N:E.bv_excluded_count, REP_CARD:E.rep_card, SCOPE, SCHEMA_VERSION:E.schema_version,
-    KEY_MESSAGES:km, BRIEF:{title:E.brief_title||'Monday Crisis Brief', prepared_by:E.brief_prepared_by||E.approved_by||'', audience:E.brief_audience||'Internal'}
+    KEY_MESSAGES:km, PAGES:pages, BRIEF:{title:E.brief_title||'Monday Crisis Brief', prepared_by:E.brief_prepared_by||E.approved_by||'', audience:E.brief_audience||'Internal'}
   };
   return {data, issues};
 }
@@ -368,6 +517,7 @@ function validate(d){
     if(!s.sources.length) bad('needs at least one source (Story_Sources)');
     if(s.confidence && !inL('confidence', s.confidence)) bad(`confidence "${s.confidence}" not allowed`);
     if(s.sensitivity && !inL('sensitivity', s.sensitivity)) bad(`sensitivity "${s.sensitivity}" not allowed`);
+    if(s.stage && !['Detected','Confirmed','Contained'].includes(s.stage)) bad(`stage "${s.stage}" must be Detected, Confirmed or Contained`);
     if(s.relevance && !inL('relevance', s.relevance)) bad(`relevance "${s.relevance}" not allowed`);
   });
   d.EVENTS.forEach(e=>{ if(!e.date && !e.tbc) issues.push({where:`Events ${e.id}`, msg:'needs a date or tbc = TRUE'}); });
@@ -410,7 +560,7 @@ async function loadArrayBuffer(buf, label){
   setData(data, issues, label);
 }
 function setData(data, parseIssues, label){
-  S.raw = data;
+  S.raw = data; S.ed = null;
   const v = validate(data);
   S.issues = (parseIssues||[]).concat(v.issues); S.quarantined = v.q;
   S.source = label; S.loadedAt = new Date();
@@ -463,9 +613,9 @@ async function watchTick(){
 }
 setInterval(watchTick, 4000);
 $('#file').addEventListener('change', async e=>{ const f = e.target.files[0]; if(!f) return; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Loaded '+f.name); e.target.value=''; });
-document.addEventListener('dragover', e=>{ e.preventDefault(); document.querySelectorAll('.drop').forEach(d=>d.classList.add('over')); });
+document.addEventListener('dragover', e=>{ if(DRAG) return; e.preventDefault(); document.querySelectorAll('.drop').forEach(d=>d.classList.add('over')); });
 document.addEventListener('dragleave', e=>{ if(e.target===document.documentElement || !e.relatedTarget) document.querySelectorAll('.drop').forEach(d=>d.classList.remove('over')); });
-document.addEventListener('drop', async e=>{ e.preventDefault(); document.querySelectorAll('.drop').forEach(d=>d.classList.remove('over'));
+document.addEventListener('drop', async e=>{ if(DRAG) return; e.preventDefault(); document.querySelectorAll('.drop').forEach(d=>d.classList.remove('over'));
   const it = [...(e.dataTransfer.items||[])].find(i=>i.kind==='file');
   if(it && it.getAsFileSystemHandle){ try{ const h = await it.getAsFileSystemHandle(); if(h && h.kind==='file'){ S.handle=h; } }catch(err){} }
   const f = e.dataTransfer.files[0]; if(f){ S.lastMod=f.lastModified; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Loaded '+f.name); } });
@@ -482,6 +632,7 @@ function exportWorkbook(){
   add('Edition', sp('Edition').fields.map(f=>({key:f.key, value:out(f.key in ev ? ev[f.key] : E[f.key], f.type), note:f.note||''})), ['key','value','note']);
   add('Summaries', sp('Summaries').keys.map(k=>({section:k, html:E.summaries[k]??''})), ['section','html']);
   add('Key_Messages', d.KEY_MESSAGES.map(k=>({order:k.order, text:k.text, story_ids:out(k.story_ids,'list')})), ['order','text','story_ids']);
+  add('Pages', Object.values(d.PAGES||{}).map(p=>({page:p.page, title:p.title, subtitle:p.subtitle, status_line:p.status_line, lead_label:p.lead_label, list_label:p.list_label})), ['page','title','subtitle','status_line','lead_label','list_label']);
   const rowsFor = (n, list, extra) => { const f = sp(n).fields; add(n, list.map(r=>Object.fromEntries(f.map(x=>[x.key, out(extra && x.key in extra(r) ? extra(r)[x.key] : r[x.key], x.type)]))), f.map(x=>x.key)); };
   rowsFor('Stories', d.STORIES);
   add('Story_Sources', d.STORIES.flatMap(s=>s.sources.map((o,i)=>Object.fromEntries(sp('Story_Sources').fields.map(f=>[f.key, f.key==='story_id'?s.id: f.key==='order'?i+1 : out(o[f.key], f.type)])))), sp('Story_Sources').fields.map(f=>f.key));
@@ -502,101 +653,160 @@ function exportWorkbook(){
 }
 
 /* ============ render ============ */
-function navHTML(list){
-  const c = a => list.filter(s=>s.areas.includes(a)).length;
-  const hi = a => list.some(s=>s.areas.includes(a) && (s.sev==='High' || s.sev==='Critical'));
-  const item = (k, label, n, dot) => `<a href="#${k}" class="${S.page===k?'on':''}" title="${esc(label)}">${ic(ICON[k]||ICON.all)}<span class="t">${esc(label)}</span>${n!=null?`<span class="c num">${n}</span>`:''}${dot?'<span class="dot"></span>':''}</a>`;
-  return `<div class="g">Overview</div>${item('exec','Executive')}${item('all','All signals', list.length)}
-    <div class="g">Risk areas</div>${AREA_ORDER.map(a=>item(a, AREA_LABEL[a], c(a), hi(a))).join('')}
-    <div class="g">Outputs</div>${item('events','Events calendar')}${item('brief','Monday brief')}${item('data','Data source', S.issues.length||null, S.issues.length>0)}
-    <div class="foot"><a href="#" id="navToggle2">${ic(ICON.collapse)}<span class="t">${document.body.classList.contains('collapsed')?'Expand menu':'Collapse menu'}</span></a></div>`;
+const PAGE_DEFAULTS = {
+  exec:{title:'', subtitle:'', status_line:'', lead_label:'Needs attention', list_label:'Santander in the news'},
+  geopolitics:{title:'Geopolitics', subtitle:'Wars, sanctions, elections and deadlines, read for what they do to rates, energy, credit and our markets.', lead_label:'Lead signal', list_label:'Other geopolitical signals'},
+  reputational:{title:'Reputational', subtitle:"Conduct, litigation, labour and service issues that put Santander's name in the news.", lead_label:'Lead signal', list_label:'Other reputational signals'},
+  cyber:{title:'Cyber & fraud', subtitle:'Attacks, breaches and AI-enabled fraud that could reach our customers or our playbook.', lead_label:'Lead incident', list_label:'Other cyber signals'},
+  third:{title:'Third parties', subtitle:'Vendor, cloud and data-holder incidents that could reach our services.', lead_label:'Lead incident', list_label:'Other vendor signals'},
+  countries:{title:'Countries', subtitle:'Red if any Critical, Amber if any High or board-material signal, Green otherwise.', lead_label:'Lead signal', list_label:'Other market signals'},
+  peers:{title:'Peers', subtitle:'What is happening to the banks we are compared with, and the read-across for us.', lead_label:'Lead signal', list_label:'Other peer signals'},
+  all:{title:'All signals', subtitle:'Every active signal in this edition, by severity.', lead_label:'', list_label:'Signals'},
+};
+function pageCfg(k){ const p = (S.raw && S.raw.PAGES && S.raw.PAGES[k]) || {}, d = PAGE_DEFAULTS[k] || {};
+  const o = {}; ['title','subtitle','status_line','lead_label','list_label'].forEach(f=>o[f] = (p[f]!=null && p[f]!=='') ? p[f] : (d[f]||'')); return o; }
+const NAV = [['exec','Executive'],['geopolitics','Geopolitics'],['reputational','Reputational'],['cyber','Cyber & fraud'],['third','Third parties'],['countries','Countries'],['peers','Peers'],['all','All signals']];
+const DAY = 864e5;
+function windowDays(){ const E = S.raw.EDITION, a = new Date(E.window_start+'T00:00:00Z'), b = new Date(E.date+'T00:00:00Z'), out = [];
+  for(let t=a.getTime(); t<=b.getTime() && out.length<31; t+=DAY) out.push(new Date(t).toISOString().slice(0,10)); return out; }
+function pubDay(s){ return String(s.published||'').slice(0,10); }
+function stageOf(s){ return s.stage || (s.confidence==='claimed' ? 'Detected' : 'Confirmed'); }
+function whyOf(s){ if(s.why_points && s.why_points.length) return s.why_points.slice(0,4);
+  const parts = String(s.reason||'').split(/(?<=[.;])\s+(?=[A-Z])/).map(x=>x.replace(/[.;]$/,'').trim()).filter(Boolean); return parts.slice(0,3); }
+function entityOf(page, s){
+  if(page==='third') return (s.vendors||[]).join(', ') || s.source;
+  if(page==='peers') return (s.peers||[]).join(', ') || s.source;
+  if(page==='countries' || page==='reputational') return (s.geo||[]).map(g=>SHORT[g]||g).join(', ') || s.source;
+  if(page==='geopolitics'){ const t = (S.raw.SCOPE.themes||[]).find(x=>x.f===s.theme); return t ? t.label : s.source; }
+  return s.source;
 }
-function subbar(crumb, list){
+function stepper(s){ const st = ['Detected','Confirmed','Contained'], i = Math.max(0, st.indexOf(stageOf(s)));
+  return `<div class="steps">${st.map((x,j)=>`<span class="${j===i?'on':j<i?'done':''}">${x}</span>`).join('<em></em>')}</div>`; }
+
+function sideHTML(list){
+  const c = a => list.filter(s=>s.areas.includes(a)).length, hi = a => list.some(s=>s.areas.includes(a) && (s.sev==='High'||s.sev==='Critical'));
   const ap = approvalState(list), ok = !S.issues.some(i=>i.fatal) && S.quarantined.size===0 && ap.approved && !ap.stale;
-  return `<div class="sub"><span>Crisis Pulse</span>›<b>${esc(crumb)}</b><span class="sp"></span>
-    <span class="src-chip"><i></i>${esc(S.source||'')} · loaded ${S.loadedAt?S.loadedAt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):''}</span>
-    <button class="btn" data-act="refresh">${ic(ICON.refresh)}Refresh data</button>
-    <button class="btn red" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}Monday brief (PDF)</button></div>`;
+  const items = NAV.map(([k,l])=>{ const n = k==='exec' ? null : k==='all' ? list.length : c(k);
+    return `<a class="nv ${S.page===k?'on':''}" href="#${k}" title="${esc(l)}"><span class="ico">${ic(ICON[k]||ICON.all)}</span><span class="t">${esc(l)}</span>${n!=null?`<span class="c">${n}</span>`:''}${k!=='exec'&&k!=='all'&&hi(k)?'<span class="dot"></span>':''}</a>`; }).join('');
+  return `<div class="brand"><span class="mark"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Crisis Pulse</b><small>Santander · Crisis Management</small></span></div>
+   <div class="grp">Edition ${esc(fmtShort(S.raw.EDITION.date))}</div>${items}
+   <button class="pdf" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}<span class="t">Monday brief (PDF)</span></button>
+   <button class="sel${S.bump?' bump':''}" data-act="cart" title="Open the brief cart">${ic(CART_SVG)}<span class="t">Brief cart</span><b class="cnt">${briefSel(list).length + briefBV().length}</b></button>
+   <div class="tools"><a href="#events" title="Events calendar">${ic(ICON.events)}<span class="t">Events calendar</span></a>
+    <a href="#data" title="Data source">${ic(ICON.data)}<span class="t">Data source${S.issues.length?` · ${S.issues.length} issue${S.issues.length===1?'':'s'}`:''}</span></a>
+    <button data-act="refresh" title="Refresh data">${ic(ICON.refresh)}<span class="t">Refresh data</span></button>
+    <div class="src"><i></i>${esc(S.source||'')}</div>
+    <button class="fold" id="navToggle2" title="Collapse menu">${ic(ICON.collapse)}<span class="t">${document.body.classList.contains('collapsed')?'Expand menu':'Collapse menu'}</span></button></div>`;
 }
+function fmtShort(d){ try{ return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }catch(e){ return d; } }
+function railHTML(list){
+  const ap = approvalState(list), lv = level(counts(list));
+  const status = !ap.approved ? `<div class="panel ok"><i>${ic(ICON.warn)}</i><div><b>Summary ${esc(ap.ap.status||'draft')}</b>Approve in the Edition sheet</div></div>`
+    : ap.stale ? `<div class="panel ok"><i>${ic(ICON.warn)}</i><div><b>Summary needs re-approval</b>Predates ${ap.missing.length+ap.changed.length} signal${ap.missing.length+ap.changed.length===1?'':'s'}</div></div>`
+    : `<div class="panel ok"><i>${ic(ICON.check)}</i><div><b>Summary approved</b>${esc(ap.ap.approved_by||'')}${ap.ap.approved_at?' · '+esc(fmtDT(ap.ap.approved_at).clock)+' '+tzAbbr(ap.ap.approved_at):''}</div></div>`;
+  const ladder = `<div><h5>Threat level<span>3+ High = Elevated</span></h5><div class="panel"><ul class="vl">${LEVELS.map(l=>`<li class="${l===lv?'on':''}"><i></i>${l}</li>`).join('')}</ul></div></div>`;
+  const mk = `<div><h5>Markets<span>RAG</span></h5><ul class="mkt">${markets(list).slice(0,8).map(x=>`<li data-market="${esc(x.m)}"><i class="ring rg-${x.r}"></i>${esc(SHORT[x.m]||x.m)}<b class="num">${x.rows.length||'—'}</b></li>`).join('')}</ul></div>`;
+  const ev = upcoming(6);
+  const ck = `<div><h5>Next checkpoints<a href="#events">All</a></h5>${ev.length?`<ul class="ck">${ev.map(e=>`<li class="${coreMarketEvent(e)?'hot':''}"><b class="num">${esc(evLabel(e))}</b><span>${esc(clip(String(e.desc).split(':')[0],58))}<small>${esc(e.country||'')}</small></span></li>`).join('')}</ul>`:'<div style="color:var(--ink-3)">No dated events ahead.</div>'}</div>`;
+  return status + ladder + mk + ck;
+}
+function tzAbbr(iso){ try{ return new Intl.DateTimeFormat('en-GB',{timeZone:S.raw.SCOPE.display_tz||'Europe/Madrid',timeZoneName:'short'}).formatToParts(new Date(iso)).find(p=>p.type==='timeZoneName').value.replace('GMT+2','CEST').replace('GMT+1','CET'); }catch(e){ return ''; } }
 function banners(list){
-  const ap = approvalState(list), out = [];
+  const out = [];
   if(S.quarantined.size || S.issues.length) out.push(`<div class="banner err">${ic(ICON.warn)}<span>${S.quarantined.size} row${S.quarantined.size===1?'':'s'} held back, ${S.issues.length} data issue${S.issues.length===1?'':'s'} in the workbook. <a href="#data">See Data source</a></span></div>`);
-  if(!ap.approved) out.push(`<div class="banner warn">${ic(ICON.warn)}<span>Summaries are <b>${esc(ap.ap.status||'draft')}</b>. Set approval_status to approved in the Edition sheet to unlock the PDF.</span></div>`);
-  else if(ap.stale) out.push(`<div class="banner warn">${ic(ICON.warn)}<span>Summary predates ${ap.missing.length+ap.changed.length} signal${ap.missing.length+ap.changed.length===1?'':'s'} (${esc([...ap.missing,...ap.changed].map(s=>s.id).join(', '))}). Re-approve in the Edition sheet.</span></div>`);
   return out.join('');
 }
-function levelBox(c){
-  const lv = level(c), i = LEVELS.indexOf(lv);
-  return `<div class="lvl"><div><div class="k">THREAT LEVEL</div><div class="v">${lv.toUpperCase()}</div></div><div><div class="seg">${LEVELS.map((_,j)=>`<span class="${j===i?'on':j<i?'f':''}"></span>`).join('')}</div><small>Any Critical = Severe · 3+ High = Elevated</small></div></div>`;
+function crumb(title, status){ const E = S.raw.EDITION;
+  return `<div class="crumb"><span><b>${esc(title)}</b> · Week of ${esc(E.window)}</span>${status?`<span class="live"><i></i>${esc(status)}</span>`:''}</div>`; }
+function leadCard(s, page){
+  const tags = [];
+  if(page==='third' || page==='cyber') (s.incident||[]).slice(0,2).forEach(t=>tags.push(t));
+  if(!tags.length && s.angle) tags.push(s.angle);
+  const extra = Math.max(0, s.sources.length-1);
+  const foot = page==='third' ? `Vendor: ${(s.vendors||[]).join(', ')||'—'}${(s.loc||[]).length?' · '+s.loc.join(', '):''}` : ((s.geo||[]).map(g=>SHORT[g]||g).join(', ') || 'Sector-wide');
+  let facts = '';
+  if(s.cyber_detail && (page==='cyber' || page==='third')){
+    const lab = {what:'What happened', vector:'How', scale:'Scale', who:'Who', status:'Status', watch:'What to watch'};
+    facts = `<dl class="facts">${Object.keys(lab).filter(k=>s.cyber_detail[k]).map(k=>`<div><dt>${lab[k]}</dt><dd>${esc(clip(s.cyber_detail[k].text, 220))}${(s.cyber_detail[k].src||[]).length?`<small>${esc(s.cyber_detail[k].src.join(' · '))}</small>`:''}</dd></div>`).join('')}</dl>`;
+  }
+  return `<article class="panel card"><div class="body" data-open="${esc(s.id)}"><div class="top"><span class="pill p-${esc(s.sev)}">${esc(s.sev)}</span>${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
+     <span class="src">${esc(s.source)}${extra?` +${extra}`:''} · ${esc(dateOf(s))}</span></div>
+     <h3>${esc(s.headline)}</h3><p>${esc(clip(s.lede, 260))}</p>
+     <div class="foot"><span>${esc(foot)}</span>${stepper(s)}</div>${facts}<div style="margin-top:18px">${briefBtn(s)}</div></div>
+    <div class="why"><h4>Why it matters</h4><ul>${whyOf(s).map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div></article>`;
 }
-function kpis(list){
-  const c = counts(list), ms = markets(list), am = ms.filter(x=>x.r!=='green');
-  return `<div class="kpis">${S.raw.SCOPE.severities.map(s=>`<div class="kpi k-${s}"><div class="l">${s}</div><div class="n num">${c[s]||0}</div><div class="s">${s==='Critical'&&!c[s]?'No Critical signals':`${list.length?Math.round((c[s]||0)/list.length*100):0}% of ${list.length} signals`}</div></div>`).join('')}
-    <div class="kpi k-m"><div class="l">Markets at Amber or Red</div><div class="n num">${am.length}<span style="font-size:16px;color:var(--ink-3);font-weight:600"> / ${ms.length}</span></div><div class="s">${esc(am.map(x=>SHORT[x.m]||x.m).join(' · ')||'All green')}</div></div></div>`;
-}
-function table(rows, opts={}){
+function rowsHTML(rows, page, key){
   if(!rows.length) return `<div class="empty">No signals match.</div>`;
-  const lim = opts.limit || rows.length, key = opts.key;
-  const shown = key ? (S.shown[key] || lim) : lim;
-  const tr = rows.slice(0, shown).map(s=>{
-    const mk = (s.geo||[]).map(g=>SHORT[g]||g).join(', ') || 'Sector';
-    return `<tr class="click" data-id="${esc(s.id)}" tabindex="0"><td><span class="sv sv-${esc(s.sev)}">${esc(s.sev)}</span></td><td><span class="hl">${esc(s.headline)}</span><span class="sm">${esc(s.angle||'')}</span></td>
-      <td class="c2">${esc(areaOf(s))}<span class="sm">${esc(mk)}</span></td><td class="c2">${esc(s.source)}<span class="sm">+${Math.max(0,s.sources.length-1)} sources</span></td><td class="m num">${esc(dateOf(s))}<span class="sm">${esc(clockOf(s))}</span></td><td><span class="st ${esc(s.confidence)}">${esc(s.confidence||'')}</span></td></tr>`; }).join('');
-  const more = rows.length > shown ? `<button class="more" data-more="${key}" data-n="${shown + lim}">Show more (${rows.length-shown} left)</button>` : '';
-  return `<div class="tw"><table class="t sig"><thead><tr><th>Severity</th><th>Signal</th><th>Area · market</th><th>Source</th><th>Published</th><th>Status</th></tr></thead><tbody>${tr}</tbody></table></div>${more}`;
+  const lim = (S.raw.EDITION.page_size||50), shown = S.shown[key] || lim;
+  return `<div class="rows">${rows.slice(0,shown).map(s=>`<div class="row" data-open="${esc(s.id)}" tabindex="0" role="button"><span class="sv s-${esc(s.sev)}">${esc(s.sev)}</span><span class="h">${esc(clip(s.headline,140))}</span><span class="e">${esc(entityOf(page, s))}</span><span class="d num">${esc(dateOf(s))}${briefBtn(s,true)}</span></div>`).join('')}
+    ${rows.length>shown?`<button class="more" data-more="${key}" data-n="${shown+lim}">Show more (${rows.length-shown} left)</button>`:''}</div>`;
 }
-function heat(list){
-  const col = {Critical:'143,10,30', High:'217,72,15', Watch:'183,134,11', Low:'138,138,138'}, sevs = S.raw.SCOPE.severities;
-  const m = {}; let mx = 1; AREA_ORDER.forEach(a=>sevs.forEach(s=>{ const n = list.filter(x=>x.areas.includes(a) && x.sev===s).length; m[a+s]=n; mx=Math.max(mx,n); }));
-  return `<table class="heat"><thead><tr><th></th>${sevs.map(s=>`<th>${s}</th>`).join('')}</tr></thead><tbody>${AREA_ORDER.map(a=>`<tr><th class="r"><a href="#${a}">${AREA_LABEL[a]}</a></th>${sevs.map(s=>{ const n=m[a+s], al = n ? .12+.8*n/mx : 0; return `<td class="num" style="background:${n?`rgba(${col[s]||'138,138,138'},${al.toFixed(2)})`:'var(--bg)'};color:${n?(al>.45?'#fff':'var(--ink)'):'var(--ink-3)'}">${n||'–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
+function summaryBlock(key, title){ const h = S.raw.EDITION.summaries[key]; if(!h) return '';
+  return `<div class="sec"><h2>${esc(title)}</h2><span>${approvalState(active()).approved?'Approved desk summary':'Draft'}</span></div><div class="panel pb summary">${sanitize(h)}</div>`; }
+function chipsRow(key, opts, rows, test, searchPh){
+  const cur = S.filter[key] || '', q = S.filter[key+'_q'] || '';
+  const chips = [['','All',rows.length]].concat(opts.map(o=>[o.f, o.label, rows.filter(s=>test(s,o.f)).length])).filter(x=>x[0]===''||x[2]>0);
+  return `<div class="tools-row">${chips.map(([f,l,n])=>`<button class="chip ${cur===f?'on':''}" data-filter="${esc(key)}" data-v="${esc(f)}">${esc(l)}<sup>${n}</sup></button>`).join('')}
+    <label class="search">${ic('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>')}<input type="search" data-search="${esc(key)}" value="${esc(q)}" placeholder="${esc(searchPh)}" aria-label="${esc(searchPh)}"></label></div>`;
 }
-function eventsList(n){ const ev = upcoming(n); if(!ev.length) return '<div class="empty">No dated events ahead.</div>';
-  return `<ul class="ev">${ev.map(e=>`<li class="${coreMarketEvent(e)?'hot':''}"><b class="num">${esc(evLabel(e))}</b><span>${esc(clip(String(e.desc).split(':')[0],80))}<small>${esc(e.group)} · ${esc(e.country||'')}</small></span></li>`).join('')}</ul>`; }
-function marketTable(list, full){
-  const J = Object.fromEntries((S.raw.JURIS||[]).map(j=>[j.id,j]));
-  return `<div class="tw"><table class="t"><thead><tr><th>Market</th><th>Status</th><th>Signals</th><th>Highest</th>${full?'<th>Desk note</th>':''}</tr></thead><tbody>${markets(list).slice(0, full?99:8).map(x=>`<tr class="${full?'click':''}" data-market="${esc(x.m)}"><td><span class="rag rg-${x.r}"></span>${esc(SHORT[x.m]||x.m)}</td><td style="text-transform:capitalize">${x.r}</td><td class="num">${x.rows.length}</td><td>${x.rows[0]?`<span class="sv sv-${x.rows[0].sev}">${x.rows[0].sev}</span>`:'<span style="color:var(--ink-3)">—</span>'}</td>${full?`<td>${esc((J[x.m]||{}).detail||'')}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
-}
-function summaryPanel(key, title){
-  const h = S.raw.EDITION.summaries[key]; if(!h) return '';
-  const ap = approvalState(active());
-  return `<section class="pnl"><div class="ph"><h2>${esc(title)}</h2>${ap.approved?`<span class="appr ok">${ic(ICON.check)}Approved · ${esc(ap.ap.approved_by||'')}</span>`:`<span class="appr no">${esc(ap.ap.status||'draft')}</span>`}</div><div class="pb summary">${sanitize(h)}</div></section>`;
-}
-function pageHead(title, sub, list){ return `${subbar(title, list)}<div class="wrap">${banners(list)}<div class="ttl"><div><h1>${esc(title)}</h1><p>${sub}</p></div>${levelBox(counts(list))}</div>`; }
+function textMatch(s, q){ return [s.headline,s.lede,s.angle,s.source,(s.geo||[]).join(' '),(s.vendors||[]).join(' '),(s.peers||[]).join(' '),(s.tags||[]).join(' '),(s.loc||[]).join(' ')].join(' ').toLowerCase().includes(q); }
+function pickLead(rows){ return rows.find(s=>s.lead) || rows[0]; }
 
 function pExec(list){
-  const E = S.raw.EDITION, ap = approvalState(list);
-  const pri = list.filter(s=>s.sev==='Critical'||s.sev==='High'||s.monday).sort(sortS);
-  const km = S.raw.KEY_MESSAGES.length ? `<section class="pnl"><div class="ph"><h2>Key messages</h2>${ap.approved?`<span class="appr ok">${ic(ICON.check)}Approved · ${esc(ap.ap.approved_by||'')}</span>`:`<span class="appr no">${esc(ap.ap.status||'draft')}</span>`}</div><div class="pb"><ul class="km">${S.raw.KEY_MESSAGES.map((k,i)=>`<li><span class="num">${i+1}</span><span>${sanitize(k.text)}</span></li>`).join('')}</ul></div></section>` : '';
-  return pageHead('Executive overview', `${esc(E.window)} · As of ${esc(E.asOf)} · ${list.length} signals from ${list.reduce((n,s)=>n+s.sources.length,0)} sources`, list) + kpis(list) +
-   `<div class="cols"><div class="stack">${km}
-     <section class="pnl"><div class="ph"><h2>Priority signals</h2><span>Critical, High and brief-selected · by severity</span></div>${table(pri,{limit:S.raw.EDITION.page_size||50,key:'exec'})}</section>${summaryPanel('exec','Executive summary')}</div>
-    <div class="stack"><section class="pnl"><div class="ph"><h2>Risk heat map</h2><span>Area × severity</span></div><div class="pb" style="padding:10px 12px">${heat(list)}</div></section>
-     <section class="pnl"><div class="ph"><h2>Upcoming events</h2><span>Red = core market</span></div><div class="pb">${eventsList(7)}</div></section>
-     <section class="pnl"><div class="ph"><h2>Markets</h2><a href="#countries" style="font-size:12px;color:var(--red)">All markets →</a></div>${marketTable(list,false)}</section></div></div></div>`;
+  const E = S.raw.EDITION, cfg = pageCfg('exec'), c = counts(list), lv = level(c), days = windowDays();
+  const col = {Critical:'var(--crit)',High:'var(--high)',Watch:'var(--watch)',Low:'var(--low)'};
+  const strip = `<div class="panel counts">${S.raw.SCOPE.severities.map(sv=>{ const per = {}; list.filter(s=>s.sev===sv).forEach(s=>per[pubDay(s)]=(per[pubDay(s)]||0)+1); const mx = Math.max(1,...Object.values(per));
+    return `<div><div class="t"><span>${sv}</span><i style="background:${col[sv]||'var(--low)'}"></i></div><div class="n num">${c[sv]||0}</div><div class="bars">${days.map(d=>`<span style="height:${Math.max(2,(per[d]||0)/mx*28)}px;${per[d]?'background:'+(col[sv]||'var(--low)'):''}"></span>`).join('')}</div><div class="cap"><span>${esc(fmtShort(days[0]))}</span><span>${esc(fmtShort(days[days.length-1]))}</span></div></div>`; }).join('')}</div>`;
+  const verdict = cfg.subtitle || (S.raw.KEY_MESSAGES[0] ? strip_(S.raw.KEY_MESSAGES[0].text) : '');
+  const high = list.filter(s=>s.sev==='Critical'||s.sev==='High').sort(sortS);
+  const san = list.filter(s=>s.relevance==='direct' && s.sev!=='Critical' && s.sev!=='High').sort(sortS);
+  const km = S.raw.KEY_MESSAGES.length ? `<div class="sec"><h2>Key messages</h2><span>${S.raw.KEY_MESSAGES.length}</span></div><ul class="km">${S.raw.KEY_MESSAGES.map((k,i)=>`<li><span>${i+1}</span><span>${sanitize(k.text)}</span></li>`).join('')}</ul>` : '';
+  return `${crumb('Executive', `As of ${E.asOf} · ${list.length} signals · ${list.reduce((n,s)=>n+s.sources.length,0)} sources`)}${banners(list)}
+   <div class="h1 big">${esc(cfg.title || lv)}<em>.</em></div><p class="subt">${verdict ? sanitize(verdict) : ''}</p>${strip}${km}
+   <div class="sec"><h2>${esc(cfg.lead_label)}</h2><span>${high.length} ${high.length===1?'signal':'signals'} · Critical and High</span></div>
+   ${high.length ? high.map(s=>leadCard(s,'exec')).join('') : '<div class="empty">No Critical or High signals this edition.</div>'}
+   <div class="sec"><h2>${esc(cfg.list_label)}</h2><span>Santander is the subject</span></div>${rowsHTML(san,'exec','exec')}
+   ${summaryBlock('exec','Executive summary')}`;
 }
-function filterChips(key, opts, rows, test){
-  const cur = S.filter[key] || '';
-  return `<div class="chips">${[['', 'All', rows.length]].concat(opts.map(o=>[o.f, o.label, rows.filter(s=>test(s,o.f)).length])).filter(x=>x[0]===''||x[2]>0).map(([f,l,n])=>`<button class="chip ${cur===f?'on':''}" data-filter="${esc(key)}" data-v="${esc(f)}">${esc(l)}<sup>${n}</sup></button>`).join('')}</div>`;
-}
+function strip_(h){ return h; }
+function areaConf(a){ const sc = S.raw.SCOPE; return {
+    geopolitics:[sc.themes||[], (s,f)=>s.theme===f, 'Search geopolitics'],
+    reputational:[sc.rep_filters||[], (s,f)=>(s.filters||[]).includes(f), 'Search reputational'],
+    cyber:[sc.cyber_filters||[], (s,f)=>(s.filters||[]).includes(f), 'Search cyber & fraud'],
+    third:[(sc.third_incidents||[]).map(x=>({f:x,label:x})), (s,f)=>(s.incident||[]).includes(f), 'Search vendors'],
+    peers:[(sc.peers||[]).map(x=>({f:x,label:x})), (s,f)=>(s.peers||[]).includes(f), 'Search peers'],
+    countries:[(sc.markets||[]).map(x=>({f:x,label:SHORT[x]||x})), (s,f)=>(s.geo||[]).includes(f), 'Search markets'],
+    all:[sc.severities.map(x=>({f:x,label:x})), (s,f)=>s.sev===f, 'Search all signals'] }[a]; }
 function pArea(a, list){
-  const sc = S.raw.SCOPE; let rows = list.filter(s=>s.areas.includes(a)).sort(sortS), chips = '', extra = '';
-  const cfg = {
-    geopolitics:[sc.themes, (s,f)=>s.theme===f], reputational:[sc.rep_filters, (s,f)=>(s.filters||[]).includes(f)],
-    cyber:[sc.cyber_filters, (s,f)=>(s.filters||[]).includes(f)], third:[(sc.third_incidents||[]).map(x=>({f:x,label:x})), (s,f)=>(s.incident||[]).includes(f)],
-    peers:[(sc.peers||[]).map(x=>({f:x,label:x})), (s,f)=>(s.peers||[]).includes(f)], countries:[(sc.markets||[]).map(x=>({f:x,label:SHORT[x]||x})), (s,f)=>(s.geo||[]).includes(f)]
-  }[a];
-  if(cfg){ chips = filterChips(a, cfg[0]||[], rows, cfg[1]); if(S.filter[a]) rows = rows.filter(s=>cfg[1](s, S.filter[a])); }
-  if(a==='cyber') extra = bvPanel();
-  if(a==='countries') return pCountries(list, rows, chips);
-  if(a==='reputational' && S.raw.REP_CARD) extra = `<section class="pnl"><div class="ph"><h2>Reputation status</h2></div><div class="pb">${esc(S.raw.REP_CARD)}</div></section>`;
-  return pageHead(AREA_LABEL[a], `${esc(S.raw.EDITION.window)} · ${list.filter(s=>s.areas.includes(a)).length} signals`, list) +
-    `<div class="cols"><div class="stack">${summaryPanel(a, 'Summary')}${chips}<section class="pnl" style="margin-top:16px"><div class="ph"><h2>Signals</h2><span>${rows.length} shown · by severity</span></div>${table(rows,{limit:S.raw.EDITION.page_size||50,key:a})}</section></div>
-     <div class="stack">${extra}<section class="pnl"><div class="ph"><h2>Severity mix</h2></div><div class="pb">${S.raw.SCOPE.severities.map(s=>{const n=list.filter(x=>x.areas.includes(a)&&x.sev===s).length;return `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line-2)"><span class="sv sv-${s}">${s}</span><b class="num">${n}</b></div>`}).join('')}</div></section></div></div></div>`;
+  const cfg = pageCfg(a), conf = areaConf(a);
+  const base = (a==='all' ? list : list.filter(s=>s.areas.includes(a))).slice().sort(sortS);
+  let rows = base; const f = S.filter[a], q = (S.filter[a+'_q']||'').trim().toLowerCase();
+  if(f) rows = rows.filter(s=>conf[1](s,f)); if(q) rows = rows.filter(s=>textMatch(s,q));
+  const high = base.filter(s=>s.sev==='High'||s.sev==='Critical').length;
+  const status = cfg.status_line || `${base.length} signal${base.length===1?'':'s'} · ${high} High or Critical`;
+  const lead = a==='all' ? null : pickLead(rows), rest = lead ? rows.filter(s=>s!==lead) : rows;
+  let extraTop = '', extraBottom = '';
+  if(a==='countries') extraTop = countriesBlock(list);
+  if(a==='cyber') extraBottom = bvBlock();
+  if(a==='reputational' && S.raw.REP_CARD) extraTop = `<div class="banner warn" style="background:#fff;border-color:var(--line);color:var(--ink-2)">${ic(ICON.check)}<span>Reputation status: <b>${esc(S.raw.REP_CARD)}</b></span></div>`;
+  return `${crumb(cfg.title, status)}${banners(list)}<div class="h1">${esc(cfg.title)}</div>${cfg.subtitle?`<p class="subt">${esc(cfg.subtitle)}</p>`:''}
+   ${extraTop}${chipsRow(a, conf[0], base, conf[1], conf[2])}
+   ${lead?`<div class="sec"><h2>${esc(cfg.lead_label)}</h2><span>Highest-rated ${a==='third'?'vendor ':''}signal${f||q?' in this view':' this week'}</span></div>${leadCard(lead, a)}`:''}
+   <div class="sec"><h2>${esc(cfg.list_label)}</h2><span>${rest.length} · sorted by severity</span></div>${rowsHTML(rest, a, a)}
+   ${extraBottom}${summaryBlock(a, 'Desk summary')}`;
 }
-function bvPanel(){
-  const ed = new Date(S.raw.EDITION.date+'T00:00:00Z'), days = 90;
-  const rows = S.raw.BANK_VICTIMS.filter(b=>b.status_flag==='active' && (ed - new Date(b.date+'T00:00:00Z'))/864e5 <= days).sort((a,b)=>b.date.localeCompare(a.date));
-  return `<section class="pnl"><div class="ph"><h2>Attacks on banks</h2><span>Confirmed · last ${days} days</span></div><div class="tw"><table class="t"><thead><tr><th>Date</th><th>Bank</th><th>Type</th></tr></thead><tbody>${rows.map(b=>`<tr><td class="m num">${esc(b.date_label||b.date)}</td><td><span class="hl">${esc(clip(b.bank,48))}</span><span class="sm">${esc(b.country)}</span></td><td>${esc(b.types.join(' · '))}</td></tr>`).join('')}</tbody></table></div><div class="pb" style="color:var(--ink-3);font-size:12px;border-top:1px solid var(--line)">${S.raw.BV_EXCL_N||0} further reports excluded as unconfirmed.</div></section>`;
+function countriesBlock(list){
+  const sel = S.filter.countries, note = sel ? S.raw.COUNTRY_ES[sel] : S.raw.COUNTRY_ES._all, J = Object.fromEntries((S.raw.JURIS||[]).map(j=>[j.id,j]));
+  return `<div class="grid2 mapgrid" style="margin-top:30px"><div class="panel pb map">${mapSVG(list)}</div>
+    <div class="panel pb">${note?`<div style="font-size:13px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;font-weight:600">${esc(sel||'All markets')} · desk note</div><div class="summary" style="font-size:15.5px;margin-top:8px">${sanitize(note)}</div>`:`<div style="color:var(--ink-3)">No desk note for ${esc(sel||'all markets')}.</div>`}</div></div>
+   <div class="sec"><h2>Market register</h2><span>${S.raw.SCOPE.markets.length} markets · click to filter</span></div>
+   <div class="panel tw"><table class="t"><thead><tr><th>Market</th><th>Status</th><th>Signals</th><th>Highest</th><th>Desk note</th></tr></thead><tbody>${markets(list).map(x=>`<tr class="click" data-market="${esc(x.m)}"><td><i class="ring rg-${x.r}" style="vertical-align:-2px;margin-right:10px"></i>${esc(SHORT[x.m]||x.m)}</td><td style="text-transform:capitalize">${x.r}</td><td class="num">${x.rows.length}</td><td>${x.rows[0]?`<span class="sv s-${x.rows[0].sev}">${x.rows[0].sev}</span>`:'<span style="color:var(--ink-3)">—</span>'}</td><td>${esc((J[x.m]||{}).detail||'')}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function bvBlock(){
+  const ed = new Date(S.raw.EDITION.date+'T00:00:00Z'), days = S.raw.EDITION.archive_days || 90;
+  const rows = S.raw.BANK_VICTIMS.filter(b=>b.status_flag==='active' && b.date && (ed - new Date(b.date+'T00:00:00Z'))/DAY <= days).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="sec"><h2>Attacks on banks</h2><span>Confirmed · last ${days} days · ${S.raw.BV_EXCL_N||0} unconfirmed reports excluded</span></div>
+   <div class="panel tw"><table class="t"><thead><tr><th>Date</th><th>Bank</th><th>Type</th><th>Scale</th><th>Brief</th></tr></thead><tbody>${rows.map(b=>`<tr${b.story?` class="click" data-open="${esc(b.story)}"`:''}><td class="m num">${esc(b.date_label||b.date)}</td><td><b style="font-weight:600">${esc(clip(b.bank,60))}</b><small>${esc(b.country)}</small></td><td>${esc(b.types.join(' · '))}</td><td style="color:var(--ink-2)">${esc(clip(b.scale||'',110))}</td><td>${briefBtn({id:b.id}, true)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function mapSVG(list){
   const vb = (S.raw.MAPGEO.vb||{}).world || [125,35.5,791.7,403.6], pts = S.raw.MAPGEO.pts || {};
@@ -604,91 +814,52 @@ function mapSVG(list){
   const col = {red:'var(--red)', amber:'var(--amber)', green:'var(--green)'};
   const locC = {}; list.forEach(s=>(s.loc||[]).forEach(l=>{ if(!S.raw.SCOPE.markets.includes(l)) locC[l]=(locC[l]||0)+1; }));
   const sel = S.filter.countries;
-  return `<svg viewBox="${vb.join(' ')}" role="img" aria-label="Map of markets"><g fill="#DCDCDC">${DOTS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7"/>`).join('')}</g>
-   ${Object.entries(locC).filter(([k])=>pts[k]).map(([k,n])=>`<g><circle cx="${pts[k][0]}" cy="${pts[k][1]}" r="${4+n}" fill="none" stroke="#9A9A9A" stroke-width="1" stroke-dasharray="2 2"/><text x="${pts[k][0]+8}" y="${pts[k][1]+3}" font-size="7" fill="#767676">${esc(k)}</text></g>`).join('')}
-   ${pins.map(x=>{ const [cx,cy]=pts[x.m], r=7+Math.min(x.rows.length,9)*.7; return `<g class="pin" data-market="${esc(x.m)}"><circle cx="${cx}" cy="${cy}" r="${r*2}" fill="${col[x.r]}" opacity=".15"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col[x.r]}" stroke="${sel===x.m?'#1F1F1F':'#fff'}" stroke-width="${sel===x.m?1.6:1}"/><text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff">${x.rows.length}</text></g>`; }).join('')}</svg>`;
-}
-function pCountries(list, rows, chips){
-  const sel = S.filter.countries, note = sel ? S.raw.COUNTRY_ES[sel] : S.raw.COUNTRY_ES._all;
-  return pageHead('Countries', `Red if any Critical · Amber if any High or board-material signal · Green otherwise`, list) +
-   `<div class="cols"><section class="pnl"><div class="ph"><h2>Where the news is</h2><span>Circle = signals per market · dashed = other places named · click a market to filter</span></div><div class="pb map">${mapSVG(list)}</div></section>
-     <section class="pnl">${note?`<div class="ph"><h2>${sel?esc(sel):'All markets'} · desk note</h2></div><div class="pb summary" style="font-size:14px">${sanitize(note)}</div>`:'<div class="empty">No desk note for this market.</div>'}</section></div>
-    <section class="pnl" style="margin-top:16px"><div class="ph"><h2>Market register</h2><span>${S.raw.SCOPE.markets.length} markets · click a row to filter</span></div>${marketTable(list,true)}</section>
-    ${chips}<section class="pnl" style="margin-top:16px"><div class="ph"><h2>${sel?esc(sel)+' · signals':'Signals'}</h2><span>${rows.length}</span></div>${table(rows,{limit:S.raw.EDITION.page_size||50,key:'countries'})}</section></div>`;
-}
-function pAll(list){
-  const q = ($('#q').value||'').trim().toLowerCase(), sv = S.filter.all || '';
-  let rows = list.slice().sort(sortS);
-  if(q) rows = rows.filter(s=>[s.headline,s.lede,s.angle,s.source,(s.geo||[]).join(' '),(s.vendors||[]).join(' '),(s.peers||[]).join(' '),(s.tags||[]).join(' ')].join(' ').toLowerCase().includes(q));
-  const base = rows; if(sv) rows = rows.filter(s=>s.sev===sv);
-  return pageHead('All signals', `${list.length} active signals${q?` · search “${esc(q)}”`:''}`, list) +
-   `${filterChips('all', S.raw.SCOPE.severities.map(s=>({f:s,label:s})), base, (s,f)=>s.sev===f)}<section class="pnl" style="margin-top:16px"><div class="ph"><h2>Signals</h2><span>${rows.length}</span></div>${table(rows,{limit:S.raw.EDITION.page_size||50,key:'all'})}</section></div>`;
+  return `<svg viewBox="${vb.join(' ')}" role="img" aria-label="Map of markets with signals"><g fill="#DEDEDE">${DOTS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.7"/>`).join('')}</g>
+   ${Object.entries(locC).filter(([k])=>pts[k]).map(([k,n])=>`<g><circle cx="${pts[k][0]}" cy="${pts[k][1]}" r="${5+n}" fill="none" stroke="#9A9A9A" stroke-width="1" stroke-dasharray="2 2"/><text x="${pts[k][0]+9}" y="${pts[k][1]+3}" font-size="8" fill="#8F8F8F" font-family="Inter,sans-serif">${esc(k)}</text></g>`).join('')}
+   ${pins.map(x=>{ const [cx,cy]=pts[x.m], r=7+Math.min(x.rows.length,9)*.7; return `<g class="pin" data-market="${esc(x.m)}"><circle cx="${cx}" cy="${cy}" r="${r*1.9}" fill="${col[x.r]}" opacity=".16"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${col[x.r]}" stroke="${sel===x.m?'#222':'#fff'}" stroke-width="${sel===x.m?1.8:1.2}"/><text x="${cx}" y="${cy+3}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Inter,sans-serif">${x.rows.length}</text></g>`; }).join('')}</svg>`;
 }
 function pEvents(list){
-  const groups = S.raw.SCOPE.event_groups.length ? S.raw.SCOPE.event_groups : [...new Set(S.raw.EVENTS.map(e=>e.group))];
-  const ev = S.raw.EVENTS.filter(e=>e.status==='active');
-  const extra = [...new Set(ev.map(e=>e.group))].filter(g=>!groups.includes(g));
-  return pageHead('Events calendar', 'Dated checkpoints, earliest first', list) + groups.concat(extra).map(g=>{ const rows = ev.filter(e=>e.group===g).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')); if(!rows.length) return '';
-    return `<section class="pnl" style="margin-top:16px"><div class="ph"><h2>${esc(g)}</h2><span>${rows.length}</span></div><div class="tw"><table class="t"><thead><tr><th style="width:120px">Date</th><th>What happens</th><th>Where</th><th>Source</th><th>Linked signal</th></tr></thead><tbody>${rows.map(e=>`<tr><td class="num"><b>${esc(e.date?evLabel(e):'Date TBC')}</b>${e.event_status && e.event_status!=='scheduled'?`<span class="sm">${esc(e.event_status)}</span>`:''}</td><td>${esc(e.desc)}</td><td class="m">${esc(e.country||'')}</td><td class="m"><a href="${esc(e.url)}" target="_blank" rel="noopener" style="color:var(--red)">${esc(e.outlet)}</a></td><td>${e.story && S.raw.STORIES.some(s=>s.id===e.story)?`<a href="#" data-open="${esc(e.story)}" style="color:var(--red)">${esc(e.story)}</a>`:''}</td></tr>`).join('')}</tbody></table></div></section>`; }).join('') + '</div>';
-}
-function briefSel(list){
-  const k = 'cp.brief.'+S.raw.EDITION.date, saved = store.get(k);
-  let ids = null; try{ ids = saved ? JSON.parse(saved) : null; }catch(e){}
-  const valid = new Set(list.map(s=>s.id));
-  return (ids || list.filter(s=>s.monday).sort((a,b)=>(a.relevance!=='direct')-(b.relevance!=='direct')||sortS(a,b)).map(s=>s.id)).filter(id=>valid.has(id));
-}
-function pBrief(list){
-  const sel = briefSel(list), ap = approvalState(list), selSet = new Set(sel);
-  const gate = [
-    [!S.issues.some(i=>i.fatal) && S.quarantined.size===0, 'No data issues', `${S.quarantined.size} rows held back`],
-    [ap.approved, 'Summaries approved', `Approval is ${ap.ap.status||'draft'}`],
-    [!ap.stale, 'Summaries up to date', 'Summary predates new or changed signals'],
-    [sel.length>0, `${sel.length} signals selected`, 'Select at least one signal']];
-  return pageHead(S.raw.BRIEF.title, `${esc(S.raw.EDITION.label)} · Prepared by ${esc(S.raw.BRIEF.prepared_by)} · ${esc(S.raw.BRIEF.audience)}`, list) +
-   `<div class="cols"><section class="pnl"><div class="ph"><h2>Signals in the brief</h2><span>Default from the monday column · ticks stay in this browser</span></div><div class="tw"><table class="t"><thead><tr><th></th><th>Severity</th><th>Signal</th><th>Area</th><th>Date</th></tr></thead><tbody>
-     ${list.slice().sort(sortS).map(s=>`<tr><td><input type="checkbox" class="chk" data-brief="${esc(s.id)}" ${selSet.has(s.id)?'checked':''} aria-label="Include ${esc(s.id)}"></td><td><span class="sv sv-${s.sev}">${s.sev}</span></td><td><span class="hl">${esc(s.headline)}</span></td><td>${esc(areaOf(s))}</td><td class="m">${esc(dateOf(s))}</td></tr>`).join('')}</tbody></table></div></section>
-    <div class="stack"><section class="pnl"><div class="ph"><h2>Ready to export?</h2></div><div class="pb">${gate.map(([ok,y,n])=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;color:${ok?'var(--green)':'#8F0A1E'}">${ic(ok?ICON.check:ICON.x)}<span>${esc(ok?y:n)}</span></div>`).join('')}
-      <button class="btn red" data-act="pdf" style="margin-top:12px;width:100%;justify-content:center" ${gate.every(g=>g[0])?'':'disabled'}>${ic(ICON.dl)}Download PDF</button>
-      <button class="btn" data-act="brief-reset" style="margin-top:8px;width:100%;justify-content:center">Reset to workbook selection</button></div></section>
-     <section class="pnl"><div class="ph"><h2>What the PDF contains</h2></div><div class="pb" style="font-size:12.5px;color:var(--ink-2);line-height:1.6">Page 1: threat level, counts, key messages, contents.<br>Then: executive summary, events ahead, and each selected signal with why it matters and its source.</div></section></div></div></div>`;
+  const groups = (S.raw.SCOPE.event_groups||[]).slice(), ev = S.raw.EVENTS.filter(e=>e.status==='active');
+  [...new Set(ev.map(e=>e.group))].forEach(g=>{ if(!groups.includes(g)) groups.push(g); });
+  return `${crumb('Events calendar', `${ev.length} dated checkpoints`)}<div class="h1">Events calendar</div><p class="subt">Dated checkpoints, earliest first. Red marks a core market.</p>` +
+    groups.map(g=>{ const rows = ev.filter(e=>e.group===g).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')); if(!rows.length) return '';
+      return `<div class="sec"><h2>${esc(g)}</h2><span>${rows.length}</span></div><div class="rows">${rows.map(e=>`<div class="row" ${e.story?`data-open="${esc(e.story)}"`:''} style="grid-template-columns:120px minmax(0,1fr) 200px 140px"><span class="num" style="font-weight:600;${coreMarketEvent(e)?'color:var(--red)':''}">${esc(e.date?evLabel(e):'Date TBC')}</span><span class="h">${esc(e.desc)}</span><span class="e">${esc(e.country||'')}</span><span class="d">${esc(e.outlet||'')}</span></div>`).join('')}</div>`; }).join('');
 }
 function pData(){
-  const d = S.raw, sheets = d ? [['Stories', d.STORIES.length], ['Story sources', d.STORIES.reduce((n,s)=>n+s.sources.length,0)], ['Events', d.EVENTS.length], ['Bank victims', d.BANK_VICTIMS.length], ['Key messages', d.KEY_MESSAGES.length], ['Summaries', Object.keys(d.EDITION.summaries).length], ['Markets', d.SCOPE.markets.length]] : [];
-  const fsa = !!window.showOpenFilePicker;
-  return `${d?subbar('Data source', active()):''}<div class="wrap"><div class="ttl"><div><h1>Data source</h1><p>The board is driven entirely by the Crisis Pulse workbook. Edit it in Excel, save, then Refresh.</p></div></div>
-   <div class="drop" style="margin-top:18px"><h3>${d?'Load a newer workbook':'Load the Crisis Pulse workbook'}</h3><p>Drop the .xlsx file here, or choose it. ${fsa?'Chrome and Edge remember the file so Refresh re-reads it after you save.':'Refresh asks you to choose the saved file again.'}</p>
-    <div class="acts"><button class="btn red" data-act="pick">${ic(ICON.up)}Choose workbook</button>${d?`<button class="btn" data-act="refresh">${ic(ICON.refresh)}Refresh</button><button class="btn" data-act="export">${ic(ICON.dl)}Download current data as Excel</button>`:''}</div>
-    </div>
-   <section class="pnl" style="margin-top:16px"><div class="ph"><h2>Load from a file path</h2><span>${S.server?'Running with serve.py · any path on this computer':location.protocol.startsWith('http')?'Web link, or a path relative to this page':'Opened by double-click'}</span></div>
-    <div class="pb"><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="wbPath" type="text" value="${esc(S.path)}" placeholder="${S.server?'C:\\Crisis\\Crisis-Pulse-Data.xlsx  or  /Users/me/Crisis/Crisis-Pulse-Data.xlsx':'https://…/Crisis-Pulse-Data.xlsx  or  data/Crisis-Pulse-Data.xlsx'}" aria-label="Workbook file path" style="flex:1;min-width:260px;height:36px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font:inherit">
-      <button class="btn red" data-act="loadpath">${ic(ICON.up)}Load from path</button></div>
-     <p style="color:var(--ink-3);font-size:12.5px;margin-top:10px">${S.server?'The path is remembered. Refresh re-reads it, and automatic update redraws the board when the file is saved.':location.protocol.startsWith('http')?'Paste a SharePoint or web link to the .xlsx, or a path next to this page. To read any folder on this computer, start the board with serve.py.':'A page opened by double-click cannot read paths on your computer (browser security). Start the board with <b>serve.py</b> (see README) to load from any path, or paste a web link here.'}</p>
-     ${S.pathError && S.pathError!=='blocked'?`<div class="banner err" style="margin-top:10px">${ic(ICON.warn)}<span>${esc(S.pathError)}</span></div>`:''}
-     ${d && (fsa || S.path)?`<label class="toggle" style="margin-top:12px"><input type="checkbox" class="chk" id="watch" ${S.watch?'checked':''} ${(S.handle||S.path)?'':'disabled'}> Update automatically when the saved file changes${(S.handle||S.path)?'':' (load the file by path or with Choose workbook first)'}</label>`:''}</div></section>
-   ${d?`<div class="cols"><section class="pnl"><div class="ph"><h2>Issues</h2><span>${S.issues.length}</span></div>${S.issues.length?`<div class="tw"><table class="t"><thead><tr><th>Where</th><th>Problem</th></tr></thead><tbody>${S.issues.map(i=>`<tr><td class="m">${esc(i.where)}</td><td>${esc(i.msg)}${i.fatal?' <b style="color:#8F0A1E">(blocks the board)</b>':''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No issues. Every row passed the checks.</div>'}</section>
-    <section class="pnl"><div class="ph"><h2>Loaded</h2></div><div class="pb"><dl class="kv"><dt>File</dt><dd>${esc(S.source)}</dd><dt>Loaded</dt><dd>${S.loadedAt?S.loadedAt.toLocaleString('en-GB'):''}</dd><dt>Edition</dt><dd>${esc(d.EDITION.label)} · ${esc(d.EDITION.window)}</dd><dt>Approval</dt><dd>${esc(d.EDITION.approval.status)} · ${esc(d.EDITION.approval.approved_by||'')}</dd>${sheets.map(([k,v])=>`<dt>${k}</dt><dd class="num">${v}</dd>`).join('')}</dl></div></section></div>`:''}</div>`;
+  const d = S.raw, fsa = !!window.showOpenFilePicker;
+  const sheets = d ? [['Stories', d.STORIES.length], ['Story sources', d.STORIES.reduce((n,s)=>n+s.sources.length,0)], ['Events', d.EVENTS.length], ['Bank attacks', d.BANK_VICTIMS.length], ['Key messages', d.KEY_MESSAGES.length], ['Summaries', Object.keys(d.EDITION.summaries).length], ['Pages', Object.keys(d.PAGES||{}).length], ['Markets', d.SCOPE.markets.length]] : [];
+  return `${d?crumb('Data source', S.source||''):''}<div class="h1">Data source</div><p class="subt">Every page is filled from the Crisis Pulse workbook. Edit it in Excel, save, then Refresh. The page itself never changes.</p>
+   <div class="drop"><h3>${d?'Load a newer workbook':'Load the Crisis Pulse workbook'}</h3><p>Drop the .xlsx file here, or choose it. ${fsa?'Chrome and Edge remember the file so Refresh re-reads it after you save.':'Refresh asks you to choose the saved file again.'}</p>
+    <div class="acts"><button class="btn red" data-act="pick">${ic(ICON.up)}Choose workbook</button>${d?`<button class="btn" data-act="refresh">${ic(ICON.refresh)}Refresh</button><button class="btn" data-act="export">${ic(ICON.dl)}Download current data as Excel</button>`:''}</div></div>
+   <div class="sec"><h2>Load from a file path</h2><span>${S.server?'Running with serve.py · any path on this computer':location.protocol.startsWith('http')?'Web link, or a path relative to this page':'Opened by double-click'}</span></div>
+   <div class="panel pb"><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="wbPath" class="field" type="text" value="${esc(S.path)}" placeholder="${S.server?'C:\\Crisis\\Crisis-Pulse-Data.xlsx  or  /Users/me/Crisis/Crisis-Pulse-Data.xlsx':'https://…/Crisis-Pulse-Data.xlsx  or  data/Crisis-Pulse-Data.xlsx'}" aria-label="Workbook file path"><button class="btn red" data-act="loadpath">${ic(ICON.up)}Load from path</button></div>
+    <p style="color:var(--ink-3);font-size:13.5px;margin-top:10px">${S.server?'The path is remembered. Refresh re-reads it, and automatic update redraws the board when the file is saved.':location.protocol.startsWith('http')?'Paste a SharePoint or web link to the .xlsx, or a path next to this page. To read any folder on this computer, start the board with serve.py.':'A page opened by double-click cannot read paths on your computer (browser security). Start the board with <b>Start Crisis Pulse</b> (serve.py) to load from any path, or paste a web link here.'}</p>
+    ${S.pathError && S.pathError!=='blocked'?`<div class="banner err">${ic(ICON.warn)}<span>${esc(S.pathError)}</span></div>`:''}
+    ${d && (fsa || S.path)?`<label class="toggle" style="margin-top:12px"><input type="checkbox" class="chk" id="watch" ${S.watch?'checked':''} ${(S.handle||S.path)?'':'disabled'}> Update automatically when the saved file changes</label>`:''}</div>
+   ${d?`<div class="grid2" style="margin-top:16px"><div class="panel"><div class="pb" style="border-bottom:1px solid var(--line)"><b>Issues</b> <span style="color:var(--ink-3)">${S.issues.length}</span></div>${S.issues.length?`<div class="tw"><table class="t"><tbody>${S.issues.map(i=>`<tr><td class="m">${esc(i.where)}</td><td>${esc(i.msg)}${i.fatal?' <b style="color:#8F0A1E">(blocks the board)</b>':''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="pb" style="color:var(--ink-3)">No issues. Every row passed the checks.</div>'}</div>
+    <div class="panel pb"><dl class="kv"><dt>File</dt><dd>${esc(S.source)}</dd><dt>Loaded</dt><dd>${S.loadedAt?S.loadedAt.toLocaleString('en-GB'):''}</dd><dt>Edition</dt><dd>${esc(d.EDITION.label)} · ${esc(d.EDITION.window)}</dd><dt>Approval</dt><dd>${esc(d.EDITION.approval.status)} · ${esc(d.EDITION.approval.approved_by||'')}</dd>${sheets.map(([k,v])=>`<dt>${k}</dt><dd class="num">${v}</dd>`).join('')}</dl></div></div>`:''}`;
 }
 
 function renderAll(){
   const page = (location.hash||'#exec').slice(1) || 'exec';
   S.page = page;
-  if(!S.raw){ $('#nav').innerHTML = navEmpty(); $('#main').innerHTML = pData(); $('#edLabel').textContent='No data loaded'; return; }
+  if(!S.raw){ $('#side').innerHTML = `<div class="brand"><span class="mark"><svg viewBox="0 0 28 16"><path d="M1 8h6l2.5-5 4 10 3-7 2 2H27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Crisis Pulse</b><small>Santander · Crisis Management</small></span></div><a class="nv on" href="#data"><span class="ico">${ic(ICON.data)}</span><span class="t">Data source</span></a>`;
+    $('#main').innerHTML = pData(); $('#rail').innerHTML = `<div class="panel ok"><i>${ic(ICON.warn)}</i><div><b>No data loaded</b>Load the workbook to fill the board</div></div>`; return; }
   const list = active();
-  $('#edLabel').textContent = `Edition ${S.raw.EDITION.label}`;
-  $('#whoName').textContent = S.raw.BRIEF.prepared_by || 'Crisis Manager';
-  $('#nav').innerHTML = navHTML(list);
+  $('#side').innerHTML = sideHTML(list);
+  $('#rail').innerHTML = railHTML(list);
   let html;
   if(page==='exec') html = pExec(list);
-  else if(AREA_ORDER.includes(page)) html = pArea(page, list);
-  else if(page==='all') html = pAll(list);
+  else if(AREA_ORDER.includes(page) || page==='all') html = pArea(page, list);
   else if(page==='events') html = pEvents(list);
   else if(page==='brief') html = pBrief(list);
   else if(page==='data') html = pData();
   else html = pExec(list);
-  $('#main').innerHTML = html;
+  $('#main').innerHTML = html; S.bump = false;
+  if($('#cart').classList.contains('on')) $('#cart').innerHTML = cartHTML();
+  if(page==='brief') schedulePreview(150);
   document.title = `Crisis Pulse · ${S.raw.EDITION.label}`;
 }
-function navEmpty(){ return `<div class="g">Get started</div><a class="on" href="#data">${ic(ICON.data)}<span class="t">Data source</span></a><div class="foot"><a href="#" id="navToggle2">${ic(ICON.collapse)}<span class="t">Collapse menu</span></a></div>`; }
 
 /* ============ drawer ============ */
 function openStory(id){
@@ -696,24 +867,135 @@ function openStory(id){
   const cd = s.cyber_detail ? Object.entries(s.cyber_detail) : [];
   const order = ['read_across','what','who','vector','scale','status','watch'], lab = {read_across:'Why it matters', what:'What', who:'Who', vector:'How', scale:'Scale', status:'Status', watch:'Watch'};
   cd.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));
-  $('#drawer').innerHTML = `<div class="dh"><span><span class="sv sv-${esc(s.sev)}">${esc(s.sev)}</span> <span style="color:var(--ink-3);font-size:12px;margin-left:8px">${esc(s.id)} · ${esc(s.angle||'')}</span></span><button class="tog" style="color:var(--ink)" data-act="close" aria-label="Close">${ic(ICON.x)}</button></div>
+  $('#drawer').innerHTML = `<div class="dh"><span><span class="pill p-${esc(s.sev)}">${esc(s.sev)}</span> <span style="color:var(--ink-3);font-size:12px;margin-left:8px">${esc(s.id)} · ${esc(s.angle||'')}</span></span><button class="btn" data-act="close" aria-label="Close">${ic(ICON.x)}</button></div>
    <div class="db"><h2>${esc(s.headline)}</h2><div class="meta">${esc(s.source)} · ${esc(dateOf(s))} ${esc(clockOf(s))} · trust ${s.trust??'–'}/5 · ${s.sources.length} source${s.sources.length===1?'':'s'} · ${esc(s.confidence||'')}</div>
    ${s.headline_original?`<div class="meta" style="font-style:italic">${esc(s.headline_original)}</div>`:''}
-   <p class="lede">${esc(s.lede)}</p><div class="why"><b>Why it matters</b>${esc(s.reason)}</div>
+   <p class="lede">${esc(s.lede)}</p><div class="why"><b>Why it matters</b>${esc(s.reason)}${s.why_points&&s.why_points.length?`<ul style="margin:8px 0 0 18px">${s.why_points.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div><div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">${stepper(s)}${briefBtn(s)}</div>
    ${cd.length?`<div class="h3">Incident detail</div><dl class="cd">${cd.map(([k,v])=>`<dt>${esc(lab[k]||k)}</dt><dd>${esc(v.text)}${v.src&&v.src.length?`<span style="display:block;color:var(--ink-3);font-size:12px">${esc(v.src.join(' · '))}</span>`:''}</dd>`).join('')}</dl>`:''}
    <div class="tags">${[...s.areas.map(a=>AREA_LABEL[a]||a), ...(s.geo||[]), ...(s.peers||[]), ...(s.vendors||[]), ...(s.tags||[])].map(t=>`<span>${esc(t)}</span>`).join('')}</div>
    <div class="h3">Sources</div><ul class="srcs">${s.sources.map(o=>`<li><b>${esc(o.outlet)}</b>${o.tier?` · tier ${o.tier}`:''}${o.paywalled?' · paywalled':''}<br>${o.title?esc(o.title)+'<br>':''}<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.url)}</a></li>`).join('')}</ul></div>`;
   $('#drawer').classList.add('on');
 }
 
+/* ============ Monday brief cart + editor ============ */
+const ED_SEVS = ['Critical','High','Watch','Low'];
+const ED_SECS = [['cover',"Cover page & editor's view"],['threat','Threat level & counts'],['events','Events list'],['bv','Bank-attack rows'],['sources','Source list (appendix)']];
+const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', PDFJS_WORKER = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+const BK_SVG = '<path d="M19 21l-7-4-7 4V5a2 2 0 012-2h10a2 2 0 012 2z"/>';
+const CART_SVG = '<path d="M3 4h2l2.4 11.2a1 1 0 001 .8h8.9a1 1 0 001-.8L20 8H6.2"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>';
+function bkKey(){ return 'cp.brief2.'+S.raw.EDITION.date; }
+function edState(){
+  if(S.ed && S.ed._k===bkKey()) return S.ed;
+  let raw = null; try{ raw = JSON.parse(store.get(bkKey())||'null'); }catch(e){}
+  const list = active(), ids = new Set(list.map(s=>s.id)), bvIds = new Set(S.raw.BANK_VICTIMS.map(b=>b.id));
+  const def = list.filter(s=>s.monday).sort((a,b)=>(a.relevance!=='direct')-(b.relevance!=='direct')||sortS(a,b)).map(s=>s.id);
+  const e = {_k:bkKey(), order: raw && Array.isArray(raw.order) ? raw.order.filter(id=>ids.has(id)||bvIds.has(id)) : def, notes:{}, edits:{}, adj:{}, opts:{}, title:'', view:'', prep:'', date:''};
+  if(raw){ ['notes','edits','adj'].forEach(k=>{ if(raw[k] && typeof raw[k]==='object') e[k] = raw[k]; }); ['title','view','prep','date'].forEach(k=>{ if(typeof raw[k]==='string') e[k] = raw[k]; }); }
+  ED_SECS.forEach(([k])=>{ e.opts[k] = !(raw && raw.opts && raw.opts[k]===false); });
+  S.ed = e; return e;
+}
+function edSave(){ const {_k, ...o} = S.ed; store.set(bkKey(), JSON.stringify(o)); }
+function briefSel(list){ const ids = new Set((list||active()).map(s=>s.id)); return edState().order.filter(id=>ids.has(id)); }
+function briefBV(){ return edState().order.map(id=>S.raw.BANK_VICTIMS.find(b=>b.id===id)).filter(Boolean); }
+function inBrief(id){ return edState().order.includes(id); }
+function toggleBrief(id){ const e = edState();
+  if(e.order.includes(id)){ e.order = e.order.filter(x=>x!==id); delete e.notes[id]; delete e.edits[id]; delete e.adj[id]; toast('Removed from the brief'); }
+  else { e.order.push(id); toast('Added to the brief'); S.bump = true; }
+  edSave(); }
+function briefBtn(s, small){ const on = inBrief(s.id);
+  return small ? `<button class="bkr ${on?'on':''}" data-brieftoggle="${esc(s.id)}" title="${on?'In the brief · click to remove':'Add to brief'}" aria-label="${on?'Remove from':'Add to'} brief">${ic(on?ICON.check:BK_SVG)}</button>`
+    : `<button class="bk ${on?'on':''}" data-brieftoggle="${esc(s.id)}" title="${on?'Remove from':'Add to'} the Monday brief PDF">${ic(on?ICON.check:BK_SVG)}${on?'In brief · remove':'Add to brief'}</button>`; }
+function edTitle(){ return (edState().title||'').trim() || S.raw.BRIEF.title; }
+function edDefaultView(){ return strip(S.raw.EDITION.summaries.exec||''); }
+function edView(){ return (edState().view||'').trim() ? edState().view : edDefaultView(); }
+function edPrep(){ return (edState().prep||'').trim() || S.raw.BRIEF.prepared_by; }
+function edDate(){ return (edState().date||'').trim() || S.raw.EDITION.label; }
+function pdfView(s){ const E = edState(), e = E.edits[s.id] || {}, a = E.adj[s.id];
+  const ok = !!(a && a.sev && a.sev!==s.sev && (a.why||'').trim());
+  return Object.assign({}, s, {headline: e.headline!=null ? e.headline : s.headline, lede: e.lede!=null ? e.lede : s.lede, sev: ok ? a.sev : s.sev,
+    edAdj: ok ? {from:s.sev, to:a.sev, why:a.why.trim()} : null, edNote:(E.notes[s.id]||'').trim()}); }
+function edAdjMissing(){ const E = edState(); return briefSel().filter(id=>{ const a = E.adj[id], s = S.raw.STORIES.find(x=>x.id===id); return a && s && a.sev && a.sev!==s.sev && !(a.why||'').trim(); }); }
+function pdfGate(list){ const ap = approvalState(list), sel = briefSel(list), miss = edAdjMissing();
+  return [[!S.issues.some(i=>i.fatal) && S.quarantined.size===0, 'No data issues', `${S.quarantined.size} rows held back`],
+    [ap.approved, 'Summaries approved', `Approval is ${ap.ap.status||'draft'}`], [!ap.stale, 'Summaries up to date', 'Summary predates new or changed signals'],
+    [sel.length + briefBV().length > 0, `${sel.length} signal${sel.length===1?'':'s'}${briefBV().length?` + ${briefBV().length} bank-attack row${briefBV().length===1?'':'s'}`:''} in the brief`, 'The brief is empty'],
+    [!miss.length, 'Every severity change has a reason', `Add a reason for ${miss.join(', ')}`]]; }
+function cartHTML(){
+  const list = active(), sel = briefSel(list).map(id=>pdfView(list.find(s=>s.id===id))), bv = briefBV(), gate = pdfGate(list), ok = gate.every(g=>g[0]);
+  return `<div class="dh"><span><b style="font-size:16px">Brief cart</b> <span style="color:var(--ink-3)">· ${sel.length+bv.length} item${sel.length+bv.length===1?'':'s'}</span></span><button class="btn" data-act="cart-close" aria-label="Close">${ic(ICON.x)}</button></div>
+   <div class="db">${sel.length||bv.length ? '' : '<div class="empty" style="border:0">Your brief is empty. Use <b>Add to brief</b> on any story.</div>'}
+    <ul class="cartl">${sel.map((s,i)=>`<li><span class="num ci">${i+1}</span><div><span class="sv s-${esc(s.sev)}">${esc(s.sev)}</span>${s.edAdj?' <small style="color:var(--red)">adjusted</small>':''}<div class="ch">${esc(clip(s.headline,120))}</div><small>${esc(s.source)} · ${esc(dateOf(s))}</small></div><button class="bkr on" data-brieftoggle="${esc(s.id)}" title="Remove" aria-label="Remove">${ic(ICON.x)}</button></li>`).join('')}
+     ${bv.map((b,i)=>`<li><span class="num ci">T${i+1}</span><div><span class="sv s-Low">Bank attack</span><div class="ch">${esc(clip(b.bank,80))} (${esc(b.country)})</div><small>${esc(b.types.join(', '))} · ${esc(b.date_label||b.date)}</small></div><button class="bkr on" data-brieftoggle="${esc(b.id)}" title="Remove" aria-label="Remove">${ic(ICON.x)}</button></li>`).join('')}</ul>
+    <div class="cartf">${gate.filter(g=>!g[0]).map(g=>`<div class="banner err" style="margin:0 0 8px">${ic(ICON.warn)}<span>${esc(g[2])}</span></div>`).join('')}
+     <a class="btn" href="#brief" data-act="cart-close" style="width:100%;justify-content:center">Review &amp; edit the brief</a>
+     <button class="btn red" data-act="pdf" style="width:100%;justify-content:center;margin-top:8px" ${ok?'':'disabled'}>${ic(ICON.dl)}Download PDF</button></div></div>`;
+}
+function openCart(){ $('#cart').innerHTML = cartHTML(); $('#cart').classList.add('on'); $('#drawer').classList.remove('on'); }
+function edItemHTML(s0, k, n){ const E = edState(), s = s0, e = E.edits[s.id] || {}, a = E.adj[s.id] || {};
+  const hl = e.headline!=null ? e.headline : s.headline, ld = e.lede!=null ? e.lede : s.lede, sev = a.sev || s.sev, changed = !!(a.sev && a.sev!==s.sev), miss = changed && !(a.why||'').trim(), edited = e.headline!=null || e.lede!=null;
+  return `<div class="ted-item${miss?' miss':''}" data-tid="${esc(s.id)}">
+    <div class="tno"><span class="drag" draggable="true" title="Drag to reorder" aria-hidden="true">⋮⋮</span><span class="num">${k+1}</span></div>
+    <div class="tbody"><div class="kick"><span class="sv s-${esc(sev)}">${esc(sev)}</span>${changed?' <span class="adjk">adjusted by editor</span>':''} · ${esc(s.source)} · ${esc(s.id)}</div>
+     <label for="edh-${esc(s.id)}">Headline</label><textarea id="edh-${esc(s.id)}" data-edf="headline" data-id="${esc(s.id)}" rows="2">${esc(hl)}</textarea>
+     <label for="edl-${esc(s.id)}">Summary</label><textarea id="edl-${esc(s.id)}" data-edf="lede" data-id="${esc(s.id)}" rows="4">${esc(ld)}</textarea>
+     <div class="trow"><button class="tlink" data-act="treset" data-id="${esc(s.id)}" ${edited?'':'disabled'}>Reset to source</button>
+      <label for="sev-${esc(s.id)}" style="margin:0">Severity</label><select id="sev-${esc(s.id)}" data-sev="${esc(s.id)}">${ED_SEVS.map(x=>`<option${x===sev?' selected':''}>${x}</option>`).join('')}</select>
+      ${changed?`<input class="why-in" data-why="${esc(s.id)}" maxlength="160" placeholder="Required: one-line reason" aria-label="Reason for the severity change" value="${esc(a.why||'')}"><span class="tmeta">Desk rating ${esc(s.sev)} · printed with the reason</span>`:'<span class="tmeta">Desk rating</span>'}</div>
+     <label for="edn-${esc(s.id)}">Editor's note</label><textarea id="edn-${esc(s.id)}" data-note="${esc(s.id)}" rows="2" placeholder="Optional note, printed under this item">${esc(E.notes[s.id]||'')}</textarea></div>
+    <div class="tctr"><button data-act="mup" data-id="${esc(s.id)}" ${k===0?'disabled':''} title="Move up" aria-label="Move up">▲</button><button data-act="mdown" data-id="${esc(s.id)}" ${k===n-1?'disabled':''} title="Move down" aria-label="Move down">▼</button><button data-brieftoggle="${esc(s.id)}" title="Remove" aria-label="Remove">×</button></div></div>`; }
+function pBrief(list){
+  const E = edState(), sel = briefSel(list).map(id=>list.find(s=>s.id===id)), bv = briefBV(), gate = pdfGate(list), ok = gate.every(g=>g[0]);
+  return `${crumb('Monday brief', `${sel.length+bv.length} items in the cart · edits stay in this browser and never change the workbook`)}<div class="h1">Review &amp; edit</div>
+   <p class="subt">Shape the PDF: cover, sections, order and wording. The board and the workbook are not changed.</p>
+   <div class="ted">
+    <div class="ted-ed">
+     <div class="sec"><h2>Cover page</h2></div><div class="panel pb tform">
+      <label for="edTitle">Title</label><input id="edTitle" data-edg="title" value="${esc(edTitle())}">
+      <label for="edView">Editor's view <button class="tlink" data-act="vreset" ${(E.view||'').trim()?'':'disabled'}>Reset to executive summary</button></label><textarea id="edView" data-edg="view" rows="9">${esc(edView())}</textarea>
+      <div class="t2"><div><label for="edPrep">Editor</label><input id="edPrep" data-edg="prep" value="${esc(edPrep())}"></div><div><label for="edDate">Date</label><input id="edDate" data-edg="date" value="${esc(edDate())}"></div></div></div>
+     <div class="sec"><h2>Include in the PDF</h2></div><div class="panel pb tgl">${ED_SECS.map(([k,l])=>`<label class="toggle"><input type="checkbox" class="chk" data-opt="${k}" ${E.opts[k]?'checked':''}> ${esc(l)}</label>`).join('')}
+      <p class="tmeta" style="margin-top:8px">Always printed: each item's outlet, publish date and link.</p></div>
+     <div class="sec"><h2>Items</h2><span>Drag ⋮⋮ or use ▲ ▼ to reorder</span></div>
+     ${sel.length ? sel.map((s,k)=>edItemHTML(s,k,sel.length)).join('') : '<div class="empty">No signals in the cart yet. Use <b>Add to brief</b> on any page.</div>'}
+     ${bv.length?`<div class="sec"><h2>Bank-attack rows</h2><span>${E.opts.bv?'printed as short lines':'switched off for this PDF'}</span></div>${bv.map((b,i)=>`<div class="ted-item" style="grid-template-columns:52px 1fr 40px"><div class="tno"><span class="num">T${i+1}</span></div><div class="tbody"><b>${esc(b.bank)}</b> (${esc(b.country)}) · ${esc(b.types.join(', '))}<div class="tmeta">${esc(b.why||'')}</div></div><div class="tctr"><button data-brieftoggle="${esc(b.id)}" title="Remove" aria-label="Remove">×</button></div></div>`).join('')}`:''}
+    </div>
+    <aside class="ted-pv"><div class="panel pb">${gate.map(([g,y,n])=>`<div style="display:flex;gap:10px;align-items:center;padding:5px 0;color:${g?'var(--green)':'#8F0A1E'}">${ic(g?ICON.check:ICON.x)}<span>${esc(g?y:n)}</span></div>`).join('')}
+      <button class="btn red" data-act="pdf" style="margin-top:12px;width:100%;justify-content:center" ${ok?'':'disabled'}>${ic(ICON.dl)}Download PDF</button>
+      <button class="btn" data-act="brief-reset" style="margin-top:8px;width:100%;justify-content:center">Reset brief to workbook selection</button></div>
+     <div class="pvh"><b>Preview</b><span id="pvst">Rendering…</span></div><div id="pvpages" class="pvpages"></div></aside>
+   </div>`;
+}
+let PV_T = null, PV_N = 0;
+function schedulePreview(ms){ clearTimeout(PV_T); PV_T = setTimeout(renderPreview, ms==null ? 500 : ms); }
+function loadPdfJs(){ if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib); if(loadPdfJs.p) return loadPdfJs.p;
+  loadPdfJs.p = new Promise((res, rej)=>{ const s = document.createElement('script'); s.src = PDFJS_URL;
+    s.onload = ()=>{ try{ window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; res(window.pdfjsLib); }catch(e){ rej(e); } }; s.onerror = ()=>{ loadPdfJs.p = null; rej(new Error('preview library not loaded')); }; document.head.appendChild(s); });
+  return loadPdfJs.p; }
+async function renderPreview(){
+  const box = $('#pvpages'), st = $('#pvst'); if(!box || S.page!=='brief') return; const my = ++PV_N;
+  try{ if(!window.jspdf) throw new Error('PDF library not loaded'); const buf = buildPdf().output('arraybuffer'); const lib = await loadPdfJs();
+    const pdf = await lib.getDocument({data:buf}).promise; if(my!==PV_N) return;
+    const w = Math.max(220, box.clientWidth), frag = document.createDocumentFragment();
+    for(let i=1; i<=pdf.numPages; i++){ const pg = await pdf.getPage(i), v0 = pg.getViewport({scale:1}), sc = w/v0.width, vp = pg.getViewport({scale:sc*Math.min(2, window.devicePixelRatio||1)});
+      const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.style.width = '100%';
+      await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise; if(my!==PV_N) return; frag.appendChild(c); }
+    box.innerHTML = ''; box.appendChild(frag); if(st) st.textContent = `${pdf.numPages} pages · updates as you edit`;
+  }catch(e){ if(my===PV_N && st) st.textContent = `Preview unavailable (${e.message}). Download PDF still works.`; }
+}
+function edMove(id, target, after){ const E = edState(), isS = x=>S.raw.STORIES.some(s=>s.id===x);
+  const st = E.order.filter(isS), bv = E.order.filter(x=>!isS(x)), o = st.filter(x=>x!==id); let i = o.indexOf(target); if(i<0) return; if(after) i++; o.splice(i,0,id);
+  E.order = o.concat(bv); edSave(); renderAll(); }
+function edStep(id, dir){ const st = briefSel(); const i = st.indexOf(id), j = i+dir; if(i<0||j<0||j>=st.length) return; edMove(id, st[j], dir>0); }
+
 /* ============ PDF ============ */
 function pdfText(s){ return String(s??'').replace(/€/g,'EUR ').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/—/g,' - ').replace(/–/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/[ŁŃŚŹŻłńśźż]/g,c=>c.normalize('NFD')[0]).replace(/[^\x00-\xFF]/g,''); }
 function buildPdf(){
   const {jsPDF} = window.jspdf, d = S.raw, list = active(), c = counts(list), lv = level(c);
-  const sel = briefSel(list).map(id=>list.find(s=>s.id===id)).filter(Boolean);
+  const E = edState(), O = E.opts, TITLE = edTitle();
+  const sel = briefSel(list).map(id=>list.find(s=>s.id===id)).filter(Boolean).map(pdfView), bvSel = O.bv ? briefBV() : [];
   const doc = new jsPDF({unit:'mm', format:'a4', compress:true});
   try{ doc.setCreationDate(new Date(d.EDITION.date+'T00:00:00Z')); doc.setFileId('C0FFEE00C0FFEE00C0FFEE00C0FFEE00'); }catch(e){}
-  doc.setProperties({title:`${d.BRIEF.title} - ${d.EDITION.label}`, subject:d.BRIEF.title, author:d.BRIEF.prepared_by, creator:'Crisis Pulse'});
+  doc.setProperties({title:`${TITLE} - ${edDate()}`, subject:TITLE, author:edPrep(), creator:'Crisis Pulse'});
   const W = 210, M = 18, CW = W-2*M, RED=[236,0,0], INK=[31,31,31], INK2=[74,74,74], INK3=[118,118,118], LINE=[218,218,218];
   const SEVC = {Critical:[143,10,30], High:[217,72,15], Watch:[183,134,11], Low:[160,160,160]};
   let y = 0;
@@ -727,43 +1009,53 @@ function buildPdf(){
   const pill = (sev, x, yy) => { doc.setFillColor(...(SEVC[sev]||SEVC.Low)); doc.rect(x, yy-3.4, 15, 4.6, 'F'); font(6.5,'bold',[255,255,255]); T(sev.toUpperCase(), x+7.5, yy, {align:'center'}); };
 
   // ---- page 1
-  doc.setFillColor(...RED); doc.rect(0, 0, W, 62, 'F');
-  doc.setFillColor(255,255,255); doc.roundedRect(M, 12, 7, 7, 1.2, 1.2, 'F'); pulse(M, 15.6, 7, RED); font(10,'bold',[255,255,255]); T('Crisis Pulse', M+10, 17);
-  font(7.5,'bold',[255,220,220]); T('BANCO SANTANDER  ·  CRISIS MANAGEMENT'.replace('·','-'), M, 30);
-  font(26,'bold',[255,255,255]); T(d.BRIEF.title, M, 41);
-  const meta = [['EDITION', d.EDITION.label], ['NEWS WINDOW', d.EDITION.window], ['PREPARED BY', d.BRIEF.prepared_by], ['SIGNALS', `${sel.length} selected of ${list.length}`]];
-  meta.forEach(([k,v],i)=>{ const x = M + i*CW/4; font(6.5,'bold',[255,210,210]); T(k, x, 50); font(9,'normal',[255,255,255]); T(v, x, 55); });
-  y = 72;
-  // left column: level + counts + markets
-  const LW = 52;
-  doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.rect(M, y, LW, 26); doc.setFillColor(...RED); doc.rect(M, y, 1.4, 26, 'F');
-  font(6.5,'bold',INK3); T('THREAT LEVEL', M+5, y+6); font(16,'bold',RED); T(lv.toUpperCase(), M+5, y+14);
-  LEVELS.forEach((l,i)=>{ const on = l===lv, past = LEVELS.indexOf(l) < LEVELS.indexOf(lv); doc.setFillColor(...(on?RED:past?[243,177,177]:[236,236,236])); doc.rect(M+5+i*10.5, y+17.5, 9.5, 2.2, 'F'); });
-  font(6,'normal',INK3); T('Any Critical = Severe - 3+ High = Elevated', M+5, y+23.5);
-  let ly = y+32; font(6.5,'bold',INK3); T('SEVERITY', M, ly); T('COUNT', M+LW, ly, {align:'right'}); ly += 2; doc.line(M, ly, M+LW, ly);
-  d.SCOPE.severities.forEach(s=>{ ly += 5.5; doc.setFillColor(...(SEVC[s]||SEVC.Low)); doc.rect(M, ly-2.6, 2.2, 2.2, 'F'); font(8.5,'normal',INK); T(s, M+4, ly); font(8.5,'bold',INK); T(String(c[s]||0), M+LW, ly, {align:'right'}); });
-  ly += 7; const am = markets(list).filter(x=>x.r!=='green');
-  doc.setDrawColor(...LINE); doc.rect(M, ly, LW, 16); doc.setFillColor(201,138,0); doc.rect(M, ly, 1.4, 16, 'F');
-  font(6.5,'bold',INK3); T('MARKETS AT AMBER / RED', M+5, ly+5.5); font(8.5,'bold',INK); doc.text(lines(am.map(x=>SHORT[x.m]||x.m).join(', ')||'None', LW-8), M+5, ly+10.5);
-  // right column: key messages
-  const RX = M+LW+8, RW = CW-LW-8; let ry = y;
-  font(8,'bold',RED); T('KEY MESSAGES', RX, ry+3); doc.setDrawColor(...LINE); doc.line(RX, ry+5, W-M, ry+5); ry += 11;
-  const kms = d.KEY_MESSAGES.length ? d.KEY_MESSAGES.map(k=>strip(k.text)) : [strip(d.EDITION.summaries.exec).split(/\n\n/)[0]];
-  kms.forEach((t,i)=>{ font(9,'bold',RED); T(String(i+1), RX, ry); font(9.5,'normal',INK); const L = lines(t, RW-7); doc.text(L, RX+6, ry); ry += L.length*4.4 + 3.5; });
-  y = Math.max(ly+22, ry+4);
+  if(O.cover){
+    doc.setFillColor(...RED); doc.rect(0, 0, W, 62, 'F');
+    doc.setFillColor(255,255,255); doc.roundedRect(M, 12, 7, 7, 1.2, 1.2, 'F'); pulse(M, 15.6, 7, RED); font(10,'bold',[255,255,255]); T('Crisis Pulse', M+10, 17);
+    font(7.5,'bold',[255,220,220]); T('BANCO SANTANDER  -  CRISIS MANAGEMENT', M, 30);
+    font(26,'bold',[255,255,255]); T(TITLE, M, 41);
+    const meta = [['EDITION', edDate()], ['NEWS WINDOW', d.EDITION.window], ['PREPARED BY', edPrep()], ['SIGNALS', `${sel.length} selected of ${list.length}`]];
+    meta.forEach(([k,v],i)=>{ const x = M + i*CW/4; font(6.5,'bold',[255,210,210]); T(k, x, 50); font(9,'normal',[255,255,255]); T(v, x, 55); });
+    y = 72;
+  } else { header(TITLE); font(16,'bold',INK); T(TITLE, M, y+4); font(8.5,'normal',INK3); T(`${edDate()} - ${d.EDITION.window} - Prepared by ${edPrep()}`, M, y+10); y += 18; }
+  const LW = O.threat ? 52 : 0; let ly = y;
+  if(O.threat){
+    doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.rect(M, y, LW, 26); doc.setFillColor(...RED); doc.rect(M, y, 1.4, 26, 'F');
+    font(6.5,'bold',INK3); T('THREAT LEVEL', M+5, y+6); font(16,'bold',RED); T(lv.toUpperCase(), M+5, y+14);
+    LEVELS.forEach((l,i)=>{ const on = l===lv, past = LEVELS.indexOf(l) < LEVELS.indexOf(lv); doc.setFillColor(...(on?RED:past?[243,177,177]:[236,236,236])); doc.rect(M+5+i*10.5, y+17.5, 9.5, 2.2, 'F'); });
+    font(6,'normal',INK3); T('Any Critical = Severe - 3+ High = Elevated', M+5, y+23.5);
+    ly = y+32; font(6.5,'bold',INK3); T('SEVERITY', M, ly); T('COUNT', M+LW, ly, {align:'right'}); ly += 2; doc.line(M, ly, M+LW, ly);
+    d.SCOPE.severities.forEach(s=>{ ly += 5.5; doc.setFillColor(...(SEVC[s]||SEVC.Low)); doc.rect(M, ly-2.6, 2.2, 2.2, 'F'); font(8.5,'normal',INK); T(s, M+4, ly); font(8.5,'bold',INK); T(String(c[s]||0), M+LW, ly, {align:'right'}); });
+    ly += 7; const am = markets(list).filter(x=>x.r!=='green');
+    doc.setDrawColor(...LINE); doc.rect(M, ly, LW, 16); doc.setFillColor(201,138,0); doc.rect(M, ly, 1.4, 16, 'F');
+    font(6.5,'bold',INK3); T('MARKETS AT AMBER / RED', M+5, ly+5.5); font(8.5,'bold',INK); doc.text(lines(am.map(x=>SHORT[x.m]||x.m).join(', ')||'None', LW-8), M+5, ly+10.5);
+    ly += 22;
+  }
+  let ry = y;
+  if(O.cover){
+    const RX = O.threat ? M+LW+8 : M, RW = O.threat ? CW-LW-8 : CW;
+    font(8,'bold',RED); T('KEY MESSAGES', RX, ry+3); doc.setDrawColor(...LINE); doc.line(RX, ry+5, W-M, ry+5); ry += 11;
+    const kms = d.KEY_MESSAGES.length ? d.KEY_MESSAGES.map(k=>strip(k.text)) : [edView().split(/\n\n/)[0]];
+    kms.forEach((t,i)=>{ font(9,'bold',RED); T(String(i+1), RX, ry); font(9.5,'normal',INK); const L = lines(t, RW-7); doc.text(L, RX+6, ry); ry += L.length*4.4 + 3.5; });
+    ry += 4;
+  }
+  y = Math.max(ly, ry);
   section('In this brief', 'Monday Crisis Brief');
   font(6.5,'bold',INK3); T('#', M, y); T('SEVERITY', M+7, y); T('SIGNAL', M+27, y); T('AREA', W-M-26, y); y += 2; doc.line(M, y, W-M, y); y += 5;
   sel.forEach((s,i)=>{ const L = lines(s.headline, CW-60, 8.2).slice(0,2); ensure(L.length*3.8+3,'Monday Crisis Brief'); font(8,'normal',INK3); T(String(i+1), M, y); pill(s.sev, M+7, y); font(8.2,'normal',INK); doc.text(L, M+27, y); font(7.5,'normal',INK3); T(areaOf(s), W-M-26, y); y += L.length*3.8 + 2.6; });
 
-  // ---- summary + events
-  doc.addPage(); header('Executive summary');
-  section('Executive summary', 'Executive summary');
-  strip(d.EDITION.summaries.exec).split(/\n\n+/).forEach(p=>{ font(10,'normal',INK); const L = lines(p, CW); ensure(L.length*4.6+3,'Executive summary'); doc.text(L, M, y); y += L.length*4.6 + 3; });
-  y += 3; section('Events ahead - dated, earliest first', 'Events ahead');
+  // ---- editor's view + events + bank rows
+  const viewLabel = (E.view||'').trim() ? "Editor's view" : 'Executive summary';
+  if(O.cover || O.events || bvSel.length){ doc.addPage(); header(O.cover ? viewLabel : 'Events ahead'); }
+  if(O.cover){ section(viewLabel, viewLabel);
+    edView().split(/\n\n+/).forEach(p=>{ font(10,'normal',INK); const L = lines(p, CW); ensure(L.length*4.6+3, viewLabel); doc.text(L, M, y); y += L.length*4.6 + 3; }); y += 3; }
+  if(O.events){ section('Events ahead - dated, earliest first', 'Events ahead');
   const groups = d.SCOPE.event_groups.length ? d.SCOPE.event_groups : [...new Set(d.EVENTS.map(e=>e.group))];
   groups.forEach(g=>{ const rows = d.EVENTS.filter(e=>e.status==='active' && e.group===g).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')); if(!rows.length) return;
     ensure(12,'Events ahead'); doc.setFillColor(250,250,250); doc.rect(M, y-3.6, CW, 5.2, 'F'); font(7,'bold',INK2); T(g.toUpperCase(), M+2, y); y += 5;
-    rows.forEach(e=>{ const L = lines(`${e.desc} - ${e.country||''} - ${e.outlet}`, CW-34, 8.2); ensure(L.length*3.7+2.5,'Events ahead'); font(8.2,'bold',INK); T(e.date?evLabel(e):'Date TBC', M+2, y); font(8.2,'normal',INK2); doc.text(L, M+32, y); y += L.length*3.7 + 2.4; doc.setDrawColor(236,236,236); doc.line(M, y-1.4, W-M, y-1.4); y += 1; }); y += 2; });
+    rows.forEach(e=>{ const L = lines(`${e.desc} - ${e.country||''} - ${e.outlet}`, CW-34, 8.2); ensure(L.length*3.7+2.5,'Events ahead'); font(8.2,'bold',INK); T(e.date?evLabel(e):'Date TBC', M+2, y); font(8.2,'normal',INK2); doc.text(L, M+32, y); y += L.length*3.7 + 2.4; doc.setDrawColor(236,236,236); doc.line(M, y-1.4, W-M, y-1.4); y += 1; }); y += 2; }); }
+  if(bvSel.length){ y += 2; section('Attacks on banks - confirmed tracker rows', 'Attacks on banks');
+    bvSel.forEach((b,i)=>{ const L = lines(`${b.bank} (${b.country}) - ${b.types.join(', ')}. ${b.why||''}`, CW-30, 8.2); ensure(L.length*3.7+3,'Attacks on banks'); font(8.2,'bold',INK); T(`T${i+1}  ${b.date_label||b.date}`, M, y); font(8.2,'normal',INK2); doc.text(L, M+30, y); y += L.length*3.7 + 3; }); }
 
   // ---- signals in detail
   doc.addPage(); header('Signals in detail');
@@ -774,7 +1066,7 @@ function buildPdf(){
     ensure(Math.min(need, 120), 'Signals in detail');
     const top = y, mk = (s.geo||[]).map(g=>SHORT[g]||g).join(', ') || 'Sector-wide';
     pill(s.sev, M, y+1);
-    const mc = [['SIGNAL', `${i+1} - ${s.id}`], ['AREA', areaOf(s)], ['MARKET', mk], ['LEAD SOURCE', s.source], ['PUBLISHED', `${dateOf(s)} - ${clockOf(s)}`], ['TRUST', `${s.trust??'-'}/5 - +${Math.max(0,s.sources.length-1)} sources`]];
+    const mc = [...(s.edAdj?[['ADJUSTED BY EDITOR', `Desk rating ${s.edAdj.from}: ${s.edAdj.why}`]]:[]), ['SIGNAL', `${i+1} - ${s.id}`], ['AREA', areaOf(s)], ['MARKET', mk], ['LEAD SOURCE', s.source], ['PUBLISHED', `${dateOf(s)} - ${clockOf(s)}`], ['TRUST', `${s.trust??'-'}/5 - +${Math.max(0,s.sources.length-1)} sources`]];
     let my = y+8; mc.forEach(([k,v])=>{ font(5.8,'bold',INK3); T(k, M, my); font(7.6,'normal',INK2); const L = lines(v, 36, 7.6).slice(0,2); doc.text(L, M, my+3.2); my += 4 + L.length*3.2; });
     const X = M+44; let cy = y+1;
     font(12,'bold',INK); doc.text(H, X, cy+1); cy += H.length*5.2 + 1.5;
@@ -782,47 +1074,81 @@ function buildPdf(){
     cy += 2; const wh = Wy.length*3.8 + 7; if(cy + wh > 280){ doc.addPage(); header('Signals in detail'); cy = 27; }
     doc.setFillColor(247,247,247); doc.rect(X, cy-1, CW-44, wh, 'F'); doc.setFillColor(...RED); doc.rect(X, cy-1, .9, wh, 'F');
     font(6,'bold',RED); T('WHY IT MATTERS', X+3, cy+2.6); font(8.4,'normal',INK); doc.text(Wy, X+3, cy+6.6); cy += wh + 2.5;
+    if(s.edNote){ const NL = lines(s.edNote, CW-50, 8.4), nh = NL.length*3.8 + 7; if(cy + nh > 280){ doc.addPage(); header('Signals in detail'); cy = 27; }
+      doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.rect(X, cy-1, CW-44, nh); font(6,'bold',INK3); T("EDITOR'S NOTE", X+3, cy+2.6); font(8.4,'italic',INK); doc.text(NL, X+3, cy+6.6); cy += nh + 2.5; }
     font(6.5,'normal',INK3); const U = lines(s.url, CW-44, 6.5).slice(0,2); doc.text(U, X, cy); cy += U.length*2.8 + 2;
     y = Math.max(cy, my) + 3; doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, y-2, W-M, y-2); y += 4;
   });
+  if(O.sources && sel.length){ doc.addPage(); header('Sources'); section('Sources - appendix', 'Sources');
+    sel.forEach((s,i)=>{ ensure(10,'Sources'); font(8.5,'bold',INK); const H2 = lines(`${i+1}. ${s.headline}`, CW, 8.5, 'bold').slice(0,2); doc.text(H2, M, y); y += H2.length*3.8 + 1;
+      s.sources.forEach(o=>{ const L = lines(`${o.outlet}${o.title?' - '+o.title:''} - ${o.url}`, CW-6, 7.2); ensure(L.length*3.2+1.5,'Sources'); font(7.2,'normal',INK2); doc.text(L, M+4, y); y += L.length*3.2 + 1.2; }); y += 2.5; }); }
   // footers
   const n = doc.getNumberOfPages();
   for(let p=1; p<=n; p++){ doc.setPage(p); doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.line(M, 287, W-M, 287); font(7,'normal',INK3);
-    T(`Crisis Pulse - ${d.BRIEF.title} - ${d.EDITION.label} - ${d.BRIEF.audience}`, M, 291.5); T(`Page ${p} of ${n}`, W-M, 291.5, {align:'right'}); }
+    T(`Crisis Pulse - ${TITLE} - ${edDate()} - ${d.BRIEF.audience}`, M, 291.5); T(`Page ${p} of ${n}`, W-M, 291.5, {align:'right'}); }
   return doc;
 }
 function exportPdf(){
   if(!window.jspdf){ toast('PDF library not loaded (needs internet for cdnjs)'); return; }
-  const doc = buildPdf(), fn = `${S.raw.BRIEF.title.replace(/\s+/g,'-')}_${S.raw.EDITION.date}.pdf`;
+  if(edAdjMissing().length){ toast('Add a one-line reason for each severity change'); location.hash='#brief'; return; }
+  const doc = buildPdf(), fn = `${edTitle().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')}_${S.raw.EDITION.date}.pdf`;
   doc.save(fn); toast('PDF downloaded · '+fn);
 }
 
 /* ============ events ============ */
-function setCollapsed(c){ document.body.classList.toggle('collapsed', c); const t=$('#navToggle'); t.setAttribute('aria-expanded', String(!c)); t.setAttribute('aria-label', c?'Expand navigation':'Collapse navigation'); store.set('cp.nav', c?'1':'0'); const l=document.querySelector('#navToggle2 .t'); if(l) l.textContent = c?'Expand menu':'Collapse menu'; }
-$('#navToggle').addEventListener('click', ()=>{ if(matchMedia('(max-width:760px)').matches) document.body.classList.toggle('navopen'); else setCollapsed(!document.body.classList.contains('collapsed')); });
+function setCollapsed(c){ document.body.classList.toggle('collapsed', c); store.set('cp.nav', c?'1':'0'); const l=document.querySelector('#navToggle2 .t'); if(l) l.textContent = c?'Expand menu':'Collapse menu'; }
+$('#menuBtn').addEventListener('click', ()=>document.body.classList.toggle('navopen'));
 document.addEventListener('click', e=>{
-  const a = e.target.closest('[data-act],[data-id],[data-filter],[data-more],[data-open],[data-market],#navToggle2,.es-ref,.nav a');
-  if(!a) return;
+  const bt = e.target.closest('[data-brieftoggle]'); if(bt){ e.preventDefault(); e.stopPropagation(); const id = bt.dataset.brieftoggle; toggleBrief(id); renderAll(); if($('#drawer').classList.contains('on') && !$('#cart').classList.contains('on')) openStory(id); return; }
+  const a = e.target.closest('[data-act],[data-filter],[data-more],[data-open],[data-market],#navToggle2,.es-ref,.side a');
+  if(!a){ if(document.body.classList.contains('navopen') && !e.target.closest('.side,#menuBtn')) document.body.classList.remove('navopen'); return; }
   if(a.id==='navToggle2'){ e.preventDefault(); setCollapsed(!document.body.classList.contains('collapsed')); return; }
-  if(a.matches('.nav a')){ document.body.classList.remove('navopen'); return; }
-  if(a.classList.contains('es-ref')){ openStory(a.dataset.id); return; }
-  if(a.dataset.open){ e.preventDefault(); openStory(a.dataset.open); return; }
-  if(a.dataset.act){ const k=a.dataset.act;
-    if(k==='refresh') refresh(); else if(k==='loadpath') loadFromPath($('#wbPath').value); else if(k==='pick') pickFile(); else if(k==='export') exportWorkbook(); else if(k==='pdf') exportPdf();
-    else if(k==='close') $('#drawer').classList.remove('on'); else if(k==='brief-reset'){ try{localStorage.removeItem('cp.brief.'+S.raw.EDITION.date)}catch(err){} renderAll(); }
+  if(a.dataset.act){ e.preventDefault(); const k=a.dataset.act;
+    if(k==='refresh') refresh(); else if(k==='pick') pickFile(); else if(k==='export') exportWorkbook(); else if(k==='pdf') exportPdf(); else if(k==='loadpath') loadFromPath($('#wbPath').value);
+    else if(k==='close') $('#drawer').classList.remove('on');
+    else if(k==='brief-reset'){ try{localStorage.removeItem(bkKey())}catch(err){} S.ed = null; renderAll(); toast('Brief reset to the workbook selection'); }
+    else if(k==='cart') openCart(); else if(k==='cart-close'){ $('#cart').classList.remove('on'); if(a.getAttribute('href')) location.hash = a.getAttribute('href'); }
+    else if(k==='mup') edStep(a.dataset.id, -1); else if(k==='mdown') edStep(a.dataset.id, 1);
+    else if(k==='treset'){ delete edState().edits[a.dataset.id]; edSave(); renderAll(); } else if(k==='vreset'){ edState().view = ''; edSave(); renderAll(); }
     return; }
+  if(a.matches('.side a')){ document.body.classList.remove('navopen'); return; }
+  if(a.classList.contains('es-ref')){ openStory(a.dataset.id); return; }
   if(a.dataset.filter){ S.filter[a.dataset.filter] = a.dataset.v; renderAll(); return; }
   if(a.dataset.more){ S.shown[a.dataset.more] = Number(a.dataset.n); renderAll(); return; }
-  if(a.dataset.market){ S.filter.countries = S.filter.countries===a.dataset.market ? '' : a.dataset.market; if(S.page!=='countries') location.hash='#countries'; else renderAll(); return; }
-  if(a.dataset.id && a.tagName==='TR'){ openStory(a.dataset.id); }
+  if(a.dataset.market){ S.filter.countries = (S.filter.countries===a.dataset.market && S.page==='countries') ? '' : a.dataset.market; if(S.page!=='countries') location.hash='#countries'; else renderAll(); return; }
+  if(a.dataset.open){ e.preventDefault(); openStory(a.dataset.open); return; }
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='wbPath'){ loadFromPath(e.target.value); return; } if(e.key==='Escape') $('#drawer').classList.remove('on'); if(e.key==='Enter' && e.target.matches('tr[data-id],.es-ref')) openStory(e.target.dataset.id); });
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.target.id==='wbPath'){ loadFromPath(e.target.value); return; }
+  if(e.key==='Escape'){ $('#drawer').classList.remove('on'); $('#cart').classList.remove('on'); }
+  if(e.key==='Enter' && e.target.matches('[data-open],.es-ref')) openStory(e.target.dataset.open || e.target.dataset.id);
+});
+document.addEventListener('input', e=>{
+  const el = e.target;
+  if(el.matches('[data-edg],[data-edf],[data-note],[data-why]')){ const E = edState();
+    if(el.dataset.edg){ const k = el.dataset.edg, def = {title:S.raw.BRIEF.title, view:edDefaultView(), prep:S.raw.BRIEF.prepared_by, date:S.raw.EDITION.label}[k]; E[k] = el.value.trim()===String(def).trim() ? '' : el.value; if(k==='view'){ const b = document.querySelector('[data-act="vreset"]'); if(b) b.disabled = !E.view.trim(); } }
+    else if(el.dataset.edf){ const id = el.dataset.id, k = el.dataset.edf, src = S.raw.STORIES.find(s=>s.id===id)[k], o = Object.assign({}, E.edits[id]||{}); if(el.value.trim()===String(src).trim()) delete o[k]; else o[k] = el.value; if(Object.keys(o).length) E.edits[id] = o; else delete E.edits[id]; const b = document.querySelector(`[data-act="treset"][data-id="${id}"]`); if(b) b.disabled = !E.edits[id]; }
+    else if(el.dataset.note){ E.notes[el.dataset.note] = el.value; }
+    else if(el.dataset.why){ const a = E.adj[el.dataset.why]; if(a) a.why = el.value; const it = el.closest('.ted-item'); if(it) it.classList.toggle('miss', !el.value.trim()); }
+    edSave(); schedulePreview(); return; }
+  if(!e.target.matches('[data-search]')) return;
+  const k = e.target.dataset.search, pos = e.target.selectionStart; S.filter[k+'_q'] = e.target.value; renderAll();
+  const sf = document.querySelector(`[data-search="${k}"]`); if(sf){ sf.focus(); try{ sf.setSelectionRange(pos,pos); }catch(err){} }
+});
 document.addEventListener('change', e=>{
+  if(e.target.matches('[data-sev]')){ const id = e.target.dataset.sev, s = S.raw.STORIES.find(x=>x.id===id), E = edState(), prev = E.adj[id]||{};
+    if(e.target.value===s.sev) delete E.adj[id]; else E.adj[id] = {sev:e.target.value, why:prev.why||''}; edSave(); renderAll(); const w = document.querySelector(`[data-why="${id}"]`); if(w) w.focus(); return; }
+  if(e.target.matches('[data-opt]')){ edState().opts[e.target.dataset.opt] = e.target.checked; edSave(); renderAll(); return; }
   if(e.target.matches('[data-brief]')){ const list = active(), cur = new Set(briefSel(list)); e.target.checked ? cur.add(e.target.dataset.brief) : cur.delete(e.target.dataset.brief);
     store.set('cp.brief.'+S.raw.EDITION.date, JSON.stringify(list.slice().sort(sortS).map(s=>s.id).filter(id=>cur.has(id)))); renderAll(); }
   if(e.target.id==='watch'){ S.watch = e.target.checked; toast(S.watch?'Watching the workbook for changes':'Stopped watching'); }
 });
-$('#q').addEventListener('input', ()=>{ if(S.page!=='all'){ location.hash='#all'; } else renderAll(); });
+let DRAG = null;
+document.addEventListener('dragstart', e=>{ const h = e.target.closest && e.target.closest('.drag'); if(!h) return; const it = h.closest('.ted-item'); DRAG = it.dataset.tid; it.classList.add('dragging'); try{ e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', DRAG); e.dataTransfer.setDragImage(it, 24, 18); }catch(_){} });
+document.addEventListener('dragend', ()=>{ DRAG = null; document.querySelectorAll('.dragging,.drop-a,.drop-b').forEach(x=>x.classList.remove('dragging','drop-a','drop-b')); });
+document.addEventListener('dragover', e=>{ const it = e.target.closest && e.target.closest('.ted-item'); if(!DRAG || !it || it.dataset.tid===DRAG) return; e.preventDefault(); const r = it.getBoundingClientRect(), after = e.clientY > r.top + r.height/2; it.classList.toggle('drop-a', after); it.classList.toggle('drop-b', !after); });
+document.addEventListener('dragleave', e=>{ const it = e.target.closest && e.target.closest('.ted-item'); if(it) it.classList.remove('drop-a','drop-b'); });
+document.addEventListener('drop', e=>{ const it = e.target.closest && e.target.closest('.ted-item'); if(!DRAG || !it) return; e.preventDefault(); e.stopPropagation(); if(it.dataset.tid===DRAG) return; const r = it.getBoundingClientRect(), id = DRAG; DRAG = null; edMove(id, it.dataset.tid, e.clientY > r.top + r.height/2); }, true);
 window.addEventListener('hashchange', ()=>{ $('#drawer').classList.remove('on'); renderAll(); window.scrollTo(0,0); });
 
 /* ============ boot ============ */
