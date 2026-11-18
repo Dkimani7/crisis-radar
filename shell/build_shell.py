@@ -7,10 +7,12 @@ schema = json.loads((H / "schema.json").read_text())
 dots = json.loads((H.parent / "mockups/data/world-dots.json").read_text())
 out = src.replace("/*SCHEMA*/null", json.dumps(schema, ensure_ascii=False, separators=(",", ":"))).replace("/*DOTS*/[]", json.dumps(dots, separators=(",", ":")))
 import sys; sys.path.insert(0, str(H)); import db as dbtool
-d, issues = dbtool.from_xlsx(H / "Crisis-Pulse-Data.xlsx")
+import cpdb
+d, issues = cpdb.xlsx_to_db(H / "Crisis-Pulse-Database.xlsx")
+assert not issues, issues
 import datetime as dt
-d["_meta"] = {"updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "Excel (Crisis-Pulse-Data.xlsx)", "schema_version": d.get("SCHEMA_VERSION")}
-out = out.replace("/*DB*/", dbtool.dumps(d))
+d["_meta"] = {"updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "Excel (Crisis-Pulse-Database.xlsx)", "schema_version": d.get("SCHEMA_VERSION")}
+out = out.replace("/*DB*/", dbtool.dumps(d)).replace("/*SIGT*/[]", json.dumps([[k, h] for k, h, _ in cpdb.SIGNALS_T], ensure_ascii=False))
 base = out  # light version: libraries from CDNs
 (H / "index.html").write_text(base)
 def safe(js):

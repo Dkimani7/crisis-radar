@@ -22,12 +22,12 @@ Change the database and the board changes. Nothing else needs rebuilding.
 
 
 ## Open it
-- **To load from any file path (recommended):** double-click `Start Crisis Pulse.bat` (Windows) or `Start Crisis Pulse.command` (Mac), or run `python3 serve.py`. The board opens at http://127.0.0.1:8765. Go to **Data source → Load from a file path**, type the workbook path (for example `C:\Crisis\Crisis-Pulse-Data.xlsx`) and press **Load from path**. The path is remembered. Only this computer can reach the board.
-  - Optional: `python3 serve.py --workbook "C:/Crisis/Crisis-Pulse-Data.xlsx"` sets a default path, and `http://127.0.0.1:8765/?data=<path>` loads one directly.
+- **To load from any file path (recommended):** double-click `Start Crisis Pulse.bat` (Windows) or `Start Crisis Pulse.command` (Mac), or run `python3 serve.py`. The board opens at http://127.0.0.1:8765. Go to **Data source → Load from a file path**, type the workbook path (for example `C:\Crisis\Crisis-Pulse-Database.xlsx`) and press **Load from path**. The path is remembered. Only this computer can reach the board.
+  - Optional: `python3 serve.py --workbook "C:/Crisis/Crisis-Pulse-Database.xlsx"` sets a default path, and `http://127.0.0.1:8765/?data=<path>` loads one directly.
 - **To upload instead:** double-click `index.html` and use **Choose workbook**, or drag the file onto the page. A page opened by double-click cannot read file paths (browser security), but it still accepts uploads and web links.
 
 ## Weekly use
-1. Open `Crisis-Pulse-Data.xlsx` in Excel and edit it: stories, sources, summaries, key messages, events, approval.
+1. Open `Crisis-Pulse-Database.xlsx` in Excel and edit it: stories, sources, summaries, key messages, events, approval.
 2. Save.
 3. In the board press **Refresh data**.
    - Chrome / Edge: choose the workbook once (Data source → Choose workbook). After that, Refresh re-reads the saved file, and "Update automatically" redraws the board within a few seconds of each save.
@@ -62,23 +62,45 @@ Change the database and the board changes. Nothing else needs rebuilding.
 
 The starting selection is the `monday` column in Stories. Cart and edits are kept in this browser for the edition and never change the workbook or the board. **Reset brief** returns to the workbook selection.
 
-## Where everything lives in the workbook
-| Sheet | Holds |
-|---|---|
-| Edition | Edition date and window, "as of" stamp, approval (status, approver, time, covered story ids), PDF title, prepared-by, audience |
-| Summaries | Executive summary and one summary per page (limited HTML; `<a class="es-ref" data-id="R40">` links open the story) |
-| Key_Messages | Numbered messages at the top of Executive and page 1 of the PDF |
-| Pages | Title, subtitle, status line and section labels for each page (blank = default) |
-| Stories | One row per story: severity, headline, lede, why it matters (`reason`, plus up to three `why_points` bullets), `stage` (Detected/Confirmed/Contained), `lead` (pin as a page's lead), areas, markets, peers, vendors, filters, brief selection, confidence, sensitivity… |
-| Story_Sources | Sources per story, lead first |
-| Cyber_Detail | What / who / how / scale / status / why it matters / watch for cyber stories |
-| Events | Dated checkpoints |
-| Bank_Victims, Victim_Sources | 90-day attacks-on-banks tracker |
-| Country_Notes, Jurisdictions | Countries page desk notes and the market register |
-| Lists | Allowed values and labels (severities, areas, markets, peers, themes, filters, event groups…) |
-| Map_Points, Map_Views, Extra_Places | Map positions |
+## The database: `Crisis-Pulse-Database.xlsx`
+Six plain sheets with one row per record. There are no formulas or macros. Edit cells or add rows, save, then press Refresh.
 
-Lists inside one cell are separated by ` | `. Datetimes are UTC text ending in `Z`.
+| Sheet | One row per | Holds |
+|---|---|---|
+| **Signals** | story per edition | The Crisis Pulse Signals taxonomy first (below), then workflow columns, then optional advanced columns at the far right |
+| **Editions** | edition | Window, approval, executive summary, key messages 1–5, page summaries, brief settings |
+| **Events** | calendar item | Date, time, type, description, country, linked signal, source |
+| **Bank attacks** | confirmed attack | Bank, country, date, types, scale, why it matters, sources |
+| **Markets** | market or map place | Map position, register status and note, desk note |
+| **Settings** | allowed value or label | Lists (severities, risk types, themes, peers, peer groups, Santander entities, …), page titles, map views |
+
+**Signals taxonomy** (the first 19 columns, in this order):
+
+| # | Column | How to fill |
+|---|---|---|
+| 1 | Signal ID | R + number. Keep it when a story carries over to the next edition. |
+| 2 | Headline | Factual English headline. |
+| 3 | First Publication Date | Date of the first/lead article (YYYY-MM-DD). |
+| 4 | Summary | What happened, 2–5 sentences. |
+| 5 | Why It Matters | Why it matters to Santander and why this severity. |
+| 6 | Source | Outlet of the lead article. |
+| 7 | Source URL | Link to the lead article (https). |
+| 8 | Severity | Critical, High, Watch or Low. |
+| 9 | Risk Type | Separated by |: Geopolitics, Reputational, Cyber & fraud, Third parties, Countries, Peers, Operational. Also sets the pages it appears on. |
+| 10 | Signal Theme | Theme, e.g. Middle East, Russia–Ukraine, Elections (see Settings → themes). |
+| 11 | Countries | Other countries/places involved, separated by | (circled on the map). |
+| 12 | Santander Countries | Santander markets it counts for, separated by | (see Markets sheet). |
+| 13 | Santander Impact | direct (Santander is the subject), indirect (named or exposed) or context (sector/macro). |
+| 14 | Santander Entity | Santander entity involved, e.g. Banco Santander, Santander UK. Separated by |. |
+| 15 | Santander Direct | TRUE if the signal has direct Santander relevance. |
+| 16 | Santander Role / Exposure | subject, named or exposed. |
+| 17 | Peers | Peer banks named, separated by |. |
+| 18 | Peer Group | Peer group(s), separated by | (see Settings → peer_groups). |
+| 19 | Third Parties | Vendors, cloud providers and data holders involved, separated by |. |
+
+- **History across editions:** put each week's rows in Signals with that week's **Edition Date**, and keep a story's **Signal ID** when it carries over. The board shows the latest edition. **Edition history** compares editions (new, escalated, de-escalated, no longer reported) and shows each story's path. Each story's detail panel also lists its history and its full classification.
+- **Lists in one cell** use ` | `. Extra sources go one per line as `Outlet | URL`, optionally followed by a title and `tier=`, `lang=` or `published=`.
+- **Older multi-sheet workbooks still load.** `python3 db.py from-xlsx` reads either format, and `to-xlsx` writes this one.
 
 ## Rules computed by the board
 - Threat level: Severe if any Critical; Elevated if 3+ High; Guarded if any High; otherwise Low.
@@ -87,10 +109,10 @@ Lists inside one cell are separated by ` | `. Datetimes are UTC text ending in `
 
 ## Rebuild and verify
 ```
-python3 shell/build_workbook.py            # edition JSON -> Crisis-Pulse-Data.xlsx
+python3 shell/build_workbook.py            # edition JSON -> Crisis-Pulse-Database.xlsx
 python3 shell/build_shell.py               # src/shell.html + schema -> index.html
-python3 shell/tests/make_edited.py shell/Crisis-Pulse-Data.xlsx /tmp/edited.xlsx
-LIBS=<dir with node_modules/xlsx@0.18.5 and jspdf@2.5.1> node shell/tests/verify.js mockups/data/edition-2026-10-13.json shell/Crisis-Pulse-Data.xlsx /tmp/edited.xlsx /tmp
+python3 shell/tests/make_edited.py shell/Crisis-Pulse-Database.xlsx /tmp/edited.xlsx
+LIBS=<dir with node_modules/xlsx@0.18.5 and jspdf@2.5.1> node shell/tests/verify.js mockups/data/edition-2026-10-13.json shell/Crisis-Pulse-Database.xlsx /tmp/edited.xlsx /tmp
 ```
 The check uploads the workbook through the page and confirms every field matches the edition JSON. It then confirms that every page and the PDF bytes are identical whether the board is fed from JSON or from Excel, and that an edited workbook changes the board on refresh.
 

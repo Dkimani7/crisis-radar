@@ -348,6 +348,21 @@ body.collapsed .side .sel .cnt{position:absolute;top:2px;right:6px;margin:0;min-
 .cg{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
 .cg i{width:9px;height:9px;border-radius:50%;background:var(--c)}
 @media (max-width:820px){ .cal-g{grid-template-rows:none!important} .cal-h div{padding:8px 4px;font-size:10.5px;text-align:center} .cday{min-height:64px;padding:4px} .cpill{font-size:0;padding:0;height:6px;border-left:0;background:var(--c)} .cday .dn{font-size:12px} .seg2{margin-left:0} }
+.tax dt{width:auto}
+.cd.tax{grid-template-columns:190px 1fr}
+/* edition history */
+.hbar{display:flex;height:10px;min-width:120px;border-radius:4px;overflow:hidden;background:var(--line-2);gap:2px}
+.hbar span{display:block;background:currentColor}
+.chg{font-size:12.5px;font-weight:600;white-space:nowrap}
+.hfind{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.hf-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.hf-h b{font-size:22px}
+.hf-i{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--line-2);font-size:13.5px;line-height:1.4}
+.hf-i:hover span:last-child{color:var(--red)}
+.spath{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+.spath i{font-style:normal;color:var(--ink-3);font-size:11px}
+.shist{list-style:none;margin-top:8px}
+.shist li{display:grid;grid-template-columns:110px auto 1fr;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line-2);font-size:13.5px}
 /* fluid, full-screen layout */
 .side > *{flex-shrink:0}
 .shell{--navw:clamp(224px,14vw,300px);--railw:clamp(272px,19vw,400px);grid-template-columns:var(--navw) minmax(0,1fr) var(--railw)!important}
@@ -555,6 +570,271 @@ function parseWorkbook(wb){
   return {data, issues};
 }
 
+/* ============ database workbook (six plain sheets) — mirrors cpdb.py ============ */
+const DBW = {
+  SIG:/*SIGT*/[],
+  EDITIONS:['edition_date','edition_label','window_start','window_label','window_short','as_of','approval_status','approved_by','approved_at_utc','approved_signal_ids','exec_summary','key_message_1','key_message_2','key_message_3','key_message_4','key_message_5','summary_geopolitics','summary_reputational','summary_cyber','summary_third_parties','summary_countries','summary_peers','summary_all_signals','countries_note','countries_note_none','reputation_status','unconfirmed_bank_reports','brief_title','brief_prepared_by','brief_audience'],
+  EVENTS:['id','status','type','date','end_date','time','to_be_confirmed','description','country','linked_signal','source','source_url','event_status','rescheduled_from','display_label'],
+  ATTACKS:['id','status','bank','country','date','date_label','date_note','attack_date','confirmed_date','institutions','attack_types','actor','confirmation','scale','why_it_matters','confidence','linked_signal','sources','month','sp'],
+  MARKETS:['name','is_market','map_x','map_y','role','register_status','register_note','desk_note'],
+  SETTINGS:['type','key','value','label'],
+  AREA_LABELS:{geopolitics:'Geopolitics', reputational:'Reputational', cyber:'Cyber & fraud', third:'Third parties', countries:'Countries', peers:'Peers'},
+  SUMMARY_COLS:{geopolitics:'summary_geopolitics', reputational:'summary_reputational', cyber:'summary_cyber', third:'summary_third_parties', countries:'summary_countries', peers:'summary_peers', all:'summary_all_signals'},
+  CYBER:[['what','cyber_what'],['who','cyber_who'],['vector','cyber_how'],['scale','cyber_scale'],['status','cyber_status'],['read_across','cyber_why'],['watch','cyber_watch']],
+  STRING_LISTS:['severities','areas','peer_groups','santander_entities','peers','third_incidents','confidence','status','sensitivity','event_groups','bv_types','relevance'],
+  OBJECT_LISTS:['themes','cyber_filters','rep_filters'],
+  SRC_KEYS:{title:'title', published:'published', tier:'tier', lang:'lang', http:'http_status', status:'status', archive:'archive_url', note:'note'},
+  SRC_FLAGS:{'date-only':'dateOnly', paywalled:'paywalled'},
+  SRC_FULL:['outlet','tier','title','url','published','dateOnly','http_status','paywalled','lang','status','archive_url','note'],
+  MON:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+};
+const dbv = {
+  blank: v => v===null || v===undefined || (typeof v==='string' && v.trim()===''),
+  str(v){ if(dbv.blank(v)) return null; if(v instanceof Date) return dbv.dt(v); return typeof v==='number' && Number.isInteger(v) ? String(v) : String(v); },
+  date(v){ if(dbv.blank(v)) return null; if(v instanceof Date) return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`; return String(v).trim().slice(0,10); },
+  time(v){ if(dbv.blank(v)) return null; if(v instanceof Date) return `${pad(v.getHours())}:${pad(v.getMinutes())}`;
+    if(typeof v==='number'){ const m = Math.round((v%1)*1440); return `${pad(Math.floor(m/60))}:${pad(m%60)}`; }
+    const m = String(v).trim().match(/^(\d{1,2}):(\d{2})/); return m ? `${pad(+m[1])}:${m[2]}` : String(v).trim(); },
+  dt(v){ if(dbv.blank(v)) return null; if(v instanceof Date) return v.toISOString().replace(/\.\d{3}Z$/,'Z'); return String(v).trim(); },
+  int(v){ if(dbv.blank(v)) return null; const n = Number(v); return isFinite(n) ? Math.round(n) : null; },
+  num(v){ const n = Number(v); return n; },
+  bool(v){ if(typeof v==='boolean') return v; if(v===null||v===undefined) return false; return /^(true|yes|y|1|x)$/i.test(String(v).trim()); },
+  list(v){ return dbv.blank(v) ? [] : String(v).split(/\s*\|\s*/).map(x=>x.trim()).filter(Boolean); },
+  join(a){ return a && a.length ? a.join(' | ') : null; },
+};
+function dbSrcLine(o){
+  const p = [o.outlet||'', o.url||'']; if(o.title) p.push(o.title);
+  [['published','published'],['tier','tier'],['lang','lang'],['http','http_status'],['status','status'],['archive','archive_url'],['note','note']].forEach(([k,f])=>{ const v = o[f]; if(v!==null && v!==undefined && v!=='' && !(k==='status' && v==='ok')) p.push(`${k}=${v}`); });
+  Object.entries(DBW.SRC_FLAGS).forEach(([flag,f])=>{ if(o[f]) p.push(flag); });
+  return p.join(' | ');
+}
+function dbSrcLines(text, full=true){
+  const out = [];
+  String(text||'').split(/\r?\n/).forEach(line=>{
+    const parts = line.split(' | ').map(x=>x.trim()); if(!parts.length || !parts[0]) return;
+    let o = {outlet:parts[0], url:parts.length>1 ? parts[1] : ''}; const extra = {}, title = [];
+    parts.slice(2).forEach(p=>{ const i = p.indexOf('='), k = i>0 ? p.slice(0,i) : '', v = i>0 ? p.slice(i+1) : '';
+      if(i>0 && DBW.SRC_KEYS[k]) extra[DBW.SRC_KEYS[k]] = (k==='tier'||k==='http') && /^\d+$/.test(v) ? Number(v) : v;
+      else if(DBW.SRC_FLAGS[p]) extra[DBW.SRC_FLAGS[p]] = true; else if(p) title.push(p); });
+    if(title.length) extra.title = title.join(' | ');
+    if(full){ const b = {}; DBW.SRC_FULL.forEach(k=>b[k]=null); o = Object.assign(b, {outlet:o.outlet, url:o.url, dateOnly:false, paywalled:false, status:'ok'}, extra); }
+    else Object.assign(o, extra);
+    out.push(o); });
+  return out;
+}
+function dbSplitSources(text){ const m = (text||'').match(/\s*Sources?:\s*(.+)$/); if(!m) return [text, []]; return [text.slice(0, m.index).replace(/\s+$/,''), m[1].split(/\s*·\s*/).map(s=>s.trim()).filter(Boolean)]; }
+function dbDisplay(pub, tz){
+  if(!pub) return [null, null]; const d = new Date(pub); if(isNaN(d)) return [null, null];
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:tz||'Europe/Madrid',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(p=>[p.type,p.value]));
+  return [`${+parts.day} ${DBW.MON[+parts.month-1]}`, `${pad(+parts.hour%24)}:${parts.minute}`];
+}
+function dbRaw(r){ const o = {}; Object.entries(r).forEach(([k,v])=>{ if(dbv.blank(v)) return;
+  if(v instanceof Date){ o[k] = (v.getHours()||v.getMinutes()||v.getSeconds()) ? (v.getFullYear()<1901 ? `${pad(v.getHours())}:${pad(v.getMinutes())}` : v.toISOString().replace(/\.\d{3}Z$/,'Z')) : dbv.date(v); }
+  else o[k] = v; }); return o; }
+function isDatabaseWorkbook(wb){ return !!wb.Sheets['Signals'] && !!wb.Sheets['Editions']; }
+function parseDatabase(wb){
+  const issues = [];
+  const rows = name => { const ws = wb.Sheets[name]; if(!ws){ issues.push({where:name, msg:'sheet missing', fatal:name==='Signals'||name==='Editions'}); return []; }
+    return XLSX.utils.sheet_to_json(ws, {defval:null, raw:true}).filter(r=>Object.values(r).some(v=>!dbv.blank(v))); };
+  const alias = {}; DBW.SIG.forEach(([k,h])=>{ alias[h.toLowerCase()] = k; alias[k] = k; }); alias.area = 'risk_type'; alias.risk_types = 'risk_type';
+  const sigRows = rows('Signals').map(r=>{ const o = {}; Object.entries(r).forEach(([h,v])=>{ o[alias[String(h).trim().toLowerCase()] || alias[String(h).trim()] || h] = v; }); return o; });
+  const R = {Signals:sigRows, Editions:rows('Editions'), Events:rows('Events'), Attacks:rows('Bank attacks'), Markets:rows('Markets'), Settings:rows('Settings')};
+  const sc = {}; DBW.STRING_LISTS.concat(DBW.OBJECT_LISTS).forEach(n=>sc[n]=[]); sc.categories = {};
+  const pages = {}, vb = {}, settings = {}, places = {};
+  R.Settings.forEach(r=>{ const t = (dbv.str(r.type)||'').trim(), k = dbv.str(r.key), v = dbv.str(r.value), lab = dbv.str(r.label); if(!t || k===null) return;
+    if(t==='list'){ if(DBW.STRING_LISTS.includes(k)) sc[k].push(v); else if(DBW.OBJECT_LISTS.includes(k)) sc[k].push({f:v, label: lab!==null ? lab : v}); else if(k==='categories') sc.categories[v] = lab!==null ? lab : v; }
+    else if(t.startsWith('page_')){ const f = t==='page_status' ? 'status_line' : t.slice(5); (pages[k] ||= {page:k, title:null, subtitle:null, status_line:null, lead_label:null, list_label:null})[f] = v; }
+    else if(t==='map_view') vb[k] = String(v).split(',').map(Number);
+    else if(t==='extra_place') places[k] = String(v).split(',').map(Number);
+    else if(t==='setting') settings[k] = v; });
+  if(!sc.severities.length) sc.severities = ['Critical','High','Watch','Low'];
+  sc.countries = places; sc.display_tz = settings.display_tz || 'Europe/Madrid';
+  const l2k = {}; Object.entries(Object.assign({}, DBW.AREA_LABELS, sc.categories)).forEach(([k,v])=>l2k[String(v).toLowerCase()] = k);
+  let eds = R.Editions.map(r=>{ const e = {}; DBW.EDITIONS.forEach(c=>e[c] = r[c]===undefined ? null : r[c]);
+    e.edition_date = dbv.date(e.edition_date); e.window_start = dbv.date(e.window_start); e.approved_at_utc = dbv.dt(e.approved_at_utc); e.unconfirmed_bank_reports = dbv.int(e.unconfirmed_bank_reports);
+    DBW.EDITIONS.forEach(c=>{ if(!['edition_date','window_start','approved_at_utc','unconfirmed_bank_reports'].includes(c)) e[c] = dbv.str(e[c]); }); return e; }).filter(e=>e.edition_date);
+  eds.sort((a,b)=>b.edition_date.localeCompare(a.edition_date));
+  if(!eds.length){ issues.push({where:'Editions', msg:'no edition row', fatal:true}); eds = [Object.fromEntries(DBW.EDITIONS.map(c=>[c,null]))]; }
+  const cur = eds[0];
+  const jsn = (v, def) => { if(dbv.blank(v)) return JSON.parse(JSON.stringify(def)); try{ return JSON.parse(v); }catch(e){ issues.push({where:'Signals', msg:'not valid JSON: '+String(v).slice(0,40)}); return JSON.parse(JSON.stringify(def)); } };
+  const story = (r, i) => { const g = c => r[c]===undefined ? null : r[c];
+    const pd = dbv.date(g('published_date')), pt = dbv.time(g('published_time_utc'));
+    const pub = dbv.dt(g('published_utc')) || (pd && pt ? `${pd}T${pt}:00Z` : (pd ? `${pd}T12:00:00Z` : null));
+    const lt = dbSrcLines(['x','y'].concat(dbv.str(g('lead_title')) ? [dbv.str(g('lead_title'))] : []).join(' | '))[0];
+    const lead = {}; DBW.SRC_FULL.forEach(k=>lead[k] = lt[k]===undefined ? null : lt[k]);
+    Object.assign(lead, {outlet:dbv.str(g('lead_source'))||'', url:dbv.str(g('lead_url'))||'', tier:dbv.int(g('trust'))});
+    const srcs = [lead].concat(dbSrcLines(g('other_sources')));
+    const cd = {}; DBW.CYBER.forEach(([part,col])=>{ const t = dbv.str(g(col)); if(t){ const [text, src] = dbSplitSources(t); cd[part] = {text, src}; } });
+    const risk = dbv.list(g('risk_type')).map(a=>l2k[a.toLowerCase()] || a.toLowerCase()), pov = dbv.list(g('board_pages')).map(a=>l2k[a.toLowerCase()] || a.toLowerCase());
+    const areas = pov.length ? pov : risk.slice();
+    const [ds, clock] = dbDisplay(pub, sc.display_tz);
+    return { id:dbv.str(g('id')), sev:dbv.str(g('severity')), published:pub, latest:dbv.dt(g('latest_utc')), date:ds, time:ds, clock: dbv.bool(g('time_unknown')) ? '' : clock,
+      areas, geo:dbv.list(g('markets')), peers:dbv.list(g('peers')), vendors:dbv.list(g('vendors')), theme:dbv.str(g('theme')), angle:dbv.str(g('angle'))||'',
+      source:lead.outlet, outlet:lead.outlet, trust:dbv.int(g('trust')), url:lead.url, headline:dbv.str(g('headline')), lede:dbv.str(g('summary'))||'', reason:dbv.str(g('why_it_matters'))||'',
+      adjusted:dbv.bool(g('adjusted')), adjFrom:dbv.str(g('adjusted_from')), adjWhy:dbv.str(g('adjusted_why')), tags:dbv.list(g('tags')), material:dbv.bool(g('board_material')), monday:dbv.bool(g('in_brief')),
+      corroborating:srcs.length-1, sources:srcs, rep_subject:dbv.str(g('rep_subject')), peer_rep:dbv.list(g('peer_rep')), country_scope:dbv.str(g('country_scope')),
+      incident:dbv.list(g('incident_types')), san_role:dbv.str(g('santander_role')), san_direct: g('santander_direct')!==null ? dbv.bool(g('santander_direct')) : dbv.str(g('relevance'))==='direct',
+      risk_types: risk, san_entity:dbv.list(g('san_entity')), peer_group:dbv.list(g('peer_group')), cyber_detail: Object.keys(cd).length ? cd : null, loc:dbv.list(g('other_places')), filters:dbv.list(g('filters')),
+      status:dbv.str(g('status'))||'active', confidence:dbv.str(g('confidence'))||'confirmed', parent_id:dbv.str(g('update_of')), duplicate_of:dbv.str(g('duplicate_of')),
+      event_date:dbv.date(g('event_date')), event_date_end:dbv.date(g('event_date_end')), lang:dbv.str(g('language')), headline_original:dbv.str(g('headline_original')), lede_original:dbv.str(g('summary_original')),
+      embargo_until:dbv.dt(g('embargo_until')), sensitivity:dbv.str(g('sensitivity'))||'public', updates:jsn(g('updates'),[]), sev_history:jsn(g('severity_history'),[]), corrections:jsn(g('corrections'),[]),
+      relevance:dbv.str(g('relevance'))||'context', escalation:jsn(g('escalation'),null), pdf_override:jsn(g('pdf_override'),null), why_points:dbv.list(g('why_points')), stage:dbv.str(g('stage')), lead:dbv.bool(g('lead')),
+      _edition: dbv.date(g('edition_date')) || cur.edition_date };
+  };
+  const all = R.Signals.map(story);
+  const history = all.map(s=>({edition_date:s._edition, id:s.id, sev:s.sev, status:s.status, headline:s.headline, areas:s.areas, geo:s.geo, source:s.source, published:s.published, monday:s.monday}));
+  const stories = all.filter(s=>s._edition===cur.edition_date).map(s=>{ const o = Object.assign({}, s); delete o._edition; return o; });
+  const markets = [], pts = {}, juris = [], notes = {};
+  R.Markets.forEach(r=>{ const n = dbv.str(r.name); if(!n) return; if(!dbv.blank(r.map_x) && !dbv.blank(r.map_y)) pts[n] = [Number(r.map_x), Number(r.map_y)];
+    if(dbv.bool(r.is_market)){ markets.push(n); juris.push({id:n, label:n, role:dbv.str(r.role), status:dbv.str(r.register_status), detail:dbv.str(r.register_note)}); }
+    if(dbv.str(r.desk_note)) notes[n] = dbv.str(r.desk_note); });
+  sc.markets = markets;
+  const cnotes = Object.assign(cur.countries_note ? {_all:cur.countries_note} : {}, notes); if(cur.countries_note_none) cnotes._none = cur.countries_note_none;
+  const events = R.Events.map(r=>({id:dbv.str(r.id), status:dbv.str(r.status)||'active', group:dbv.str(r.type), date:dbv.date(r.date), date_end:dbv.date(r.end_date), time:dbv.time(r.time), tbc:dbv.bool(r.to_be_confirmed),
+    desc:dbv.str(r.description)||'', country:dbv.str(r.country)||'', story:dbv.str(r.linked_signal), outlet:dbv.str(r.source)||'', url:dbv.str(r.source_url)||'', event_status:dbv.str(r.event_status)||'scheduled',
+    rescheduled_from:dbv.date(r.rescheduled_from), label:dbv.str(r.display_label)}));
+  const bv = R.Attacks.map(r=>({id:dbv.str(r.id), status_flag:dbv.str(r.status)||'active', bank:dbv.str(r.bank)||'', country:dbv.str(r.country)||'', date:dbv.date(r.date), date_label:dbv.str(r.date_label),
+    date_note:dbv.str(r.date_note), attack_date:dbv.date(r.attack_date), confirmed_date:dbv.date(r.confirmed_date), institutions:dbv.int(r.institutions), types:dbv.list(r.attack_types), actor:dbv.str(r.actor),
+    status:dbv.str(r.confirmation), scale:dbv.str(r.scale), why:dbv.str(r.why_it_matters), confidence:dbv.str(r.confidence), story:dbv.str(r.linked_signal), sources:dbSrcLines(r.sources, false),
+    month:dbv.str(r.month), sp:dbv.str(r.sp)}));
+  const summaries = {exec: cur.exec_summary || ''}; Object.entries(DBW.SUMMARY_COLS).forEach(([k,c])=>{ if(cur[c]) summaries[k] = cur[c]; });
+  const covers = dbv.list(cur.approved_signal_ids).length ? dbv.list(cur.approved_signal_ids) : stories.map(s=>s.id);
+  const km = [1,2,3,4,5].filter(i=>cur['key_message_'+i]).map(i=>({order:i, text:cur['key_message_'+i], story_ids:[]}));
+  const data = {
+    EDITION:{date:cur.edition_date, label:cur.edition_label, asOf:cur.as_of, window:cur.window_label, summaries, window_start:cur.window_start, window_short:cur.window_short,
+      approval:{status:cur.approval_status, approved_by:cur.approved_by, approved_at:cur.approved_at_utc, covers_ids:covers}, page_size:dbv.int(settings.page_size)||50, archive_days:dbv.int(settings.archive_days)||90},
+    STORIES:stories, COUNTRY_ES:cnotes, JURIS:juris, EVENTS:events, MAPGEO:{vb, pts}, BANK_VICTIMS:bv, BV_EXCL_N:cur.unconfirmed_bank_reports, REP_CARD:cur.reputation_status, SCOPE:sc,
+    SCHEMA_VERSION:dbv.int(settings.schema_version)||2, KEY_MESSAGES:km, PAGES:pages,
+    BRIEF:{title:cur.brief_title||'Monday Crisis Brief', prepared_by:cur.brief_prepared_by||cur.approved_by||'', audience:cur.brief_audience||'Internal'},
+    EDITIONS: eds.map(e=>({edition_date:e.edition_date, edition_label:e.edition_label, window_label:e.window_label, approval_status:e.approval_status, approved_by:e.approved_by, approved_at_utc:e.approved_at_utc})),
+    HISTORY: history,
+    HISTORY_ROWS: R.Signals.filter((r,i)=>all[i]._edition!==cur.edition_date).map(dbRaw),
+    EDITION_ROWS: R.Editions.filter(r=>dbv.date(r.edition_date)!==cur.edition_date).map(dbRaw),
+  };
+  return {data, issues};
+}
+function exportDatabase(){
+  const d = S.raw, E = d.EDITION, sc = d.SCOPE, cats = Object.assign({}, DBW.AREA_LABELS, sc.categories||{}), wb = XLSX.utils.book_new();
+  const J = v => v===null||v===undefined||(Array.isArray(v)&&!v.length) ? null : JSON.stringify(v);
+  const sig = d.STORIES.map(s=>{ const lead = s.sources[0]||{}, pub = s.published||'';
+    const r = {edition_date:E.date, id:s.id, status:s.status, severity:s.sev, headline:s.headline, summary:s.lede, why_it_matters:s.reason, why_points:dbv.join(s.why_points), risk_type:dbv.join(((s.risk_types&&s.risk_types.length)?s.risk_types:(s.areas||[])).map(a=>cats[a]||a)),
+      board_pages: JSON.stringify((s.risk_types&&s.risk_types.length)?s.risk_types:(s.areas||[]))===JSON.stringify(s.areas||[]) ? null : dbv.join((s.areas||[]).map(a=>cats[a]||a)), san_entity:dbv.join(s.san_entity), peer_group:dbv.join(s.peer_group),
+      markets:dbv.join(s.geo), lead_source:s.source||lead.outlet, lead_url:s.url||lead.url, published_date:pub.slice(0,10)||null, published_time_utc:pub?pub.slice(11,16):null, trust:s.trust,
+      other_sources:(s.sources||[]).slice(1).map(dbSrcLine).join('\n')||null, in_brief:!!s.monday, board_material:!!s.material, relevance:s.relevance, confidence:s.confidence, stage:s.stage, lead:!!s.lead,
+      angle:s.angle, theme:s.theme, filters:dbv.join(s.filters), incident_types:dbv.join(s.incident), peers:dbv.join(s.peers), vendors:dbv.join(s.vendors), other_places:dbv.join(s.loc), tags:dbv.join(s.tags),
+      event_date:s.event_date, event_date_end:s.event_date_end, sensitivity:s.sensitivity, language:s.lang,
+      lead_title:(dbSrcLine(Object.fromEntries(Object.entries(lead).filter(([k])=>!['outlet','url','tier'].includes(k)))).slice(3))||null, latest_utc:s.latest,
+      published_utc: pub.slice(16)===':00Z' ? null : (pub||null), time_unknown: !s.clock && s.date ? true : null, rep_subject:s.rep_subject, peer_rep:dbv.join(s.peer_rep), country_scope:s.country_scope,
+      santander_role:s.san_role, santander_direct:s.san_direct, headline_original:s.headline_original,
+      summary_original:s.lede_original, embargo_until:s.embargo_until, update_of:s.parent_id, duplicate_of:s.duplicate_of, severity_history:J(s.sev_history), updates:J(s.updates), corrections:J(s.corrections),
+      escalation:J(s.escalation), pdf_override:J(s.pdf_override), adjusted:s.adjusted||null, adjusted_from:s.adjFrom, adjusted_why:s.adjWhy};
+    DBW.CYBER.forEach(([part,col])=>{ const v = (s.cyber_detail||{})[part]; if(v) r[col] = v.text + (v.src && v.src.length ? ` Sources: ${v.src.join(' · ')}` : ''); });
+    return r; });
+  (d.HISTORY_ROWS||[]).forEach(r=>{ if(r.edition_date!==E.date) sig.push(r); });
+  const ap = E.approval||{}, ids = d.STORIES.map(s=>s.id), cov = ap.covers_ids||[];
+  const ed = {edition_date:E.date, edition_label:E.label, window_start:E.window_start, window_label:E.window, window_short:E.window_short, as_of:E.asOf, approval_status:ap.status, approved_by:ap.approved_by,
+    approved_at_utc:ap.approved_at, approved_signal_ids: JSON.stringify([...cov].sort())===JSON.stringify([...ids].sort()) ? null : dbv.join(cov), exec_summary:E.summaries.exec,
+    countries_note:(d.COUNTRY_ES||{})._all, countries_note_none:(d.COUNTRY_ES||{})._none, reputation_status:d.REP_CARD, unconfirmed_bank_reports:d.BV_EXCL_N,
+    brief_title:d.BRIEF.title, brief_prepared_by:d.BRIEF.prepared_by, brief_audience:d.BRIEF.audience};
+  Object.entries(DBW.SUMMARY_COLS).forEach(([k,c])=>ed[c] = E.summaries[k]===undefined ? null : E.summaries[k]);
+  (d.KEY_MESSAGES||[]).slice(0,5).forEach((k,i)=>ed['key_message_'+(i+1)] = k.text);
+  const eds = [ed].concat((d.EDITION_ROWS||[]).filter(r=>r.edition_date!==E.date));
+  const ev = d.EVENTS.map(e=>({id:e.id, status:e.status, type:e.group, date:e.date, end_date:e.date_end, time:e.time, to_be_confirmed:!!e.tbc, description:e.desc, country:e.country, linked_signal:e.story,
+    source:e.outlet, source_url:e.url, event_status:e.event_status, rescheduled_from:e.rescheduled_from, display_label:e.label}));
+  const at = d.BANK_VICTIMS.map(b=>({id:b.id, status:b.status_flag, bank:b.bank, country:b.country, date:b.date, date_label:b.date_label, date_note:b.date_note, attack_date:b.attack_date, confirmed_date:b.confirmed_date,
+    institutions:b.institutions, attack_types:dbv.join(b.types), actor:b.actor, confirmation:b.status, scale:b.scale, why_it_matters:b.why, confidence:b.confidence, linked_signal:b.story,
+    sources:(b.sources||[]).map(dbSrcLine).join('\n')||null, month:b.month, sp:b.sp}));
+  const Jr = Object.fromEntries((d.JURIS||[]).map(j=>[j.id,j])), pts = d.MAPGEO.pts, mk = sc.markets||[];
+  const mr = mk.concat(Object.keys(pts).filter(k=>!mk.includes(k))).map(m=>{ const p = pts[m]||[null,null], j = Jr[m]||{};
+    return {name:m, is_market:mk.includes(m), map_x:p[0], map_y:p[1], role:j.role||null, register_status:j.status||null, register_note:j.detail||null, desk_note:(d.COUNTRY_ES||{})[m]||null}; });
+  const st = [];
+  DBW.STRING_LISTS.forEach(n=>(sc[n]||[]).forEach(v=>st.push({type:'list', key:n, value:v, label:null})));
+  DBW.OBJECT_LISTS.forEach(n=>(sc[n]||[]).forEach(o=>st.push({type:'list', key:n, value:o.f, label:o.label})));
+  Object.entries(sc.categories||{}).forEach(([k,v])=>st.push({type:'list', key:'categories', value:k, label:v}));
+  Object.entries(d.PAGES||{}).forEach(([k,pg])=>['title','subtitle','status_line','lead_label','list_label'].forEach(f=>{ if(pg[f]) st.push({type:'page_'+(f==='status_line'?'status':f), key:k, value:pg[f], label:null}); }));
+  Object.entries(d.MAPGEO.vb).forEach(([k,v])=>st.push({type:'map_view', key:k, value:v.join(', '), label:null}));
+  [['display_tz',sc.display_tz],['schema_version',d.SCHEMA_VERSION],['page_size',E.page_size],['archive_days',E.archive_days]].forEach(([k,v])=>{ if(v!==null&&v!==undefined) st.push({type:'setting', key:k, value:v, label:null}); });
+  Object.entries(sc.countries||{}).forEach(([k,v])=>st.push({type:'extra_place', key:k, value:v.join(', '), label:null}));
+  const sigCols = DBW.SIG.map(x=>x[0]), sigHead = Object.fromEntries(DBW.SIG);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sig.map(r=>Object.fromEntries(sigCols.map(c=>[sigHead[c], r[c]===undefined ? null : r[c]]))), {header:sigCols.map(c=>sigHead[c])}), 'Signals');
+  [['Editions',eds,DBW.EDITIONS],['Events',ev,DBW.EVENTS],['Bank attacks',at,DBW.ATTACKS],['Markets',mr,DBW.MARKETS],['Settings',st,DBW.SETTINGS]]
+    .forEach(([n,rows,cols])=>XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.map(r=>Object.fromEntries(cols.map(c=>[c, r[c]===undefined ? null : r[c]]))), {header:cols}), n));
+  XLSX.writeFile(wb, `Crisis-Pulse-Database_${E.date}.xlsx`);
+}
+
+/* ============ taxonomy (Crisis Pulse Signals) ============ */
+function taxonomyHTML(s){
+  const cats = Object.assign({}, AREA_LABEL, S.raw.SCOPE.categories||{}), th = (S.raw.SCOPE.themes||[]).find(x=>x.f===s.theme);
+  const v = a => a && (Array.isArray(a) ? a.length : String(a).trim()) ? (Array.isArray(a) ? a.join(', ') : a) : '—';
+  const imp = {direct:'Direct', indirect:'Indirect', context:'Context'}[s.relevance] || s.relevance;
+  const groups = [['Classification', [['Risk Type', ((s.risk_types&&s.risk_types.length)?s.risk_types:s.areas).map(a=>cats[a]||a)], ['Signal Theme', th ? th.label : s.theme], ['Countries', s.loc], ['Santander Countries', s.geo]]],
+    ['Santander relevance', [['Santander Impact', imp], ['Santander Entity', s.san_entity], ['Santander Direct', s.san_direct ? 'Yes' : 'No'], ['Santander Role / Exposure', s.san_role]]],
+    ['External entities', [['Peers', s.peers], ['Peer Group', s.peer_group], ['Third Parties', s.vendors]]]];
+  return groups.map(([h, rows])=>`<div class="h3">${h}</div><dl class="cd tax">${rows.map(([k,x])=>`<dt>${k}</dt><dd>${esc(v(x))}</dd>`).join('')}</dl>`).join('');
+}
+/* ============ edition history ============ */
+function histRows(){ const h = (S.raw.HISTORY && S.raw.HISTORY.length) ? S.raw.HISTORY : S.raw.STORIES.map(s=>({edition_date:S.raw.EDITION.date, id:s.id, sev:s.sev, status:s.status, headline:s.headline, areas:s.areas, geo:s.geo, source:s.source, published:s.published, monday:s.monday}));
+  return h.filter(r=>r.id && r.status!=='retired'); }
+function histEditions(){ const ed = (S.raw.EDITIONS && S.raw.EDITIONS.length) ? S.raw.EDITIONS.slice() : [{edition_date:S.raw.EDITION.date, edition_label:S.raw.EDITION.label, window_label:S.raw.EDITION.window, approval_status:(S.raw.EDITION.approval||{}).status, approved_by:(S.raw.EDITION.approval||{}).approved_by}];
+  const h = histRows(); [...new Set(h.map(r=>r.edition_date))].forEach(d=>{ if(!ed.some(e=>e.edition_date===d)) ed.push({edition_date:d, edition_label:fmtLong(d)}); });
+  return ed.sort((a,b)=>b.edition_date.localeCompare(a.edition_date)); }
+function histCounts(date){ const c = {}; S.raw.SCOPE.severities.forEach(s=>c[s]=0); histRows().filter(r=>r.edition_date===date && r.status==='active').forEach(r=>c[r.sev]=(c[r.sev]||0)+1); return c; }
+function histByStory(){ const m = {}; histRows().filter(r=>r.status==='active').forEach(r=>{ (m[r.id] ||= []).push(r); }); Object.values(m).forEach(a=>a.sort((x,y)=>y.edition_date.localeCompare(x.edition_date))); return m; }
+function histChange(path, eds){ // path newest first; eds newest first
+  const cur = eds[0] && eds[0].edition_date, prev = eds[1] && eds[1].edition_date;
+  const now = path.find(r=>r.edition_date===cur), before = prev ? path.find(r=>r.edition_date===prev) : null;
+  if(now && !prev) return 'first';
+  if(now && !before) return path.length>1 ? 'returned' : 'new';
+  if(!now && before) return 'dropped';
+  if(now && before){ const d = sevRank(before.sev) - sevRank(now.sev); return d>0 ? 'up' : d<0 ? 'down' : 'same'; }
+  return 'old';
+}
+const CH_LABEL = {first:'In first edition', new:'New this edition', returned:'Back this edition', dropped:'No longer reported', up:'Escalated', down:'De-escalated', same:'Unchanged', old:'Earlier editions only'};
+function chTag(k){ const col = {up:'var(--red)', new:'var(--ink)', returned:'var(--ink)', down:'var(--green)', dropped:'var(--ink-3)', same:'var(--ink-3)', first:'var(--ink-3)', old:'var(--ink-3)'}[k];
+  return `<span class="chg" style="color:${col}">${k==='up'?'▲ ':k==='down'?'▼ ':''}${CH_LABEL[k]}</span>`; }
+function sevChip(s){ return `<span class="sv s-${esc(s)}" style="font-size:11.5px">${esc(s)}</span>`; }
+function pHistory(list){
+  const eds = histEditions(), by = histByStory(), single = eds.length < 2;
+  const lvlCol = {Severe:'var(--red)', Elevated:'var(--amber)', Guarded:'var(--watch)', Low:'var(--green)'};
+  const edRows = eds.map((e,i)=>{ const c = histCounts(e.edition_date), lv = level(c), prev = eds[i+1] ? level(histCounts(eds[i+1].edition_date)) : null, tot = Object.values(c).reduce((a,b)=>a+b,0);
+    const mv = prev ? (LEVELS.indexOf(lv) - LEVELS.indexOf(prev)) : 0;
+    return `<tr><td class="m num"><b style="color:var(--ink)">${esc(e.edition_label||e.edition_date)}</b>${i===0?' <span class="core">Shown on the board</span>':''}<small>${esc(e.window_label||'')}</small></td>
+      <td><b style="color:${lvlCol[lv]}">${lv}</b>${mv?`<small style="color:${mv>0?'var(--red)':'var(--green)'}">${mv>0?'▲ up from':'▼ down from'} ${prev}</small>`:prev?'<small>no change</small>':''}</td>
+      ${S.raw.SCOPE.severities.map(s=>`<td class="num">${c[s]||0}</td>`).join('')}<td class="num"><b>${tot}</b></td>
+      <td><div class="hbar">${S.raw.SCOPE.severities.map(s=>c[s]?`<span class="s-${s}" style="flex:${c[s]}"></span>`:'').join('')}</div></td><td class="m">${esc(e.approval_status||'')}${e.approved_by?' · '+esc(e.approved_by):''}</td></tr>`; }).join('');
+  const changes = {}; Object.entries(by).forEach(([id,path])=>{ const k = histChange(path, eds); (changes[k] ||= []).push({id, path}); });
+  const findings = single ? `<div class="panel pb" style="color:var(--ink-2)">History starts with this edition (${esc(eds[0].edition_label||eds[0].edition_date)}). Next week, add the new rows to <b>Signals</b> with the new <b>edition_date</b> and a new row in <b>Editions</b>; keep a story's <b>id</b> when it carries over. This section then compares the two editions: new, escalated, de-escalated and no longer reported.</div>`
+    : `<div class="hfind">${['up','new','returned','down','dropped'].filter(k=>changes[k]&&changes[k].length).map(k=>`<div class="panel pb"><div class="hf-h">${chTag(k)}<b class="num">${changes[k].length}</b></div>${changes[k].slice(0,6).map(({id,path})=>`<button class="hf-i" data-open="${esc(id)}"><span>${sevChip(path[0].sev)}</span><span>${esc(clip(path[0].headline||id,90))}</span></button>`).join('')}${changes[k].length>6?`<div class="tmeta">+${changes[k].length-6} more in the timeline below</div>`:''}</div>`).join('') || '<div class="panel pb">No changes between the last two editions.</div>'}</div>`;
+  const q = (S.filter.history_q||'').toLowerCase(), latestOnly = S.filter.history_latest !== '0';
+  let tl = Object.entries(by).map(([id,path])=>({id, path, ch:histChange(path, eds)}));
+  if(q) tl = tl.filter(x=>x.path.some(r=>(r.headline||'').toLowerCase().includes(q)) || x.id.toLowerCase().includes(q));
+  if(latestOnly) tl = tl.filter(x=>x.path[0].edition_date===eds[0].edition_date || x.ch==='dropped');
+  tl.sort((a,b)=>sevRank(a.path[0].sev)-sevRank(b.path[0].sev) || b.path[0].edition_date.localeCompare(a.path[0].edition_date) || a.id.localeCompare(b.id, undefined, {numeric:true}));
+  const lim = S.raw.EDITION.page_size || 50, shown = S.shown.history || lim;
+  const tlRows = tl.slice(0, shown).map(({id,path,ch})=>{ const first = path[path.length-1];
+    return `<tr class="click" data-open="${esc(id)}"><td class="m num"><b style="color:var(--ink)">${esc(id)}</b></td><td>${esc(clip(path[0].headline||'',120))}<small>${esc(path[0].source||'')}</small></td>
+      <td class="m num">${esc(fmtShortY(first.edition_date))}</td><td class="num">${path.length}</td>
+      <td><span class="spath">${path.slice(0,8).map((r,i)=>`${i?'<i>←</i>':''}${sevChip(r.sev)}`).join('')}</span></td><td>${chTag(ch)}</td></tr>`; }).join('');
+  return `${crumb('Edition history', `${eds.length} edition${eds.length===1?'':'s'} · ${Object.keys(by).length} stories tracked`)}<div class="h1">Edition history</div>
+   <p class="subt">Every edition in the database, newest first. A story keeps its id from week to week, so you can see when it first appeared and how its severity moved.</p>
+   <div class="sec"><h2>Editions</h2><span>Threat level and counts per edition</span></div>
+   <div class="panel tw"><table class="t"><thead><tr><th>Edition</th><th>Threat level</th>${S.raw.SCOPE.severities.map(s=>`<th>${s}</th>`).join('')}<th>Signals</th><th style="width:22%">Mix</th><th>Approval</th></tr></thead><tbody>${edRows}</tbody></table></div>
+   <div class="sec"><h2>Key findings</h2><span>${single?'Needs a second edition':`${esc(eds[0].edition_label||eds[0].edition_date)} compared with ${esc(eds[1].edition_label||eds[1].edition_date)}`}</span></div>${findings}
+   <div class="sec"><h2>Story timeline</h2><span>${tl.length} stories · severity newest → oldest</span></div>
+   <div class="tools-row" style="margin-top:0;margin-bottom:12px"><label class="toggle"><input type="checkbox" class="chk" data-histlatest ${latestOnly?'checked':''}> Stories in the latest edition only</label>
+    <label class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input type="search" data-search="history" value="${esc(S.filter.history_q||'')}" placeholder="Search stories or ids" aria-label="Search stories"></label></div>
+   <div class="panel tw"><table class="t"><thead><tr><th>Id</th><th>Story (latest headline)</th><th>First seen</th><th>Editions</th><th>Severity path</th><th>Change</th></tr></thead><tbody>${tlRows || '<tr><td colspan="6" style="color:var(--ink-3)">No stories match.</td></tr>'}</tbody></table>
+    ${tl.length>shown?`<button class="more" data-more="history" data-n="${shown+lim}">Show more (${tl.length-shown} left)</button>`:''}</div>`;
+}
+function fmtShortY(d){ try{ return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }catch(e){ return d; } }
+function storyHistoryHTML(id){
+  const eds = histEditions(), path = (histByStory()[id]||[]); if(!path.length) return '';
+  const rows = path.map((r,i)=>{ const prev = path[i+1], d = prev ? sevRank(prev.sev) - sevRank(r.sev) : null;
+    return `<li><span class="num">${esc(fmtShortY(r.edition_date))}</span>${sevChip(r.sev)}<span class="tmeta">${i===path.length-1?'First seen':d>0?'▲ escalated':d<0?'▼ de-escalated':'unchanged'}</span></li>`; }).join('');
+  const missing = eds.length>1 && path[0].edition_date!==eds[0].edition_date ? `<div class="tmeta" style="margin-top:6px">Not in the latest edition (${esc(eds[0].edition_label||eds[0].edition_date)}).</div>` : '';
+  return `<div class="h3">History · ${path.length} edition${path.length===1?'':'s'}</div><ul class="shist">${rows}</ul>${missing}`;
+}
+
 /* ============ validation & derived ============ */
 function validate(d){
   const issues = [], q = new Set(), sc = d.SCOPE;
@@ -628,7 +908,7 @@ function useEmbedded(){ try{ localStorage.removeItem('cp.last'); localStorage.re
 async function loadArrayBuffer(buf, label, seed){
   if(typeof XLSX==='undefined'){ toast('Excel reader not loaded'); return; }
   const wb = XLSX.read(buf, {type:'array', cellDates:true});
-  const {data, issues} = parseWorkbook(wb);
+  const {data, issues} = isDatabaseWorkbook(wb) ? parseDatabase(wb) : parseWorkbook(wb);
   setData(data, issues, label, seed);
 }
 function setData(data, parseIssues, label, seed){
@@ -765,7 +1045,7 @@ function sideHTML(list){
    <div class="grp">Edition ${esc(fmtShort(S.raw.EDITION.date))}</div>${items}
    <button class="pdf" data-act="pdf" ${ok?'':'disabled title="Fix data issues and approve the summaries to unlock the PDF"'}>${ic(ICON.dl)}<span class="t">Monday brief PDF</span></button>
    <button class="sel${S.bump?' bump':''}" data-act="cart" title="Open the brief cart">${ic(CART_SVG)}<span class="t">Brief cart</span><b class="cnt">${briefSel(list).length + briefBV().length}</b></button>
-   <div class="tools"><a href="#events" title="Events calendar">${ic(ICON.events)}<span class="t">Events calendar</span></a>
+   <div class="tools"><a href="#events" title="Events calendar">${ic(ICON.events)}<span class="t">Events calendar</span></a><a href="#history" title="Edition history">${ic('<path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.4"/><path d="M3 4v4h4M12 7v5l3 2"/>')}<span class="t">Edition history</span></a>
     <a href="#data" title="Data source">${ic(ICON.data)}<span class="t">Data source${S.issues.length?` · ${S.issues.length} issue${S.issues.length===1?'':'s'}`:''}</span></a>
     <button data-act="refresh" title="Refresh data">${ic(ICON.refresh)}<span class="t">Refresh data</span></button>
     <div class="src"><i style="${S.seed?'background:var(--amber)':''}"></i>${esc(S.source||'')}</div>
@@ -1005,6 +1285,7 @@ function renderAll(){
   if(page==='exec') html = pExec(list);
   else if(AREA_ORDER.includes(page) || page==='all') html = pArea(page, list);
   else if(page==='events') html = pEvents(list);
+  else if(page==='history') html = pHistory(list);
   else if(page==='brief') html = pBrief(list);
   else if(page==='data') html = pData();
   else html = pExec(list);
@@ -1026,6 +1307,8 @@ function openStory(id){
    <p class="lede">${esc(s.lede)}</p><div class="why"><b>Why it matters</b>${esc(s.reason)}${s.why_points&&s.why_points.length?`<ul style="margin:8px 0 0 18px">${s.why_points.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</div><div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">${stepper(s)}${briefBtn(s)}</div>
    ${cd.length?`<div class="h3">Incident detail</div><dl class="cd">${cd.map(([k,v])=>`<dt>${esc(lab[k]||k)}</dt><dd>${esc(v.text)}${v.src&&v.src.length?`<span style="display:block;color:var(--ink-3);font-size:12px">${esc(v.src.join(' · '))}</span>`:''}</dd>`).join('')}</dl>`:''}
    <div class="tags">${[...s.areas.map(a=>AREA_LABEL[a]||a), ...(s.geo||[]), ...(s.peers||[]), ...(s.vendors||[]), ...(s.tags||[])].map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+   ${taxonomyHTML(s)}
+   ${storyHistoryHTML(s.id)}
    <div class="h3">Sources</div><ul class="srcs">${s.sources.map(o=>`<li><b>${esc(o.outlet)}</b>${o.tier?` · tier ${o.tier}`:''}${o.paywalled?' · paywalled':''}<br>${o.title?esc(o.title)+'<br>':''}<a href="${esc(o.url)}" target="_blank" rel="noopener">${esc(o.url)}</a></li>`).join('')}</ul></div>`;
   $('#drawer').classList.add('on');
 }
@@ -1270,7 +1553,7 @@ document.addEventListener('click', e=>{
   if(!a){ if(document.body.classList.contains('navopen') && !e.target.closest('.side,#menuBtn')) document.body.classList.remove('navopen'); return; }
   if(a.id==='navToggle2'){ e.preventDefault(); setCollapsed(!document.body.classList.contains('collapsed')); return; }
   if(a.dataset.act){ e.preventDefault(); const k=a.dataset.act;
-    if(k==='savepage') savePage(); else if(k==='useembedded') useEmbedded(); else if(k==='refresh') refresh(); else if(k==='pick') pickFile(); else if(k==='export') exportWorkbook(); else if(k==='pdf') exportPdf(); else if(k==='loadpath') loadFromPath($('#wbPath').value);
+    if(k==='savepage') savePage(); else if(k==='useembedded') useEmbedded(); else if(k==='refresh') refresh(); else if(k==='pick') pickFile(); else if(k==='export') exportDatabase(); else if(k==='pdf') exportPdf(); else if(k==='loadpath') loadFromPath($('#wbPath').value);
     else if(k==='close') $('#drawer').classList.remove('on');
     else if(k==='brief-reset'){ try{localStorage.removeItem(bkKey())}catch(err){} S.ed = null; renderAll(); toast('Brief reset to the workbook selection'); }
     else if(k==='cart') openCart(); else if(k==='cart-close'){ $('#cart').classList.remove('on'); if(a.getAttribute('href')) location.hash = a.getAttribute('href'); }
@@ -1304,6 +1587,7 @@ document.addEventListener('input', e=>{
 document.addEventListener('change', e=>{
   if(e.target.matches('[data-sev]')){ const id = e.target.dataset.sev, s = S.raw.STORIES.find(x=>x.id===id), E = edState(), prev = E.adj[id]||{};
     if(e.target.value===s.sev) delete E.adj[id]; else E.adj[id] = {sev:e.target.value, why:prev.why||''}; edSave(); renderAll(); const w = document.querySelector(`[data-why="${id}"]`); if(w) w.focus(); return; }
+  if(e.target.matches('[data-histlatest]')){ S.filter.history_latest = e.target.checked ? '1' : '0'; renderAll(); return; }
   if(e.target.matches('[data-calcore]')){ calState().core = e.target.checked; renderAll(); return; }
   if(e.target.matches('[data-opt]')){ edState().opts[e.target.dataset.opt] = e.target.checked; edSave(); renderAll(); return; }
   if(e.target.matches('[data-brief]')){ const list = active(), cur = new Set(briefSel(list)); e.target.checked ? cur.add(e.target.dataset.brief) : cur.delete(e.target.dataset.brief);

@@ -12,8 +12,9 @@ for row in st.iter_rows(min_row=2):
         new = [c.value for c in row]
 st.append(new); r = st[st.max_row]
 r[col["id"]].value = "R45"; r[col["headline"]].value = "Test story added in Excel: payments processor outage hits Spanish card transactions"
-r[col["published"]].value = "2026-10-13T08:00:00Z"; r[col["date"]].value = "13 Oct"; r[col["clock"]].value = "10:00"
-src = wb["Story_Sources"]; src.append(["R45", 1, "Test outlet", "https://example.com/r45"])
+r[col["published"]].value = "2026-10-13T08:00:00Z"; r[col["date"]].value = "13 Oct"; r[col["time"]].value = "13 Oct"; r[col["clock"]].value = "10:00"
+r[col["source"]].value = "Test outlet"; r[col["outlet"]].value = "Test outlet"; r[col["url"]].value = "https://example.com/r45"; r[col["corroborating"]].value = 0; r[col["trust"]].value = None
+src = wb["Story_Sources"]; sh = [c.value for c in src[1]]; row = {k: None for k in sh}; row.update(story_id="R45", order=1, outlet="Test outlet", url="https://example.com/r45", status="ok", dateOnly=False, paywalled=False); src.append([row[k] for k in sh])
 sm = wb["Summaries"]
 for row in sm.iter_rows(min_row=2):
     if row[0].value == "exec":

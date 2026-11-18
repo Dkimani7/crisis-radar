@@ -10,8 +10,8 @@ Change that block and the board changes. Three ways in:
 Commands
   python3 db.py extract   [index.html] [db.json]        write the embedded database to a file
   python3 db.py inject    [index.html] [db.json]        put a (edited) database back into the page
-  python3 db.py from-xlsx <workbook.xlsx> [index.html]  replace the database with a workbook's data
-  python3 db.py to-xlsx   [index.html] [workbook.xlsx]  write the database out as a workbook
+  python3 db.py from-xlsx <workbook.xlsx> [index.html]  replace the database with a workbook's data (database or older format)
+  python3 db.py to-xlsx   [index.html] [workbook.xlsx]  write the database out as the six-sheet database workbook
   python3 db.py check     [index.html | db.json]        validate and print the threat level and counts
 Defaults: index.html and db.json next to this file.
 """
@@ -199,6 +199,17 @@ def from_xlsx(path):
     return db, issues
 
 
+def read_any_xlsx(path):
+    """The six-sheet database workbook (Signals, Editions, …) or the older multi-sheet one."""
+    from openpyxl import load_workbook
+    names = load_workbook(path, read_only=True).sheetnames
+    if "Signals" in names and "Editions" in names:
+        sys.path.insert(0, str(HERE))
+        import cpdb
+        return cpdb.xlsx_to_db(path)
+    return from_xlsx(path)
+
+
 # ---------------------------------------------------------------- check
 def summary(db):
     st = [s for s in db["STORIES"] if s.get("status") == "active" and s.get("sensitivity") != "restricted" and s.get("confidence") != "retracted"
@@ -249,7 +260,7 @@ def main(argv):
     elif cmd == "from-xlsx":
         if not a:
             sys.exit("usage: db.py from-xlsx <workbook.xlsx> [index.html]")
-        db, issues = from_xlsx(a[0])
+        db, issues = read_any_xlsx(a[0])
         page = a[1] if len(a) > 1 else page
         meta = write_page(page, db, f"Excel ({pathlib.Path(a[0]).name})")
         lvl, c, n, problems, *_ = summary(db)
@@ -258,12 +269,12 @@ def main(argv):
             print("  !", i["where"], i["msg"])
     elif cmd == "to-xlsx":
         page = a[0] if a else page
-        out = a[1] if len(a) > 1 else HERE / "Crisis-Pulse-Data.xlsx"
+        out = a[1] if len(a) > 1 else HERE / "Crisis-Pulse-Database.xlsx"
         sys.path.insert(0, str(HERE))
-        import build_workbook
+        import cpdb
         db = read_page(page)
         db.pop("_meta", None)
-        build_workbook.build(db, out)
+        cpdb.db_to_xlsx(db, out)
         print("wrote", out)
     elif cmd == "check":
         target = pathlib.Path(a[0]) if a else page
