@@ -95,6 +95,7 @@ body.collapsed .nav .foot svg{transform:rotate(180deg)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;margin-top:16px;align-items:start}
 .pnl{background:#fff;border:1px solid var(--line);border-radius:4px;min-width:0}
 .pnl + .pnl,.stack > .pnl + .pnl{margin-top:16px}
+.cols > .pnl{margin-top:0}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--head)}
 .ph h2{font-size:13.5px;font-weight:700}
 .ph span{font-size:12px;color:var(--ink-3)}
@@ -214,7 +215,7 @@ const DOTS = [[166.4,40],[171.6,40],[176.8,40],[182,40],[187.2,40],[234,40],[265
 <script>
 "use strict";
 /* ============ state ============ */
-const S = {raw:null, issues:[], quarantined:new Set(), source:null, loadedAt:null, handle:null, watch:false, lastMod:0, page:'exec', filter:{}, shown:{}};
+const S = {path:'', server:false, pathMod:'', raw:null, issues:[], quarantined:new Set(), source:null, loadedAt:null, handle:null, watch:false, lastMod:0, page:'exec', filter:{}, shown:{}};
 const SEVS_DEFAULT = ['Critical','High','Watch','Low'];
 const AREA_LABEL = {geopolitics:'Geopolitics', reputational:'Reputational', cyber:'Cyber & fraud', third:'Third parties', countries:'Countries', peers:'Peers'};
 const AREA_ORDER = ['geopolitics','reputational','cyber','third','countries','peers'];
@@ -426,15 +427,38 @@ async function pickFile(){
   }
   $('#file').click();
 }
+function isLocalPath(p){ return /^([a-zA-Z]:[\\/]|\\\\|\/|~)/.test(p) && !/^https?:/i.test(p); }
+async function loadFromPath(path, quiet){
+  path = String(path||'').trim().replace(/^"|"$/g,'');
+  if(!path){ toast('Type the workbook path first'); return false; }
+  let url;
+  if(S.server) url = '/api/workbook?path=' + encodeURIComponent(path);
+  else if(/^https?:\/\//i.test(path) || (location.protocol.startsWith('http') && !isLocalPath(path))) url = path + (path.includes('?')?'&':'?') + 'ts=' + Date.now();
+  else { toast('This page was opened by double-click, so the browser cannot read file paths. Start it with serve.py, or paste a web link.'); S.pathError = 'blocked'; renderAll(); return false; }
+  try{
+    const r = await fetch(url, {cache:'no-store'});
+    if(!r.ok){ let m = r.status+' '+r.statusText; try{ m = (await r.json()).error || m; }catch(e){} S.pathError = m; toast('Could not load: '+m); renderAll(); return false; }
+    S.path = path; store.set('cp.path', path); S.pathError = ''; S.handle = null;
+    S.pathMod = r.headers.get('Last-Modified') || '';
+    const name = decodeURIComponent(r.headers.get('X-File-Name') || path.split(/[\\/]/).pop().split('?')[0]);
+    await loadArrayBuffer(await r.arrayBuffer(), name + ' · ' + path);
+    if(!quiet) toast('Loaded '+name);
+    return true;
+  }catch(e){ S.pathError = String(e.message||e); toast('Could not load: '+S.pathError); renderAll(); return false; }
+}
 async function refresh(){
   try{
+    if(S.path && !S.handle){ if(await loadFromPath(S.path, true)){ toast('Refreshed from '+S.path); } return; }
     if(S.handle){ const f = await S.handle.getFile(); S.lastMod = f.lastModified; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Refreshed from '+f.name); return; }
     if(location.protocol.startsWith('http')){ const r = await fetch('Crisis-Pulse-Data.xlsx?ts='+Date.now(), {cache:'no-store'}); if(r.ok){ await loadArrayBuffer(await r.arrayBuffer(), 'Crisis-Pulse-Data.xlsx (server)'); toast('Refreshed'); return; } }
   }catch(e){ console.warn(e); }
   toast('Choose the saved workbook to refresh'); pickFile();
 }
 async function watchTick(){
-  if(!S.watch || !S.handle) return;
+  if(!S.watch) return;
+  if(S.path && !S.handle){ try{ const url = S.server ? '/api/workbook?path='+encodeURIComponent(S.path) : S.path+(S.path.includes('?')?'&':'?')+'ts='+Date.now();
+      const r = await fetch(url, {cache:'no-store'}); const m = r.headers.get('Last-Modified')||''; if(r.ok && m && m!==S.pathMod){ S.pathMod = m; await loadArrayBuffer(await r.arrayBuffer(), S.path.split(/[\\/]/).pop()+' · '+S.path); toast('Workbook changed · board updated'); } }catch(e){} return; }
+  if(!S.handle) return;
   try{ const f = await S.handle.getFile(); if(f.lastModified !== S.lastMod){ S.lastMod = f.lastModified; await loadArrayBuffer(await f.arrayBuffer(), f.name); toast('Workbook changed · board updated'); } }catch(e){}
 }
 setInterval(watchTick, 4000);
@@ -634,7 +658,13 @@ function pData(){
   return `${d?subbar('Data source', active()):''}<div class="wrap"><div class="ttl"><div><h1>Data source</h1><p>The board is driven entirely by the Crisis Pulse workbook. Edit it in Excel, save, then Refresh.</p></div></div>
    <div class="drop" style="margin-top:18px"><h3>${d?'Load a newer workbook':'Load the Crisis Pulse workbook'}</h3><p>Drop the .xlsx file here, or choose it. ${fsa?'Chrome and Edge remember the file so Refresh re-reads it after you save.':'Refresh asks you to choose the saved file again.'}</p>
     <div class="acts"><button class="btn red" data-act="pick">${ic(ICON.up)}Choose workbook</button>${d?`<button class="btn" data-act="refresh">${ic(ICON.refresh)}Refresh</button><button class="btn" data-act="export">${ic(ICON.dl)}Download current data as Excel</button>`:''}</div>
-    ${d && fsa?`<label class="toggle" style="margin-top:14px"><input type="checkbox" class="chk" id="watch" ${S.watch?'checked':''} ${S.handle?'':'disabled'}> Update automatically when the saved file changes${S.handle?'':' (choose the file with the button above first)'}</label>`:''}</div>
+    </div>
+   <section class="pnl" style="margin-top:16px"><div class="ph"><h2>Load from a file path</h2><span>${S.server?'Running with serve.py · any path on this computer':location.protocol.startsWith('http')?'Web link, or a path relative to this page':'Opened by double-click'}</span></div>
+    <div class="pb"><div style="display:flex;gap:10px;flex-wrap:wrap"><input id="wbPath" type="text" value="${esc(S.path)}" placeholder="${S.server?'C:\\Crisis\\Crisis-Pulse-Data.xlsx  or  /Users/me/Crisis/Crisis-Pulse-Data.xlsx':'https://…/Crisis-Pulse-Data.xlsx  or  data/Crisis-Pulse-Data.xlsx'}" aria-label="Workbook file path" style="flex:1;min-width:260px;height:36px;border:1px solid var(--line);border-radius:4px;padding:0 12px;font:inherit">
+      <button class="btn red" data-act="loadpath">${ic(ICON.up)}Load from path</button></div>
+     <p style="color:var(--ink-3);font-size:12.5px;margin-top:10px">${S.server?'The path is remembered. Refresh re-reads it, and automatic update redraws the board when the file is saved.':location.protocol.startsWith('http')?'Paste a SharePoint or web link to the .xlsx, or a path next to this page. To read any folder on this computer, start the board with serve.py.':'A page opened by double-click cannot read paths on your computer (browser security). Start the board with <b>serve.py</b> (see README) to load from any path, or paste a web link here.'}</p>
+     ${S.pathError && S.pathError!=='blocked'?`<div class="banner err" style="margin-top:10px">${ic(ICON.warn)}<span>${esc(S.pathError)}</span></div>`:''}
+     ${d && (fsa || S.path)?`<label class="toggle" style="margin-top:12px"><input type="checkbox" class="chk" id="watch" ${S.watch?'checked':''} ${(S.handle||S.path)?'':'disabled'}> Update automatically when the saved file changes${(S.handle||S.path)?'':' (load the file by path or with Choose workbook first)'}</label>`:''}</div></section>
    ${d?`<div class="cols"><section class="pnl"><div class="ph"><h2>Issues</h2><span>${S.issues.length}</span></div>${S.issues.length?`<div class="tw"><table class="t"><thead><tr><th>Where</th><th>Problem</th></tr></thead><tbody>${S.issues.map(i=>`<tr><td class="m">${esc(i.where)}</td><td>${esc(i.msg)}${i.fatal?' <b style="color:#8F0A1E">(blocks the board)</b>':''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No issues. Every row passed the checks.</div>'}</section>
     <section class="pnl"><div class="ph"><h2>Loaded</h2></div><div class="pb"><dl class="kv"><dt>File</dt><dd>${esc(S.source)}</dd><dt>Loaded</dt><dd>${S.loadedAt?S.loadedAt.toLocaleString('en-GB'):''}</dd><dt>Edition</dt><dd>${esc(d.EDITION.label)} · ${esc(d.EDITION.window)}</dd><dt>Approval</dt><dd>${esc(d.EDITION.approval.status)} · ${esc(d.EDITION.approval.approved_by||'')}</dd>${sheets.map(([k,v])=>`<dt>${k}</dt><dd class="num">${v}</dd>`).join('')}</dl></div></section></div>`:''}</div>`;
 }
@@ -778,7 +808,7 @@ document.addEventListener('click', e=>{
   if(a.classList.contains('es-ref')){ openStory(a.dataset.id); return; }
   if(a.dataset.open){ e.preventDefault(); openStory(a.dataset.open); return; }
   if(a.dataset.act){ const k=a.dataset.act;
-    if(k==='refresh') refresh(); else if(k==='pick') pickFile(); else if(k==='export') exportWorkbook(); else if(k==='pdf') exportPdf();
+    if(k==='refresh') refresh(); else if(k==='loadpath') loadFromPath($('#wbPath').value); else if(k==='pick') pickFile(); else if(k==='export') exportWorkbook(); else if(k==='pdf') exportPdf();
     else if(k==='close') $('#drawer').classList.remove('on'); else if(k==='brief-reset'){ try{localStorage.removeItem('cp.brief.'+S.raw.EDITION.date)}catch(err){} renderAll(); }
     return; }
   if(a.dataset.filter){ S.filter[a.dataset.filter] = a.dataset.v; renderAll(); return; }
@@ -786,7 +816,7 @@ document.addEventListener('click', e=>{
   if(a.dataset.market){ S.filter.countries = S.filter.countries===a.dataset.market ? '' : a.dataset.market; if(S.page!=='countries') location.hash='#countries'; else renderAll(); return; }
   if(a.dataset.id && a.tagName==='TR'){ openStory(a.dataset.id); }
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('#drawer').classList.remove('on'); if(e.key==='Enter' && e.target.matches('tr[data-id],.es-ref')) openStory(e.target.dataset.id); });
+document.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.id==='wbPath'){ loadFromPath(e.target.value); return; } if(e.key==='Escape') $('#drawer').classList.remove('on'); if(e.key==='Enter' && e.target.matches('tr[data-id],.es-ref')) openStory(e.target.dataset.id); });
 document.addEventListener('change', e=>{
   if(e.target.matches('[data-brief]')){ const list = active(), cur = new Set(briefSel(list)); e.target.checked ? cur.add(e.target.dataset.brief) : cur.delete(e.target.dataset.brief);
     store.set('cp.brief.'+S.raw.EDITION.date, JSON.stringify(list.slice().sort(sortS).map(s=>s.id).filter(id=>cur.has(id)))); renderAll(); }
@@ -798,6 +828,11 @@ window.addEventListener('hashchange', ()=>{ $('#drawer').classList.remove('on');
 /* ============ boot ============ */
 (async function boot(){
   if(store.get('cp.nav')==='1') setCollapsed(true);
+  const qp = new URLSearchParams(location.search).get('data');
+  let def = '';
+  if(location.protocol.startsWith('http')){ try{ const r = await fetch('/api/ping', {cache:'no-store'}); if(r.ok){ const j = await r.json(); if(j.ok){ S.server = true; def = j.default_path||''; } } }catch(e){} }
+  S.path = qp || store.get('cp.path') || def || '';
+  if(S.path && (S.server || location.protocol.startsWith('http') || /^https?:/i.test(S.path))){ if(await loadFromPath(S.path, true)) return; }
   if(location.protocol.startsWith('http')){
     try{ const r = await fetch('Crisis-Pulse-Data.xlsx?ts='+Date.now(), {cache:'no-store'}); if(r.ok && typeof XLSX!=='undefined'){ await loadArrayBuffer(await r.arrayBuffer(), 'Crisis-Pulse-Data.xlsx (server)'); return; } }catch(e){}
   }

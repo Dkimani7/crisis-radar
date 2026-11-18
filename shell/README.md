@@ -2,6 +2,11 @@
 
 `index.html` is a fixed shell. Everything it shows comes from **`Crisis-Pulse-Data.xlsx`**.
 
+## Open it
+- **To load from any file path (recommended):** double-click `Start Crisis Pulse.bat` (Windows) or `Start Crisis Pulse.command` (Mac), or run `python3 serve.py`. The board opens at http://127.0.0.1:8765. Go to **Data source → Load from a file path**, type the workbook path (for example `C:\Crisis\Crisis-Pulse-Data.xlsx`) and press **Load from path**. The path is remembered. Only this computer can reach the board.
+  - Optional: `python3 serve.py --workbook "C:/Crisis/Crisis-Pulse-Data.xlsx"` sets a default path, and `http://127.0.0.1:8765/?data=<path>` loads one directly.
+- **To upload instead:** double-click `index.html` and use **Choose workbook**, or drag the file onto the page. A page opened by double-click cannot read file paths (browser security), but it still accepts uploads and web links.
+
 ## Weekly use
 1. Open `Crisis-Pulse-Data.xlsx` in Excel and edit it: stories, sources, summaries, key messages, events, approval.
 2. Save.

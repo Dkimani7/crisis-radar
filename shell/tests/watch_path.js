@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const LIBS=process.env.LIBS, lib=p=>fs.readFileSync(path.join(LIBS,'node_modules',p));
+const [live, edited]=process.argv.slice(2);
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+await p.route('**/cdnjs.cloudflare.com/**',r=>r.fulfill({contentType:'application/javascript',body:r.request().url().includes('xlsx')?lib('xlsx/dist/xlsx.full.min.js'):lib('jspdf/dist/jspdf.umd.min.js')}));
+await p.goto('http://127.0.0.1:8765/?data='+encodeURIComponent(live)+'#data'); await p.waitForFunction(()=>CP.S.raw);
+await p.check('#watch'); const lv=()=>p.evaluate(()=>CP.level(CP.counts(CP.active())));
+console.log('before save:', await lv());
+await new Promise(r=>setTimeout(r,1200)); fs.copyFileSync(edited, live); fs.utimesSync(live, new Date(), new Date(Date.now()+5000));
+await p.waitForFunction(()=>CP.level(CP.counts(CP.active()))==='Severe',null,{timeout:15000});
+console.log('PASS after saving the file, board updated by itself to:', await lv()); await b.close();})();
