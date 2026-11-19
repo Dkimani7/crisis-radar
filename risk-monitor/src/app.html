@@ -304,6 +304,58 @@ main [id]{scroll-margin-top:calc(var(--sfb-h,0px) + 12px)}
 .market-map .map-pin:hover circle:nth-of-type(2){stroke:#18191b}
 .market-map figcaption{margin-top:6px}
 @media print{.sticky-filter-bar{position:static;box-shadow:none}.sfb-status,.sfb-views,.settings-gear{display:none}}
+
+/* calendar: day and week views */
+.cal-modes button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cal-head{align-items:center;gap:10px;margin:4px 0 12px}
+.cal-head h3{margin:0;flex:1;text-align:center}
+.cal-head-r{display:flex;gap:8px}
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-col{border:1px solid var(--line);border-radius:12px;padding:8px;min-height:180px;background:#fff;display:flex;flex-direction:column;gap:7px}
+.cal-col.cal-today{border-color:#357266;background:#f0f8f4}
+.cal-col-head{border:0;background:none;padding:2px 2px 6px;text-align:left;font-size:13px;border-bottom:1px solid var(--line);border-radius:0}
+.cal-col-head:hover{color:#178272}
+.cal-empty{margin:4px 2px}
+.cal-card{border-radius:10px;padding:8px 9px;background:color-mix(in srgb,var(--c) 10%,#fff);box-shadow:inset 3px 0 0 var(--c);font-size:12.5px}
+.cal-card.cont{opacity:.75}
+.cal-card-top{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.cal-when{font-weight:700;color:var(--ink)}
+.cal-group{display:inline-flex;align-items:center;color:var(--c);font-weight:650}
+.cal-group .cal-dot{background:var(--c)}
+.cal-title{display:block;border:0;background:none;padding:3px 0;text-align:left;font-weight:650;font-size:13px;line-height:1.3;color:var(--ink)}
+.cal-title:hover{text-decoration:underline}
+.cal-card.big{padding:14px 16px;font-size:14px}
+.cal-card.big .cal-title{font-size:18px;padding:6px 0}
+.cal-card.big .cal-card-top{font-size:12.5px}
+.cal-day{display:grid;gap:10px}
+.cal-empty-day{padding:28px;text-align:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--muted)}
+.cal-sig{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cal-sig button{border:0;background:none;padding:0;text-align:left;text-decoration:underline}
+.cal-jumps{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cal-jumps button{font-size:12.5px}
+@media(max-width:900px){.cal-week{grid-template-columns:1fr}.cal-col{min-height:0}}
+
+/* colour */
+.crisis-topic{border-top:4px solid var(--rc,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#fff) 7%,#fff),#fff 70%)}
+.crisis-topic strong{color:var(--rc,inherit)}
+.crisis-topic h3 a{color:inherit}
+.risk-pill:not(.active)::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rc);margin-right:7px;vertical-align:1px}
+.risk-pill.active{background:var(--rc);border-color:var(--rc);color:#fff}
+.risk-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+.risk-chips span{font-size:11px;font-weight:650;border-radius:20px;padding:1px 8px;color:var(--rc);background:color-mix(in srgb,var(--rc) 10%,#fff);border:1px solid color-mix(in srgb,var(--rc) 28%,#fff)}
+.record:has(.status){padding-left:14px}
+.record:has(.status.red){box-shadow:inset 3px 0 0 #b42318}
+.record:has(.status.amber){box-shadow:inset 3px 0 0 #c27c00}
+.record:has(.status.green){box-shadow:inset 3px 0 0 #8fb9a8}
+.news-record{box-shadow:inset 3px 0 0 var(--nc);padding-left:14px}
+.news-record .eyebrow{color:var(--nc)}
+.topic-page .intel-card{background:color-mix(in srgb,var(--topic) 6%,#fff);border-inline-start:4px solid var(--topic)}
+.topic-page>.panel>h2:first-child,.topic-page .panel>h2:first-of-type{color:var(--topic)}
+.exposure-entity:has(.status.red){border-top:4px solid #b42318;background:linear-gradient(180deg,#fdf1f0,#fff 60%)}
+.exposure-entity:has(.status.amber){border-top:4px solid #c27c00;background:linear-gradient(180deg,#fdf6e9,#fff 60%)}
+.exposure-entity:has(.status.green){border-top:4px solid #2f8a6c;background:linear-gradient(180deg,#eef7f3,#fff 60%)}
+main:not(.topic-page) .intel-card:has(.intel-topic-list){border-inline-start:4px solid #2F6FB0;background:linear-gradient(180deg,#eef3fa,#fff 70%)}
+main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-topic-list){border-inline-start-color:#0E7C86;background:linear-gradient(180deg,#ebf6f6,#fff 70%)}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -367,7 +419,7 @@ function applyDB(db,source){
  crisisHigh=signals.filter(x=>x.level==='High').length;
  crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
  catalog={crisis:signals,news:[...news,...resolutionNews],radar};
- crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');
+ crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');calAnchor=crisisEdition.date;
  if(state.crisis.region&&!crisisGeos.includes(state.crisis.region))setCrisisCountry('');
  saved.clear();briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;reportKey=briefKey+'.report';
  Object.assign(reportDraft,{title:'Crisis Management Brief',summary:null,notes:{},adjustments:{},threat:true,sources:true,events:false});
@@ -1041,10 +1093,10 @@ function crisisCalendar(){
  const priority=calendarEvents().filter(event=>(!state.crisis.region||event.place.split(/\s*[·|]\s*/).includes(state.crisis.region))&&scheduleMatchesTopic(event,topic)&&calendarPriorityMatch(event));
  const groups=[['Upcoming events',visible.filter(x=>!calendarPast(x))],['Past events',visible.filter(calendarPast)]];
  return '<section class="panel"><h2>'+(topic?esc(topic)+' schedule':'Crisis schedule')+'</h2><p class="meta">As of '+esc(crisisEdition.label)+' · Past dates can include milestones whose outcomes are still unverified.</p>'+
- stickyFilters('Crisis schedule filters','<div class="toolbar"><button data-calendar-mode="agenda" aria-pressed="'+(crisisCalendarMode==='agenda')+'">Agenda</button><button data-calendar-mode="month" aria-pressed="'+(crisisCalendarMode==='month')+'">Month</button><button data-calendar-export'+(visible.some(x=>calendarDate(x))?'':' disabled')+'>Export Outlook .ics</button></div>'+
+ stickyFilters('Crisis schedule filters','<div class="toolbar cal-modes">'+[['day','Day'],['week','Week'],['month','Month'],['agenda','Schedule']].map(([m,l])=>'<button data-calendar-mode="'+m+'" aria-pressed="'+(crisisCalendarMode===m)+'">'+l+'</button>').join('')+'<button data-calendar-export'+(visible.some(x=>calendarDate(x))?'':' disabled')+'>Export Outlook .ics</button></div>'+
  '<div class="toolbar"><label>Executive topic <select data-schedule-topic><option value="">All executive topics</option>'+executiveTopics.map(name=>'<option'+(name===topic?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><label>Priority <select data-calendar-priority><option value="all"'+(calendarPriority==='all'?' selected':'')+'>All priorities</option><option value="high"'+(calendarPriority==='high'?' selected':'')+'>High priority</option></select></label><label class="sfb-check"><input type="checkbox" data-calendar-core'+(calendarCore?' checked':'')+'> Core markets only</label></div><div class="toolbar subnav" role="group" aria-label="Schedule topics">'+
  calendarGroups().map((name,i)=>'<button class="pill '+(name===crisisCalendarGroup?'active':'')+'" data-crisis-calendar-group="'+i+'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+(name?'<i class="cal-dot" style="--c:'+calColor(name)+'"></i>':'')+esc(name||'All topics')+' <small>'+priority.filter(x=>!name||calendarTopic(x)===name).length+'</small></button>').join('')+'</div>')+
- (crisisCalendarMode==='month'?crisisMonth(visible):groups.map(([label,rows])=>'<section class="schedule-group"><div class="sectionhead"><h3>'+label+'</h3><span class="meta">'+rows.length+'</span></div>'+
+ (crisisCalendarMode==='month'?crisisMonth(visible):crisisCalendarMode==='week'?crisisWeek(visible):crisisCalendarMode==='day'?crisisDay(visible):groups.map(([label,rows])=>'<section class="schedule-group"><div class="sectionhead"><h3>'+label+'</h3><span class="meta">'+rows.length+'</span></div>'+
  (rows.length?'<ul class="schedule">'+rows.map(x=>{
   const [title,brief]=scheduleCopy(x);
   return '<li style="--c:'+calColor(calendarTopic(x))+'"><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+(x.time?'<small>'+esc(x.time)+' Madrid</small>':'')+'</strong><div><span class="schedule-topic">'+esc(calendarTopic(x))+'</span> <small>'+esc(x.place)+'</small><h3>'+esc(title)+'</h3><p>'+esc(brief)+'</p></div><div class="schedule-source"><button data-open="'+esc(x.id)+'">Details ↗</button></div></li>';
@@ -1569,5 +1621,64 @@ function marketMap(data){
 /* keep the frozen bar measured after every render */
 const renderPage=render;
 render=function(){renderPage();const ft=document.getElementById('footer');if(ft)ft.textContent=DB.settings.footer||'';paintGear();requestAnimationFrame(sfbLayout);};
+
+/* ===== Calendar: Day and Week views (Month and Schedule exist) ===== */
+let calAnchor=crisisEdition.date;
+const addDays=(iso,n)=>new Date(Date.parse(iso+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const longDate=iso=>new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));
+const weekStart=iso=>addDays(iso,-((new Date(iso+'T12:00:00Z').getUTCDay()+6)%7));
+const onDay=(x,d)=>calendarDate(x)&&x.date<=d&&(x.endDate||x.date)>=d;
+const byTime=(a,b)=>(a.time||'99').localeCompare(b.time||'99');
+function calHeader(title,unit){
+ return '<div class="row cal-head"><button data-cal-step="-1" aria-label="Previous '+unit+'">←</button><h3>'+title+'</h3><span class="cal-head-r"><button data-cal-today>'+(calAnchor===crisisEdition.date?'Edition day':'Back to edition day')+'</button><button data-cal-step="1" aria-label="Next '+unit+'">→</button></span></div>';
+}
+function calCard(x,d,big){
+ const cont=x.date<d,[title,brief]=scheduleCopy(x),sig=x.related&&signals.find(s=>s.id===x.related);
+ return '<article class="cal-card'+(cont?' cont':'')+(big?' big':'')+'" style="--c:'+calColor(calendarTopic(x))+'">'+
+  '<div class="cal-card-top"><span class="cal-when">'+(x.time?esc(x.time)+' <small>Madrid</small>':cont?'Continues':'All day')+'</span><span class="cal-group"><i class="cal-dot"></i>'+esc(calendarTopic(x))+'</span></div>'+
+  '<button class="cal-title" data-open="'+esc(x.id)+'">'+(cont?'↳ ':'')+esc(title)+'</button>'+
+  (big&&brief?'<p>'+esc(brief)+'</p>':'')+'<div class="meta">'+esc(x.place||'')+(x.endDate&&x.endDate!==x.date?' · until '+esc(displayDate(x.endDate)):'')+'</div>'+
+  (big&&sig?'<p class="cal-sig">'+status(sig.level)+' <button data-open="'+esc(sig.id)+'">Linked signal: '+esc(sig.title)+'</button></p>':'')+'</article>';
+}
+function crisisWeek(events){
+ const s=weekStart(calAnchor),days=Array.from({length:7},(_,i)=>addDays(s,i));
+ const title='Week of '+displayDate(days[0]).replace(/ \d{4}$/,'')+' – '+displayDate(days[6]);
+ return calHeader(title,'week')+'<div class="cal-week">'+days.map(d=>{const evs=events.filter(x=>onDay(x,d)).sort(byTime),today=d===crisisEdition.date;
+  return '<section class="cal-col'+(today?' cal-today':'')+'"><button class="cal-col-head" data-cal-day="'+d+'" title="Open this day"><b>'+new Intl.DateTimeFormat('en-GB',{weekday:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))+'</b> '+Number(d.slice(8))+(today?' <span class="today-tag">Today</span>':'')+'</button>'+
+   (evs.length?evs.map(x=>calCard(x,d,false)).join(''):'<p class="meta cal-empty">No events</p>')+'</section>';}).join('')+'</div>';
+}
+function crisisDay(events){
+ const d=calAnchor,evs=events.filter(x=>onDay(x,d)).sort(byTime);
+ const next=events.filter(x=>calendarDate(x)&&x.date>d).sort((a,b)=>a.date.localeCompare(b.date))[0];
+ const prev=events.filter(x=>calendarDate(x)&&(x.endDate||x.date)<d).sort((a,b)=>(b.endDate||b.date).localeCompare(a.endDate||a.date))[0];
+ return calHeader(esc(longDate(d))+(d===crisisEdition.date?' <span class="today-tag">Today</span>':''),'day')+
+  '<div class="cal-day">'+(evs.length?evs.map(x=>calCard(x,d,true)).join(''):'<p class="cal-empty-day">Nothing scheduled on this day.</p>')+'</div>'+
+  '<div class="cal-jumps">'+(prev?'<button data-cal-day="'+esc(prev.endDate||prev.date)+'">← Previous event · '+esc(displayDate(prev.date))+' · '+esc(scheduleCopy(prev)[0])+'</button>':'')+
+  (next?'<button data-cal-day="'+esc(next.date)+'">Next event · '+esc(displayDate(next.date))+' · '+esc(scheduleCopy(next)[0])+' →</button>':'')+'</div>';
+}
+document.addEventListener('click',e=>{
+ const st=e.target.closest('[data-cal-step]');
+ if(st){calAnchor=addDays(calAnchor,Number(st.dataset.calStep)*(crisisCalendarMode==='week'?7:1));render();return;}
+ if(e.target.closest('[data-cal-today]')){calAnchor=crisisEdition.date;crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');render();return;}
+ const dd=e.target.closest('[data-cal-day]');if(dd){calAnchor=dd.dataset.calDay;crisisCalendarMode='day';render();return;}
+},true);
+
+/* ===== Colour: one colour per crisis risk, used on tiles, tabs, chips and intelligence pages; severity edges; news types ===== */
+const RISK_COL={'Geopolitics':'#2F6FB0','Reputational & conduct':'#A23B72','Cyber, Fraud & AI-related risks':'#6B4FA0','Third parties':'#C25E00','Operational':'#0E7C86','Physical & Environmental':'#2E7D32','Santander specific':'#C8102E','Countries':'#357266','Peers':'#5A6270','Bank incidents':'#8F0A1E','Events calendar':'#178272'};
+const NEWS_COL={'Speech':'#2F6FB0','Workshop':'#0E7C86','Press conference':'#A23B72','Guidance':'#C25E00','Publication':'#6B4FA0','Consultation':'#178272','Planned consultation':'#7654a7','Supervisory priorities':'#2F6FB0'};
+function decorate(){
+ const main=document.getElementById('main');if(!main)return;
+ main.querySelectorAll('.crisis-topic').forEach(t=>{const n=(t.querySelector('h3')||{}).textContent;if(n&&RISK_COL[n.trim()])t.style.setProperty('--rc',RISK_COL[n.trim()]);});
+ main.querySelectorAll('[data-tab]').forEach(b=>{const c=RISK_COL[b.dataset.tab]||NEWS_COL[b.dataset.tab];if(c){b.style.setProperty('--rc',c);b.classList.add('risk-pill');}});
+ main.querySelectorAll('.record').forEach(r=>{
+  const id=(r.querySelector('[data-save]')||{dataset:{}}).dataset.save,s=id&&signals.find(x=>x.id===id),h=r.querySelector('h3');
+  if(s&&h&&!r.querySelector('.risk-chips')){const ts=riskTypes(s);if(ts.length)h.insertAdjacentHTML('beforebegin','<div class="risk-chips">'+ts.map(t=>'<span style="--rc:'+RISK_COL[t]+'">'+esc(t)+'</span>').join('')+'</div>');}
+  const eb=r.querySelector('.eyebrow'),ty=eb&&eb.textContent.trim();if(ty&&NEWS_COL[ty]){r.style.setProperty('--nc',NEWS_COL[ty]);r.classList.add('news-record');}
+ });
+ const topic=crisisTopic&&crisisTopic();main.style.setProperty('--topic',RISK_COL[topic]||'#357266');main.classList.toggle('topic-page',!!(topic&&RISK_COL[topic]));
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-filter]'))decorate();});
+const renderNoColour=render;
+render=function(){renderNoColour();decorate();};
 render();
 </script></body></html>

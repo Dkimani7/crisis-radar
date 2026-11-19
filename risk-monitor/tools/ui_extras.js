@@ -120,3 +120,62 @@ function marketMap(data){
 /* keep the frozen bar measured after every render */
 const renderPage=render;
 render=function(){renderPage();const ft=document.getElementById('footer');if(ft)ft.textContent=DB.settings.footer||'';paintGear();requestAnimationFrame(sfbLayout);};
+
+/* ===== Calendar: Day and Week views (Month and Schedule exist) ===== */
+let calAnchor=crisisEdition.date;
+const addDays=(iso,n)=>new Date(Date.parse(iso+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const longDate=iso=>new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));
+const weekStart=iso=>addDays(iso,-((new Date(iso+'T12:00:00Z').getUTCDay()+6)%7));
+const onDay=(x,d)=>calendarDate(x)&&x.date<=d&&(x.endDate||x.date)>=d;
+const byTime=(a,b)=>(a.time||'99').localeCompare(b.time||'99');
+function calHeader(title,unit){
+ return '<div class="row cal-head"><button data-cal-step="-1" aria-label="Previous '+unit+'">←</button><h3>'+title+'</h3><span class="cal-head-r"><button data-cal-today>'+(calAnchor===crisisEdition.date?'Edition day':'Back to edition day')+'</button><button data-cal-step="1" aria-label="Next '+unit+'">→</button></span></div>';
+}
+function calCard(x,d,big){
+ const cont=x.date<d,[title,brief]=scheduleCopy(x),sig=x.related&&signals.find(s=>s.id===x.related);
+ return '<article class="cal-card'+(cont?' cont':'')+(big?' big':'')+'" style="--c:'+calColor(calendarTopic(x))+'">'+
+  '<div class="cal-card-top"><span class="cal-when">'+(x.time?esc(x.time)+' <small>Madrid</small>':cont?'Continues':'All day')+'</span><span class="cal-group"><i class="cal-dot"></i>'+esc(calendarTopic(x))+'</span></div>'+
+  '<button class="cal-title" data-open="'+esc(x.id)+'">'+(cont?'↳ ':'')+esc(title)+'</button>'+
+  (big&&brief?'<p>'+esc(brief)+'</p>':'')+'<div class="meta">'+esc(x.place||'')+(x.endDate&&x.endDate!==x.date?' · until '+esc(displayDate(x.endDate)):'')+'</div>'+
+  (big&&sig?'<p class="cal-sig">'+status(sig.level)+' <button data-open="'+esc(sig.id)+'">Linked signal: '+esc(sig.title)+'</button></p>':'')+'</article>';
+}
+function crisisWeek(events){
+ const s=weekStart(calAnchor),days=Array.from({length:7},(_,i)=>addDays(s,i));
+ const title='Week of '+displayDate(days[0]).replace(/ \d{4}$/,'')+' – '+displayDate(days[6]);
+ return calHeader(title,'week')+'<div class="cal-week">'+days.map(d=>{const evs=events.filter(x=>onDay(x,d)).sort(byTime),today=d===crisisEdition.date;
+  return '<section class="cal-col'+(today?' cal-today':'')+'"><button class="cal-col-head" data-cal-day="'+d+'" title="Open this day"><b>'+new Intl.DateTimeFormat('en-GB',{weekday:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'))+'</b> '+Number(d.slice(8))+(today?' <span class="today-tag">Today</span>':'')+'</button>'+
+   (evs.length?evs.map(x=>calCard(x,d,false)).join(''):'<p class="meta cal-empty">No events</p>')+'</section>';}).join('')+'</div>';
+}
+function crisisDay(events){
+ const d=calAnchor,evs=events.filter(x=>onDay(x,d)).sort(byTime);
+ const next=events.filter(x=>calendarDate(x)&&x.date>d).sort((a,b)=>a.date.localeCompare(b.date))[0];
+ const prev=events.filter(x=>calendarDate(x)&&(x.endDate||x.date)<d).sort((a,b)=>(b.endDate||b.date).localeCompare(a.endDate||a.date))[0];
+ return calHeader(esc(longDate(d))+(d===crisisEdition.date?' <span class="today-tag">Today</span>':''),'day')+
+  '<div class="cal-day">'+(evs.length?evs.map(x=>calCard(x,d,true)).join(''):'<p class="cal-empty-day">Nothing scheduled on this day.</p>')+'</div>'+
+  '<div class="cal-jumps">'+(prev?'<button data-cal-day="'+esc(prev.endDate||prev.date)+'">← Previous event · '+esc(displayDate(prev.date))+' · '+esc(scheduleCopy(prev)[0])+'</button>':'')+
+  (next?'<button data-cal-day="'+esc(next.date)+'">Next event · '+esc(displayDate(next.date))+' · '+esc(scheduleCopy(next)[0])+' →</button>':'')+'</div>';
+}
+document.addEventListener('click',e=>{
+ const st=e.target.closest('[data-cal-step]');
+ if(st){calAnchor=addDays(calAnchor,Number(st.dataset.calStep)*(crisisCalendarMode==='week'?7:1));render();return;}
+ if(e.target.closest('[data-cal-today]')){calAnchor=crisisEdition.date;crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');render();return;}
+ const dd=e.target.closest('[data-cal-day]');if(dd){calAnchor=dd.dataset.calDay;crisisCalendarMode='day';render();return;}
+},true);
+
+/* ===== Colour: one colour per crisis risk, used on tiles, tabs, chips and intelligence pages; severity edges; news types ===== */
+const RISK_COL={'Geopolitics':'#2F6FB0','Reputational & conduct':'#A23B72','Cyber, Fraud & AI-related risks':'#6B4FA0','Third parties':'#C25E00','Operational':'#0E7C86','Physical & Environmental':'#2E7D32','Santander specific':'#C8102E','Countries':'#357266','Peers':'#5A6270','Bank incidents':'#8F0A1E','Events calendar':'#178272'};
+const NEWS_COL={'Speech':'#2F6FB0','Workshop':'#0E7C86','Press conference':'#A23B72','Guidance':'#C25E00','Publication':'#6B4FA0','Consultation':'#178272','Planned consultation':'#7654a7','Supervisory priorities':'#2F6FB0'};
+function decorate(){
+ const main=document.getElementById('main');if(!main)return;
+ main.querySelectorAll('.crisis-topic').forEach(t=>{const n=(t.querySelector('h3')||{}).textContent;if(n&&RISK_COL[n.trim()])t.style.setProperty('--rc',RISK_COL[n.trim()]);});
+ main.querySelectorAll('[data-tab]').forEach(b=>{const c=RISK_COL[b.dataset.tab]||NEWS_COL[b.dataset.tab];if(c){b.style.setProperty('--rc',c);b.classList.add('risk-pill');}});
+ main.querySelectorAll('.record').forEach(r=>{
+  const id=(r.querySelector('[data-save]')||{dataset:{}}).dataset.save,s=id&&signals.find(x=>x.id===id),h=r.querySelector('h3');
+  if(s&&h&&!r.querySelector('.risk-chips')){const ts=riskTypes(s);if(ts.length)h.insertAdjacentHTML('beforebegin','<div class="risk-chips">'+ts.map(t=>'<span style="--rc:'+RISK_COL[t]+'">'+esc(t)+'</span>').join('')+'</div>');}
+  const eb=r.querySelector('.eyebrow'),ty=eb&&eb.textContent.trim();if(ty&&NEWS_COL[ty]){r.style.setProperty('--nc',NEWS_COL[ty]);r.classList.add('news-record');}
+ });
+ const topic=crisisTopic&&crisisTopic();main.style.setProperty('--topic',RISK_COL[topic]||'#357266');main.classList.toggle('topic-page',!!(topic&&RISK_COL[topic]));
+}
+document.addEventListener('input',e=>{if(e.target.matches('[data-filter]'))decorate();});
+const renderNoColour=render;
+render=function(){renderNoColour();decorate();};

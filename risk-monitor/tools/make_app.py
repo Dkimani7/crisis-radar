@@ -121,6 +121,10 @@ rep("""'<li><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date)
 i = h.index('data-calendar-priority'); j = h.index('</select></label>', i) + len('</select></label>')
 h = h[:j] + """<label class="sfb-check"><input type="checkbox" data-calendar-core'+(calendarCore?' checked':'')+'> Core markets only</label>""" + h[j:]
 
+rep("""'<div class="toolbar"><button data-calendar-mode="agenda" aria-pressed="'+(crisisCalendarMode==='agenda')+'">Agenda</button><button data-calendar-mode="month" aria-pressed="'+(crisisCalendarMode==='month')+'">Month</button>""",
+    """'<div class="toolbar cal-modes">'+[['day','Day'],['week','Week'],['month','Month'],['agenda','Schedule']].map(([m,l])=>'<button data-calendar-mode="'+m+'" aria-pressed="'+(crisisCalendarMode===m)+'">'+l+'</button>').join('')+'""")
+rep("(crisisCalendarMode==='month'?crisisMonth(visible):", "(crisisCalendarMode==='month'?crisisMonth(visible):crisisCalendarMode==='week'?crisisWeek(visible):crisisCalendarMode==='day'?crisisDay(visible):")
+
 # ---------- 6. markets map ----------
 rep("""return '<section class="panel exposure-panel">'+heading+\n  (active.length?""", """return '<section class="panel exposure-panel">'+heading+(topic==='Countries'?marketMap(data):'')+\n  (active.length?""")
 

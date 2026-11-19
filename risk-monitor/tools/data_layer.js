@@ -57,7 +57,7 @@ function applyDB(db,source){
  crisisHigh=signals.filter(x=>x.level==='High').length;
  crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
  catalog={crisis:signals,news:[...news,...resolutionNews],radar};
- crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');
+ crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');calAnchor=crisisEdition.date;
  if(state.crisis.region&&!crisisGeos.includes(state.crisis.region))setCrisisCountry('');
  saved.clear();briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;reportKey=briefKey+'.report';
  Object.assign(reportDraft,{title:'Crisis Management Brief',summary:null,notes:{},adjustments:{},threat:true,sources:true,events:false});

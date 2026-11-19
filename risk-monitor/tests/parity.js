@@ -1,12 +1,12 @@
 // Every view of the supplied Risk-Monitor.html and the rebuilt page, compared text-for-text.
-// The additions (filter-bar status, calendar core switch, markets map) are hidden before reading so only real differences show.
+// The additions (filter-bar status, calendar view buttons and core switch, risk chips, markets map) are hidden before reading so only real differences show.
 //   node tests/parity.js <original.html> <new.html>
 const {chromium}=require('playwright');
 const [A,B]=process.argv.slice(2);
 const ROUTES=['#home','#crisis','#crisis/breakdown','#crisis/calendar','#crisis/report','#crisis/incident/R45','#crisis/incident/R02','#news','#radar','#radar/calendar'];
 (async()=>{const b=await chromium.launch();const errs=[];
  const grab=async(file)=>{const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();p.on('pageerror',e=>errs.push(file.split('/').pop()+': '+e.message));
-  const read=()=>p.evaluate(()=>{const hide=[...document.querySelectorAll('[data-sfb-status],.sfb-views,.sfb-check,.market-map')];hide.forEach(x=>x.style.display='none');const t=document.querySelector('main').innerText;hide.forEach(x=>x.style.display='');return t;});
+  const read=()=>p.evaluate(()=>{const hide=[...document.querySelectorAll('[data-sfb-status],.sfb-views,.sfb-check,.market-map,.risk-chips,.cal-modes')];hide.forEach(x=>x.style.display='none');const t=document.querySelector('main').innerText;hide.forEach(x=>x.style.display='');return t;});
   const go=async h=>{await p.evaluate(x=>{location.hash=x;},h);await p.waitForTimeout(140);};
   await p.goto('file://'+file);await p.waitForTimeout(250);const out={};
   for(const r of ROUTES){await go(r);out[r]=await read();}

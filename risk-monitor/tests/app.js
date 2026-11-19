@@ -64,6 +64,17 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(core<before&&core>0,`core markets only: ${before} → ${core} events`);
  log((await p.evaluate(()=>document.querySelector('[data-sfb-status]').innerText)).includes('Core markets only'),'the core-markets filter shows as a chip in the frozen bar');
  await p.uncheck('[data-calendar-core]');
+ for(const m of ['day','week']){await p.click(`[data-calendar-mode="${m}"]`);await p.waitForTimeout(120);}
+ const wk=await p.evaluate(()=>({cols:document.querySelectorAll('.cal-week .cal-col').length,today:!!document.querySelector('.cal-col.cal-today .cal-card'),title:document.querySelector('.cal-head h3').innerText}));
+ log(wk.cols===7&&wk.today,`week view: 7 days, today's event shown (${wk.title})`);
+ await p.click('.cal-col.cal-today .cal-col-head');await p.waitForTimeout(120);
+ const dy=await p.evaluate(()=>({mode:crisisCalendarMode,card:!!document.querySelector('.cal-day .cal-card.big'),next:!!document.querySelector('.cal-jumps [data-cal-day]'),title:document.querySelector('.cal-head h3').innerText}));
+ log(dy.mode==='day'&&dy.card&&dy.next,`day view from the week: ${dy.title.split('\n')[0]}, with event detail and next-event jump`);
+ await p.click('[data-cal-step="1"]');await p.waitForTimeout(100);log(await p.evaluate(()=>calAnchor==='2026-11-20'),'day view → next day');
+ await p.click('[data-calendar-mode="agenda"]');await p.waitForTimeout(100);log(await p.evaluate(()=>!!document.querySelector('.schedule')),'Schedule view lists the events');
+ const col=await p.evaluate(()=>{navigate('#crisis');return [...document.querySelectorAll('.crisis-topic')].filter(t=>t.style.getPropertyValue('--rc')).length;});
+ log(col===6,'Key topics tiles each carry their risk colour');
+ await p.evaluate(()=>navigate('#crisis/calendar'));
  const [ics]=await Promise.all([p.waitForEvent('download'),p.click('[data-calendar-export]')]);const icp=path.join(OUT,'rm.ics');await ics.saveAs(icp);log((fs.readFileSync(icp,'utf8').match(/BEGIN:VEVENT/g)||[]).length>5,'Outlook export (.ics) has the dated events');
  // 5. map + country filter
  await p.evaluate(()=>navigate('#crisis/intelligence/countries'));await p.waitForSelector('.market-map');
