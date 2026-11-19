@@ -30,6 +30,14 @@ body[data-page="home"] .tile .link{margin-top:9px}
 
 .radar-record{border-top:1px solid var(--line);padding:17px 0}
 .radar-record .row{margin-bottom:12px}
+@media screen{
+ .sticky-filter-bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+ .sticky-filter-bar .toolbar:last-child{margin-bottom:0}
+}
+@media screen and (max-width:700px){
+ .sticky-filter-bar .subnav{flex-wrap:nowrap;overflow-x:auto;padding:4px;margin-inline:-4px}
+ .sticky-filter-bar .subnav button{flex:none}
+}
 .radar-scope{margin-bottom:4px}.radar-scope-note{margin:0 0 13px}.radar-summary{max-width:78ch}
 dialog:has(.brief-documents){width:min(780px,92vw);max-height:85dvh;overflow:auto}
 .brief-documents,.brief-section{margin-top:18px}
@@ -69,6 +77,7 @@ dialog:has(.brief-documents){width:min(780px,92vw);max-height:85dvh;overflow:aut
 @media(max-width:800px){.radar-record{grid-template-columns:1fr;gap:8px}}
 .radar-calendar h3{margin-top:14px}.radar-calendar .link{margin-top:4px;text-decoration:underline}
 .radar-navigation{display:inline-flex;flex-direction:row;width:auto;margin-bottom:14px}
+.crisis-navigation{flex-wrap:wrap;max-width:100%}
 .radar-navigation a{padding:7px 14px}
 .radar-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px 13px;margin:0 0 14px}
 .radar-controls label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:700}
@@ -101,19 +110,41 @@ dialog:has(.brief-documents){width:min(780px,92vw);max-height:85dvh;overflow:aut
 @media(max-width:560px){.crisis-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.crisis-topic-link{float:none;display:block}.crisis-executive-summary .row{flex-wrap:wrap}}
 
 .intel-grid{margin-top:10px}
+.ssm-priority{display:inline-block;border-radius:99px;padding:2px 9px;font-size:.8rem;font-weight:700}.ssm-priority.high{color:#992525;background:#f8e2e1}.ssm-priority.watch{color:#734800;background:#f9ebcc}
+.pdf-picker{max-height:48dvh;overflow:auto;padding-inline:4px}.pdf-picker label{display:flex;align-items:baseline;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.pdf-picker input{flex:none}.pdf-picker-footer{margin-top:12px}
+.intel-topic-list{margin:10px 0 0;padding-inline-start:1.25rem}
+.intel-topic-list li+li{margin-top:10px}
+.intel-topic-list li::marker{color:#155f56}
+.intel-read-more{display:inline-block;margin-inline-start:8px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:white;color:#155f56;font-size:.85em;font-weight:650;white-space:nowrap}
+.intel-read-more:hover,.intel-read-more:focus-visible{border-color:#155f56}
+.intel-breakdown .intel-stack{display:grid;gap:12px}
+.intel-breakdown .intel-card:not(.geopolitics-brief){background:white}
+.intel-topic-list .intel-report-link{border:0;padding:0;background:transparent;color:#155f56;font-weight:700;text-align:start;text-decoration:underline;text-underline-offset:3px}
+#detail:has(.intel-card){width:min(900px,92vw);max-height:85dvh;overflow:auto}
+#detail .intel-card{padding:0;border:0;background:none}
 .intel-card{background:#f4f9f7}
 .intel-card details{margin-top:12px;font-size:13px}
 .intel-card summary{cursor:pointer;font-weight:700}
-.intel-card .link,.exposure-drawer .link{display:block;margin-top:7px}
+.intel-card .link{display:block;margin-top:7px}
 .exposure-panel .tablebox{margin:16px 0}
-.exposure-table{min-width:690px}
-.exposure-table td,.exposure-table th{white-space:nowrap;text-align:center;vertical-align:middle;padding:8px}
-.exposure-table th:first-child{text-align:left}
-.exposure-table td{min-width:0}
-.exposure-count{min-width:34px;padding:4px 8px;background:#dcf2eb;color:#075d51;border-color:#a6d4c7;font-weight:750}
-.exposure-count.exposure-high{background:#fae5e2;color:#982a30;border-color:#ebbbb5}
-.exposure-zero{color:#858b89}
-dialog.exposure-drawer{position:fixed;inset:0 0 0 auto;margin:0;max-height:100dvh;height:100dvh;width:min(480px,100vw);max-width:100vw;border-radius:16px 0 0 16px;overflow:auto}
+.exposure-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.key-topics-all{display:flex;justify-content:flex-end;align-items:flex-end;padding:16px 0}
+.exposure-entity h3{margin:0}
+.exposure-mention-list .link{display:block;margin-top:3px}
+.exposure-mention-list>div{padding:14px 0;border-top:1px solid var(--line)}
+.exposure-mention-list>div p{margin:6px 0 0}
+.exposure-heading{flex-wrap:wrap;gap:12px}
+.exposure-heading label{display:flex;align-items:center;gap:8px}
+.exposure-heading select{max-width:100%}
+.exposure-entity{display:flex;flex-direction:column;gap:10px}
+.exposure-entity .row{align-items:flex-start;gap:8px;flex-wrap:wrap}
+.exposure-entity p{margin:0}
+.exposure-next button,.exposure-events button{text-align:left}
+.exposure-open{margin-top:auto}
+.exposure-events{padding-left:20px}
+.exposure-events li+li{margin-top:6px}
+.exposure-quiet{display:flex;gap:10px 18px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:680px){.exposure-cards{grid-template-columns:1fr}}
 .schedule-topic{display:inline-block;color:#155f56;background:#e2f2ee;border-radius:20px;padding:2px 8px;font-size:12px;font-weight:700}
 .crisis-back{margin:0 0 12px;font-size:13px;font-weight:650}.crisis-back a{display:inline-block;padding:4px 0;color:#155f56;text-decoration:underline;text-underline-offset:3px}.intel-touchpoints{margin-top:12px}.intel-touchpoints h4{margin:0}.intel-touchpoints ol{list-style:none;padding:0 0 0 10px;margin:8px 0;border-left:2px solid #b7d7ce}.intel-touchpoints li{margin-bottom:11px}.intel-touchpoints small{display:block}.intel-touchpoints .link,.intel-touchpoints button{margin:3px 0 0;font-size:12px;text-align:left}.intel-touchpoints button{padding:3px 6px}.intel-stack{display:grid;gap:12px;margin-top:10px}.fact-brief{padding:18px 22px}.fact-list{padding:0;margin:12px 0 0;list-style:none}.fact-list li{display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr);gap:8px 16px;padding:8px 0;border-top:1px solid var(--line)}.fact-list .link{margin:0}.fact-list button{font-size:13px;text-align:left;padding:4px 7px}@media(max-width:560px){.fact-list li{grid-template-columns:1fr;gap:2px}}.crisis-topic-actions{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;font-size:12px;font-weight:650}.crisis-topic-actions a{color:#155f56;text-decoration:underline;text-underline-offset:3px}
 .geopolitics-brief{--brief-accent:#356c69;--brief-wash:#e8f3f0;background:white;border-left:4px solid var(--brief-accent)}
@@ -161,58 +192,136 @@ dialog.report-cart{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-he
  .report-story p{orphans:3;widows:3}
  .report-summary,.report-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-/* --- added: settings icon and data panel (existing styles unchanged) --- */
-.hdr-r{display:flex;align-items:center;gap:10px}
-.gear{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:#ebebe6;display:grid;place-items:center;position:relative;padding:0;color:var(--ink)}
-.gear:hover,.gear:focus-visible{background:#e0e0da}
-.gear-dot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#b97800;box-shadow:0 0 0 2px #ebebe6}
-dialog.settings-drawer{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-height:100dvh;width:min(520px,100vw);max-width:100vw;overflow:auto;border-radius:16px 0 0 16px}
-.set-sec{border-top:1px solid var(--line);padding:16px 0}
-.set-sec h3{margin:2px 0 8px;font-size:16px}
-.set-sec p{margin:4px 0}
-.set-msg{border-radius:12px;padding:10px 13px;background:var(--mint);margin:2px 0 12px;font-size:14px}
+
+.site-tools{display:flex;gap:9px;align-items:center;max-width:100%}
+.settings-gear{display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#ebebe6;color:var(--ink)}
+.settings-gear svg{display:block}
+.settings-gear:hover,.settings-gear:active,.settings-gear[aria-expanded="true"]{background:var(--ink);color:var(--paper)}
+.settings-gear:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#settings-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(475px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border-radius:16px 0 0 16px;overflow:auto}
+#settings-drawer[open]{animation:settings-slide .2s ease-out}
+@keyframes settings-slide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#settings-drawer[open]{animation:none}}
+.workbook-upload{display:grid;gap:8px;margin:18px 0;font-weight:650}
+.workbook-upload input{max-width:100%;font-size:13px}
+#workbook-status:not(:empty){padding:10px 12px;background:#edf5f1;border-radius:8px}
+@media(max-width:560px){.site-tools{width:100%;align-items:start}.site-tools nav{flex:1}}
+.report-options{border:1px solid var(--line);border-radius:8px}.report-options label{display:flex;align-items:center;margin:6px}.report-options input{width:auto}
+.crisis-country-chip{display:inline-block;margin:0 0 12px 8px}.crisis-country-chip button{font-size:12px;padding:4px 9px;background:#edf5f1}
+.calendar-month{display:grid;grid-template-columns:repeat(7,minmax(75px,1fr));min-width:600px;gap:4px}
+.calendar-month>strong{font-size:12px;color:var(--muted);padding:6px}
+.month-day{min-height:65px;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.month-day button{display:block;font-size:11px;text-align:left;width:100%;margin-top:4px;padding:2px 4px;background:#edf5f1}
+.month-today{border-color:#357266;background:#f0f8f4}
+/* ===== added: data drawer, frozen filter bar, calendar, markets map (existing rules unchanged) ===== */
+.settings-gear{position:relative}
+.gear-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:#b97800;box-shadow:0 0 0 2px #ebebe6}
+#settings-drawer .set-sec{border-top:1px solid var(--line);padding:15px 0}
+#settings-drawer .set-sec h3{margin:2px 0 8px;font-size:16px}
+#settings-drawer .set-sec p{margin:4px 0}
+.set-msg{border-radius:12px;padding:10px 13px;background:#edf5f1;margin:2px 0 12px;font-size:14px}
 .set-msg.bad{background:#fbe7e7}
-.drop{border:1.5px dashed #c9cac4;border-radius:14px;padding:18px;text-align:center;background:#fafaf7}
-.drop.over{border-color:#168675;background:var(--mint)}
-.drop .action{padding:10px 18px;border-radius:30px;font-size:14px;margin:4px 0 8px}
+.drop{border:1.5px dashed #c9cac4;border-radius:14px;padding:16px;text-align:center;background:#fafaf7}
+.drop.over{border-color:#168675;background:#edf5f1}
+.drop .workbook-upload{display:inline-block;margin:4px 0 8px}
 .set-checks{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
 .set-checks li{border-bottom:1px solid var(--line);padding:7px 0;font-size:13px}
 .set-table{width:100%;border-collapse:collapse;font-size:13px}
 .set-table th,.set-table td{text-align:left;border-bottom:1px solid var(--line);padding:7px 6px 7px 0;vertical-align:top}
-.set-table th{font-weight:650;white-space:nowrap;width:34%}
+.set-table th{font-weight:650;white-space:nowrap;width:32%}
 .set-actions{display:grid;gap:8px}
 .set-actions button{display:grid;gap:2px;text-align:left;padding:11px 14px;border-radius:14px;background:#fff;font-size:14px}
 .set-actions button:hover{background:#f5f5f1}
 .set-steps{margin:0;padding-left:20px;font-size:13.5px}
 .set-steps li{margin:3px 0}
-.report-draft-note{margin:10px 0 0}
-@media(max-width:850px){.hdr-r{width:100%}.hdr-r nav{flex:1}}
-@media print{.gear{display:none}}
+
+/* frozen filter bar */
+.sticky-filter-bar{position:sticky;top:0;z-index:6;background:var(--sfb-bg,var(--bg));display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;padding:9px 0 7px;margin:4px 0 12px;transition:box-shadow .15s}
+.panel .sticky-filter-bar{--sfb-bg:var(--paper)}
+.sticky-filter-bar.is-stuck{box-shadow:0 1px 0 var(--line),0 12px 16px -16px rgba(0,0,0,.5)}
+.panel .sticky-filter-bar.is-stuck{margin-inline:-17px;padding-inline:17px}
+.sticky-filter-bar>.toolbar{margin:0;flex:0 1 auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;align-items:center}
+.sticky-filter-bar>.toolbar::-webkit-scrollbar{display:none}
+.sticky-filter-bar>.toolbar.subnav,.sticky-filter-bar>.toolbar:has(.pill){flex:1 1 100%;padding:2px 28px 2px 2px;margin:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+.sticky-filter-bar>.toolbar>*{flex:none}
+.sticky-filter-bar>.toolbar:has(input[type=search]){flex:1 1 460px}
+.sticky-filter-bar>.toolbar input[type=search]{flex:1 1 200px;min-width:150px}
+.sticky-filter-bar label{white-space:nowrap}
+.sticky-filter-bar>.radar-controls{margin:0;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;min-width:0}
+.sticky-filter-bar>*{order:3}
+.sfb-views{display:none;order:1;flex:0 1 auto}
+.sticky-filter-bar.is-stuck .sfb-views{display:block}
+.sticky-filter-bar.is-stuck .sfb-status{order:2;flex:1 1 200px;justify-content:flex-end}
+.sfb-views .radar-navigation{margin:0;font-size:13px}
+.sfb-views .radar-navigation a{padding:5px 12px}
+.sfb-status{order:9;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);min-height:0}
+.sfb-status:not(:has(.sfb-count,.sfb-chip)) .sfb-toggle~*,.sfb-status:empty{display:none}
+.sfb-count{font-weight:600;color:var(--ink);margin-right:4px}
+.sfb-chip{border-radius:20px;padding:2px 9px;font-size:12px;background:#edf5f1;border:1px solid #cfe5db;color:var(--ink)}
+.sfb-chip:hover{background:#dff0e8}
+.sfb-clear{border:0;background:none;text-decoration:underline;font-size:12px;padding:2px 4px;color:var(--muted)}
+.sfb-toggle{display:none;margin-left:auto;border-radius:20px;padding:4px 12px;font-size:12.5px}
+.sfb-check{display:inline-flex;align-items:center;gap:6px;font-size:13px;flex:none}
+.sfb-check input{width:auto;min-width:0;margin:0;flex:none}
+.calendar-month>strong{position:sticky;top:var(--sfb-h,0px);z-index:2;background:var(--paper)}
+@media(min-width:701px){.tablebox:has(.calendar-month){overflow:visible}}
+main [id]{scroll-margin-top:calc(var(--sfb-h,0px) + 12px)}
+@media(max-width:700px){
+ .sfb-toggle{display:inline-flex}
+ .sticky-filter-bar{flex-wrap:nowrap;gap:8px}
+ .sticky-filter-bar.sfb-open{flex-wrap:wrap}
+ .sticky-filter-bar>.toolbar.subnav,.sticky-filter-bar>.toolbar:has(.pill){flex:1 1 0;order:1}
+ .sticky-filter-bar .sfb-status,.sticky-filter-bar.is-stuck .sfb-status{order:2;flex:0 0 auto;justify-content:flex-end}
+ .sfb-status .sfb-count,.sfb-status .sfb-chip,.sfb-status .sfb-clear{display:none}
+ .sticky-filter-bar.sfb-open .sfb-status{flex:1 1 100%;justify-content:flex-start}
+ .sticky-filter-bar.sfb-open .sfb-status .sfb-count,.sticky-filter-bar.sfb-open .sfb-status .sfb-chip,.sticky-filter-bar.sfb-open .sfb-status .sfb-clear{display:inline-flex}
+ .sticky-filter-bar:not(.sfb-open)>.toolbar:not(.subnav):not(:has(.pill)){display:none}
+ .sticky-filter-bar:not(.sfb-open)>.radar-controls{display:none}
+ .sticky-filter-bar>.radar-controls{flex:1 1 100%;flex-wrap:wrap}
+ .sticky-filter-bar.sfb-open>.toolbar{order:4}
+ .sticky-filter-bar>.toolbar:has(select,input[type=search]){flex-wrap:wrap;flex:1 1 100%}
+ .sticky-filter-bar>.toolbar select{max-width:100%}
+ .sticky-filter-bar.is-stuck .sfb-views{display:none}
+ .calendar-month>strong{position:static}
+}
+
+/* calendar */
+.cal-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px;flex:none}
+.schedule>li[style]{box-shadow:inset 3px 0 0 var(--c);padding-left:12px}
+.schedule-date small{display:block;font-weight:500;color:var(--muted)}
+.month-day button{background:color-mix(in srgb,var(--c,#357266) 13%,#fff);box-shadow:inset 3px 0 0 var(--c,#357266);border:0;line-height:1.3}
+.month-day button b{font-weight:700}
+.month-day button.cont{opacity:.72}
+.month-out{background:#fafaf8}
+.month-out>strong{color:#b4b5b0}
+.today-tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#357266;border-radius:4px;padding:1px 5px;margin-left:4px}
+.tbc-item{display:inline-flex;align-items:center;gap:2px}
+
+/* markets map */
+.market-map{margin:6px 0 18px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.market-map svg{display:block;width:100%;height:auto;max-height:360px}
+.market-map .map-pin{cursor:pointer}
+.market-map .map-pin:hover circle:nth-of-type(2){stroke:#18191b}
+.market-map figcaption{margin-top:6px}
+@media print{.sticky-filter-bar{position:static;box-shadow:none}.sfb-status,.sfb-views,.settings-gear{display:none}}
 </style>
-<body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="hdr-r"><nav aria-label="Main navigation" id="nav"></nav><button class="gear" data-settings aria-label="Data settings: upload or download the Excel workbook" title="Data settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><input type="file" id="xlsx-file" accept=".xlsx,.xlsm,.xls" hidden>
-<script id="rm-db" type="application/json">/*DB*/</script>
+<body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
 <script>
 /* ===== Risk Monitor data layer =====
-   All content comes from the data block embedded in this page (#rm-db), which is built from the Excel workbook.
-   The gear icon opens a panel to upload a new workbook, check it, download the current data as Excel,
-   or save a copy of this page with the data built in. No server and no AI are involved. */
-const RM_STORE='risk-monitor.data.v1';
-const RM_LIBS={XLSX:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
+   All content comes from the data block embedded in this page (#rm-db), built from the Excel workbook.
+   The gear icon opens the settings drawer: upload a workbook (checked row by row), see what is loaded,
+   download the data as Excel, save a copy of the page with the data built in. No server, no libraries, no AI. */
+const RM_STORE='risk-monitor.data.v2';
 const DB_EMBEDDED=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
 let DB,DATA_SOURCE;
 (function pickData(){
- const embAt=DB_EMBEDDED&&DB_EMBEDDED._meta?DB_EMBEDDED._meta.updated_at:null;
+ const meta=(DB_EMBEDDED&&DB_EMBEDDED._meta)||{};
  let s=null;try{s=JSON.parse(localStorage.getItem(RM_STORE)||'null');}catch(e){}
- if(s&&s.db&&s.db.crisisEdition&&(!embAt||new Date(s.at)>new Date(embAt))){DB=s.db;DATA_SOURCE={kind:'upload',name:s.name,at:s.at,issues:s.issues||[]};}
- else{DB=DB_EMBEDDED;DATA_SOURCE={kind:'embedded',name:(DB_EMBEDDED&&DB_EMBEDDED._meta&&DB_EMBEDDED._meta.source)||'Built-in data',at:embAt,issues:(DB_EMBEDDED&&DB_EMBEDDED._meta&&DB_EMBEDDED._meta.issues)||[]};}
+ if(s&&s.db&&s.db.crisisEdition&&(!meta.updated_at||new Date(s.at)>new Date(meta.updated_at))){DB=s.db;DATA_SOURCE={kind:'upload',name:s.name,at:s.at,issues:s.issues||[]};}
+ else{DB=DB_EMBEDDED;DATA_SOURCE={kind:'embedded',name:meta.source||'Built-in data',at:meta.updated_at,issues:meta.issues||[]};}
 })();
 const PRISTINE='<!doctype html>\n'+document.documentElement.outerHTML;
-let ROUTE=location.hash&&location.hash!=='#'?location.hash:'#home';
-const route=()=>ROUTE;
-const SEV_RANK={Critical:0,High:1,Watch:2,Low:3};
-function sevRank(level){return Object.hasOwn(SEV_RANK,level)?SEV_RANK[level]:9;}
-function marketOf(x){return x.santanderCountries&&x.santanderCountries.length?x.santanderCountries:(x.geos||[]);}
 function editionState(){return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function shortDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?String(iso||''):d.getUTCDate()+' '+MONTHS_SHORT[d.getUTCMonth()];}
@@ -227,81 +336,88 @@ function newsList(){
  return (DB.news||[]).concat((DB.settings.news_from_signals||[]).map(id=>signals.find(x=>x.id===id)).filter(Boolean).map(item=>
   ({...item,id:'supervisory-'+item.id,authority:item.source,type:'Publication',date:item.date+' '+year,level:undefined})));
 }
+function resolutionList(){
+ return (DB.resolutionNews||[]).concat(radar.filter(item=>(DB.settings.resolution_from_radar||[]).includes(item.id)).map(item=>({
+  id:'resolution-'+item.id,place:item.place,authority:item.authority,title:item.title,
+  type:item.planned?'Planned consultation':'Consultation',date:item.planned||'6 Jul 2026 · Consultation closed',
+  text:item.change+' '+item.text,sources:item.documents})));
+}
 function nextRadarClose(){
  const open=DB.radar.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.close||'')&&x.close>=DB.settings.radar_edition).sort((a,b)=>a.close.localeCompare(b.close))[0];
  if(!open)return 'No open consultation';
  const f=(DB.frontDates||[]).find(x=>x.record===open.id);
  return esc(shortDate(open.close)+' · '+(f?f.title:open.title));
 }
+function frontParagraphs(text){
+ return String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(' | ');return '<p>'+(i<0?esc(l):'<strong>'+esc(l.slice(0,i))+'</strong> '+esc(l.slice(i+3)))+'</p>';}).join('');
+}
 function madridParts(d){return Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).formatToParts(d).map(p=>[p.type,p.value]));}
 function stamp(iso){if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso);const p=madridParts(d);return p.day+' '+p.month+' '+p.year+', '+p.hour+':'+p.minute+' '+p.timeZoneName;}
-function printedLabel(){return 'Printed '+stamp(new Date().toISOString());}
-addEventListener('beforeprint',()=>document.querySelectorAll('[data-printed]').forEach(x=>x.textContent=printedLabel()));
 
 /* apply a new data set without reloading the page */
 function applyDB(db,source){
  DB=db;DATA_SOURCE=source;
  edition=DB.settings.news_edition;crisisEdition=DB.crisisEdition;signals=DB.signals;previousSignals=DB.previousSignals;radar=DB.radar;radarEdition=DB.settings.radar_edition;
  crisisAudiences=DB.crisisAudiences;euroAreaPlaces=new Set(DB.euroAreaPlaces);radarClassification=DB.radarClassification;radarEvents=DB.radarEvents;executiveBrief=DB.executiveBrief;
- peerNames=DB.peerNames;peerSignals=DB.peerSignals;executiveTopics=DB.executiveTopics;intelligence=DB.intelligence;geopoliticsBriefs=DB.geopoliticsBriefs;geopoliticsContext=DB.geopoliticsContext;
- archiveBriefs=DB.archiveBriefs;scheduleLabels=DB.scheduleLabels;additionalScheduleTopics=DB.additionalScheduleTopics;
- news=newsList();events=frontEvents();derive();
- briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;reportKey=briefKey+'.report';
- saved.clear();try{for(const id of JSON.parse(localStorage.getItem(briefKey)||'[]'))if(signals.some(x=>x.id===id))saved.add(id);}catch{}
- state.crisis.region='';state.crisis.executiveCountry='';state.news.region='';state.radar.region='';
+ peerNames=DB.peerNames;peerSignals=DB.peerSignals;intelligence=DB.intelligence;geopoliticsBriefs=DB.geopoliticsBriefs;geopoliticsContext=DB.geopoliticsContext;
+ archiveBriefs=DB.archiveBriefs;scheduleLabels=DB.scheduleLabels;additionalScheduleTopics=DB.additionalScheduleTopics;srbResources=DB.srbResources;ssmTopics=DB.ssmTopics;ssmWorkplan=DB.settings.ssm_workplan_url;
+ news=newsList();resolutionNews=resolutionList();events=frontEvents();
+ crisisLists={'Events calendar':crisisEdition.events,'Bank incidents':crisisEdition.victims};
+ crisisGeos=[...new Set([...signals.flatMap(x=>x.geos),...crisisEdition.markets.map(m=>m.label)])].sort();
+ crisisHigh=signals.filter(x=>x.level==='High').length;
+ crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
+ catalog={crisis:signals,news:[...news,...resolutionNews],radar};
+ crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');
+ if(state.crisis.region&&!crisisGeos.includes(state.crisis.region))setCrisisCountry('');
+ saved.clear();briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;reportKey=briefKey+'.report';
+ Object.assign(reportDraft,{title:'Crisis Management Brief',summary:null,notes:{},adjustments:{},threat:true,sources:true,events:false});
+ try{for(const id of JSON.parse(localStorage.getItem(briefKey)||'[]'))if(signals.some(x=>x.id===id))saved.add(id);const draft=JSON.parse(localStorage.getItem(reportKey)||'null');if(draft)Object.assign(reportDraft,draft);}catch{}
 }
 
-/* libraries: inlined in the offline build, otherwise loaded on first use */
-function ensureLib(name){
- if(name==='XLSX'&&window.XLSX)return Promise.resolve();
- if(name==='jspdf'&&window.jspdf)return Promise.resolve();
- return new Promise((ok,fail)=>{const s=document.createElement('script');s.src=RM_LIBS[name];s.onload=()=>ok();s.onerror=()=>fail(new Error('could not load the '+name+' library (are you offline? use index-offline.html)'));document.head.append(s);});
-}
 function download(name,blob){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 
-/* ----- the settings panel (gear icon) ----- */
-function paintGear(){const dot=document.querySelector('.gear-dot');if(dot)dot.hidden=!(DATA_SOURCE.issues||[]).length;}
+/* ----- settings drawer (gear icon) ----- */
+const settingsDialog=document.getElementById('settings-drawer');
+const settingsButton=document.getElementById('open-settings');
+function paintGear(){const dot=settingsButton&&settingsButton.querySelector('.gear-dot');if(dot)dot.hidden=!(DATA_SOURCE.issues||[]).length;}
 function settingsPanel(msg,bad,pending){
  const issues=pending||DATA_SOURCE.issues||[];
  const count=(n,w)=>n+' '+w+(n===1?'':'s');
- const prev=previousSignals.length,eds=crisisEdition.editions.length;
+ const ap=crisisEdition.approval||{};
  const rows=[
-  ['Signals',count(signals.length,'row')+' in this edition'+(prev?' · '+prev+' in earlier editions':'')],
-  ['Editions',count(eds,'edition')+' · showing '+crisisEdition.label],
+  ['Signals',count(signals.length,'row')+' in this edition'+(previousSignals.length?' · '+previousSignals.length+' in earlier editions':'')],
+  ['Editions',count(crisisEdition.editions.length,'edition')+' · showing '+crisisEdition.label],
   ['Events',count(crisisEdition.events.length,'active event')+' · '+crisisEdition.retired.filter(x=>/^E/.test(x.id)).length+' retired'],
   ['Bank incidents',count(crisisEdition.victims.length,'active incident')+' · '+crisisEdition.retired.filter(x=>!/^E/.test(x.id)).length+' retired'],
-  ['Markets',count(crisisEdition.markets.length,'market')+' · '+['red','amber','green'].map(r=>crisisEdition.markets.filter(m=>m._rag===r).length+' '+r).join(', ')],
-  ['Intelligence',count(Object.values(intelligence).flat().length,'card')],
-  ['Briefs',count(geopoliticsBriefs.length,'geopolitics brief')],
-  ['News',count(DB.news.length,'item')+(DB.settings.news_from_signals.length?' + '+DB.settings.news_from_signals.length+' from signals':'')],
+  ['Markets',count(crisisEdition.markets.length,'market')],
+  ['Intelligence',count(Object.values(intelligence).flat().length,'card')+' · '+count(geopoliticsBriefs.length,'geopolitics brief')],
+  ['News',DB.news.length+' supervisory · '+DB.resolutionNews.length+' resolution · '+ssmTopics.reduce((n,t)=>n+t[1].length,0)+' SSM priority items'],
   ['Radar',count(radar.length,'item')+' · '+radarEvents.length+' calendar '+(radarEvents.length===1?'entry':'entries')]
  ];
- const ap=crisisEdition.approval||{};
- const html=
+ settingsDialog.innerHTML='<div class="row"><h2 id="settings-title">Settings</h2><form method="dialog"><button aria-label="Close settings">×</button></form></div>'+
   (msg?'<p class="set-msg'+(bad?' bad':'')+'" role="status">'+esc(msg)+'</p>':'')+
   '<section class="set-sec"><div class="eyebrow">Showing</div><h3>'+esc(DATA_SOURCE.name||'Built-in data')+'</h3><p class="meta">'+(DATA_SOURCE.kind==='upload'?'Uploaded to this browser':'Saved inside this page')+(DATA_SOURCE.at?' · '+esc(stamp(DATA_SOURCE.at)):'')+'</p>'+
   '<p>Crisis edition <b>'+esc(crisisEdition.label)+'</b> · '+esc(crisisEdition.window)+' · <span class="status '+(ap.status==='approved'?'green':'amber')+'"><span class="dot"></span>'+esc(ap.status==='approved'?'Approved'+(ap.approved_by?' by '+ap.approved_by:''):'Draft · pending approval')+'</span></p></section>'+
-  '<section class="set-sec"><h3>Upload Excel</h3><div class="drop" data-drop><p>Drop the workbook here, or</p><button class="action" data-xlsx-pick>Choose Excel file</button><p class="meta">The page reads every sheet, checks every row and lists any problems below. Nothing is sent anywhere: the file stays on this computer.</p></div></section>'+
+  '<section class="set-sec"><h3>Upload Excel</h3><div class="drop" data-drop><p>Drop the workbook here, or</p><label class="workbook-upload">Choose Excel file<input type="file" accept=".xlsx" id="edition-workbook"></label><p class="meta">The page reads every sheet, checks every row and lists any problems below. Nothing leaves this computer.</p></div></section>'+
   '<section class="set-sec"><h3>Checks <span class="meta">('+issues.length+')</span></h3>'+
   (issues.length?'<ul class="set-checks">'+issues.slice(0,200).map(i=>'<li'+(i.fatal?' class="red"':'')+'><b>'+esc([i.sheet,i.row?'row '+i.row:'',i.col].filter(Boolean).join(' · '))+'</b> '+esc(i.msg)+(i.fatal?' <b>(not loaded)</b>':'')+'</li>').join('')+'</ul>'+(issues.length>200?'<p class="meta">Showing the first 200.</p>':'')
    :'<p class="meta">No problems found. Every row passed the checks.</p>')+'</section>'+
   '<section class="set-sec"><h3>What is loaded</h3><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>'+
   '<section class="set-sec"><h3>Actions</h3><div class="set-actions">'+
-   '<button data-xlsx-download><b>Download data as Excel</b><span class="meta">The workbook to edit: every sheet, with a README sheet explaining each column.</span></button>'+
+   '<button data-xlsx-download><b>Download data as Excel</b><span class="meta">Every sheet, frozen header rows, and a README sheet explaining each column.</span></button>'+
    '<button data-save-page><b>Save page with this data</b><span class="meta">A copy of this page that opens with the current data built in. Share that file.</span></button>'+
    (DATA_SOURCE.kind==='upload'?'<button data-use-embedded><b>Use the data built into this page</b><span class="meta">Forget the uploaded workbook in this browser.</span></button>':'')+
   '</div></section>'+
-  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Download data as Excel (or open your saved workbook).</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, upload here, and fix anything listed under Checks.</li><li>Save page with this data, and share that file.</li></ol></section>';
- show('Data',html);
- dialog.classList.add('settings-drawer');
+  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Download data as Excel (or open your saved workbook).</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b>, <b>News</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, upload here, and fix anything listed under Checks.</li><li>Save page with this data, and share that file.</li></ol></section>';
+ if(!settingsDialog.open)settingsDialog.showModal();
+ settingsButton.setAttribute('aria-expanded','true');
 }
 async function loadWorkbookFile(file){
  if(!file)return;
  settingsPanel('Reading '+file.name+' …');
  try{
-  await ensureLib('XLSX');
-  const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});
-  const {db,issues}=RMX.fromWorkbook(wb,XLSX);
+  if(!/\.xlsx$/i.test(file.name)||file.size>12*1024*1024)throw Error('choose an .xlsx file under 12 MB');
+  const {db,issues}=RMX.fromSheets(await RMX.readXlsx(await file.arrayBuffer()));
   if(issues.some(i=>i.fatal)){settingsPanel(file.name+' was not loaded. Fix the problems marked "not loaded", save, and upload again.',true,issues);return;}
   const at=new Date().toISOString();
   applyDB(db,{kind:'upload',name:file.name,at,issues});
@@ -310,40 +426,39 @@ async function loadWorkbookFile(file){
   settingsPanel('Loaded '+file.name+': '+signals.length+' signals in the '+crisisEdition.label+' edition'+(issues.length?', with '+issues.length+' check'+(issues.length===1?'':'s')+' to review below.':'. Every row passed the checks.'));
  }catch(err){settingsPanel('Could not read '+file.name+': '+err.message,true);}
 }
-async function downloadWorkbook(){
- try{await ensureLib('XLSX');XLSX.writeFile(RMX.toWorkbook(DB,XLSX),'Risk-Monitor-Data_'+crisisEdition.date+'.xlsx');}
- catch(err){settingsPanel('Could not create the workbook: '+err.message,true);}
-}
+function downloadWorkbook(){download('Risk-Monitor-Data_'+crisisEdition.date+'.xlsx',new Blob([RMX.writeXlsx(RMX.toSheets(DB))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));}
 function savePage(){
  const data={...DB,_meta:{updated_at:new Date().toISOString(),source:DATA_SOURCE.name,issues:DATA_SOURCE.issues||[]}};
  const json=JSON.stringify(data).replace(/</g,'\\u003c');
- const html=PRISTINE.replace(/(<script id="rm-db" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
- download('risk-monitor_'+crisisEdition.date+'.html',new Blob([html],{type:'text/html'}));
+ download('risk-monitor_'+crisisEdition.date+'.html',new Blob([PRISTINE.replace(/(<script id="rm-db" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b)],{type:'text/html'}));
  settingsPanel('Saved risk-monitor_'+crisisEdition.date+'.html with the current data built in.');
 }
 function useEmbedded(){
  try{localStorage.removeItem(RM_STORE);}catch(e){}
- applyDB(DB_EMBEDDED,{kind:'embedded',name:(DB_EMBEDDED._meta&&DB_EMBEDDED._meta.source)||'Built-in data',at:DB_EMBEDDED._meta&&DB_EMBEDDED._meta.updated_at,issues:(DB_EMBEDDED._meta&&DB_EMBEDDED._meta.issues)||[]});
+ const meta=DB_EMBEDDED._meta||{};
+ applyDB(DB_EMBEDDED,{kind:'embedded',name:meta.source||'Built-in data',at:meta.updated_at,issues:meta.issues||[]});
  render();settingsPanel('Now showing the data built into this page.');
 }
-document.addEventListener('click',e=>{
- const t=e.target.closest('[data-settings],[data-xlsx-pick],[data-xlsx-download],[data-save-page],[data-use-embedded]');
- if(!t)return;
- if(t.hasAttribute('data-settings'))settingsPanel();
- else if(t.hasAttribute('data-xlsx-pick'))document.getElementById('xlsx-file').click();
- else if(t.hasAttribute('data-xlsx-download'))downloadWorkbook();
- else if(t.hasAttribute('data-save-page'))savePage();
- else if(t.hasAttribute('data-use-embedded'))useEmbedded();
+settingsButton.addEventListener('click',()=>settingsPanel());
+settingsDialog.addEventListener('close',()=>{settingsButton.setAttribute('aria-expanded','false');settingsButton.focus();});
+settingsDialog.addEventListener('click',e=>{
+ const t=e.target.closest('[data-xlsx-download],[data-save-page],[data-use-embedded]');if(!t)return;
+ if(t.hasAttribute('data-xlsx-download'))downloadWorkbook();else if(t.hasAttribute('data-save-page'))savePage();else useEmbedded();
 });
-document.addEventListener('change',e=>{if(e.target.id==='xlsx-file'){loadWorkbookFile(e.target.files[0]);e.target.value='';}});
-document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('[data-drop]');if(d){e.preventDefault();d.classList.add('over');}});
-document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('[data-drop]');if(d)d.classList.remove('over');});
-document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('[data-drop]');if(!d)return;e.preventDefault();d.classList.remove('over');loadWorkbookFile(e.dataTransfer.files[0]);});
-const labels={home:'Front Page',crisis:'Crisis Management',news:'Supervisory News',radar:'Regulatory Radar'};
+settingsDialog.addEventListener('change',e=>{if(e.target.id==='edition-workbook'){loadWorkbookFile(e.target.files[0]);}});
+settingsDialog.addEventListener('dragover',e=>{const d=e.target.closest('[data-drop]');if(d){e.preventDefault();d.classList.add('over');}});
+settingsDialog.addEventListener('dragleave',e=>{const d=e.target.closest('[data-drop]');if(d)d.classList.remove('over');});
+settingsDialog.addEventListener('drop',e=>{const d=e.target.closest('[data-drop]');if(!d)return;e.preventDefault();d.classList.remove('over');loadWorkbookFile(e.dataTransfer.files[0]);});
+const labels={home:'Front Page',crisis:'Crisis Management',news:'S&R News',radar:'Regulatory Radar'};
 let edition=DB.settings.news_edition;
 let crisisEdition=DB.crisisEdition;
 let signals=DB.signals;
 let previousSignals=DB.previousSignals;
+function authorityUpdate(id,authority,place,type,date,title,text,url){
+ return {id,authority,place,type,date,title,text,sources:[['Official source',url]]};
+}
+const ecb='ECB Banking Supervision';
+const ecbWorkshop='https://www.bankingsupervision.europa.eu/press/speeches/date/2026/html/ssm.sp261023~32ca63a9d1.en.html';
 let news=newsList();
 
 let radar=DB.radar;
@@ -375,16 +490,18 @@ function timelineLegend(){
  return '<div class="track-legend" aria-label="Timeline legend"><span class="consult-key">Consultation</span><span class="review-key">Awaiting publication</span><span class="publication-key">Final publication</span><span class="implementation-key">Implementation</span><span class="track-scale">Milestone order · spacing is illustrative</span></div>';
 }
 let events=frontEvents();
-const state={crisis:{tab:'All signals',region:'',query:'',level:'priority',audience:'all',executiveCountry:''},news:{tab:'All updates',region:'',query:''},radar:{tab:'All milestones',region:'',query:'',scope:'euro', institution:'si', topic:'all'}};
+const state={crisis:{tab:'All signals',region:'',query:'',level:'priority',audience:'all',executiveCountry:''},news:{stream:'supervisory',tab:'SSM priorities',region:'',query:''},radar:{tab:'All milestones',region:'',query:'',scope:'euro', institution:'si', topic:'all'}};
 const saved=new Set();
 let briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;
 let reportKey=briefKey+'.report';
-const reportDraft={title:'Crisis Management Brief',summary:null,notes:{}};
+const reportDraft={title:'Crisis Management Brief',summary:null,notes:{},adjustments:{},threat:true,sources:true,events:false};
 try{
  const draft=JSON.parse(localStorage.getItem(reportKey)||'null');
  if(draft&&typeof draft.title==='string')reportDraft.title=draft.title;
  if(draft&&typeof draft.summary==='string')reportDraft.summary=draft.summary;
  if(draft?.notes&&typeof draft.notes==='object')reportDraft.notes=draft.notes;
+ if(draft?.adjustments&&typeof draft.adjustments==='object')reportDraft.adjustments=draft.adjustments;
+ for(const key of ['threat','sources','events'])if(typeof draft?.[key]==='boolean')reportDraft[key]=draft[key];
 }catch{}
 function persistBrief(){
  try{
@@ -392,7 +509,8 @@ function persistBrief(){
   localStorage.setItem(reportKey,JSON.stringify(reportDraft));
  }catch{}
 }
-const reportView=()=>route()==='#crisis/report';
+let activeRoute=location.hash||'#home';
+const reportView=()=>activeRoute==='#crisis/report';
 const briefItems=()=>[...saved].map(id=>signals.find(x=>x.id===id)).filter(Boolean);
 function briefToggle(item){
  const active=saved.has(item.id);
@@ -400,26 +518,34 @@ function briefToggle(item){
 }
 try{for(const id of JSON.parse(localStorage.getItem(briefKey)||'[]'))if(signals.some(x=>x.id===id))saved.add(id);}catch{}
 let crisisAudiences=DB.crisisAudiences;
-let crisisLists,crisisGeos,crisisHigh,crisisThreat,catalog;
-function derive(){
- crisisLists={'Events calendar':crisisEdition.events,'Bank incidents':crisisEdition.victims};
- crisisGeos=[...new Set([...signals.flatMap(x=>x.geos),...crisisEdition.markets.map(m=>m.label)])].sort();
- crisisHigh=signals.filter(x=>x.level==='High').length;
- crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
- catalog={crisis:signals,news,radar};
- // Market status is calculated unless the workbook overrides it: red if any Critical, amber if any High, green otherwise.
- crisisEdition.markets.forEach(m=>{const rows=signals.filter(x=>marketOf(x).includes(m.label));m._rag=m.status||(rows.some(x=>x.level==='Critical')?'red':rows.some(x=>x.level==='High')?'amber':'green');});
+let crisisLists={'Events calendar':crisisEdition.events,'Bank incidents':crisisEdition.victims};
+let crisisGeos=[...new Set([...signals.flatMap(x=>x.geos),...crisisEdition.markets.map(m=>m.label)])].sort();
+let crisisHigh=signals.filter(x=>x.level==='High').length;
+let crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
+const srb='Single Resolution Board';
+let srbResources=DB.srbResources;
+let resolutionNews=resolutionList();
+const newsStreams={supervisory:'Supervisory',resolution:'Resolution'};
+const newsItems=()=>state.news.stream==='resolution'?resolutionNews:news;
+function newsStreamControls(){
+ return '<div class="toolbar subnav" role="group" aria-label="News stream">'+Object.entries(newsStreams).map(([id,label])=>
+  '<button class="pill '+(state.news.stream===id?'active':'')+'" aria-pressed="'+(state.news.stream===id)+'" data-news-stream="'+id+'">'+label+'</button>').join('')+'</div>';
 }
-derive();
+let catalog={crisis:signals,news:[...news,...resolutionNews],radar};
+function setCrisisCountry(country){state.crisis.region=country;try{localStorage.setItem('risk-monitor.crisis.country',country);}catch{}}
 const esc=(value)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const calendarView=()=>route()==='#radar/calendar';
-const crisisTopic=()=>executiveTopics.find(topic=>topicRoute(topic)===route());
-const crisisIncident=()=>[...signals,...previousSignals].find(item=>route()==='#crisis/incident/'+item.id);
+const calendarView=()=>activeRoute==='#radar/calendar';
+function crisisTopic(){
+ const route=activeRoute.split('?')[0];
+ const topic=[...executiveTopics,'Reputational','Cyber & fraud','AI-related threats'].find(label=>topicRoute(label)===route);
+ return normalizeTopic(topic);
+}
+const crisisIncident=()=>[...signals,...previousSignals].find(item=>activeRoute==='#crisis/incident/'+item.id);
 const crisisCalendarRoute=topic=>'#crisis/calendar'+(topic?'?topic='+encodeURIComponent(topic):'');
-const crisisCalendarParams=()=>new URLSearchParams(route().split('?')[1]||'');
-const crisisScheduleTopic=()=>executiveTopics.find(topic=>topic===crisisCalendarParams().get('topic'))||'';
-const crisisView=()=>({'#crisis/breakdown':'breakdown','#crisis/calendar':'calendar'}[route().split('?')[0]]||'executive');
-const page=()=>route().startsWith('#crisis/')?'crisis':calendarView()?'radar':Object.hasOwn(labels,route().slice(1))?route().slice(1):'home';
+const crisisCalendarParams=()=>new URLSearchParams(activeRoute.split('?')[1]||'');
+const crisisScheduleTopic=()=>executiveTopics.find(topic=>topic===normalizeTopic(crisisCalendarParams().get('topic')))||'';
+const crisisView=()=>({'#crisis/breakdown':'breakdown','#crisis/calendar':'calendar'}[activeRoute.split('?')[0]]||'executive');
+const page=()=>activeRoute.startsWith('#crisis/')?'crisis':calendarView()?'radar':Object.hasOwn(labels,activeRoute.slice(1))?activeRoute.slice(1):'home';
 const tone=(level)=>({Critical:'red',High:'red',Watch:'amber',Low:'green'}[level]||'');
 const status=(level)=>'<span class="status '+tone(level)+'"><span class="dot"></span>'+level+'</span>';
 let euroAreaPlaces=new Set(DB.euroAreaPlaces);
@@ -479,22 +605,47 @@ function radarOverview(){
  }).join('');
  return radarControls()+'<div class="split">'+highlights+'</div>';
 }
+let ssmWorkplan=DB.settings.ssm_workplan_url;
+let ssmTopics=DB.ssmTopics;
+function ssmPriorityView(tabs){
+ const views='<div class="toolbar subnav" role="group" aria-label="Supervisory views">'+tabs.map(tab=>'<button class="pill '+(tab===state.news.tab?'active':'')+'" aria-pressed="'+(tab===state.news.tab)+'" data-tab="'+tab+'">'+tab+'</button>').join('')+'</div>';
+ return stickyFilters('S&R News filters',newsStreamControls()+views)+
+  '<section class="section"><div class="sectionhead"><h2>ECB Banking Supervision priorities</h2><span class="meta">2026–28 work programme</span></div>'+
+  '<p>Reviewed '+esc(DB.settings.ssm_reviewed||'')+'. High flags active supervisory reviews, core controls or remediation. Watch flags guidance and developing workstreams. These are Risk Monitor ratings.</p>'+
+  ssmTopics.map(([topic,bullets],index)=>'<section class="section tile intel-card"><div class="eyebrow">ECB Priority '+(index+1)+'</div><h3>'+esc(topic)+'</h3><ul class="intel-topic-list">'+
+   bullets.map(([priority,title,copy,label,url])=>'<li><span class="ssm-priority '+priority.toLowerCase()+'">'+priority+'</span> <strong>'+esc(title)+'</strong><p>'+esc(copy)+'</p>'+documentLink([label,url])+'</li>').join('')+
+   '</ul></section>').join('')+'<p>'+documentLink(['ECB supervisory priorities and annual updates','https://www.bankingsupervision.europa.eu/framework/priorities/html/index.en.html'])+'</p></section>';
+}
+
 const hits=(key)=>{
  const f=state[key];
- return (key==='crisis'?(crisisLists[f.tab]||signals):key==='radar'?radarScope():catalog[key]).filter(x=>(!f.region||(x.geos?x.geos.includes(f.region):x.place.split(' · ').includes(f.region)))&&(!f.level||(f.level==='priority'?isHighPriority(x):x.level===f.level))&&(!f.query||Object.values(x).join(' ').toLowerCase().includes(f.query.toLowerCase()))&&(
- key==='crisis'?(['Executive','Countries','All signals'].includes(f.tab)||Object.hasOwn(crisisLists,f.tab)||x.areas?.includes(f.tab)):
+ if(key==='news'&&f.tab==='SSM priorities')return ssmTopics.flatMap(([place,bullets])=>bullets.map(([type,title,text,label,url])=>({place,type,title,text,sources:[[label,url]],authority:'ECB Banking Supervision',date:'2026–28 work programme'})));
+ return (key==='crisis'?(crisisLists[f.tab]||signals):key==='radar'?radarScope():newsItems()).filter(x=>(!f.region||(x.geos?x.geos.includes(f.region):x.place.split(' · ').includes(f.region)))&&(!f.level||(f.level==='priority'?isHighPriority(x):x.level===f.level))&&(!f.query||Object.values(x).join(' ').toLowerCase().includes(f.query.toLowerCase()))&&(
+ key==='crisis'?(['Executive','Countries','All signals'].includes(f.tab)||Object.hasOwn(crisisLists,f.tab)||matchesCrisisTopic(x,f.tab)):
  key==='news'?f.tab==='All updates'||x.type===f.tab:
  f.tab==='All milestones'||radarStage(x)===f.tab));
 };
 function home(){
- return '<div class="edition"><span>Executive briefing</span><span>'+crisisEdition.label+' · '+editionState()+'</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">'+esc(DB.settings.front_checkpoint_label||'')+'</div><h2>'+esc(DB.settings.front_checkpoint_title||'')+'</h2><p>'+esc(DB.settings.front_checkpoint_text||'')+'</p><a class="link" href="#crisis">Open Crisis Management →</a></article><article class="panel feature"><div class="eyebrow">The front page</div><h1>'+esc(DB.settings.front_headline||'')+'</h1><p>'+esc(DB.settings.front_text||'')+'</p></article></div>'+
+ if(importedWorkbook){
+  const dated=crisisEdition.events.filter(event=>validDate(event.date)&&event.date>=crisisEdition.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const next=dated[0];
+  return '<div class="edition"><span>Executive briefing</span><span>'+esc(crisisEdition.label)+' · '+esc(crisisEdition.approval.status)+'</span></div>'+
+   '<div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div>'+
+   (next?'<div class="date">'+esc(displayDate(next.date))+'</div><h2>'+esc(next.title)+'</h2><p>'+esc(next.brief||'')+'</p>':'<p>No upcoming dated event in this edition.</p>')+
+   '<a class="link" href="#crisis/calendar">Open Calendar →</a></article><article class="panel feature"><div class="eyebrow">The front page</div><h1>'+esc(crisisEdition.headline||'Executive briefing')+'</h1><p>'+esc(executiveBrief)+'</p></article></div>'+
+   '<section class="section"><h2>Coming up</h2><div class="grid dates">'+dated.slice(0,4).map(event=>{
+    const days=(Date.parse(event.date)-Date.parse(crisisEdition.date))/86400000;
+    return '<a class="tile" href="#crisis/calendar" data-open="'+event.id+'"><div class="num">'+(days===0?'Today':days+' days')+'</div><div class="meta">'+esc(displayDate(event.date))+'</div><h3>'+esc(event.title)+'</h3></a>';
+   }).join('')+'</div></section>';
+ }
+ return '<div class="edition"><span>Executive briefing</span><span>'+esc(crisisEdition.label)+' · '+editionState()+'</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">'+esc(DB.settings.front_checkpoint_label||'')+'</div><h2>'+esc(DB.settings.front_checkpoint_title||'')+'</h2><p>'+esc(DB.settings.front_checkpoint_text||'')+'</p><a class="link" href="#crisis">Open Crisis Management →</a></article><article class="panel feature"><div class="eyebrow">The front page</div><h1>'+esc(DB.settings.front_headline||'')+'</h1>'+frontParagraphs(DB.settings.front_text)+'</article></div>'+
  '<section class="section"><div class="sectionhead"><h2>Coming up</h2><span class="meta">From this edition</span></div><div class="grid dates">'+events.map(([days,date,kind,title,key,id],i)=>'<a class="tile '+(i===0?'mint':'')+'" href="#'+key+'" data-open="'+id+'"><div class="num">'+(days==='0'?'Today':days+' <small>days</small>')+'</div><span class="meta">'+date+' · '+kind+'</span><h3>'+title+'</h3></a>').join('')+'</div></section>'+
  '<section class="section"><div class="sectionhead"><h2>Across the desk</h2></div><div class="grid">'+[['crisis',crisisEdition.label,signals.length+' signals · '+crisisEdition.events.length+' tracked events'],['news','Latest supervisory update',esc(DB.settings.news_desk_title||'')],['radar','Next consultation close',nextRadarClose()]].map(([key,tag,title])=>'<a class="tile" href="#'+key+'"><div class="meta">'+labels[key]+' · '+tag+'</div><h3>'+title+'</h3><span class="link">Open workspace →</span></a>').join('')+'</div></section>';
 }
 function filters(key,tabs){
  const f=state[key];
- return '<div class="toolbar subnav" aria-label="View filters">'+tabs.map(t=>'<button class="pill '+(f.tab===t?'active':'')+'" aria-pressed="'+(f.tab===t)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div><div class="toolbar"><select aria-label="Jurisdiction" data-filter="region"><option value="">All jurisdictions</option>'+[...new Set((key==='crisis'?crisisGeos:(key==='radar'?radarScope():catalog[key]).map(x=>x.place)))].map(p=>'<option '+(f.region===p?'selected':'')+'>'+p+'</option>').join('')+'</select>'+
- (key==='crisis'&&!Object.hasOwn(crisisLists,f.tab)?'<select aria-label="News priority" data-filter="level"><option value="">All priorities</option>'+['priority','Critical','High','Watch','Low'].map(p=>'<option '+(f.level===p?'selected':'')+'>'+ (p==='priority'?'High priority (High or Critical)':p)+'</option>').join('')+'</select>':'')+
+ return '<div class="toolbar subnav" aria-label="View filters">'+tabs.map(t=>'<button class="pill '+(f.tab===t?'active':'')+'" aria-pressed="'+(f.tab===t)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div><div class="toolbar"><select aria-label="Jurisdiction" data-filter="region"><option value="">All jurisdictions</option>'+[...new Set((key==='crisis'?crisisGeos:(key==='radar'?radarScope():newsItems()).map(x=>x.place)))].map(p=>'<option '+(f.region===p?'selected':'')+'>'+p+'</option>').join('')+'</select>'+
+ (key==='crisis'&&!Object.hasOwn(crisisLists,f.tab)?'<select aria-label="News priority" data-filter="level"><option value="">All priorities</option>'+['priority','Critical','High','Watch','Low'].map(p=>'<option value="'+p+'" '+(f.level===p?'selected':'')+'>'+ (p==='priority'?'High priority (High or Critical)':p)+'</option>').join('')+'</select>':'')+
  '<input type="search" aria-label="Search this workspace" placeholder="Search this workspace…" data-filter="query" value="'+esc(f.query)+'"></div>';
 }
 function records(key,list){
@@ -520,12 +671,14 @@ function records(key,list){
 }
 function crisisAside(){
  const approval=crisisEdition.approval;
- return '<aside class="aside"><section class="panel"><div class="eyebrow '+(approval.status==='draft'?'amber':'green')+'">Edition '+esc(approval.status)+'</div><p>'+esc(approval.approved_by||'Pending approval')+' · '+crisisEdition.label+'</p><hr style="border:0;border-top:1px solid var(--line);margin:17px 0"><div class="eyebrow">Threat level at edition</div><h2>'+crisisThreat+'</h2><p>'+crisisHigh+' high-severity signals.</p></section><section class="panel"><h2>Key messages</h2><ul class="items">'+crisisEdition.messages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section></aside>';
+ return '<aside class="aside"><section class="panel"><div class="eyebrow '+(approval.status==='draft'?'amber':'green')+'">Edition '+esc(approval.status)+'</div><p>'+esc(approval.approved_by||'Pending approval')+' · '+esc(crisisEdition.label)+'</p><hr style="border:0;border-top:1px solid var(--line);margin:17px 0"><div class="eyebrow">Threat level at edition</div><h2>'+crisisThreat+'</h2><p>'+crisisHigh+' high-severity signals.</p></section><section class="panel"><h2>Key messages</h2><ul class="items">'+crisisEdition.messages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section></aside>';
 }
+const marketSignals=market=>signals.filter(x=>(x.santanderCountries||x.geos).includes(market));
 function register(){
  return '<section class="panel section"><div class="sectionhead"><h2>Market register</h2><span class="meta">Select a market to filter signals</span></div><div class="tablebox"><table><thead><tr><th>Market</th><th>Status</th><th>Signals</th><th>Highest</th><th>Desk note</th></tr></thead><tbody>'+crisisEdition.markets.filter(m=>!state.crisis.region||m.label===state.crisis.region).map(m=>{
-  const items=signals.filter(x=>x.geos.includes(m.label)).sort((a,b)=>sevRank(a.level)-sevRank(b.level));
-  return '<tr><td><button data-region="'+esc(m.label)+'">'+esc(m.label)+'</button></td><td class="'+esc(m._rag||'')+'"><span class="dot"></span>'+esc(m._rag?m._rag[0].toUpperCase()+m._rag.slice(1):'Unrated')+'</td><td>'+items.length+'</td><td>'+esc(items[0]?.level||'—')+'</td><td>'+esc(m.detail)+'</td></tr>';
+  const items=marketSignals(m.label);
+  const rating=m.status||(items.some(x=>x.level==='Critical')?'red':items.some(x=>x.level==='High'||x.boardMaterial)?'amber':'green');
+  return '<tr><td><button data-region="'+esc(m.label)+'">'+esc(m.label)+'</button></td><td class="'+rating+'"><span class="dot"></span>'+rating[0].toUpperCase()+rating.slice(1)+'</td><td>'+items.length+'</td><td>'+esc(items[0]?.level||'—')+'</td><td>'+esc(m.detail)+'</td></tr>';
  }).join('')+'</tbody></table></div></section>';
 }
 function crisisSummary(){
@@ -533,42 +686,76 @@ function crisisSummary(){
  const text=tab==='Countries'?(crisisEdition.country[state.crisis.region]||crisisEdition.summaries[tab]):crisisEdition.summaries[tab];
  return text&&!state.crisis.query?'<section class="panel section"><h2>'+ (tab==='Executive'?'Executive summary':'Desk summary')+'</h2>'+text.split('\n').filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('')+'</section>':'';
 }
+function editionChanges(){
+ const dates=[...new Set(crisisEdition.history.map(x=>x.edition_date))].sort().reverse();
+ const byDate=date=>new Map(crisisEdition.history.filter(x=>x.edition_date===date&&x.status==='active').map(x=>[x.id,x.sev]));
+ const now=byDate(dates[0]),before=byDate(dates[1]);
+ const counts={New:0,Escalated:0,'De-escalated':0,'No longer reported':0};
+ if(dates.length<2)return '';
+ for(const [id,sev] of now){
+  if(!before.has(id))counts.New++;
+  else if(severityOrder.indexOf(sev)<severityOrder.indexOf(before.get(id)))counts.Escalated++;
+  else if(severityOrder.indexOf(sev)>severityOrder.indexOf(before.get(id)))counts['De-escalated']++;
+ }
+ for(const id of before.keys())if(!now.has(id))counts['No longer reported']++;
+ return '<div class="toolbar">'+Object.entries(counts).map(([name,value])=>'<span class="status">'+esc(name)+' · '+value+'</span>').join('')+'</div>';
+}
 function crisisHistory(){
- return '<section class="panel"><h2>Edition history</h2><p>'+crisisEdition.editions.length+' edition'+(crisisEdition.editions.length===1?'':'s')+' in the supplied archive.</p><div class="tablebox"><table><thead><tr><th>Date</th><th>Signal</th><th>Severity</th><th>Status</th></tr></thead><tbody>'+
+ return '<section class="panel"><h2>Edition history</h2><p>'+crisisEdition.editions.length+' edition in the supplied archive.</p>'+editionChanges()+'<div class="tablebox"><table><thead><tr><th>Date</th><th>Signal</th><th>Severity</th><th>Status</th></tr></thead><tbody>'+
  crisisEdition.history.map(x=>'<tr><td>'+esc(x.edition_date)+'</td><td><button data-open="'+esc(x.id)+'">'+esc(x.headline)+'</button></td><td>'+esc(x.sev)+'</td><td>'+esc(x.status)+'</td></tr>').join('')+'</tbody></table></div><details><summary>Retired events and bank incident records ('+crisisEdition.retired.length+')</summary><ul class="items">'+crisisEdition.retired.map(x=>'<li><button data-open="'+esc(x.id)+'">'+esc(x.title)+'</button></li>').join('')+'</ul></details></section>';
 }
 let executiveBrief=DB.executiveBrief;
 const topicRoute=topic=>'#crisis/intelligence/'+encodeURIComponent(topic.toLowerCase());
 let peerNames=DB.peerNames;
 let peerSignals=DB.peerSignals;
-let executiveTopics=DB.executiveTopics;
+const conductTopic='Reputational & conduct';
+const santanderTopic='Santander specific';
+const cyberTopic='Cyber, Fraud & AI-related risks';
+const physicalTopic='Physical & Environmental';
+const executiveRiskTypes=['Geopolitics',conductTopic,cyberTopic,'Third parties','Operational',physicalTopic];
+const executiveTopics=[...executiveRiskTypes,'Countries','Peers',santanderTopic];
+const legacyRiskTypes=['Reputational','Cyber & fraud','AI-related threats','Financial','Regulatory & policy','Other'];
+const normalizeTopic=topic=>({'Reputational':conductTopic,'AI-related threats':cyberTopic,'Cyber & fraud':cyberTopic}[topic]||topic);
+const bundledDisruptions=new Set(['R54','R62','R69']);
+function riskTypes(item){
+ return executiveRiskTypes.filter(topic=>item.areas.includes(topic));
+}
+function matchesCrisisTopic(item,topic){
+ if(topic===santanderTopic)return Boolean(crisisAudiences[item.id]?.[0]);
+ if(topic==='Peers')return Boolean(peerSignals[item.id]?.length);
+ return executiveRiskTypes.includes(topic)?riskTypes(item).includes(topic):item.areas.includes(topic);
+}
+function countryChip(){
+ return state.crisis.region?'<div class="crisis-country-chip"><button id="clear-crisis-country" data-clear-country aria-label="Clear country filter">'+esc(state.crisis.region)+' ×</button></div>':'';
+}
 function crisisNavigation(){
- return '<nav class="radar-navigation" aria-label="Crisis Management views">'+
- [['executive','#crisis','Executive view'],['breakdown','#crisis/breakdown','Breakdown'],['calendar','#crisis/calendar','Calendar']].map(([view,href,label])=>
- '<a href="'+href+'"'+(crisisView()===view?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+ return '<nav class="radar-navigation crisis-navigation" aria-label="Crisis Management views">'+
+ [['executive','#crisis','Executive view'],['breakdown','#crisis/breakdown','Breakdown'],['calendar','#crisis/calendar','Calendar'],['Countries',topicRoute('Countries'),'Santander Markets'],['Peers',topicRoute('Peers'),'Peers']].map(([view,href,label])=>
+ '<a href="'+href+'"'+((crisisTopic()||crisisView())===view?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
 }
 function executiveSignals(){
- const {audience,executiveCountry}=state.crisis;
+ const {audience,region:executiveCountry}=state.crisis;
  return signals.filter(x=>{
-  if(audience==='santander')return crisisAudiences[x.id][0];
-  if(audience==='peers')return crisisAudiences[x.id][1];
+  if(executiveCountry&&!x.geos.includes(executiveCountry))return false;
+  if(audience==='santander')return matchesCrisisTopic(x,santanderTopic);
+  if(audience==='peers')return matchesCrisisTopic(x,'Peers');
   if(audience==='countries')return x.areas.includes('Countries')&&(!executiveCountry||x.geos.includes(executiveCountry));
   return true;
  });
 }
 function crisisExecutive(){
  const rows=executiveSignals();
- const {audience,executiveCountry}=state.crisis;
- const options={all:'All signals',santander:'Santander only',countries:'Countries',peers:'Peers'};
- const select='<label>Show <select data-executive-filter="audience">'+Object.entries(options).map(([id,label])=>'<option value="'+id+'"'+(audience===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+ const {audience,region:executiveCountry}=state.crisis;
+ const options={all:'All signals',santander:santanderTopic,peers:'Peers',countries:'Countries'};
+ const select='<label>Filter signals <select data-executive-filter="audience">'+Object.entries(options).map(([id,label])=>'<option value="'+id+'"'+(audience===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
  (audience==='countries'?'<label>Country <select data-executive-filter="executiveCountry"><option value="">All countries</option>'+crisisGeos.map(geo=>'<option value="'+esc(geo)+'"'+(executiveCountry===geo?' selected':'')+'>'+esc(geo)+'</option>').join('')+'</select></label>':'');
  return '<section class="panel crisis-executive-summary"><div class="row"><h2>Executive summary</h2><span class="status amber">Threat level · '+crisisThreat+'</span></div><p>'+executiveBrief+'</p><details><summary>Read full edition summary</summary>'+crisisEdition.summaries.Executive.split('\n').filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('')+'</details></section>'+
- '<section class="section"><div class="sectionhead crisis-topic-heading"><div><h2>Risk by topic</h2><p class="meta">'+rows.length+' signals in this view · A signal may appear under multiple topics.</p></div><div class="radar-controls">'+select+'</div></div><div class="grid crisis-topic-grid">'+
- executiveTopics.map(topic=>{
-  const items=rows.filter(x=>x.areas.includes(topic));
+ '<section class="section"><div class="sectionhead crisis-topic-heading"><div><h2>Key topics</h2><p class="meta">'+rows.length+' signals in this view · A signal may appear under multiple topics.</p></div></div>'+stickyFilters('Key topic filters','<div class="toolbar">'+select+'</div>')+'<div class="grid crisis-topic-grid">'+
+ executiveRiskTypes.map(topic=>{
+  const items=rows.filter(x=>matchesCrisisTopic(x,topic));
   const high=items.filter(x=>['High','Critical'].includes(x.level)).length;
   return '<article class="tile crisis-topic"><h3><a href="'+topicRoute(topic)+'">'+esc(topic)+'</a></h3><strong>'+items.length+'</strong> <small>'+ (items.length===1?'signal':'signals')+'</small><div class="crisis-risk-bar" aria-hidden="true">'+(high?'<span style="width:'+high/items.length*100+'%"></span>':'')+'</div><span class="meta '+(high?'red':'')+'">'+high+' High or Critical</span><div class="crisis-topic-actions"><a href="'+topicRoute(topic)+'">View intelligence →</a><a href="'+crisisCalendarRoute(topic)+'">Topic schedule →</a></div></article>';
- }).join('')+'</div></section>';
+ }).join('')+'</div><div class="key-topics-all"><a class="link" href="#crisis/breakdown" data-crisis-topic="All signals">All Signals →</a></div></section>';
 }
 let intelligence=DB.intelligence;
 function incidentLink(item){
@@ -578,13 +765,10 @@ let geopoliticsBriefs=DB.geopoliticsBriefs;
 let geopoliticsContext=DB.geopoliticsContext;
 let archiveBriefs=DB.archiveBriefs;
 const newestSignalFirst=(a,b)=>b.published.localeCompare(a.published);
-const monthNumbers={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+const monthNumbers=Object.fromEntries('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map((m,i)=>[m,String(i+1).padStart(2,'0')]));
 function briefingDate(label){
- const match=/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.exec(label);
- if(!match)return '';
- let year=Number(crisisEdition.date.slice(0,4));const md=monthNumbers[match[2]]+'-'+match[1].padStart(2,'0');
- if(year+'-'+md>crisisEdition.date&&Number(monthNumbers[match[2]])-Number(crisisEdition.date.slice(5,7))>6)year--; // e.g. "28 Dec" seen in a January edition
- return year+'-'+md;
+ const match=/^(\d{1,2}) ([A-Za-z]{3})\b/.exec(label);
+ return match&&monthNumbers[match[2]]?crisisEdition.date.slice(0,4)+'-'+monthNumbers[match[2]]+'-'+match[1].padStart(2,'0'):'';
 }
 function briefingOrder(entry,global){
  if(global)return entry[3].map(([label])=>briefingDate(label)).filter(date=>date<=crisisEdition.date).sort().at(-1)||'';
@@ -599,64 +783,188 @@ function factBrief(title,summary,bullets,sources){
 }
 function archiveIntelBrief(topic,[,title,ids,,,eventIds=[]]){
  const related=ids.map(id=>signals.find(x=>x.id===id)).filter(Boolean).sort(newestSignalFirst);
- const checkpoints=crisisEdition.events.filter(event=>eventIds.includes(event.id)||(topic==='Cyber & fraud'&&ids.includes(event.related))).sort((a,b)=>b.date.localeCompare(a.date));
+ const checkpoints=crisisEdition.events.filter(event=>eventIds.includes(event.id)||(topic===cyberTopic&&ids.includes(event.related))).sort((a,b)=>b.date.localeCompare(a.date));
  return '<article class="tile intel-card fact-brief"><h3>'+esc(title)+'</h3><p><strong>Executive summary</strong> '+esc(archiveBriefs[title]||'')+'</p>'+
  '<ul class="fact-list">'+related.map(item=>'<li><strong>'+esc(item.date+' · Recorded')+'</strong><span>'+incidentLink(item)+'</span></li>').join('')+
  checkpoints.map(event=>'<li><strong>'+esc(event.dateLabel||displayDate(event.date))+' · Scheduled in edition</strong><span><button data-open="'+event.id+'">'+esc(event.title)+'</button></span></li>').join('')+'</ul>'+
  (checkpoints.length?'':'<p class="meta">No dated follow-up recorded in this edition.</p>')+'</article>';
 }
-function crisisIntel(topic){
- if(topic==='Countries'||topic==='Peers')return exposureCalendar(topic);
+function briefingRoute(topic,title=''){
+ const params=new URLSearchParams({briefing:topic});
+ if(title)params.set('brief',title);
+ return '#crisis/breakdown?'+params;
+}
+function intelTopicCards(topic,briefs){
+ const groups=[...new Set(briefs.map(brief=>brief.group))];
+ return groups.map(group=>'<section class="section tile intel-card"><h3>'+esc(group)+'</h3><ul class="intel-topic-list">'+
+  briefs.filter(brief=>brief.group===group).map(brief=>{
+   const href=esc(briefingRoute(topic,brief.title));
+   return '<li><a class="intel-report-link" href="'+href+'">'+esc(brief.title)+'</a>'+
+    (brief.summary?' · '+esc(brief.summary):'')+' <a class="intel-read-more" href="'+href+'" aria-label="Read more about '+esc(brief.title)+'">Read more</a></li>';
+  }).join('')+'</ul></section>').join('');
+}
+function intelligenceBriefs(topic){
+ if(importedWorkbook||topic==='Operational'||topic===physicalTopic||topic===santanderTopic){
+  const supplied=Object.entries(importedWorkbook?.intelligence||{})
+   .filter(([label])=>normalizeTopic(label)===topic).flatMap(([,items])=>items);
+  const briefs=(supplied.length&&topic!=='Operational'?supplied:signals.filter(item=>matchesCrisisTopic(item,topic)).sort(newestSignalFirst).map(item=>({group:'Edition signals',title:item.title,summary:item.reason||item.text,signalIds:[item.id],eventIds:[]}))).map(item=>({...item,
+   content:'<article class="tile intel-card fact-brief"><h3>'+esc(item.title)+'</h3><p>'+esc(item.summary)+'</p>'+
+    item.signalIds.map(id=>[...signals,...previousSignals].find(x=>x.id===id)).filter(Boolean).sort(newestSignalFirst).map(incidentLink).join('')+
+    item.eventIds.map(id=>calendarEvents().find(x=>x.id===id)).filter(Boolean).map(x=>'<p><button data-open="'+esc(x.id)+'">'+esc(x.title)+'</button></p>').join('')+'</article>'
+  }));
+  return briefs;
+ }
  const global=topic==='Geopolitics';
  const entries=(global?geopoliticsBriefs:intelligence[topic]).slice().sort((a,b)=>briefingOrder(b,global).localeCompare(briefingOrder(a,global)));
- const groups=[...new Set(entries.map(x=>x[0]))];
+ return entries.map(entry=>({
+  group:entry[0],title:entry[1],summary:global?entry[2]:archiveBriefs[entry[1]],
+  content:global?factBrief(...entry.slice(1)):archiveIntelBrief(topic,entry)
+ }));
+}
+function editionSignalsLink(topic,label){
+ return '<a class="link" href="#crisis/breakdown" data-crisis-topic="'+esc(topic)+'">'+label+' →</a>';
+}
+function crisisIntel(topic){
+ if(topic==='Countries'||topic==='Peers')return exposureWorkspace(topic);
+ const briefs=intelligenceBriefs(topic);
+ const global=topic==='Geopolitics'&&!importedWorkbook;
  return '<section class="panel"><h2>'+esc(topic)+' intelligence</h2><p class="meta">'+
- (global?'Source check · '+esc(DB.settings.geopolitics_as_of)+'. The linked news breakdown is from the '+esc(crisisEdition.label.replace(/ \d{4}$/,''))+' Crisis Pulse edition.':'Edition snapshot · '+crisisEdition.label)+'</p>'+
- groups.map(group=>'<section class="section"><h3>'+esc(group)+'</h3><div class="intel-stack">'+entries.filter(x=>x[0]===group).map(entry=>
- global?factBrief(...entry.slice(1)):archiveIntelBrief(topic,entry)).join('')+'</div></section>').join('')+
- '<a class="link" href="#crisis/breakdown" data-crisis-topic="'+esc(topic)+'">Open edition '+esc(topic)+' news breakdown →</a>'+(global?'<details><summary>Crisis Pulse geopolitics signals</summary>'+signals.filter(x=>x.areas.includes('Geopolitics')).sort(newestSignalFirst).map(incidentLink).join('')+'</details>':'')+'</section>';
+ (global?'Source check · '+esc(DB.settings.geopolitics_as_of||''):'Edition snapshot · '+esc(crisisEdition.label))+'</p>'+
+ (topic==='Operational'?'<p>Service outages, interruptions or degradation.</p>':'')+
+ (intelTopicCards(topic,briefs)||'<p>No signals recorded for this topic in this edition.</p>')+
+ (briefs.length?'<p><a class="link" href="'+esc(briefingRoute(topic))+'">Open '+esc(topic)+' breakdown →</a></p>':'')+
+ (global?'<details><summary>Crisis Pulse geopolitics signals</summary>'+signals.filter(x=>x.areas.includes('Geopolitics')).sort(newestSignalFirst).map(incidentLink).join('')+'</details>':'')+
+ '<p>'+editionSignalsLink(topic,'View edition signals')+'</p></section>';
+}
+function breakdownBriefingTopic(){
+ if(crisisView()!=='breakdown')return '';
+ const topic=normalizeTopic(crisisCalendarParams().get('briefing'));
+ return executiveRiskTypes.includes(topic)||topic===santanderTopic?topic:'';
+}
+function briefingBreakdown(topic){
+ const briefs=intelligenceBriefs(topic);
+ const requested=crisisCalendarParams().get('brief');
+ const selected=briefs.some(brief=>brief.title===requested)?requested:'';
+ const visible=selected?briefs.filter(brief=>brief.title===selected):briefs;
+ const groups=[...new Set(visible.map(brief=>brief.group))];
+ const options=[...new Set(briefs.map(brief=>brief.group))].map(group=>'<optgroup label="'+esc(group)+'">'+briefs.filter(brief=>brief.group===group)
+  .map(brief=>'<option value="'+esc(brief.title)+'"'+(brief.title===selected?' selected':'')+'>'+esc(brief.title)+'</option>').join('')+'</optgroup>').join('');
+ const controls='<div class="toolbar"><label>Topic <select data-briefing-topic><option value="">All topics</option>'+options+'</select></label>'+
+  editionSignalsLink(topic,'View edition signals')+'</div>';
+ return '<div class="crisis-back"><a href="'+topicRoute(topic)+'">← Back to '+esc(topic)+' intelligence</a></div>'+
+  '<section class="panel intel-breakdown"><h2>'+esc(topic)+' breakdown</h2>'+stickyFilters('Breakdown topic filter',controls)+
+  (groups.length?groups.map(group=>'<section class="section"><h3>'+esc(group)+'</h3><div class="intel-stack">'+visible.filter(brief=>brief.group===group)
+   .map(brief=>brief.content).join('')+'</div></section>').join('')
+   :'<p>No detailed topics recorded in this edition.</p>')+'</section>';
+}
+function briefingExport(topic){
+ const selected=crisisCalendarParams().get('brief');
+ const rows=topic==='Geopolitics'&&!importedWorkbook?geopoliticsExport():intelligenceBriefs(topic).map(brief=>({
+  title:brief.title,place:brief.group,source:'Crisis Pulse',date:crisisEdition.label,text:brief.summary||''
+ }));
+ return rows.some(row=>row.title===selected)?rows.filter(row=>row.title===selected):rows;
 }
 function geopoliticsExport(){
  return geopoliticsBriefs.slice().sort((a,b)=>briefingOrder(b,true).localeCompare(briefingOrder(a,true))).map(([group,title,summary,events,sources])=>({title,place:group,source:'Source check',date:DB.settings.geopolitics_as_of,text:summary+' '+events.slice().sort((a,b)=>briefingDate(b[0]).localeCompare(briefingDate(a[0]))).map(([label,copy])=>label+': '+copy).join(' '),sources}));
 }
-const exposureDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'});
-function signalDay(item){
- const parts=Object.fromEntries(exposureDate.formatToParts(new Date(item.published)).map(p=>[p.type,p.value]));
- return parts.year+'-'+parts.month+'-'+parts.day;
+const exposureLabels={Countries:'Santander Markets',Peers:'Peers'};
+const exposureEntityRoute=(topic,name)=>topicRoute(topic)+'?entity='+encodeURIComponent(name);
+function exposureData(topic){
+ const markets=topic==='Countries';
+ const entities=markets?crisisEdition.markets:peerNames.map(label=>({label}));
+ const activeEvents=crisisEdition.events.filter(event=>!calendarPast(event))
+  .sort((a,b)=>(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999'));
+ return entities.map(entity=>{
+  const name=entity.label;
+  const rows=(markets?marketSignals(name):signals.filter(item=>peerSignals[item.id]?.includes(name)))
+   .slice().sort((a,b)=>severityOrder.indexOf(a.level)-severityOrder.indexOf(b.level)||newestSignalFirst(a,b));
+  const events=activeEvents.filter(event=>markets
+   ? event.place.split(/\s*[·|]\s*/).includes(name)
+   : peerSignals[event.related]?.includes(name)||(!importedWorkbook&&(
+     event.id==='E14'&&['UniCredit','Commerzbank'].includes(name)||event.id==='E12'&&name==='Crédit Agricole')));
+  return {...entity,rows,events};
+ }).sort((a,b)=>
+  b.rows.filter(isHighPriority).length-a.rows.filter(isHighPriority).length||
+  Number(Boolean(b.rows.length||b.events.length))-Number(Boolean(a.rows.length||a.events.length))||
+  (a.events[0]?.date||'9999').localeCompare(b.events[0]?.date||'9999')||
+  b.rows.length-a.rows.length||a.label.localeCompare(b.label));
 }
-function exposureRows(topic,name){
- return signals.filter(x=>topic==='Countries'?x.geos.includes(name):peerSignals[x.id].includes(name));
+function selectedExposure(data){
+ const name=crisisCalendarParams().get('entity');
+ return data.find(entity=>entity.label===name);
 }
-function exposureCalendar(topic){
- const countries=topic==='Countries';
- const names=countries?crisisEdition.markets.map(m=>m.label):peerNames;
- const days=[];
- for(let day=new Date(crisisEdition.start);day.toISOString().slice(0,10)<=crisisEdition.date;day.setUTCDate(day.getUTCDate()+1))days.push(day.toISOString().slice(0,10));
- return '<section class="panel exposure-panel"><h2>'+(countries?'Santander markets':'Santander peers')+'</h2><p class="meta">'+crisisEdition.window+' · Select a count to see the signals. Dates reflect publication in Madrid. Totals include every signal in the edition.</p>'+
- '<div class="tablebox"><table class="exposure-table"><thead><tr><th>'+(countries?'Market':'Peer')+'</th>'+days.map(day=>'<th>'+displayDate(day).split(' ').slice(0,2).join(' ')+'</th>').join('')+'<th>Edition total</th></tr></thead><tbody>'+
- names.map((name,index)=>{
-  const rows=exposureRows(topic,name);
-  const cell=(items,day)=>{
-   if(!items.length)return '<td class="exposure-zero">—</td>';
-   const high=items.some(x=>['High','Critical'].includes(x.level));
-   return '<td><button class="exposure-count '+(high?'exposure-high':'')+'" data-exposure="'+index+'" data-exposure-day="'+day+'" aria-label="'+esc(name+' · '+(day?displayDate(day):'Edition total')+' · '+items.length+' signals')+'">'+items.length+'</button></td>';
-  };
-  return '<tr><th scope="row">'+esc(name)+'</th>'+days.map(day=>cell(rows.filter(x=>signalDay(x)===day),day)).join('')+cell(rows,'')+'</tr>';
- }).join('')+'</tbody></table></div><p class="meta">Red counts include High or Critical signals. A signal may be counted for multiple markets or peers.</p></section>';
+const mentionTitles={Countries:'Santander-specific mentions',Peers:'Peer-specific mentions'};
+const mentionRoute=topic=>topicRoute(topic)+'?mentions=direct';
+const isMentionView=()=>crisisCalendarParams().get('mentions')==='direct';
+function mentionSignals(topic){
+ return signals.filter(item=>topic==='Countries'?crisisAudiences[item.id]?.[0]:peerSignals[item.id]?.length)
+  .sort((a,b)=>severityOrder.indexOf(a.level)-severityOrder.indexOf(b.level)||newestSignalFirst(a,b));
 }
-function openExposure(index,day){
- const topic=crisisTopic();
- const names=topic==='Countries'?crisisEdition.markets.map(m=>m.label):peerNames;
- const name=names[index];
- const rows=exposureRows(topic,name).filter(x=>!day||signalDay(x)===day);
- show(esc(name),'<p class="meta">'+(day?displayDate(day):crisisEdition.window)+' · '+rows.length+' signals</p><ul class="items">'+rows.map(x=>
- '<li>'+status(x.level)+incidentLink(x)+'<p>'+esc(x.reason||x.text)+'</p></li>').join('')+'</ul>');
- dialog.classList.add('exposure-drawer');
+function mentionEntity(topic,item){
+ return topic==='Countries'?item.santanderEntity||(!item.countries&&item.id==='R54'?'Santander Brasil':'Santander'):peerSignals[item.id].join(' · ');
+}
+function mentionList(topic,rows,includeContext=false){
+ if(!rows.length)return '<p class="meta">No named mentions in this edition.</p>';
+ return rows.map(item=>'<div><div class="meta">'+esc(mentionEntity(topic,item))+' · '+esc(item.date)+' · '+esc(item.level)+'</div>'+
+  incidentLink(item)+(includeContext&&item.reason?'<p>'+esc(item.reason)+'</p>':'')+'</div>').join('');
+}
+function exposureWorkspace(topic){
+ if(isMentionView()){
+  const rows=mentionSignals(topic);
+  return '<section class="panel exposure-panel"><div class="sectionhead exposure-heading"><div><h2>'+mentionTitles[topic]+'</h2><p class="meta">'+
+   esc(crisisEdition.window)+'</p></div><a class="link" href="'+topicRoute(topic)+'">Browse '+exposureLabels[topic]+'</a></div>'+
+   '<div class="exposure-mention-list">'+mentionList(topic,rows,true)+'</div></section>';
+ }
+ const data=exposureData(topic);
+ const selected=selectedExposure(data);
+ const title=exposureLabels[topic];
+ const noun=topic==='Countries'?'market':'peer';
+ const active=data.filter(entity=>entity.rows.length||entity.events.length);
+ const quiet=data.filter(entity=>!entity.rows.length&&!entity.events.length);
+ const picker='<label>'+esc(noun==='market'?'Market':'Peer')+' <select data-exposure-entity><option value="">All '+noun+'s</option>'+
+  data.slice().sort((a,b)=>a.label.localeCompare(b.label)).map(entity=>'<option value="'+esc(entity.label)+'"'+(selected===entity?' selected':'')+'>'+esc(entity.label)+'</option>').join('')+'</select></label>';
+ const heading='<div class="sectionhead exposure-heading"><div><h2>'+esc(selected?.label||title)+'</h2><p class="meta">'+esc(crisisEdition.window)+'</p></div></div>'+stickyFilters(title+' filters','<div class="toolbar">'+picker+'</div>');
+ const eventButton=event=>'<button data-open="'+esc(event.id)+'">'+esc(event.dateLabel||displayDate(event.date))+' · '+esc(scheduleCopy(event)[0])+'</button>';
+ if(selected)return '<section class="panel exposure-panel"><a class="link" href="'+topicRoute(topic)+'">All '+noun+'s</a>'+heading+
+  (selected.detail?'<p>'+esc(selected.detail)+'</p>':'')+'<div class="section"><h3>Upcoming checkpoints</h3>'+
+  (selected.events.length?'<ul class="exposure-events">'+selected.events.map(event=>'<li>'+eventButton(event)+'</li>').join('')+'</ul>':'<p>No upcoming checkpoint in this edition.</p>')+
+  '</div><div class="section"><h3>Signals · '+selected.rows.length+'</h3>'+records('crisis',selected.rows)+'</div></section>';
+ const unassigned=topic==='Peers'?signals.filter(item=>item.areas.includes('Peers')&&!peerSignals[item.id]?.length):[];
+ return '<section class="panel exposure-panel">'+heading+(topic==='Countries'?marketMap(data):'')+
+  (active.length?'<div class="exposure-cards">'+active.map(entity=>{
+   const lead=entity.rows[0],next=entity.events[0];
+   return '<article class="tile exposure-entity"><div class="row"><h3><a class="link" href="'+exposureEntityRoute(topic,entity.label)+'">'+esc(entity.label)+'</a></h3>'+
+    (lead?status(lead.level):'<span class="meta">Checkpoint only</span>')+'</div>'+
+    (entity.detail?'<p>'+esc(entity.detail)+'</p>':lead?'<p>'+esc(lead.reason||lead.text)+'</p>':'')+
+    (lead?incidentLink(lead):'')+(next?'<div class="exposure-next">'+eventButton(next)+'</div>':'')+
+    '<a class="link exposure-open" href="'+exposureEntityRoute(topic,entity.label)+'">Open brief · '+entity.rows.length+' signals</a></article>';
+  }).join('')+'</div>':'<p>No signals or checkpoints in this edition.</p>')+
+  (unassigned.length?'<div class="section"><h3>Sector-wide peer signals</h3>'+records('crisis',unassigned)+'</div>':'')+
+  (quiet.length?'<details class="section"><summary>No signals or checkpoints ('+quiet.length+')</summary><div class="exposure-quiet">'+quiet.map(entity=>'<a class="link" href="'+exposureEntityRoute(topic,entity.label)+'">'+esc(entity.label)+'</a>').join('')+'</div></details>':'')+'</section>';
+}
+function exposureExport(topic){
+ if(isMentionView())return mentionSignals(topic);
+ const data=exposureData(topic);
+ const selected=selectedExposure(data);
+ if(selected)return [...selected.rows,...selected.events];
+ const unassigned=topic==='Peers'?signals.filter(item=>item.areas.includes('Peers')&&!peerSignals[item.id]?.length):[];
+ return [...new Set([...data.flatMap(entity=>[...entity.rows,...entity.events]),...unassigned])];
+}
+function signalTaxonomy(item){
+ if(!item.countries)return '';
+ const groups=[
+  ['Core',[['Signal ID',item.id],['Headline',item.title],['First publication',item.published],['Summary',item.text],['Why it matters',item.reason],['Source',item.source],['Source URL',item.sourceUrl]]],
+  ['Classification',[['Severity',item.level],['Key topics',riskTypes(item).join(' · ')],['Signal theme',item.theme],['Countries',item.countries.join(' · ')],['Santander countries',item.santanderCountries.join(' · ')]]],
+  ['Santander relevance',[['Impact',item.relevance],['Entity',item.santanderEntity],['Direct',item.direct?'Yes':'No'],['Role or exposure',item.santanderRole]]],
+  ['External entities',[['Peers',item.peers.join(' · ')],['Peer group',item.peerGroup],['Third parties',item.vendors.join(' · ')]]]
+ ];
+ return '<details class="section"><summary>Signal taxonomy</summary>'+groups.map(([group,fields])=>'<h3>'+group+'</h3><dl>'+
+  fields.map(([label,value])=>'<dt><strong>'+label+'</strong></dt><dd>'+esc(value||'Not supplied')+'</dd>').join('')+'</dl>').join('')+'</details>';
 }
 function crisisIncidentPage(item){
  return '<article class="panel"><div class="row"><h2>'+esc(item.title)+'</h2>'+status(item.level)+'</div><p class="meta">'+esc([item.source,item.place,item.date,item.stage].filter(Boolean).join(' · '))+'</p><p>'+esc(item.text)+'</p>'+
  '<section class="brief-section"><h3>Why it matters</h3><p>'+esc(item.reason)+'</p></section>'+
- '<section class="brief-documents"><h3>Sources</h3>'+item.sources.map(documentLink).join('')+'</section>'+
+ '<section class="brief-documents"><h3>Sources</h3>'+item.sources.map(documentLink).join('')+'</section>'+signalTaxonomy(item)+
  '<p>'+(signals.includes(item)?briefToggle(item):'')+'</p></article>';
 }
 function isHighPriority(item){
@@ -664,69 +972,120 @@ function isHighPriority(item){
 }
 let crisisCalendarGroup='';
 let calendarPriority='all';
+let crisisCalendarMode='agenda';
+let crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');
 const calendarTopic=event=>event.text.split(' · ')[0];
 const calendarEventLevel=event=>[...signals,...previousSignals].find(signal=>signal.id===event.related)?.level;
-const calendarEvents=()=>[...crisisEdition.events,...crisisEdition.retired.filter(x=>x.id.startsWith('E'))];
+const calendarEvents=()=>[...crisisEdition.events,...crisisEdition.retired.filter(x=>x.recordKind==='event'||!importedWorkbook&&x.id.startsWith('E'))];
 const calendarGroups=()=>['',...new Set(calendarEvents().map(calendarTopic))];
 const calendarDate=event=>/^\d{4}-\d{2}-\d{2}$/.test(event.date)?event.date:'';
 const calendarPast=event=>event.recordStatus==='retired'||(calendarDate(event)!==''&&calendarDate(event)<crisisEdition.date);
-const calendarPriorityMatch=event=>calendarPriority==='all'||event.id==='E13'||isHighPriority({level:calendarEventLevel(event)});
+const calendarPriorityMatch=event=>calendarPriority==='all'||(!importedWorkbook&&event.id==='E13')||isHighPriority({level:calendarEventLevel(event)});
 let scheduleLabels=DB.scheduleLabels;
 let additionalScheduleTopics=DB.additionalScheduleTopics;
 function scheduleMatchesTopic(event,topic){
  if(!topic)return true;
+ if(event.topics?.some(label=>normalizeTopic(label)===topic))return true;
  if(topic==='Countries'&&event.place.split(' · ').some(place=>crisisEdition.markets.some(market=>market.label===place)))return true;
  const signal=[...signals,...previousSignals].find(item=>item.id===event.related);
- return Boolean(signal?.areas.includes(topic)||additionalScheduleTopics[event.id]?.includes(topic));
+ return Boolean(signal&&matchesCrisisTopic(signal,topic)||!importedWorkbook&&additionalScheduleTopics[event.id]?.some(label=>normalizeTopic(label)===topic));
 }
+const scheduleCopy=item=>importedWorkbook?[item.title,item.brief||item.text]:(scheduleLabels[item.id]||[item.title,item.text]);
 function crisisScheduleEvents(){
- return calendarEvents().filter(event=>scheduleMatchesTopic(event,crisisScheduleTopic())&&calendarPriorityMatch(event)&&(!crisisCalendarGroup||calendarTopic(event)===crisisCalendarGroup)).sort((a,b)=>{
+ return calendarEvents().filter(event=>(!state.crisis.region||event.place.split(/\s*[·|]\s*/).includes(state.crisis.region))&&scheduleMatchesTopic(event,crisisScheduleTopic())&&calendarPriorityMatch(event)&&(!crisisCalendarGroup||calendarTopic(event)===crisisCalendarGroup)).sort((a,b)=>{
   const aPast=calendarPast(a),bPast=calendarPast(b);
   if(aPast!==bPast)return Number(aPast)-Number(bPast);
   return aPast?calendarDate(b).localeCompare(calendarDate(a)):(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999');
  });
 }
+function crisisMonth(events){
+ const month=crisisCalendarMonth.toISOString().slice(0,7);
+ const title=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(crisisCalendarMonth);
+ const offset=(crisisCalendarMonth.getUTCDay()+6)%7;
+ const count=new Date(Date.UTC(crisisCalendarMonth.getUTCFullYear(),crisisCalendarMonth.getUTCMonth()+1,0)).getUTCDate();
+ const cells=Array.from({length:offset+count},(_,i)=>{
+  const day=i-offset+1;
+  if(day<1)return '<div aria-hidden="true"></div>';
+  const date=month+'-'+String(day).padStart(2,'0');
+  const entries=events.filter(x=>calendarDate(x)&&x.date<=date&&(x.endDate||x.date)>=date);
+  return '<div class="month-day '+(date===crisisEdition.date?'month-today':'')+'"><strong>'+day+'</strong>'+
+   entries.map(x=>'<button data-open="'+esc(x.id)+'">'+esc(scheduleCopy(x)[0])+'</button>').join('')+'</div>';
+ }).join('');
+ const tbc=events.filter(x=>!calendarDate(x));
+ return '<div class="row"><button data-calendar-page="-1" aria-label="Previous month">←</button><h3>'+esc(title)+'</h3><button data-calendar-page="1" aria-label="Next month">→</button></div>'+
+  '<div class="tablebox"><div class="calendar-month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<strong>'+x+'</strong>').join('')+cells+'</div></div>'+
+  (tbc.length?'<section class="section"><h3>Date to be confirmed</h3><ul class="items">'+tbc.map(x=>'<li><button data-open="'+esc(x.id)+'">'+esc(scheduleCopy(x)[0])+'</button></li>').join('')+'</ul></section>':'');
+}
+function downloadCalendar(){
+ const escape=value=>String(value||'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([;,])/g,'\\$1');
+ const stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');
+ const formatDate=date=>date.replace(/-/g,'');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Risk Monitor//Crisis Schedule//EN','CALSCALE:GREGORIAN','X-WR-TIMEZONE:Europe/Madrid','BEGIN:VTIMEZONE','TZID:Europe/Madrid','BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','DTSTART:19960331T020000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT','BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','DTSTART:19961027T030000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE'];
+ for(const event of crisisScheduleEvents().filter(x=>calendarDate(x))){
+  const start=formatDate(event.date),time=String(event.time||'').match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+  lines.push('BEGIN:VEVENT','UID:'+event.id+'-'+crisisEdition.date+'@risk-monitor','DTSTAMP:'+stamp,
+   time?'DTSTART;TZID=Europe/Madrid:'+start+'T'+time[1]+time[2]+'00':'DTSTART;VALUE=DATE:'+start);
+  if(!time&&validDate(event.endDate)){
+   const next=new Date(Date.parse(event.endDate)+86400000).toISOString().slice(0,10);
+   lines.push('DTEND;VALUE=DATE:'+formatDate(next));
+  }
+  lines.push('SUMMARY:'+escape(scheduleCopy(event)[0]),'DESCRIPTION:'+escape(scheduleCopy(event)[1]),'END:VEVENT');
+ }
+ lines.push('END:VCALENDAR');
+ const url=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='crisis-schedule-'+crisisEdition.date+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 function crisisCalendar(){
  const visible=crisisScheduleEvents();
  const topic=crisisScheduleTopic();
- const priority=calendarEvents().filter(event=>scheduleMatchesTopic(event,topic)&&calendarPriorityMatch(event));
+ const priority=calendarEvents().filter(event=>(!state.crisis.region||event.place.split(/\s*[·|]\s*/).includes(state.crisis.region))&&scheduleMatchesTopic(event,topic)&&calendarPriorityMatch(event));
  const groups=[['Upcoming events',visible.filter(x=>!calendarPast(x))],['Past events',visible.filter(calendarPast)]];
- return '<section class="panel"><h2>'+(topic?esc(topic)+' schedule':'Crisis schedule')+'</h2><p class="meta">As of '+crisisEdition.label+' · Past dates can include milestones whose outcomes are still unverified.</p>'+
- '<div class="toolbar"><label>Executive topic <select data-schedule-topic><option value="">All executive topics</option>'+executiveTopics.map(name=>'<option'+(name===topic?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><label>Priority <select data-calendar-priority><option value="all"'+(calendarPriority==='all'?' selected':'')+'>All priorities</option><option value="high"'+(calendarPriority==='high'?' selected':'')+'>High priority</option></select></label></div><div class="toolbar" role="group" aria-label="Schedule topics">'+
- calendarGroups().map((name,i)=>'<button class="pill '+(name===crisisCalendarGroup?'active':'')+'" data-crisis-calendar-group="'+i+'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+esc(name||'All topics')+' <small>'+priority.filter(x=>!name||calendarTopic(x)===name).length+'</small></button>').join('')+'</div>'+
- groups.map(([label,rows])=>'<section class="schedule-group"><div class="sectionhead"><h3>'+label+'</h3><span class="meta">'+rows.length+'</span></div>'+
+ return '<section class="panel"><h2>'+(topic?esc(topic)+' schedule':'Crisis schedule')+'</h2><p class="meta">As of '+esc(crisisEdition.label)+' · Past dates can include milestones whose outcomes are still unverified.</p>'+
+ stickyFilters('Crisis schedule filters','<div class="toolbar"><button data-calendar-mode="agenda" aria-pressed="'+(crisisCalendarMode==='agenda')+'">Agenda</button><button data-calendar-mode="month" aria-pressed="'+(crisisCalendarMode==='month')+'">Month</button><button data-calendar-export'+(visible.some(x=>calendarDate(x))?'':' disabled')+'>Export Outlook .ics</button></div>'+
+ '<div class="toolbar"><label>Executive topic <select data-schedule-topic><option value="">All executive topics</option>'+executiveTopics.map(name=>'<option'+(name===topic?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><label>Priority <select data-calendar-priority><option value="all"'+(calendarPriority==='all'?' selected':'')+'>All priorities</option><option value="high"'+(calendarPriority==='high'?' selected':'')+'>High priority</option></select></label><label class="sfb-check"><input type="checkbox" data-calendar-core'+(calendarCore?' checked':'')+'> Core markets only</label></div><div class="toolbar subnav" role="group" aria-label="Schedule topics">'+
+ calendarGroups().map((name,i)=>'<button class="pill '+(name===crisisCalendarGroup?'active':'')+'" data-crisis-calendar-group="'+i+'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+(name?'<i class="cal-dot" style="--c:'+calColor(name)+'"></i>':'')+esc(name||'All topics')+' <small>'+priority.filter(x=>!name||calendarTopic(x)===name).length+'</small></button>').join('')+'</div>')+
+ (crisisCalendarMode==='month'?crisisMonth(visible):groups.map(([label,rows])=>'<section class="schedule-group"><div class="sectionhead"><h3>'+label+'</h3><span class="meta">'+rows.length+'</span></div>'+
  (rows.length?'<ul class="schedule">'+rows.map(x=>{
-  const [title,brief]=scheduleLabels[x.id]||[x.title,x.text];
-  return '<li><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+'</strong><div><span class="schedule-topic">'+esc(calendarTopic(x))+'</span> <small>'+esc(x.place)+'</small><h3>'+esc(title)+'</h3><p>'+esc(brief)+'</p></div><div class="schedule-source"><button data-open="'+esc(x.id)+'">Details ↗</button></div></li>';
- }).join('')+'</ul>':'<p class="meta">No events match these filters.</p>')+'</section>').join('')+'</section>';
+  const [title,brief]=scheduleCopy(x);
+  return '<li style="--c:'+calColor(calendarTopic(x))+'"><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+(x.time?'<small>'+esc(x.time)+' Madrid</small>':'')+'</strong><div><span class="schedule-topic">'+esc(calendarTopic(x))+'</span> <small>'+esc(x.place)+'</small><h3>'+esc(title)+'</h3><p>'+esc(brief)+'</p></div><div class="schedule-source"><button data-open="'+esc(x.id)+'">Details ↗</button></div></li>';
+ }).join('')+'</ul>':'<p class="meta">No events match these filters.</p>')+'</section>').join(''))+'</section>';
 }
 function crisisScheduleExport(){
  return crisisScheduleEvents().map(item=>{
-  const [title,brief]=scheduleLabels[item.id]||[item.title,item.text];
+  const [title,brief]=scheduleCopy(item);
   return {...item,title,date:item.dateLabel||item.date,text:(calendarPast(item)?'Past event':'Upcoming event')+' | '+calendarTopic(item)+'. '+brief,
    sources:item.sources};
  });
 }
 function workspace(key){
  const config={
- crisis:['Incident signals, market exposure and escalation checkpoints.',['All signals','Geopolitics','Reputational','Cyber & fraud','Third parties','Countries','Peers','Bank incidents','Edition history'],'Incident signals'],
- news:['Publications, speeches, guidance and priorities from supervisory authorities worldwide.',['All updates','Supervisory priorities','Speech','Publication','Guidance'],'Authority updates'],
+ crisis:['Incident signals, market exposure and escalation checkpoints.',['All signals',...executiveRiskTypes,santanderTopic,'Countries','Peers','Bank incidents','Edition history'],'Incident signals'],
+ news:['Supervisory and regulatory news, with a dedicated view for bank resolution.',state.news.stream==='resolution'?['All updates',...new Set(resolutionNews.map(item=>item.type))]:['SSM priorities','All updates',...new Set(news.map(item=>item.type))],newsStreams[state.news.stream]+' updates'],
  radar:['Track consultation deadlines and implementation dates across jurisdictions.',['All milestones','Upcoming consultation','Consultation open','Awaiting final','Implementation'],'Regulatory milestones']
  }[key];
- const top='<div class="edition"><span>Monitoring workspace</span><span>'+(key==='crisis'?(crisisTopic()==='Geopolitics'?DB.settings.geopolitics_as_of:crisisEdition.label+' · '+crisisEdition.window):edition)+(key==='crisis'?(crisisTopic()==='Geopolitics'?' · Source snapshot':' · '+editionState()):key==='radar'?' · Official-source snapshot':' · Demo edition')+'</span></div><div class="titlebar"><div><h1>'+labels[key]+'</h1><p>'+config[0]+'</p></div><div class="toolbar">'+(key==='crisis'?'<button class="brief-toggle" data-brief>Report cart ('+saved.size+')</button>':'')+(calendarView()||key==='crisis'&&crisisView()==='breakdown'&&state.crisis.tab==='Edition history'?'':'<button class="action" data-export>↓ Export PDF</button>')+'</div></div>'+(key==='radar'?radarNavigation():key==='crisis'?crisisNavigation():'');
+ const top='<div class="edition"><span>Monitoring workspace</span><span>'+(key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?esc(DB.settings.geopolitics_as_of||''):esc(crisisEdition.label)+' · '+esc(crisisEdition.window)):edition)+(key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?' · Source snapshot':' · '+esc(crisisEdition.approval.status)+' edition'):' · Official-source snapshot')+'</span></div><div class="titlebar"><div><h1>'+labels[key]+'</h1><p>'+config[0]+'</p></div><div class="toolbar">'+(key==='crisis'?'<button class="brief-toggle" data-brief>Report cart ('+saved.size+')</button>':'')+(calendarView()||key==='crisis'&&crisisView()==='breakdown'&&!breakdownBriefingTopic()&&state.crisis.tab==='Edition history'?'':'<button class="action" data-export>↓ Export PDF</button>')+'</div></div>'+(key==='radar'?radarNavigation():key==='crisis'?crisisNavigation()+countryChip():'');
  if(key==='crisis'&&reportView())return crisisReport();
  if(key==='crisis'&&crisisIncident())return top+crisisIncidentPage(crisisIncident());
+ if(key==='crisis'&&Object.hasOwn(exposureLabels,crisisTopic()))return top+exposureWorkspace(crisisTopic());
  if(key==='crisis'&&crisisTopic())return top+'<div class="crisis-back"><a href="#crisis">← Back to executive view</a></div>'+crisisIntel(crisisTopic());
  if(key==='crisis'&&crisisView()==='executive')return top+crisisExecutive();
  if(key==='crisis'&&crisisView()==='calendar')return top+crisisCalendar();
- if(key==='crisis'&&state.crisis.tab==='Edition history')return top+filters(key,config[1]).split('<div class="toolbar"><select')[0]+crisisHistory();
- if(key==='radar'&&calendarView())return top+radarControls()+radarCalendar(radarScope());
+ if(key==='crisis'&&breakdownBriefingTopic())return top+briefingBreakdown(breakdownBriefingTopic());
+ if(key==='crisis'&&state.crisis.tab==='Edition history')return top+stickyFilters('Crisis Breakdown filters',filters(key,config[1]).split('<div class="toolbar"><select')[0])+crisisHistory();
+ if(key==='news'&&state.news.tab==='SSM priorities')return top+ssmPriorityView(config[1]);
+ if(key==='radar'&&calendarView())return top+stickyFilters('Regulatory calendar filters',radarControls())+radarCalendar(radarScope());
  const lead=key==='crisis'?'':
- key==='news'?'<div class="panel"><div class="eyebrow">'+esc(DB.settings.news_lead_eyebrow||'')+'</div><h2>'+esc(DB.settings.news_lead_title||'')+'</h2><p>'+esc(DB.settings.news_lead_meta||'')+'</p><button class="link" data-open="'+esc(DB.settings.news_lead_id||'')+'">Read briefing ↗</button></div>':
+ key==='news'?(state.news.stream==='resolution'?'':'<div class="panel"><div class="eyebrow">'+esc(DB.settings.news_lead_eyebrow||'')+'</div><h2>'+esc(DB.settings.news_lead_title||'')+'</h2><p>'+esc(DB.settings.news_lead_meta||'')+'</p><button class="link" data-open="'+esc(DB.settings.news_lead_id||'')+'">Read briefing ↗</button></div>'):
  radarOverview();
- const body='<div class="'+(key==='crisis'?'area':'')+'"><div><section class="panel"><div class="sectionhead"><h2>'+(key==='crisis'&&Object.hasOwn(crisisLists,state.crisis.tab)?state.crisis.tab:config[2])+'</h2><span id="count" class="meta">'+hits(key).length+' items</span></div>'+(key==='radar'?timelineLegend():'')+'<div id="results">'+records(key,hits(key))+'</div></section></div>'+(key==='crisis'?crisisAside():'')+'</div>';
- const extras=key==='crisis'?(state.crisis.tab==='Countries'?register():'')+crisisSummary():'';
- return top+lead+'<div class="section">'+filters(key,config[1])+body+extras+'</div>';
+ const signalTopic=state.crisis.tab;
+ const breakdownLink=key==='crisis'&&(executiveRiskTypes.includes(signalTopic)||signalTopic===santanderTopic)&&intelligenceBriefs(signalTopic).length
+  ?'<p><a class="link" href="'+esc(briefingRoute(signalTopic))+'">Open '+esc(signalTopic)+' topic breakdown →</a></p>':'';
+ const body='<div class="'+(key==='crisis'?'area':'')+'"><div><section class="panel"><div class="sectionhead"><h2>'+(key==='crisis'&&Object.hasOwn(crisisLists,state.crisis.tab)?state.crisis.tab:config[2])+'</h2><span id="count" class="meta">'+hits(key).length+' items</span></div>'+(key==='radar'?timelineLegend():'')+breakdownLink+'<div id="results">'+records(key,hits(key))+'</div></section></div>'+(key==='crisis'?crisisAside():'')+'</div>';
+ const resolutionResources='<section class="section panel"><h2>SRB resource directory</h2><ul class="intel-topic-list">'+srbResources.map(source=>'<li>'+documentLink(source)+'</li>').join('')+'</ul></section>';
+ const extras=key==='news'&&state.news.stream==='resolution'?resolutionResources:key==='crisis'?(state.crisis.tab==='Countries'?register():'')+crisisSummary():'';
+ const controls=(key==='news'?newsStreamControls():'')+filters(key,config[1]);
+ const filterLabel={radar:'Regulatory milestone filters',crisis:'Crisis Breakdown filters',news:'S&R News filters'}[key];
+ return top+lead+'<div class="section">'+stickyFilters(filterLabel,controls)+body+extras+'</div>';
 }
 function render(){
  const key=page();
@@ -734,12 +1093,10 @@ function render(){
  document.body.classList.toggle('printing-brief',reportView());
  document.getElementById('nav').innerHTML=Object.entries(labels).map(([k,v])=>'<a '+(key===k?'aria-current="page" ':'')+'href="#'+k+'">'+v+'</a>').join('');
  document.getElementById('main').innerHTML=key==='home'?home():workspace(key);
- document.getElementById('footer').textContent=DB.settings.footer||'';
- paintGear();
 }
 const dialog=document.getElementById('detail');
 function show(title,content){
- dialog.classList.remove('exposure-drawer','report-cart','settings-drawer');
+ dialog.classList.remove('report-cart');
  dialog.innerHTML='<div class="row"><h2>'+title+'</h2><form method="dialog"><button aria-label="Close">×</button></form></div>'+content;
  if(!dialog.open)dialog.showModal();
 }
@@ -759,9 +1116,9 @@ function openRecord(id){
  const x=Object.values(catalog).flat().concat(...Object.values(crisisLists),previousSignals,crisisEdition.retired).find(item=>item.id===id);
  if(!x)return;
  if(x.documents){show(x.title,regulatoryBrief(x));return;}
- const content='<div class="meta">'+esc([x.authority||x.source,x.place,x.dateLabel||x.date,x.stage].filter(Boolean).join(' · '))+'</div><p>'+esc(scheduleLabels[x.id]?.[1]||x.text)+'</p>'+
+ const content='<div class="meta">'+esc([x.authority||x.source,x.place,x.dateLabel||x.date,x.stage].filter(Boolean).join(' · '))+'</div><p>'+esc(((x.recordKind==='event'||!importedWorkbook&&x.id.startsWith('E'))?scheduleCopy(x)[1]:x.text))+'</p>'+
  (x.reason?'<h3>Why it matters</h3><p>'+esc(x.reason)+'</p>':'')+
- (x.tags?.length?'<p class="meta">'+esc(x.tags.join(' · '))+'</p>':'')+
+ signalTaxonomy(x)+(x.tags?.length?'<p class="meta">'+esc(x.tags.join(' · '))+'</p>':'')+
  (x.sources?.length?'<section class="brief-documents"><h3>Sources</h3>'+x.sources.map(documentLink).join('')+'</section>':'')+
  (x.related&&signals.some(s=>s.id===x.related)?'<p><button data-open="'+esc(x.related)+'">Read linked signal</button></p>':'')+
  (x.level?'<p>'+status(x.level)+'</p>'+(signals.includes(x)?briefToggle(x):''):'');
@@ -784,70 +1141,125 @@ function reportCart(){
   '<div class="toolbar"><a class="brief-report-link" data-close-cart href="#crisis/report">Open report builder →</a></div>');
  dialog.classList.add('report-cart');
 }
+function reportLevel(item){
+ const level=reportDraft.adjustments[item.id]?.level;
+ return severityOrder.includes(level)?level:item.level;
+}
+function reportChange(item){
+ const level=reportLevel(item);
+ if(level===item.level)return '';
+ const reason=reportDraft.adjustments[item.id]?.reason?.trim();
+ return 'Desk rating '+item.level+' · Report rating '+level+' · '+(reason||'Reason required');
+}
+function reportReady(){
+ return briefItems().length>0&&briefItems().every(item=>!reportChange(item)||reportDraft.adjustments[item.id]?.reason?.trim());
+}
+function briefApproved(){
+ const approval=crisisEdition.approval;
+ return approval.status==='approved'&&Array.isArray(approval.covers_ids)&&reportReady()&&briefItems().every(x=>reportLevel(x)===x.level&&approval.covers_ids.includes(x.id)&&!reportDraft.notes[x.id]?.trim())&&reportDraft.summary===null;
+}
+function updateReportAdjustment(id,key,value){
+ if(!signals.some(x=>x.id===id))return;
+ (reportDraft.adjustments[id]??={})[key]=value;
+ persistBrief();
+ document.getElementById('brief-preview').innerHTML=reportPreview();
+ const button=document.querySelector('[data-print-report]');
+ button.disabled=!reportReady();
+ button.textContent=briefApproved()?'Download approved PDF':'Download draft PDF';
+ document.getElementById('brief-approval').textContent=!reportReady()?'Add a reason for every severity change':briefApproved()?'Approved selection':'Draft export · Internal review';
+}
 function reportPreview(){
  const items=briefItems();
- return '<header class="report-cover"><div class="eyebrow">Risk Monitor · '+esc(crisisEdition.approval.status)+' edition</div><h2>'+esc(reportTitle())+'</h2>'+
-  '<div class="meta">'+esc(crisisEdition.label)+' · '+esc(crisisEdition.window)+' · '+items.length+' selected '+(items.length===1?'signal':'signals')+' · <span data-printed>'+esc(printedLabel())+'</span></div></header>'+
+ return '<header class="report-cover"><div class="eyebrow">Risk Monitor · '+(briefApproved()?'Approved brief':'Draft · Internal review')+' · Edition</div><h2>'+esc(reportTitle())+'</h2>'+
+  '<div class="meta">'+esc(crisisEdition.label)+' · '+esc(crisisEdition.window)+' · '+items.length+' selected '+(items.length===1?'signal':'signals')+'</div></header>'+
   (reportSummary().trim()?'<section class="report-summary"><h3>Executive summary</h3><p>'+esc(reportSummary())+'</p></section>':'')+
   '<section><h3>Selected intelligence</h3>'+
-  (items.length?items.map((x,i)=>'<article class="report-story"><div class="report-story-meta">'+status(x.level)+' <small>'+esc([x.date,x.place,x.source].filter(Boolean).join(' · '))+'</small></div>'+
+  (items.length?items.map((x,i)=>'<article class="report-story"><div class="report-story-meta">'+status(reportLevel(x))+' <small>'+esc([x.date,x.place,x.source].filter(Boolean).join(' · '))+'</small></div>'+
    '<h3>'+(i+1)+'. '+esc(x.title)+'</h3><p>'+esc(x.text)+'</p>'+
    (x.reason?'<p><strong>Why it matters</strong> '+esc(x.reason)+'</p>':'')+
+   (reportChange(x)?'<p class="report-note">'+esc(reportChange(x))+'</p>':'')+
    (reportDraft.notes[x.id]?.trim()?'<p class="report-note"><strong>Briefing note</strong> '+esc(reportDraft.notes[x.id])+'</p>':'')+
-   (x.sources?.length?'<div class="report-sources"><strong>Sources</strong> '+x.sources.map(documentLink).join('')+'</div>':'')+'</article>').join(''):'<p>No signals selected.</p>')+'</section>';
+   (reportDraft.sources&&x.sources?.length?'<div class="report-sources"><strong>Sources</strong> '+x.sources.map(documentLink).join('')+'</div>':'')+'</article>').join(''):'<p>No signals selected.</p>')+'</section>'+
+  (reportDraft.threat?'<div class="report-note"><strong>Edition threat level</strong> '+crisisThreat+'</div>':'')+
+  (reportDraft.events?'<section class="section"><h3>Upcoming events</h3><ul class="items">'+crisisEdition.events.filter(event=>!calendarPast(event)).map(event=>'<li>'+esc(event.dateLabel||event.date)+' · '+esc(scheduleCopy(event)[0])+'</li>').join('')+'</ul></section>':'');
 }
 function crisisReport(){
  const items=briefItems();
  return '<div class="edition"><span>Monitoring workspace</span><span>'+esc(crisisEdition.label)+'</span></div>'+
   '<div class="titlebar"><div><div class="crisis-back"><a href="#crisis">← Back to Crisis Management</a></div><h1>Report builder</h1></div>'+
-  '<div class="toolbar"><button data-brief>Report cart ('+items.length+')</button><button class="action" data-print-report'+(items.length?'':' disabled')+'>Print / Save PDF</button></div></div>'+
-  (crisisEdition.approval.status!=='approved'?'<p class="meta amber report-draft-note">This edition is a '+esc(crisisEdition.approval.status||'draft')+' (pending approval). The printout says so on its cover.</p>':'')+
+  '<div class="toolbar"><button data-brief>Report cart ('+items.length+')</button><button class="action" data-print-report'+(reportReady()?'':' disabled')+'>'+(briefApproved()?'Download approved PDF':'Download draft PDF')+'</button></div></div>'+
   '<div class="report-builder"><section class="panel report-editor"><h2>Report settings</h2>'+
+  '<p id="brief-approval" class="meta">'+(briefApproved()?'Approved selection':!reportReady()&&items.length?'Add a reason for every severity change':'Draft export · Internal review')+'</p>'+
   '<label>Report title<input data-report-field="title" maxlength="120" value="'+esc(reportDraft.title)+'"></label>'+
   '<label>Executive summary<textarea data-report-field="summary" rows="5" maxlength="3000">'+esc(reportSummary())+'</textarea></label>'+
-  (items.length?'<h3>Briefing notes</h3>'+items.map((x,i)=>'<label>'+ (i+1)+'. '+esc(x.title)+'<textarea data-report-note="'+x.id+'" rows="2" maxlength="1000">'+esc(reportDraft.notes[x.id]||'')+'</textarea></label>').join(''):'<p>Add news from the <a class="link" href="#crisis/breakdown">breakdown</a>.</p>')+
+  '<fieldset class="report-options"><legend>Include in report</legend>'+[['threat','Threat level'],['events','Upcoming events'],['sources','Source links']].map(([key,label])=>'<label><input type="checkbox" data-report-option="'+key+'"'+(reportDraft[key]?' checked':'')+'>'+label+'</label>').join('')+'</fieldset>'+
+  (items.length?'<h3>Briefing notes</h3>'+items.map((x,i)=>'<label>'+ (i+1)+'. '+esc(x.title)+'<textarea data-report-note="'+x.id+'" rows="2" maxlength="1000">'+esc(reportDraft.notes[x.id]||'')+'</textarea></label><label>Report severity<select data-report-severity="'+x.id+'">'+severityOrder.map(level=>'<option'+(level===reportLevel(x)?' selected':'')+'>'+level+'</option>').join('')+'</select></label><label>Reason for severity change<input data-report-reason="'+x.id+'" maxlength="250" value="'+esc(reportDraft.adjustments[x.id]?.reason||'')+'"></label>').join(''):'<p>Add news from the <a class="link" href="#crisis/breakdown">breakdown</a>.</p>')+
   '</section><section id="brief-preview" class="panel report-preview" aria-label="Report preview">'+reportPreview()+'</section></div>';
 }
-async function exportPDF(key,items=hits(key)){
- // jsPDF writer: Western European letters print as written, symbols are mapped, links stay clickable, every page carries the print date.
- try{await ensureLib('jspdf');}catch(err){alert('The PDF library could not be loaded: '+err.message);return;}
- const {jsPDF}=window.jspdf;
- const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
- const clean=s=>String(s??'').replace(/€/g,'EUR ').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/↗/g,'').replace(/[ŁŃŚŹŻłńśźż]/g,c=>c.normalize('NFD')[0]).replace(/[^\x00-\xFF]/g,'');
- const W=210,M=18,CW=W-2*M,BOT=297-18,INK=[24,25,27],MUTED=[87,90,98],LINK=[16,95,82],LINE=[222,223,223];
- const printed=printedLabel();
- const asOf=key==='crisis'?(crisisTopic()==='Geopolitics'?DB.settings.geopolitics_as_of:crisisEdition.label+' | '+crisisEdition.window):edition;
- const scope=key==='radar'?'Official-source snapshot | '+scopeLabels[state.radar.scope]+' | '+topicLabels[state.radar.topic]+' | '+institutionLabels[state.radar.institution]:key==='crisis'?(crisisTopic()==='Geopolitics'?'Geopolitics intelligence snapshot':editionState()):'Illustrative data and dates';
- let y=M;
- const font=(size,style='normal',col=INK)=>{doc.setFont('helvetica',style);doc.setFontSize(size);doc.setTextColor(...col);};
- const need=h=>{if(y+h>BOT){doc.addPage();y=M;}};
- const para=(text,size,style,col,lh,indent=0)=>{font(size,style,col);doc.splitTextToSize(clean(text),CW-indent).forEach(l=>{need(lh);doc.text(l,M+indent,y,{baseline:'top'});y+=lh;});};
- const link=(label,url)=>{if(!url)return;font(8.5,'normal',MUTED);const L=doc.splitTextToSize(clean(label),CW);L.forEach(l=>{need(4);doc.text(l,M,y,{baseline:'top'});y+=3.8;});
-  font(8,'normal',LINK);const u=clean(url);const fit=doc.splitTextToSize(u,CW)[0];need(4);doc.textWithLink(fit+(fit.length<u.length?'...':''),M,y,{url,baseline:'top'});y+=4.6;};
- font(20,'bold');doc.text(clean(labels[key]),M,y,{baseline:'top'});y+=9;
- para('Edition: '+asOf+'  |  '+scope,9,'normal',MUTED,4.4);
- doc.setDrawColor(...INK);doc.setLineWidth(.4);doc.line(M,y+1.5,W-M,y+1.5);y+=6;
- if(key==='crisis'&&crisisView()==='executive'&&!crisisTopic()&&!crisisIncident()){para('Threat level at edition: '+crisisThreat,11,'bold',INK,5.2);para(executiveBrief,10,'normal',INK,4.8);y+=3;}
- if(!items.length)para('No entries match the selected filters.',10,'normal',MUTED,5);
- items.forEach((x,i)=>{
-  need(24);if(i){doc.setDrawColor(...LINE);doc.setLineWidth(.25);doc.line(M,y,W-M,y);y+=4;}
-  para(x.title,12,'bold',INK,5.4);
-  para([x.authority||x.source,x.place,x.level||x.type||(x.url?radarStage(x):''),x.date||x.stage||''].filter(Boolean).join(' | '),8.5,'normal',MUTED,4);
-  y+=1;
-  if(x.url&&x.documents)milestones(x).forEach(step=>para(step.label+': '+step.date+' ('+step.status+')',8.8,'normal',INK,4.2));
-  if(x.text){y+=1;para(x.text,9.6,'normal',INK,4.6);}
-  if(x.reason){y+=1;para('Why it matters: '+x.reason,9.6,'normal',INK,4.6);}
-  if(x.documents){y+=1;para('What changes: '+x.change,9.4,'normal',INK,4.5);para('Who is affected: '+x.scope,9.4,'normal',INK,4.5);para('What to assess: '+x.assessment,9.4,'normal',INK,4.5);}
-  const links=[...(x.sources||[]),...(x.documents||[]),...(x.documents&&x.url?[['Official announcement or consultation page',x.url]]:[])];
-  if(links.length){y+=2;links.forEach(([label,url])=>link(label,url));}
-  y+=3;
+function selectPDFItems(key,items){
+ if(!items.length){show('Export PDF','<p>No entries match the current view.</p>');return;}
+ show('Select items for PDF','<form id="pdf-picker-form"><div class="toolbar"><button type="button" data-pdf-bulk="all">Select all</button><button type="button" data-pdf-bulk="none">Clear selection</button></div>'+
+  '<div class="pdf-picker">'+items.map((item,index)=>'<label><input type="checkbox" name="entry" value="'+index+'" checked><span><strong>'+esc(item.title)+'</strong><br><small>'+esc([item.authority||item.source,item.date||item.stage].filter(Boolean).join(' · '))+'</small></span></label>').join('')+'</div>'+
+  '<div class="row pdf-picker-footer"><span class="meta" role="status"></span><button class="action" type="submit">Download PDF</button></div></form>');
+ const form=document.getElementById('pdf-picker-form');
+ const boxes=[...form.querySelectorAll('input')];
+ function selected(){return boxes.filter(box=>box.checked);}
+ function update(){
+  const count=selected().length;
+  form.querySelector('[role="status"]').textContent=count+' of '+items.length+' selected';
+  form.querySelector('[type="submit"]').disabled=!count;
+ }
+ form.addEventListener('change',update);
+ form.querySelectorAll('[data-pdf-bulk]').forEach(button=>button.addEventListener('click',()=>{
+  boxes.forEach(box=>{box.checked=button.dataset.pdfBulk==='all';});
+  update();
+ }));
+ form.addEventListener('submit',event=>{
+  event.preventDefault();
+  const rows=selected().map(box=>items[Number(box.value)]);
+  if(rows.length){exportPDF(key,rows);dialog.close();}
  });
- const n=doc.getNumberOfPages();
- for(let p=1;p<=n;p++){doc.setPage(p);doc.setDrawColor(...LINE);doc.setLineWidth(.25);doc.line(M,297-13,W-M,297-13);font(7.5,'normal',MUTED);
-  doc.text(clean('Risk Monitor - '+labels[key]+' - '+printed),M,297-9.5);doc.text('Page '+p+' of '+n,W-M,297-9.5,{align:'right'});}
- doc.setProperties({title:clean(labels[key]+' - '+asOf),subject:printed,creator:'Risk Monitor'});
- const day=key==='crisis'?crisisEdition.date:radarEdition;
- doc.save(labels[key].toLowerCase().replaceAll(' ','-')+'-'+day+'.pdf');
+ update();
+}
+function exportPDF(key,items=hits(key),brief=false){
+ const symbols={'€':128,'’':146,'‘':145,'“':147,'”':148,'–':150,'—':151,'…':133,'•':149};
+ const quote=value=>Array.from(String(value??'').replace(/[\r\n\t]/g,' '),char=>{
+  const n=symbols[char]||char.charCodeAt(0);
+  if(n>=32&&n<=126)return '\\()'.includes(char)?'\\'+char:char;
+  return n>=128&&n<=255?'\\'+n.toString(8).padStart(3,'0'):'?';
+ }).join('');
+ const printed='Printed '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid'}).format(new Date())+' Madrid';
+ const wrap=s=>s.match(/.{1,82}(?:\s|$)|\S{1,82}/g)||[''];
+ const header=[brief?reportTitle():labels[key],'Edition: '+(key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?DB.settings.geopolitics_as_of:crisisEdition.label+' | '+crisisEdition.window):edition)+'  |  '+(key==='radar'?'Official-source snapshot | '+scopeLabels[state.radar.scope]+' | '+topicLabels[state.radar.topic]+' | '+institutionLabels[state.radar.institution]:key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?'Geopolitics intelligence snapshot':crisisEdition.approval.status+' edition'):'Illustrative data and dates'),printed];
+ const linkLine=([label,url])=>validUrl(url)?[{text:'Source: '+label.slice(0,72),url}]:[];
+ const lines=[...(brief?[briefApproved()?'APPROVED BRIEF':'DRAFT - INTERNAL REVIEW',...wrap(reportSummary()),...(reportDraft.threat?wrap('Threat level: '+crisisThreat):[]),'']:key==='crisis'&&crisisView()==='executive'?[...wrap('Threat level at edition: '+crisisThreat),...wrap(executiveBrief),'']:[]),...items.flatMap(x=>[
+ ...wrap(x.title),...wrap([x.authority||x.source,x.place,(brief?reportLevel(x):x.level)||x.type||(x.url?radarStage(x):''),x.date||x.stage||''].join(' | ')),
+ ...(x.url?milestones(x).flatMap(step=>wrap(step.label+': '+step.date+' ('+step.status+')')):[]),...wrap(x.text),...(x.reason?wrap('Why it matters: '+x.reason):[]),...(brief&&reportChange(x)?wrap(reportChange(x)):[]),...(brief&&reportDraft.notes[x.id]?wrap('Briefing note: '+reportDraft.notes[x.id]):[]),...(brief&&!reportDraft.sources?[]:(x.sources||[]).flatMap(linkLine)),...(x.documents?[...wrap('What changes: '+x.change),...wrap('Who is affected: '+x.scope),...wrap('What to assess: '+x.assessment),...x.documents.flatMap(linkLine),...linkLine(['Official notice',x.url])]:[]),''
+ ]),...(brief&&reportDraft.events?['UPCOMING EVENTS',...crisisEdition.events.filter(event=>!calendarPast(event)).flatMap(event=>wrap((event.dateLabel||event.date)+' | '+scheduleCopy(event)[0]))]:[])];
+ const pages=[];
+ for(let i=0;i<Math.max(1,lines.length);i+=41)pages.push([...header,...(lines.slice(i,i+41).length?lines.slice(i,i+41):['No entries match the selected filters.'])]);
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+ const ids=[];
+ for(const [index,p] of pages.entries()){
+   const pageId=objects.length+1, streamId=pageId+1;
+   ids.push(pageId+' 0 R');
+   const stream='0.12 0.35 0.31 rg 50 806 495 3 re f BT /F1 19 Tf 50 783 Td ('+quote(p[0].slice(0,85))+') Tj /F1 10 Tf 16 TL '+
+    p.slice(1).map(line=>'T* '+(typeof line==='object'?'0.10 0.28 0.58 rg ':'0.1 0.13 0.13 rg ')+'('+quote(typeof line==='object'?line.text:line)+') Tj').join('\n')+
+    ' ET BT /F1 9 Tf 50 38 Td ('+quote(printed+'  |  Page '+(index+1)+' of '+pages.length+(brief&&!briefApproved()?'  |  DRAFT - INTERNAL REVIEW':''))+') Tj ET';
+   const annotations=p.flatMap((row,i)=>{
+    if(typeof row!=='object')return [];
+    const y=783-16*i;
+    return ['<< /Type /Annot /Subtype /Link /Rect [50 '+(y-3)+' 540 '+(y+11)+'] /Border [0 0 0] /A << /S /URI /URI ('+quote(row.url)+') >> >>'];
+   });
+   objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamId+' 0 R /Annots ['+annotations.join(' ')+'] >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+ }
+ objects[1]='<< /Type /Pages /Count '+pages.length+' /Kids ['+ids.join(' ')+'] >>';
+ let pdf='%PDF-1.4\n';
+ const offsets=objects.map((obj,i)=>{const offset=pdf.length;pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';return offset;});
+ const xref=pdf.length;
+ pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n'+offsets.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ const url=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));
+ const link=document.createElement('a');link.href=url;link.download=(brief?(briefApproved()?'approved-brief':'draft-brief'):labels[key]).toLowerCase().replaceAll(' ','-')+'-'+(key==='crisis'?crisisEdition.date:radarEdition)+'.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 function setRadarScope(scope){
  const filters=state.radar;
@@ -858,36 +1270,59 @@ function setRadarScope(scope){
  filters.query='';
 }
 document.addEventListener('click',e=>{
- const el=e.target.closest('[data-exposure],[data-crisis-calendar-group],[data-open],[data-tab],[data-crisis-topic],[data-region],[data-export],[data-brief],[data-save],[data-brief-move],[data-brief-remove],[data-close-cart],[data-print-report]');
+ const el=e.target.closest('[data-news-stream],[data-clear-country],[data-calendar-mode],[data-calendar-page],[data-calendar-export],[data-crisis-calendar-group],[data-open],[data-tab],[data-crisis-topic],[data-region],[data-export],[data-brief],[data-save],[data-brief-move],[data-brief-remove],[data-close-cart],[data-print-report]');
  if(!el)return;
  const key=page();
+ if(el.dataset.newsStream){
+  const stream=el.dataset.newsStream;
+  if(state.news.stream===stream)return;
+  Object.assign(state.news,{stream,tab:stream==='supervisory'?'SSM priorities':'All updates',region:'',query:''});
+  render();
+  document.querySelector('[data-news-stream="'+stream+'"]').focus({preventScroll:true});
+  return;
+ }
+ if(el.hasAttribute('data-clear-country')){setCrisisCountry('');render();return;}
+ if(el.dataset.calendarMode){crisisCalendarMode=el.dataset.calendarMode;render();return;}
+ if(el.dataset.calendarPage){crisisCalendarMonth.setUTCMonth(crisisCalendarMonth.getUTCMonth()+Number(el.dataset.calendarPage));render();return;}
+ if(el.hasAttribute('data-calendar-export')){downloadCalendar();return;}
  if(el.dataset.open){
   if(el.tagName==='A'){
    e.preventDefault();
    const item=radar.find(x=>x.id===el.dataset.open);
    if(item)setRadarScope(euroAreaPlaces.has(item.place)?'euro':'global');
-   go(el.getAttribute('href'));
+   navigate(el.hash);
   }
   openRecord(el.dataset.open);
  }
- if(el.hasAttribute('data-exposure'))openExposure(Number(el.dataset.exposure),el.dataset.exposureDay);
  if(el.hasAttribute('data-crisis-calendar-group')){
   crisisCalendarGroup=calendarGroups()[Number(el.dataset.crisisCalendarGroup)];
   render();
-  document.querySelector('[data-crisis-calendar-group="'+el.dataset.crisisCalendarGroup+'"]').focus();
+  document.querySelector('[data-crisis-calendar-group="'+el.dataset.crisisCalendarGroup+'"]').focus({preventScroll:true});
  }
  if(el.dataset.crisisTopic){
   state.crisis.tab=el.dataset.crisisTopic;
   state.crisis.query='';
-  state.crisis.level='priority';
-  state.crisis.region='';
+  if(el.dataset.crisisTopic==='All signals'){
+   setCrisisCountry('');
+   state.crisis.level='';
+  }else state.crisis.level='';
  }
- if(el.dataset.tab){state[key].tab=el.dataset.tab;if(key==='crisis'&&Object.hasOwn(crisisLists,el.dataset.tab)){state.crisis.level='';state.crisis.region='';}render();[...document.querySelectorAll('[data-tab]')].find(b=>b.dataset.tab===el.dataset.tab)?.focus();}
- if(el.dataset.region){state[key].region=el.dataset.region;render();}
- if(el.hasAttribute('data-export'))exportPDF(key,key==='crisis'&&crisisIncident()?[crisisIncident()]:key==='crisis'&&crisisTopic()==='Geopolitics'?geopoliticsExport():key==='crisis'&&crisisTopic()?signals.filter(x=>x.areas.includes(crisisTopic())).sort(newestSignalFirst):key==='crisis'&&crisisView()==='executive'?executiveSignals():key==='crisis'&&crisisView()==='calendar'?crisisScheduleExport():hits(key));
+ if(el.dataset.tab&&key==='radar'){
+  state.radar.tab=el.dataset.tab;
+  document.querySelectorAll('.sticky-filter-bar [data-tab]').forEach(button=>{
+   const selected=button===el;
+   button.classList.toggle('active',selected);
+   button.setAttribute('aria-pressed',String(selected));
+  });
+  updateFilteredResults(key);
+  return;
+ }
+ if(el.dataset.tab){state[key].tab=el.dataset.tab;if(key==='crisis'&&Object.hasOwn(crisisLists,el.dataset.tab)){state.crisis.level='';}render();[...document.querySelectorAll('[data-tab]')].find(b=>b.dataset.tab===el.dataset.tab)?.focus({preventScroll:true});}
+ if(el.dataset.region){if(key==='crisis')setCrisisCountry(el.dataset.region);else state[key].region=el.dataset.region;render();}
+ if(el.hasAttribute('data-export'))selectPDFItems(key,key==='crisis'&&crisisIncident()?[crisisIncident()]:key==='crisis'&&breakdownBriefingTopic()?briefingExport(breakdownBriefingTopic()):key==='crisis'&&crisisTopic()==='Geopolitics'&&!importedWorkbook?geopoliticsExport():key==='crisis'&&Object.hasOwn(exposureLabels,crisisTopic())?exposureExport(crisisTopic()):key==='crisis'&&crisisTopic()?signals.filter(x=>matchesCrisisTopic(x,crisisTopic())).sort(newestSignalFirst):key==='crisis'&&crisisView()==='executive'?executiveSignals():key==='crisis'&&crisisView()==='calendar'?crisisScheduleExport():hits(key));
  if(el.hasAttribute('data-brief'))reportCart();
  if(el.hasAttribute('data-close-cart')&&dialog.open)dialog.close();
- if(el.hasAttribute('data-print-report')&&briefItems().length)window.print();
+ if(el.hasAttribute('data-print-report')&&reportReady())exportPDF('crisis',briefItems(),true);
  if(el.dataset.briefMove||el.dataset.briefRemove){
   const id=el.dataset.briefMove||el.dataset.briefRemove;
   const order=[...saved];
@@ -916,13 +1351,30 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('change',e=>{
- if(e.target.hasAttribute('data-schedule-topic')){go(crisisCalendarRoute(e.target.value));return;}
- if(e.target.hasAttribute('data-calendar-priority')){calendarPriority=e.target.value;render();document.querySelector('[data-calendar-priority]').focus();return;}
+ if(e.target.dataset.reportSeverity){updateReportAdjustment(e.target.dataset.reportSeverity,'level',e.target.value);return;}
+ if(e.target.dataset.reportOption){reportDraft[e.target.dataset.reportOption]=e.target.checked;persistBrief();document.getElementById('brief-preview').innerHTML=reportPreview();return;}
+ if(e.target.hasAttribute('data-briefing-topic')){
+  navigate(briefingRoute(breakdownBriefingTopic(),e.target.value),true,false);
+  document.querySelector('[data-briefing-topic]').focus({preventScroll:true});
+  return;
+ }
+ if(e.target.hasAttribute('data-schedule-topic')){
+  navigate(crisisCalendarRoute(e.target.value),true,false);
+  document.querySelector('[data-schedule-topic]').focus({preventScroll:true});
+  return;
+ }
+ if(e.target.hasAttribute('data-calendar-priority')){calendarPriority=e.target.value;render();document.querySelector('[data-calendar-priority]').focus({preventScroll:true});return;}
+ if(e.target.hasAttribute('data-exposure-entity')){
+  const topic=crisisTopic();
+  navigate(e.target.value?exposureEntityRoute(topic,e.target.value):topicRoute(topic));
+  document.querySelector('[data-exposure-entity]')?.focus({preventScroll:true});
+  return;
+ }
  const executiveField=e.target.dataset.executiveFilter;
  if(executiveField){
-  state.crisis[executiveField]=e.target.value;
+  if(executiveField==='executiveCountry')setCrisisCountry(e.target.value);else state.crisis[executiveField]=e.target.value;
   render();
-  document.querySelector('[data-executive-filter="'+executiveField+'"]').focus();
+  document.querySelector('[data-executive-filter="'+executiveField+'"]').focus({preventScroll:true});
   return;
  }
  const field=e.target.dataset.radarField;
@@ -936,6 +1388,8 @@ document.addEventListener('change',e=>{
  document.querySelector('[data-radar-field="'+field+'"]').focus();
 });
 document.addEventListener('input',e=>{
+ const reasonId=e.target.dataset.reportReason;
+ if(reasonId){updateReportAdjustment(reasonId,'reason',e.target.value);return;}
  const reportField=e.target.dataset.reportField;
  const note=e.target.dataset.reportNote;
  if(reportField||note){
@@ -943,31 +1397,177 @@ document.addEventListener('input',e=>{
   else reportDraft[reportField]=e.target.value;
   persistBrief();
   document.getElementById('brief-preview').innerHTML=reportPreview();
+  document.getElementById('brief-approval').textContent=briefApproved()?'Approved selection':'Draft export · Internal review';
+  document.querySelector('[data-print-report]').textContent=briefApproved()?'Download approved PDF':'Download draft PDF';
   return;
  }
  const field=e.target.dataset.filter;
  if(!field)return;
  const key=page();
  state[key][field]=e.target.value;
- if(field==='region'&&key==='crisis'){render();document.querySelector('[data-filter="region"]').focus();return;}
+ if(field==='region'&&key==='crisis'){setCrisisCountry(e.target.value);render();document.querySelector('[data-filter="region"]').focus({preventScroll:true});return;}
+ updateFilteredResults(key);
+});
+function updateFilteredResults(key){
  const list=hits(key);
  const lead=document.getElementById('lead-signal');
  if(lead)lead.hidden=!list.some(x=>x.id===signals[0].id);
  document.getElementById('count').textContent=list.length+' items';
  document.getElementById('results').innerHTML=records(key,list);
-});
-/* Views switch in script; the address bar is updated only where the browser allows it.
-   (Sandboxed previews block link navigation, which used to leave a blank page.) */
-function go(hash){
- ROUTE=hash&&hash!=='#'?hash:'#home';
- try{if(location.hash!==ROUTE)history.replaceState(null,'',ROUTE);}catch{}
- crisisCalendarGroup='';if(dialog.open&&dialog.classList.contains('exposure-drawer'))dialog.close();render();try{window.scrollTo(0,0);}catch{}
 }
 document.addEventListener('click',e=>{
- const a=e.target.closest('a[href^="#"]');
- if(!a||a.getAttribute('href')==='#'||a.hasAttribute('data-open'))return;
- e.preventDefault();go(a.getAttribute('href'));
-},true);
-window.addEventListener('hashchange',()=>{if(location.hash!==ROUTE)go(location.hash);});
+ const link=e.target.closest('a[href^="#"]');
+ if(link&&!e.defaultPrevented&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault();navigate(link.getAttribute('href'));
+ }
+});
+window.addEventListener('popstate',()=>navigate(location.hash||'#home',false));
+window.addEventListener('hashchange',()=>navigate(location.hash||'#home',false));
+function navigate(hash,writeHistory=true,resetScroll=true){
+ if(activeRoute===hash)return;
+ activeRoute=hash;
+ crisisCalendarGroup='';
+ if(writeHistory){try{history.pushState(null,'',hash);}catch{}}
+ render();
+ if(resetScroll)window.scrollTo(0,0);
+}
+
+
+const severityOrder=['Critical','High','Watch','Low'];
+const listCell=value=>String(value??'').split(/\s*\|\s*/).map(item=>item.trim()).filter(Boolean);
+const boolCell=value=>/^(true|yes|1)$/i.test(String(value??'').trim());
+const validUrl=value=>{try{return ['https:','http:'].includes(new URL(value).protocol);}catch{return false;}};
+const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value||'')&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
+function excelDate(value){
+ const v=String(value??'').trim();
+ return /^\d{5}(\.\d+)?$/.test(v)?new Date(Date.UTC(1899,11,30)+Number(v)*86400000).toISOString().slice(0,10):v;
+}
+let importedWorkbook=null;   // always null: all data comes from the embedded workbook data (#rm-db)
+try{
+ const country=localStorage.getItem('risk-monitor.crisis.country');
+ if(crisisGeos.includes(country))state.crisis.region=country;
+}catch{}
+/* ===== Frozen filter bar: one component on every list view =====
+   Row 1 (only while frozen): the workspace's view switcher.  Next: the view's own tabs, filters and search, one line each.
+   Last: active filters as removable chips, the result count and "Clear". On phones the drop-downs and search fold
+   behind a "Filters" button. The bar's height is published as --sfb-h so calendar headers freeze just below it. */
+let sfbOpen=false;
+function stickyFilters(label,controls){
+ const k=page();
+ const views=k==='crisis'?crisisNavigation():k==='radar'?radarNavigation():'';
+ return '<div class="sticky-filter-bar'+(sfbOpen?' sfb-open':'')+'" role="group" aria-label="'+esc(label)+'">'+
+  (views?'<div class="sfb-views">'+views+'</div>':'')+controls+'<div class="sfb-status" data-sfb-status>'+sfbStatus()+'</div></div>';
+}
+function sfbChips(){
+ const k=page(),out=[];
+ if(k==='crisis'){
+  const f=state.crisis,list=crisisView()==='breakdown'&&!crisisTopic()&&f.tab!=='Edition history',signalsTab=list&&!Object.hasOwn(crisisLists,f.tab);
+  if(f.region)out.push(['region',f.region]);
+  if(signalsTab&&f.tab!=='All signals')out.push(['tab',f.tab]);
+  if(signalsTab&&f.level)out.push(['level',f.level==='priority'?'High or Critical':f.level]);
+  if(list&&f.query)out.push(['query','“'+f.query+'”']);
+  if(crisisView()==='calendar'){if(crisisCalendarGroup)out.push(['calgroup',crisisCalendarGroup]);if(calendarPriority!=='all')out.push(['calpriority','High or Critical']);if(calendarCore)out.push(['calcore','Core markets only']);}
+ }else if(k==='news'||k==='radar'){
+  const f=state[k];
+  if(f.region)out.push(['region',f.region]);
+  if(k==='radar'&&!calendarView()&&f.tab!=='All milestones')out.push(['tab',f.tab]);
+  if(f.query)out.push(['query','“'+f.query+'”']);
+ }
+ return out;
+}
+function sfbCount(){
+ const k=page();
+ if(k==='crisis'&&crisisView()==='breakdown'&&!crisisTopic()&&state.crisis.tab!=='Edition history'||k==='news'&&state.news.tab!=='SSM priorities'||k==='radar'&&!calendarView()){try{const n=hits(k).length;return n+' item'+(n===1?'':'s');}catch(e){}}
+ if(k==='crisis'&&crisisView()==='calendar'){const n=crisisScheduleEvents().length;return n+' event'+(n===1?'':'s');}
+ return '';
+}
+function sfbStatus(){
+ const chips=sfbChips(),n=sfbCount(),openable=true;
+ return (n?'<span class="sfb-count">'+esc(n)+'</span>':'')+
+  chips.map(([field,label])=>'<button class="sfb-chip" data-sfb-clear="'+field+'" aria-label="Remove filter '+esc(label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>').join('')+
+  (chips.length>1?'<button class="sfb-clear" data-sfb-clear="all">Clear all</button>':'')+
+  (openable?'<button class="sfb-toggle" data-sfb-toggle aria-expanded="'+sfbOpen+'">Filters'+(chips.length?' ('+chips.length+')':'')+'</button>':'');
+}
+function sfbClear(field){
+ const k=page(),f=state[k];
+ const one=x=>{
+  if(x==='region'){if(k==='crisis')setCrisisCountry('');else f.region='';}
+  else if(x==='tab')f.tab=k==='radar'?'All milestones':'All signals';
+  else if(x==='level')f.level='';
+  else if(x==='query')f.query='';
+  else if(x==='calgroup')crisisCalendarGroup='';
+  else if(x==='calpriority')calendarPriority='all';
+  else if(x==='calcore')calendarCore=false;
+ };
+ if(field==='all')sfbChips().forEach(([x])=>one(x));else one(field);
+ render();
+}
+function sfbLayout(){
+ const bar=document.querySelector('.sticky-filter-bar');
+ if(!bar){document.documentElement.style.setProperty('--sfb-h','0px');return;}
+ const stuck=bar.getBoundingClientRect().top<=1&&window.scrollY>0;
+ if(bar.classList.contains('is-stuck')!==stuck)bar.classList.toggle('is-stuck',stuck);
+ document.documentElement.style.setProperty('--sfb-h',(stuck?bar.offsetHeight:0)+'px');
+}
+let sfbTick=false;
+window.addEventListener('scroll',()=>{if(!sfbTick){sfbTick=true;requestAnimationFrame(()=>{sfbTick=false;sfbLayout();});}},{passive:true});
+window.addEventListener('resize',sfbLayout);
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-sfb-clear]');if(c){e.preventDefault();sfbClear(c.dataset.sfbClear);return;}
+ const t=e.target.closest('[data-sfb-toggle]');if(t){sfbOpen=!sfbOpen;const bar=t.closest('.sticky-filter-bar');bar.classList.toggle('sfb-open',sfbOpen);t.setAttribute('aria-expanded',sfbOpen);sfbLayout();return;}
+ const m=e.target.closest('[data-map-market]');if(m){e.preventDefault();setCrisisCountry(m.dataset.mapMarket);navigate(exposureEntityRoute('Countries',m.dataset.mapMarket));return;}
+});
+// typing in a search box updates the list in place; keep the chips and count in step
+document.addEventListener('input',e=>{if(!e.target.matches('[data-filter]'))return;const s=document.querySelector('[data-sfb-status]');if(s)s.innerHTML=sfbStatus();});
+
+/* ===== Calendar: colours by group, times, multi-day spans, side-panel detail, core markets ===== */
+let calendarCore=false;
+const CAL_COL={'Elections':'#2F6FB0','War milestones':'#8F0A1E','Negotiation & agreement deadlines':'#6B4FA0','Labour & union actions':'#C25E00','Budgets & fiscal dates':'#1E8A4C','Court & regulatory hearings':'#5A5A5A','Central banks & rates':'#0E7C86'};
+const CAL_EXTRA=['#9C4A1A','#3B5BA9','#7A7A00','#A23B72'];
+function calColor(g){if(CAL_COL[g])return CAL_COL[g];const gs=calendarGroups().filter(Boolean);return CAL_EXTRA[Math.max(0,gs.indexOf(g))%CAL_EXTRA.length];}
+const placesOf=x=>String(x.place||'').split(/\s*[·|,]\s*/).filter(Boolean);
+const isCoreEvent=x=>placesOf(x).some(p=>crisisEdition.markets.some(m=>m.label===p));
+const crisisScheduleEventsAll=crisisScheduleEvents;
+crisisScheduleEvents=function(){return crisisScheduleEventsAll().filter(x=>!calendarCore||isCoreEvent(x));};
+crisisMonth=function(events){
+ const y=crisisCalendarMonth.getUTCFullYear(),mo=crisisCalendarMonth.getUTCMonth();
+ const title=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(crisisCalendarMonth);
+ const first=new Date(Date.UTC(y,mo,1)),lead=(first.getUTCDay()+6)%7,start=new Date(Date.UTC(y,mo,1-lead));
+ const days=Array.from({length:42},(_,i)=>new Date(start.getTime()+i*864e5).toISOString().slice(0,10));
+ const weeks=days[35].slice(5,7)===String(mo+1).padStart(2,'0')?6:5;
+ const cell=date=>{
+  const out=Number(date.slice(5,7))!==mo+1,today=date===crisisEdition.date,dow=new Date(date+'T12:00:00Z').getUTCDay();
+  const entries=events.filter(x=>calendarDate(x)&&x.date<=date&&(x.endDate||x.date)>=date).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  return '<div class="month-day'+(today?' month-today':'')+(out?' month-out':'')+'"><strong>'+Number(date.slice(8))+(today?' <span class="today-tag">Today</span>':'')+'</strong>'+
+   entries.map(x=>{const cont=x.date<date&&dow!==1&&!date.endsWith('-01');return '<button data-open="'+esc(x.id)+'" style="--c:'+calColor(calendarTopic(x))+'" title="'+esc(scheduleCopy(x)[0])+'"'+(cont?' class="cont"':'')+'>'+(cont?'↳ ':'')+(x.time&&!cont?'<b>'+esc(x.time)+'</b> ':'')+esc(scheduleCopy(x)[0])+'</button>';}).join('')+'</div>';
+ };
+ const tbc=events.filter(x=>!calendarDate(x));
+ return '<div class="row"><button data-calendar-page="-1" aria-label="Previous month">←</button><h3>'+esc(title)+'</h3><button data-calendar-page="1" aria-label="Next month">→</button></div>'+
+  '<div class="tablebox"><div class="calendar-month">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<strong>'+x+'</strong>').join('')+days.slice(0,weeks*7).map(cell).join('')+'</div></div>'+
+  (tbc.length?'<section class="section"><h3>Date to be confirmed</h3><ul class="items">'+tbc.map(x=>'<li><button data-open="'+esc(x.id)+'" style="--c:'+calColor(calendarTopic(x))+'" class="tbc-item"><i class="cal-dot" style="--c:'+calColor(calendarTopic(x))+'"></i>'+esc(scheduleCopy(x)[0])+(x.dateLabel?' <small>'+esc(x.dateLabel)+'</small>':'')+'</button></li>').join('')+'</ul></section>':'');
+};
+// events and bank incidents open in the side panel, like the market and peer briefs
+const openRecordCentered=openRecord;
+openRecord=function(id){openRecordCentered(id);if(/^(E|BV)\d/.test(id)&&dialog.open)dialog.classList.add('exposure-drawer');};
+document.addEventListener('change',e=>{if(e.target.matches('[data-calendar-core]')){calendarCore=e.target.checked;render();}});
+
+/* ===== Santander Markets map: one pin per market, sized by signals, coloured by status ===== */
+const WORLD=/*WORLDMAP*/null;
+function marketMap(data){
+ if(!WORLD)return '';
+ const col={red:'#a92424',amber:'#c27c00',green:'#0b6b50'};
+ const pins=data.filter(d=>WORLD.pts[d.label]).map(d=>{const rows=marketSignals(d.label);const r=rows.some(x=>x.level==='Critical')?'red':rows.some(x=>x.level==='High'||x.boardMaterial)?'amber':'green';return {...d,n:rows.length,r};});
+ const sel=state.crisis.region;
+ return '<figure class="market-map"><svg viewBox="'+WORLD.vb.join(' ')+'" role="img" aria-label="Map of Santander markets with signal counts"><g fill="#dcdcd6">'+WORLD.dots.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="1.6"/>').join('')+'</g>'+
+  pins.sort((a,b)=>a.n-b.n).map(p=>{const [x,y]=WORLD.pts[p.label],rad=p.n?6+Math.min(p.n,9)*.8:3.5,on=sel===p.label;
+   return '<a href="'+esc(exposureEntityRoute('Countries',p.label))+'" data-map-market="'+esc(p.label)+'" class="map-pin"><title>'+esc(p.label)+' · '+p.n+' signal'+(p.n===1?'':'s')+' · '+p.r+'</title>'+
+    (p.n?'<circle cx="'+x+'" cy="'+y+'" r="'+(rad*1.9)+'" fill="'+col[p.r]+'" opacity=".15"/><circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+col[p.r]+'" stroke="'+(on?'#18191b':'#fff')+'" stroke-width="'+(on?2:1.2)+'"/><text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="Inter,sans-serif">'+p.n+'</text>'
+     :'<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#fff" stroke="'+col[p.r]+'" stroke-width="1.4"/>')+'</a>';}).join('')+
+  '</svg><figcaption class="meta">Pins show signals per Santander market this edition (Red: any Critical · Amber: any High · Green: otherwise). Select a pin to open that market and keep it as the country filter.</figcaption></figure>';
+}
+
+/* keep the frozen bar measured after every render */
+const renderPage=render;
+render=function(){renderPage();const ft=document.getElementById('footer');if(ft)ft.textContent=DB.settings.footer||'';paintGear();requestAnimationFrame(sfbLayout);};
 render();
 </script></body></html>

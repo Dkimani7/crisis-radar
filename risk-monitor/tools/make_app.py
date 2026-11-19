@@ -1,26 +1,27 @@
 #!/usr/bin/env python3
-"""Turn the original index2.html into src/app.html: same design and UX, with
-- every data constant read from one embedded data block (filled from the Excel workbook),
-- navigation that works inside sandboxed previews,
-- calculated market status, one counting rule, robust dates,
-- a jsPDF export with real characters, live links and a print date,
-- a settings (gear) icon that opens a right-hand panel to upload / download the workbook.
-Each change is an exact, asserted replacement so nothing changes silently.
-Usage: python3 tools/make_app.py src/index2.original.html src/app.html"""
-import re, sys
-
+"""Turn the supplied Risk-Monitor.html into src/app.html: same design and journeys, with
+- every data constant read from one embedded data block (built from the Excel workbook);
+- the six crisis risks stored on each signal (no display-time rules);
+- the gear drawer showing the full data panel (upload with row checks, what is loaded, download Excel, save page);
+- one frozen filter bar component on every list view;
+- calendar colours, times, multi-day spans, side-panel detail and a core-markets switch;
+- a map on the Santander Markets view;
+- dates and copy that were typed into the code moved into Settings.
+Each change is an exact, asserted replacement. Usage: python3 tools/make_app.py src/risk-monitor.original.html src/app.html"""
+import re, sys, os
 src, out = sys.argv[1], sys.argv[2]
+HERE = os.path.dirname(os.path.abspath(__file__))
 h = open(src, encoding='utf-8').read()
+part = lambda n: open(os.path.join(HERE, n), encoding='utf-8').read().strip()
 
 def rep(old, new, count=1):
     global h
     n = h.count(old)
-    assert n == count, f'expected {count} x {old[:80]!r}, found {n}'
+    assert n == count, f'expected {count} x {old[:90]!r}, found {n}'
     h = h.replace(old, new)
 
-def stmt_span(name, start_pat=None):
-    """Find `const NAME=` at line start and return (start, end) of the whole statement."""
-    m = re.search(start_pat or (r'^const ' + re.escape(name) + r'\s*=' ), h, re.M)
+def stmt(name):
+    m = re.search(r'^(?:const|let) ' + re.escape(name) + r'\s*=', h, re.M)
     assert m, name
     i = m.end(); depth = 0; q = None
     while i < len(h):
@@ -32,154 +33,98 @@ def stmt_span(name, start_pat=None):
         elif c in '([{': depth += 1
         elif c in ')]}': depth -= 1
         elif c == ';' and depth == 0: return m.start(), i + 1
-        elif c == '\n' and depth == 0 and h[m.end():i].strip(): return m.start(), i
         i += 1
     raise AssertionError(name)
 
-def replace_stmt(name, new, start_pat=None):
+def swap(name, new):
     global h
-    a, b = stmt_span(name, start_pat)
-    h = h[:a] + new + h[b:]
+    a, b = stmt(name); h = h[:a] + new + h[b:]
 
-# ---------- 1. data constants -> embedded data ----------
-replace_stmt('edition', "let edition=DB.settings.news_edition;")
-replace_stmt('crisisEdition', "let crisisEdition=DB.crisisEdition;")
-replace_stmt('signals', "let signals=DB.signals;")
-replace_stmt('previousSignals', "let previousSignals=DB.previousSignals;")
-replace_stmt('news', "let news=newsList();")
-replace_stmt('radar', "let radar=DB.radar;", r'^const radar=')
-replace_stmt('radarEdition', "let radarEdition=DB.settings.radar_edition;")
-replace_stmt('events', "let events=frontEvents();", r'^const events=')
-replace_stmt('crisisAudiences', "let crisisAudiences=DB.crisisAudiences;")
-replace_stmt('euroAreaPlaces', "let euroAreaPlaces=new Set(DB.euroAreaPlaces);")
-replace_stmt('radarClassification', "let radarClassification=DB.radarClassification;")
-replace_stmt('radarEvents', "let radarEvents=DB.radarEvents;")
-replace_stmt('executiveBrief', "let executiveBrief=DB.executiveBrief;")
-replace_stmt('peerNames', "let peerNames=DB.peerNames;")
-replace_stmt('peerSignals', "let peerSignals=DB.peerSignals;")
-replace_stmt('executiveTopics', "let executiveTopics=DB.executiveTopics;")
-replace_stmt('intelligence', "let intelligence=DB.intelligence;")
-replace_stmt('geopoliticsBriefs', "let geopoliticsBriefs=DB.geopoliticsBriefs;")
-replace_stmt('geopoliticsContext', "let geopoliticsContext=DB.geopoliticsContext;")
-replace_stmt('archiveBriefs', "let archiveBriefs=DB.archiveBriefs;")
-replace_stmt('scheduleLabels', "let scheduleLabels=DB.scheduleLabels;")
-replace_stmt('additionalScheduleTopics', "let additionalScheduleTopics=DB.additionalScheduleTopics;")
-# the geopolitics merge loop is now done once, in the data (the workbook holds the merged briefs)
-a = h.index('for(const entry of geopoliticsBriefs){'); b = h.index('\n}\n', a) + 3
-h = h[:a] + h[b:]
+# ---------- 1. data comes from the embedded workbook data ----------
+for name, new in [
+    ('edition', 'let edition=DB.settings.news_edition;'),
+    ('crisisEdition', 'let crisisEdition=DB.crisisEdition;'),
+    ('signals', 'let signals=DB.signals;'),
+    ('previousSignals', 'let previousSignals=DB.previousSignals;'),
+    ('news', 'let news=newsList();'),
+    ('radar', 'let radar=DB.radar;'),
+    ('radarEdition', 'let radarEdition=DB.settings.radar_edition;'),
+    ('events', 'let events=frontEvents();'),
+    ('crisisAudiences', 'let crisisAudiences=DB.crisisAudiences;'),
+    ('srbResources', 'let srbResources=DB.srbResources;'),
+    ('resolutionNews', 'let resolutionNews=resolutionList();'),
+    ('catalog', 'let catalog={crisis:signals,news:[...news,...resolutionNews],radar};'),
+    ('euroAreaPlaces', 'let euroAreaPlaces=new Set(DB.euroAreaPlaces);'),
+    ('radarClassification', 'let radarClassification=DB.radarClassification;'),
+    ('radarEvents', 'let radarEvents=DB.radarEvents;'),
+    ('ssmWorkplan', 'let ssmWorkplan=DB.settings.ssm_workplan_url;'),
+    ('ssmTopics', 'let ssmTopics=DB.ssmTopics;'),
+    ('executiveBrief', 'let executiveBrief=DB.executiveBrief;'),
+    ('peerNames', 'let peerNames=DB.peerNames;'),
+    ('peerSignals', 'let peerSignals=DB.peerSignals;'),
+    ('intelligence', 'let intelligence=DB.intelligence;'),
+    ('geopoliticsBriefs', 'let geopoliticsBriefs=DB.geopoliticsBriefs;'),
+    ('geopoliticsContext', 'let geopoliticsContext=DB.geopoliticsContext;'),
+    ('archiveBriefs', 'let archiveBriefs=DB.archiveBriefs;'),
+    ('scheduleLabels', 'let scheduleLabels=DB.scheduleLabels;'),
+    ('additionalScheduleTopics', 'let additionalScheduleTopics=DB.additionalScheduleTopics;'),
+]:
+    swap(name, new)
+a = h.index('for(const entry of geopoliticsBriefs){'); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]   # briefs are stored merged
 
-# derived values become recomputable so a new workbook can be applied without reloading the page
-rep("""const crisisLists={'Events calendar':crisisEdition.events,'Bank incidents':crisisEdition.victims};
-const crisisGeos=[...new Set([...signals.flatMap(x=>x.geos),...crisisEdition.markets.map(m=>m.label)])].sort();
-const crisisHigh=signals.filter(x=>x.level==='High').length;
-const crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
-const catalog={crisis:signals,news,radar};""",
-"""let crisisLists,crisisGeos,crisisHigh,crisisThreat,catalog;
-function derive(){
- crisisLists={'Events calendar':crisisEdition.events,'Bank incidents':crisisEdition.victims};
- crisisGeos=[...new Set([...signals.flatMap(x=>x.geos),...crisisEdition.markets.map(m=>m.label)])].sort();
- crisisHigh=signals.filter(x=>x.level==='High').length;
- crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
- catalog={crisis:signals,news,radar};
- // Market status is calculated unless the workbook overrides it: red if any Critical, amber if any High, green otherwise.
- crisisEdition.markets.forEach(m=>{const rows=signals.filter(x=>marketOf(x).includes(m.label));m._rag=m.status||(rows.some(x=>x.level==='Critical')?'red':rows.some(x=>x.level==='High')?'amber':'green');});
-}
-derive();""")
+# crisis risks are stored on each signal (Signals → Risk Type); no display-time rules
+a = h.index('function riskTypes(item){'); b = h.index('\n}\n', a) + 3
+h = h[:a] + "function riskTypes(item){\n return executiveRiskTypes.filter(topic=>item.areas.includes(topic));\n}\n" + h[b:]
 
-# brief keys depend on the edition date
-rep("const briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;", "let briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;")
-rep("const reportKey=briefKey+'.report';", "let reportKey=briefKey+'.report';")
+# market status: the workbook can override the calculated rating
+rep("const rating=items.some(x=>x.level==='Critical')?'red':items.some(x=>x.level==='High'||x.boardMaterial)?'amber':'green';",
+    "const rating=m.status||(items.some(x=>x.level==='Critical')?'red':items.some(x=>x.level==='High'||x.boardMaterial)?'amber':'green');")
 
-# ---------- 2. one counting rule + calculated status in the market register ----------
-rep("""  const items=signals.filter(x=>x.geos.includes(m.label)&&x.areas.includes('Countries'));
-  return '<tr><td><button data-region="'+esc(m.label)+'">'+esc(m.label)+'</button></td><td class="'+esc(m.status||'')+'"><span class="dot"></span>'+esc(m.status||'Unrated')+'</td>""",
-"""  const items=signals.filter(x=>x.geos.includes(m.label)).sort((a,b)=>sevRank(a.level)-sevRank(b.level));
-  return '<tr><td><button data-region="'+esc(m.label)+'">'+esc(m.label)+'</button></td><td class="'+esc(m._rag||'')+'"><span class="dot"></span>'+esc(m._rag?m._rag[0].toUpperCase()+m._rag.slice(1):'Unrated')+'</td>""")
-
-# ---------- 3. text that was typed into the code now comes from the data ----------
-rep("""'<div class="edition"><span>Executive briefing</span><span>'+crisisEdition.label+' · Draft edition</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">19 Nov</div><h2>Berlin meeting on Ukraine</h2><p>US, Ukrainian and European representatives were expected to meet, according to the supplied edition.</p>""",
-"""'<div class="edition"><span>Executive briefing</span><span>'+crisisEdition.label+' · '+editionState()+'</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">'+esc(DB.settings.front_checkpoint_label||'')+'</div><h2>'+esc(DB.settings.front_checkpoint_title||'')+'</h2><p>'+esc(DB.settings.front_checkpoint_text||'')+'</p>""")
-rep("""<h1>Gulf escalation and a major peer leak lead the brief.</h1><p>The 19 November draft tracks two High signals. Spain’s election and Santander’s capital position are the group items to monitor.</p>""",
-"""<h1>'+esc(DB.settings.front_headline||'')+'</h1><p>'+esc(DB.settings.front_text||'')+'</p>""")
-rep("""['news','Latest supervisory update','ECB Financial Stability Review'],['radar','Next consultation close','25 Nov · Investment firm reclassification']]""",
-"""['news','Latest supervisory update',esc(DB.settings.news_desk_title||'')],['radar','Next consultation close',nextRadarClose()]]""")
-rep("""(crisisTopic()==='Geopolitics'?'19 November 2026':crisisEdition.label+' · '+crisisEdition.window):edition)+(key==='crisis'?(crisisTopic()==='Geopolitics'?' · Source snapshot':' · Draft edition')""",
-"""(crisisTopic()==='Geopolitics'?DB.settings.geopolitics_as_of:crisisEdition.label+' · '+crisisEdition.window):edition)+(key==='crisis'?(crisisTopic()==='Geopolitics'?' · Source snapshot':' · '+editionState())""")
-rep("""'<div class="panel"><div class="eyebrow">Lead update · Europe</div><h2>ECB Financial Stability Review</h2><p>ECB · 18 Nov 2026</p><button class="link" data-open="supervisory-R73">Read briefing ↗</button></div>'""",
-"""'<div class="panel"><div class="eyebrow">'+esc(DB.settings.news_lead_eyebrow||'')+'</div><h2>'+esc(DB.settings.news_lead_title||'')+'</h2><p>'+esc(DB.settings.news_lead_meta||'')+'</p><button class="link" data-open="'+esc(DB.settings.news_lead_id||'')+'">Read briefing ↗</button></div>'""")
-rep("""(global?'Source check · 19 November 2026. The linked news breakdown is from the 19 November Crisis Pulse edition.':""",
-"""(global?'Source check · '+esc(DB.settings.geopolitics_as_of)+'. The linked news breakdown is from the '+esc(crisisEdition.label.replace(/ \\d{4}$/,''))+' Crisis Pulse edition.':""")
+# ---------- 2. copy that was typed into the code ----------
+rep("""'+esc(crisisEdition.label)+' · Draft edition</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">19 Nov</div><h2>Berlin meeting on Ukraine</h2><p>US, Ukrainian and European representatives are due to meet in Berlin. On the agenda: security guarantees, economic recovery and preparations for further talks.</p>""",
+    """'+esc(crisisEdition.label)+' · '+editionState()+'</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">'+esc(DB.settings.front_checkpoint_label||'')+'</div><h2>'+esc(DB.settings.front_checkpoint_title||'')+'</h2><p>'+esc(DB.settings.front_checkpoint_text||'')+'</p>""")
+a = h.index('<h1>Deutsche Bank data leak and Hormuz shipping disruption</h1>'); b = h.index("</article></div>'+", a)
+h = h[:a] + "<h1>'+esc(DB.settings.front_headline||'')+'</h1>'+frontParagraphs(DB.settings.front_text)+'" + h[b:]
+rep("['news','Latest supervisory update','ECB Financial Stability Review'],['radar','Next consultation close','25 Nov · Investment firm reclassification']",
+    "['news','Latest supervisory update',esc(DB.settings.news_desk_title||'')],['radar','Next consultation close',nextRadarClose()]")
+rep("<p>Reviewed 19 November 2026. High flags", "<p>Reviewed '+esc(DB.settings.ssm_reviewed||'')+'. High flags")
+rep("(global?'Source check · 19 November 2026':", "(global?'Source check · '+esc(DB.settings.geopolitics_as_of||''):")
 rep("source:'Source check',date:'19 November 2026',", "source:'Source check',date:DB.settings.geopolitics_as_of,")
-# the Brazil result link now lives in the E01 row of the Events sheet
-rep("""   sources:item.id==='E01'?[...item.sources,['Brazil TSE · Official result','https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/presidente-do-tse-anuncia-reeleicao-de-lula-e-faz-balanco-do-2o-turno-das-eleicoes-2026']]:item.sources};""",
-"""   sources:item.sources};""")
-rep("""x.sources.map(documentLink).join('')+(x.id==='E01'?documentLink(['Brazil TSE · Official result','https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/presidente-do-tse-anuncia-reeleicao-de-lula-e-faz-balanco-do-2o-turno-das-eleicoes-2026']):'')""",
-"""x.sources.map(documentLink).join('')""")
-rep("""<p>'+crisisEdition.editions.length+' edition in the supplied archive.</p>""",
-"""<p>'+crisisEdition.editions.length+' edition'+(crisisEdition.editions.length===1?'':'s')+' in the supplied archive.</p>""")
-# dates: any month, year from the edition
-a, b = stmt_span('monthNumbers')
-h = h[:a] + "const monthNumbers={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};" + h[b:]
-rep("""function briefingDate(label){
- const match=/^(\\d{1,2}) (Jun|Oct|Nov)\\b/.exec(label);
- return match?'2026-'+monthNumbers[match[2]]+'-'+match[1].padStart(2,'0'):'';
-}""", """function briefingDate(label){
- const match=/^(\\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b/.exec(label);
- if(!match)return '';
- let year=Number(crisisEdition.date.slice(0,4));const md=monthNumbers[match[2]]+'-'+match[1].padStart(2,'0');
- if(year+'-'+md>crisisEdition.date&&Number(monthNumbers[match[2]])-Number(crisisEdition.date.slice(5,7))>6)year--; // e.g. "28 Dec" seen in a January edition
- return year+'-'+md;
-}""")
+rep("(crisisTopic()==='Geopolitics'&&!importedWorkbook?'19 November 2026':esc(crisisEdition.label)", "(crisisTopic()==='Geopolitics'&&!importedWorkbook?esc(DB.settings.geopolitics_as_of||''):esc(crisisEdition.label)")
+rep("""'<div class="panel"><div class="eyebrow">Lead update · Europe</div><h2>ECB Financial Stability Review</h2><p>ECB · 18 Nov 2026</p><button class="link" data-open="supervisory-R73">Read briefing ↗</button></div>'""",
+    """'<div class="panel"><div class="eyebrow">'+esc(DB.settings.news_lead_eyebrow||'')+'</div><h2>'+esc(DB.settings.news_lead_title||'')+'</h2><p>'+esc(DB.settings.news_lead_meta||'')+'</p><button class="link" data-open="'+esc(DB.settings.news_lead_id||'')+'">Read briefing ↗</button></div>'""")
+rep("(crisisTopic()==='Geopolitics'&&!importedWorkbook?'19 November 2026':crisisEdition.label+' | '+crisisEdition.window)", "(crisisTopic()==='Geopolitics'&&!importedWorkbook?DB.settings.geopolitics_as_of:crisisEdition.label+' | '+crisisEdition.window)")
+rep("(crisisTopic()==='Geopolitics'&&!importedWorkbook?'2026-11-19':crisisEdition.date):'2026-11-18')", "crisisEdition.date:radarEdition)")
+TSE = "['Brazil TSE · Official result','https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/presidente-do-tse-anuncia-reeleicao-de-lula-e-faz-balanco-do-2o-turno-das-eleicoes-2026']"
+rep("sources:item.id==='E01'?[...item.sources," + TSE + "]:item.sources};", "sources:item.sources};")   # E01's link lives in the Events sheet
+rep("+(x.id==='E01'?documentLink(" + TSE + "):'')", "")
+rep("<footer>Risk Monitor · Prototype · Crisis Pulse draft · Selected supervisory entries are illustrative</footer>", '<footer id="footer"></footer>')
 
-# ---------- 4. navigation that works inside sandboxed previews ----------
-rep("location.hash=el.hash;", "go(el.getAttribute('href'));")
-rep("location.hash=crisisCalendarRoute(e.target.value);", "go(crisisCalendarRoute(e.target.value));")
-rep("window.addEventListener('hashchange',()=>{crisisCalendarGroup='';if(dialog.open&&dialog.classList.contains('exposure-drawer'))dialog.close();render();window.scrollTo(0,0);});",
-"""/* Views switch in script; the address bar is updated only where the browser allows it.
-   (Sandboxed previews block link navigation, which used to leave a blank page.) */
-function go(hash){
- ROUTE=hash&&hash!=='#'?hash:'#home';
- try{if(LOCHASH!==ROUTE)history.replaceState(null,'',ROUTE);}catch{}
- crisisCalendarGroup='';if(dialog.open&&dialog.classList.contains('exposure-drawer'))dialog.close();render();try{window.scrollTo(0,0);}catch{}
-}
-document.addEventListener('click',e=>{
- const a=e.target.closest('a[href^="#"]');
- if(!a||a.getAttribute('href')==='#'||a.hasAttribute('data-open'))return;
- e.preventDefault();go(a.getAttribute('href'));
-},true);
-window.addEventListener('hashchange',()=>{if(LOCHASH!==ROUTE)go(LOCHASH);});""")
-h = h.replace('location.hash', 'route()').replace('LOCHASH', 'location.hash')
-assert h.count('route()') >= 7
+# ---------- 3. their workbook code is replaced by the data layer ----------
+a, b = stmt('workbookTemplate'); h = h[:a] + h[b:]
+a, b = stmt('editionStore'); h = h[:a] + h[b:]
+a = h.index('async function readWorkbook(buffer){'); b = h.index("try{\n const country=localStorage.getItem('risk-monitor.crisis.country');")
+h = h[:a] + 'let importedWorkbook=null;   // always null: all data comes from the embedded workbook data (#rm-db)\n' + h[b:]
+rep("settingsButton.addEventListener('click',settingsPanel);\nrender();", part('ui_extras.js') + "\nrender();")
+rep('<script id="embedded-workbook" type="application/json">null</script>', '<script id="rm-db" type="application/json">/*DB*/</script>\n<script>/*DBXLSX*/</script>')
+rep('<circle cx="12" cy="12" r="3"/></svg></button>', '<circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button>')
+rep("<script>\nconst labels=", "<script>\n" + part('data_layer.js') + "\nconst labels=")
 
-# ---------- 5. PDF export: jsPDF, real characters, live links, print date ----------
-a = h.index('function exportPDF(key,items=hits(key)){'); b = h.index('\nfunction setRadarScope')
-h = h[:a] + open(__file__.replace('make_app.py', 'export_pdf.js'), encoding='utf-8').read().strip() + h[b:]
+# ---------- 4. frozen filter bar: the shared component replaces the simple wrapper ----------
+a = h.index('function stickyFilters(label,controls){'); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]
 
-# ---------- 6. report builder: draft warning + print date ----------
-rep("""'<div class="meta">'+esc(crisisEdition.label)+' · '+esc(crisisEdition.window)+' · '+items.length+' selected '+(items.length===1?'signal':'signals')+'</div></header>'""",
-"""'<div class="meta">'+esc(crisisEdition.label)+' · '+esc(crisisEdition.window)+' · '+items.length+' selected '+(items.length===1?'signal':'signals')+' · <span data-printed>'+esc(printedLabel())+'</span></div></header>'""")
-rep("""<button class="action" data-print-report'+(items.length?'':' disabled')+'>Print / Save PDF</button></div></div>'+""",
-"""<button class="action" data-print-report'+(items.length?'':' disabled')+'>Print / Save PDF</button></div></div>'+
-  (crisisEdition.approval.status!=='approved'?'<p class="meta amber report-draft-note">This edition is a '+esc(crisisEdition.approval.status||'draft')+' (pending approval). The printout says so on its cover.</p>':'')+""")
+# ---------- 5. calendar ----------
+rep("""'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+esc(name||'All topics')+' <small>'""",
+    """'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+(name?'<i class="cal-dot" style="--c:'+calColor(name)+'"></i>':'')+esc(name||'All topics')+' <small>'""")
+rep("""'<li><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+'</strong>""",
+    """'<li style="--c:'+calColor(calendarTopic(x))+'"><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+(x.time?'<small>'+esc(x.time)+' Madrid</small>':'')+'</strong>""")
+i = h.index('data-calendar-priority'); j = h.index('</select></label>', i) + len('</select></label>')
+h = h[:j] + """<label class="sfb-check"><input type="checkbox" data-calendar-core'+(calendarCore?' checked':'')+'> Core markets only</label>""" + h[j:]
 
-# ---------- 7. shell: settings icon, data block, footer from data ----------
-rep("""<nav aria-label="Main navigation" id="nav"></nav></header>""",
-"""<div class="hdr-r"><nav aria-label="Main navigation" id="nav"></nav><button class="gear" data-settings aria-label="Data settings: upload or download the Excel workbook" title="Data settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="gear-dot" hidden></i></button></div></header>""")
-rep("""<footer>Risk Monitor · Prototype · Crisis Pulse draft · Selected supervisory entries are illustrative</footer>""", """<footer id="footer"></footer>""")
-rep("""<dialog id="detail"></dialog>""", """<dialog id="detail"></dialog><input type="file" id="xlsx-file" accept=".xlsx,.xlsm,.xls" hidden>
-<script id="rm-db" type="application/json">/*DB*/</script>
-<script>/*DBXLSX*/</script>""")
-rep("dialog.classList.remove('exposure-drawer','report-cart');", "dialog.classList.remove('exposure-drawer','report-cart','settings-drawer');")
-rep(" document.getElementById('main').innerHTML=key==='home'?home():workspace(key);",
-    " document.getElementById('main').innerHTML=key==='home'?home():workspace(key);\n document.getElementById('footer').textContent=DB.settings.footer||'';\n paintGear();")
+# ---------- 6. markets map ----------
+rep("""return '<section class="panel exposure-panel">'+heading+\n  (active.length?""", """return '<section class="panel exposure-panel">'+heading+(topic==='Countries'?marketMap(data):'')+\n  (active.length?""")
 
-# CSS (appended to the existing stylesheet; nothing existing is changed)
-css = open(__file__.replace('make_app.py', 'app.css'), encoding='utf-8').read().strip()
-rep("</style>", css + "\n</style>")
-
-# data layer + panel go first in the main script, before any constant reads DB
-pre = open(__file__.replace('make_app.py', 'data_layer.js'), encoding='utf-8').read().strip()
-rep("<script>\nconst labels=", "<script>\n" + pre + "\nconst labels=")
-
+# ---------- 7. styles ----------
+rep("</style>", part('app.css') + "\n</style>")
 open(out, 'w', encoding='utf-8').write(h)
 print('wrote', out, len(h), 'bytes')
