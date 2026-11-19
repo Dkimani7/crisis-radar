@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Risk Monitor</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f4;--paper:#fff;--ink:#18191b;--muted:#575a62;--line:#dedfdf;--mint:#cef6ed}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Inter","Helvetica Neue",Arial,sans-serif}button,select,input{font:inherit}button,a,select{cursor:pointer}a{color:inherit;text-decoration:none}button,select,input{color:inherit;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px}button:hover,a.tile:hover{border-color:#737777}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #008374;outline-offset:3px}.wrap{max-width:1510px;margin:auto;padding:0 clamp(22px,4.2vw,72px)}header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 0 26px}.brand{font-size:25px;font-weight:750;letter-spacing:-.045em;white-space:nowrap}.brand i{display:inline-block;width:11px;height:11px;border-radius:50%;background:#168675;margin-right:9px;vertical-align:2px}nav{display:flex;gap:3px;background:#ebebe6;border-radius:40px;padding:5px}nav a{padding:9px 17px;border-radius:30px;white-space:nowrap;font-weight:550}nav a[aria-current]{background:var(--ink);color:#fff}.edition{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:18px 0;color:var(--muted)}small,.meta{font-size:12px;color:var(--muted)}.split{display:grid;grid-template-columns: .85fr 1.3fr;gap:18px}.panel,.tile{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:25px}.feature{padding:clamp(23px,3vw,43px);min-height:300px}.dark{background:#18191b;color:#fff;border-color:#18191b}.dark .meta,.dark p{color:#d0d1d3}.date{font-size:clamp(65px,7vw,106px);font-weight:750;letter-spacing:-.085em;line-height:1.05;margin:16px 0 14px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:750}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}.mint{background:var(--mint);border-color:#79dcca}.red{color:#a92424}.amber{color:#8b5900}.green{color:#0b6b50}h1,h2,h3,p{margin:0}h1{font-size:clamp(37px,4.6vw,69px);line-height:1.04;letter-spacing:-.06em;margin:10px 0 16px}.feature h1{font-size:clamp(33px,4vw,59px)}h2{font-size:22px;letter-spacing:-.033em}h3{font-size:17px;line-height:1.35;letter-spacing:-.015em}p{color:var(--muted);margin-top:7px}.link{display:inline-block;margin-top:17px;font-size:13px;font-weight:700}.section{margin-top:31px}.sectionhead,.row{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.dates{grid-template-columns:repeat(4,1fr)}.tile{display:block;padding:19px}.tile .num{font-size:37px;font-weight:750;letter-spacing:-.06em;line-height:1.15;margin-bottom:5px}.tile h3{margin-top:7px}.titlebar{display:flex;justify-content:space-between;gap:16px;align-items:start;margin:14px 0 25px}.action{background:#18191b;color:white;white-space:nowrap}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.toolbar input{min-width:175px;flex:1}.pill.active{background:#18191b;color:white}.status{border-radius:30px;border:1px solid var(--line);padding:3px 9px;white-space:nowrap;font-size:12px}.record{display:grid;grid-template-columns:140px 1fr auto;gap:17px;align-items:start;padding:18px 0;border-top:1px solid var(--line)}.record h3{margin-bottom:3px}.record button{font-size:12px}.tablebox{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:12px 13px;vertical-align:top;border-bottom:1px solid var(--line)}th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}td{min-width:90px}td strong{display:block}.area{display:grid;grid-template-columns: minmax(0,2fr) minmax(235px,1fr);gap:16px}.aside .panel+.panel{margin-top:14px}.items{list-style:none;margin:8px 0 0;padding:0}.items li{border-top:1px solid var(--line);padding:11px 0}.items li:last-child{padding-bottom:0}.brief-toggle{white-space:nowrap}.mini{padding:15px 19px}.mini strong{display:block;font-size:26px;line-height:1.2;letter-spacing:-.04em}.subnav{margin-bottom:16px}footer{margin:32px 0 30px;border-top:1px solid var(--line);padding-top:13px;color:var(--muted);font-size:12px}dialog{width:min(610px,92vw);border:1px solid var(--line);border-radius:18px;padding:26px;color:var(--ink)}dialog::backdrop{background:#17181955}dialog form{margin:0}dialog .row{align-items:start}dialog p{margin-bottom:14px}
+@media(max-width:850px){header{align-items:start;flex-direction:column}.split,.area{grid-template-columns:1fr}.dates{grid-template-columns:repeat(2,1fr)}.feature{min-height:0}.aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}.aside .panel+.panel{margin:0}}
+@media(max-width:560px){nav{width:100%;border-radius:14px;display:grid;grid-template-columns:1fr 1fr}nav a{text-align:center;padding:7px 5px;font-size:13px}.grid:not(.dates),.aside{grid-template-columns:1fr}.titlebar{flex-direction:column}.record{grid-template-columns:1fr;gap:6px}.record button{justify-self:start}.panel{padding:17px}}
+
+/* Keep the complete executive overview in the first landscape viewport. */
+body[data-page="home"] .wrap{max-width:1680px}
+body[data-page="home"] .feature{min-height:0}
+body[data-page="home"] .section{margin-top:clamp(15px,2.5vh,29px)}
+body[data-page="home"] .tile .link{margin-top:9px}
+@media (min-width:701px) and (max-height:900px){
+  body[data-page="home"] header{padding:clamp(10px,2.1vh,22px) 0;flex-direction:row;align-items:center}
+  body[data-page="home"] .edition{padding:clamp(7px,1.3vh,13px) 0}
+  body[data-page="home"] .split{grid-template-columns:.85fr 1.3fr}
+  body[data-page="home"] .dates{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body[data-page="home"] .feature{padding:clamp(15px,3vh,31px)}
+  body[data-page="home"] .feature h1{font-size:clamp(29px,6vh,53px);margin:7px 0 10px}
+  body[data-page="home"] .date{font-size:clamp(48px,11vh,91px);margin:7px 0}
+  body[data-page="home"] .sectionhead{margin-bottom:7px}
+  body[data-page="home"] .tile{padding:clamp(9px,1.65vh,17px) 13px}
+  body[data-page="home"] .tile .num{font-size:clamp(23px,4.7vh,35px)}
+  body[data-page="home"] footer{margin:15px 0 12px;padding-top:8px}
+}
+@media (min-width:701px) and (max-width:940px) and (max-height:900px){
+  body[data-page="home"] nav a{padding:8px 9px;font-size:13px}
+  body[data-page="home"] .tile h3{font-size:15px}
+}
+
+.radar-record{border-top:1px solid var(--line);padding:17px 0}
+.radar-record .row{margin-bottom:12px}
+.radar-scope{margin-bottom:4px}.radar-scope-note{margin:0 0 13px}.radar-summary{max-width:78ch}
+dialog:has(.brief-documents){width:min(780px,92vw);max-height:85dvh;overflow:auto}
+.brief-documents,.brief-section{margin-top:18px}
+.brief-documents{padding:14px 16px;background:#f5f5f1;border:1px solid var(--line);border-radius:10px}
+.brief-documents .link{display:block;margin-top:6px;text-decoration:underline;text-underline-offset:3px}
+.brief-section p{margin:4px 0 0}
+
+.radar-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 8px;padding:0;list-style:none}
+.radar-track li{position:relative;padding:22px 8px 0 0;color:#087a6e}
+.radar-track li::after{content:"";position:absolute;top:6px;left:6px;width:100%;border-top:3px solid currentColor}
+.radar-track .closing::after,.radar-track .unconfirmed::after{border-top:2px dashed #809398}
+.radar-track .publication,.radar-track .application{color:#7254aa}
+.radar-track li:last-child::after{display:none}
+.track-marker{position:absolute;top:2px;left:0;z-index:1;width:12px;height:12px;border-radius:50%;border:2px solid currentColor;background:white;box-shadow:0 0 0 2px white}
+.radar-track .closing .track-marker,.radar-track .application .track-marker,.radar-track .publication .track-marker{background:currentColor}
+.radar-track .publication .track-marker{border-radius:2px;transform:rotate(45deg)}
+.radar-track .unconfirmed .track-marker{background:white;border-color:#809398}
+.radar-track strong,.radar-track small,.radar-track .meta{display:block}
+.radar-track strong{color:var(--ink);font-size:.9rem}
+.track-legend{display:flex;flex-wrap:wrap;gap:6px 19px;margin:0 0 12px;font-size:12px;color:var(--muted)}
+.track-legend span::before{content:"";display:inline-block;width:14px;margin-right:6px;vertical-align:middle;border-top:3px solid #087a6e}
+.track-legend .review-key::before{border-top:2px dashed #809398}
+.track-legend .publication-key::before{width:8px;height:8px;background:#7254aa;border:0;transform:rotate(45deg)}
+.track-legend .implementation-key::before{border-color:#7254aa}.track-legend .track-scale::before{display:none}
+@media(max-width:480px){.radar-track{display:block}.radar-track li{padding:0 0 12px 22px}.radar-track li::after{width:0;height:100%;border-top:0!important;border-left:3px solid currentColor}.radar-track .closing::after,.radar-track .unconfirmed::after{border-left:2px dashed #809398}}
+
+.control-label{min-width:78px;align-self:center;font-weight:700}
+.radar-group{margin-top:16px}
+.radar-group>h3{margin-bottom:10px;color:#155f56}
+.radar-record{display:grid;grid-template-columns:minmax(215px,1fr) minmax(0,1.8fr);align-items:center;gap:24px;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px;background:#fcfcfa}
+.radar-identity h3{margin:7px 0 4px;font-size:20px}
+.radar-badge{font-size:11px;font-weight:750;border-radius:30px;padding:3px 9px;border:1px solid #d6d9d8;color:#43504e}
+.radar-badge.open{background:#e0f5ee;border-color:#98ccbd;color:#155e4e}
+.radar-badge.planned{background:#f1eafa;border-color:#d8c6ed;color:#5b3d89}
+.radar-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.radar-links .link{margin:0;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:800px){.radar-record{grid-template-columns:1fr;gap:8px}}
+.radar-calendar h3{margin-top:14px}.radar-calendar .link{margin-top:4px;text-decoration:underline}
+.radar-navigation{display:inline-flex;flex-direction:row;width:auto;margin-bottom:14px}
+.radar-navigation a{padding:7px 14px}
+.radar-controls{display:flex;align-items:center;flex-wrap:wrap;gap:7px 13px;margin:0 0 14px}
+.radar-controls label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:700}
+.radar-controls select{font-size:14px;padding:5px 9px;color:var(--ink)}
+.radar-record.radar-open{background:#eaf7f2;border-color:#9ccfc2;border-inline-start:4px solid #178272}
+.radar-record.radar-planned{background:#f3edfa;border-color:#cab9e6;border-inline-start:4px solid #7654a7}
+.radar-record.radar-other{background:#eef3f8;border-color:#bfd0df;border-inline-start:4px solid #6082a0}
+.radar-record .track-marker{box-shadow:none}
+.radar-calendar{margin-top:8px}
+.schedule-group{margin-top:16px}
+.schedule{list-style:none;margin:7px 0 0;padding:0}
+.schedule li{display:grid;grid-template-columns:115px minmax(0,1fr) minmax(125px,220px);gap:14px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}
+.schedule-date{font-variant-numeric:tabular-nums}
+.schedule li h3{margin:2px 0}
+.schedule li p{margin:4px 0 0;font-size:13px}
+.schedule-source .link{margin:0}
+@media(max-width:650px){.schedule li{grid-template-columns:95px minmax(0,1fr);gap:4px 10px}.schedule-source{grid-column:2}}
+
+.crisis-executive-summary{border-color:#b6d4cb;background:#f2f9f6}
+.crisis-executive-summary .row{margin:0;align-items:start}
+.crisis-executive-summary details{margin-top:12px;font-size:13px}
+.crisis-executive-summary summary{cursor:pointer;font-weight:700}
+.crisis-topic-heading{flex-wrap:wrap}
+.crisis-topic-heading .radar-controls{margin:0}
+.crisis-topic strong{display:inline-block;font-size:32px;margin-top:6px;line-height:1.1}
+.crisis-topic h3{margin:0}
+.crisis-risk-bar{height:5px;background:#e0ebe8;border-radius:10px;overflow:hidden;margin:9px 0 5px}
+.crisis-risk-bar span{display:block;height:100%;background:#af3838}
+.crisis-topic-link{float:right;font-size:12px;font-weight:650}
+@media(max-width:560px){.crisis-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.crisis-topic-link{float:none;display:block}.crisis-executive-summary .row{flex-wrap:wrap}}
+
+.intel-grid{margin-top:10px}
+.intel-card{background:#f4f9f7}
+.intel-card details{margin-top:12px;font-size:13px}
+.intel-card summary{cursor:pointer;font-weight:700}
+.intel-card .link,.exposure-drawer .link{display:block;margin-top:7px}
+.exposure-panel .tablebox{margin:16px 0}
+.exposure-table{min-width:690px}
+.exposure-table td,.exposure-table th{white-space:nowrap;text-align:center;vertical-align:middle;padding:8px}
+.exposure-table th:first-child{text-align:left}
+.exposure-table td{min-width:0}
+.exposure-count{min-width:34px;padding:4px 8px;background:#dcf2eb;color:#075d51;border-color:#a6d4c7;font-weight:750}
+.exposure-count.exposure-high{background:#fae5e2;color:#982a30;border-color:#ebbbb5}
+.exposure-zero{color:#858b89}
+dialog.exposure-drawer{position:fixed;inset:0 0 0 auto;margin:0;max-height:100dvh;height:100dvh;width:min(480px,100vw);max-width:100vw;border-radius:16px 0 0 16px;overflow:auto}
+.schedule-topic{display:inline-block;color:#155f56;background:#e2f2ee;border-radius:20px;padding:2px 8px;font-size:12px;font-weight:700}
+.crisis-back{margin:0 0 12px;font-size:13px;font-weight:650}.crisis-back a{display:inline-block;padding:4px 0;color:#155f56;text-decoration:underline;text-underline-offset:3px}.intel-touchpoints{margin-top:12px}.intel-touchpoints h4{margin:0}.intel-touchpoints ol{list-style:none;padding:0 0 0 10px;margin:8px 0;border-left:2px solid #b7d7ce}.intel-touchpoints li{margin-bottom:11px}.intel-touchpoints small{display:block}.intel-touchpoints .link,.intel-touchpoints button{margin:3px 0 0;font-size:12px;text-align:left}.intel-touchpoints button{padding:3px 6px}.intel-stack{display:grid;gap:12px;margin-top:10px}.fact-brief{padding:18px 22px}.fact-list{padding:0;margin:12px 0 0;list-style:none}.fact-list li{display:grid;grid-template-columns:minmax(130px,190px) minmax(0,1fr);gap:8px 16px;padding:8px 0;border-top:1px solid var(--line)}.fact-list .link{margin:0}.fact-list button{font-size:13px;text-align:left;padding:4px 7px}@media(max-width:560px){.fact-list li{grid-template-columns:1fr;gap:2px}}.crisis-topic-actions{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;font-size:12px;font-weight:650}.crisis-topic-actions a{color:#155f56;text-decoration:underline;text-underline-offset:3px}
+.geopolitics-brief{--brief-accent:#356c69;--brief-wash:#e8f3f0;background:white;border-left:4px solid var(--brief-accent)}
+.geopolitics-brief.energy{--brief-accent:#a45613;--brief-wash:#fff0da}
+.geopolitics-brief.spain{--brief-accent:#a33b49;--brief-wash:#fbecef}
+.geopolitics-brief.us{--brief-accent:#3b5899;--brief-wash:#edf0fb}
+.geopolitics-brief.brazil{--brief-accent:#207049;--brief-wash:#e8f5e9}
+.geopolitics-brief h3{font-size:21px;color:var(--brief-accent)}
+.geopolitics-summary{margin-top:12px}
+.geopolitics-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.geopolitics-metrics div{padding:7px 12px;border-radius:8px;background:var(--brief-wash);color:var(--brief-accent)}
+.geopolitics-metrics dt{font-size:11px;font-weight:650}
+.geopolitics-metrics dd{margin:0;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums}
+.geopolitics-brief .fact-list li>strong{color:var(--brief-accent)}
+
+.record-actions{display:grid;gap:6px;justify-items:stretch}
+.record-actions button[aria-pressed="true"],button[data-save][aria-pressed="true"]{background:#e6f1ed;color:#146451;border-color:#a8cec2}
+dialog.report-cart{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-height:100dvh;width:min(510px,100vw);max-width:100vw;overflow:auto;border-radius:16px 0 0 16px}
+.brief-cart-list{margin:0;padding:0;list-style:none}
+.brief-cart-list li{padding:12px 0;border-top:1px solid var(--line)}
+.brief-cart-list strong{display:block}
+.brief-cart-actions{display:flex;gap:6px;margin-top:7px}
+.brief-cart-actions button{padding:3px 8px;font-size:13px}
+.brief-report-link{font-weight:750;color:#155f56;text-decoration:underline}
+.report-builder{display:grid;grid-template-columns:minmax(245px,1fr) minmax(0,2.25fr);gap:16px;align-items:start}
+.report-editor label{display:grid;gap:4px;margin:12px 0;font-size:13px;font-weight:650}
+.report-editor input,.report-editor textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:white}
+.report-cover{display:block;border-bottom:3px solid #357266;padding:0 0 14px;margin-bottom:17px}
+.report-cover h2{font-size:30px;line-height:1.15;margin:6px 0}
+.report-summary{background:#eff7f4;padding:12px 14px;border-radius:8px;margin-bottom:18px}
+.report-story{border-top:1px solid var(--line);padding-top:13px;margin-top:14px}
+.report-story h3{margin-top:7px}
+.report-summary p,.report-note{white-space:pre-wrap}
+.report-sources{font-size:12px;margin-top:8px}
+.report-sources .link{font-size:12px;text-decoration:underline;margin:3px 9px 0 0}
+@media(max-width:800px){.report-builder{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4;margin:16mm}
+ body.printing-brief{background:white;font-size:11pt}
+ body.printing-brief .wrap{max-width:none;padding:0}
+ body.printing-brief .wrap>header,body.printing-brief .wrap>footer,body.printing-brief #main>.edition,body.printing-brief #main>.titlebar,body.printing-brief .report-editor{display:none!important}
+ body.printing-brief .report-builder{display:block}
+ body.printing-brief .report-preview{border:0;box-shadow:none;padding:0}
+ .report-story h3,.report-story-meta{break-after:avoid}
+ .report-story p{orphans:3;widows:3}
+ .report-summary,.report-cover{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+/* --- added: settings icon and data panel (existing styles unchanged) --- */
+.hdr-r{display:flex;align-items:center;gap:10px}
+.gear{width:46px;height:46px;flex:none;border:0;border-radius:50%;background:#ebebe6;display:grid;place-items:center;position:relative;padding:0;color:var(--ink)}
+.gear:hover,.gear:focus-visible{background:#e0e0da}
+.gear-dot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#b97800;box-shadow:0 0 0 2px #ebebe6}
+dialog.settings-drawer{position:fixed;inset:0 0 0 auto;margin:0;height:100dvh;max-height:100dvh;width:min(520px,100vw);max-width:100vw;overflow:auto;border-radius:16px 0 0 16px}
+.set-sec{border-top:1px solid var(--line);padding:16px 0}
+.set-sec h3{margin:2px 0 8px;font-size:16px}
+.set-sec p{margin:4px 0}
+.set-msg{border-radius:12px;padding:10px 13px;background:var(--mint);margin:2px 0 12px;font-size:14px}
+.set-msg.bad{background:#fbe7e7}
+.drop{border:1.5px dashed #c9cac4;border-radius:14px;padding:18px;text-align:center;background:#fafaf7}
+.drop.over{border-color:#168675;background:var(--mint)}
+.drop .action{padding:10px 18px;border-radius:30px;font-size:14px;margin:4px 0 8px}
+.set-checks{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.set-checks li{border-bottom:1px solid var(--line);padding:7px 0;font-size:13px}
+.set-table{width:100%;border-collapse:collapse;font-size:13px}
+.set-table th,.set-table td{text-align:left;border-bottom:1px solid var(--line);padding:7px 6px 7px 0;vertical-align:top}
+.set-table th{font-weight:650;white-space:nowrap;width:34%}
+.set-actions{display:grid;gap:8px}
+.set-actions button{display:grid;gap:2px;text-align:left;padding:11px 14px;border-radius:14px;background:#fff;font-size:14px}
+.set-actions button:hover{background:#f5f5f1}
+.set-steps{margin:0;padding-left:20px;font-size:13.5px}
+.set-steps li{margin:3px 0}
+.report-draft-note{margin:10px 0 0}
+@media(max-width:850px){.hdr-r{width:100%}.hdr-r nav{flex:1}}
+@media print{.gear{display:none}}
+</style>
+<body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="hdr-r"><nav aria-label="Main navigation" id="nav"></nav><button class="gear" data-settings aria-label="Data settings: upload or download the Excel workbook" title="Data settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><input type="file" id="xlsx-file" accept=".xlsx,.xlsm,.xls" hidden>
+<script id="rm-db" type="application/json">/*DB*/</script>
+<script>/*DBXLSX*/</script>
+<script>
+/* ===== Risk Monitor data layer =====
+   All content comes from the data block embedded in this page (#rm-db), which is built from the Excel workbook.
+   The gear icon opens a panel to upload a new workbook, check it, download the current data as Excel,
+   or save a copy of this page with the data built in. No server and no AI are involved. */
+const RM_STORE='risk-monitor.data.v1';
+const RM_LIBS={XLSX:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
+const DB_EMBEDDED=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
+let DB,DATA_SOURCE;
+(function pickData(){
+ const embAt=DB_EMBEDDED&&DB_EMBEDDED._meta?DB_EMBEDDED._meta.updated_at:null;
+ let s=null;try{s=JSON.parse(localStorage.getItem(RM_STORE)||'null');}catch(e){}
+ if(s&&s.db&&s.db.crisisEdition&&(!embAt||new Date(s.at)>new Date(embAt))){DB=s.db;DATA_SOURCE={kind:'upload',name:s.name,at:s.at,issues:s.issues||[]};}
+ else{DB=DB_EMBEDDED;DATA_SOURCE={kind:'embedded',name:(DB_EMBEDDED&&DB_EMBEDDED._meta&&DB_EMBEDDED._meta.source)||'Built-in data',at:embAt,issues:(DB_EMBEDDED&&DB_EMBEDDED._meta&&DB_EMBEDDED._meta.issues)||[]};}
+})();
+const PRISTINE='<!doctype html>\n'+document.documentElement.outerHTML;
+let ROUTE=location.hash&&location.hash!=='#'?location.hash:'#home';
+const route=()=>ROUTE;
+const SEV_RANK={Critical:0,High:1,Watch:2,Low:3};
+function sevRank(level){return Object.hasOwn(SEV_RANK,level)?SEV_RANK[level]:9;}
+function marketOf(x){return x.santanderCountries&&x.santanderCountries.length?x.santanderCountries:(x.geos||[]);}
+function editionState(){return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
+const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function shortDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?String(iso||''):d.getUTCDate()+' '+MONTHS_SHORT[d.getUTCMonth()];}
+function frontEvents(){
+ return (DB.frontDates||[]).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f.date||'')).map(f=>{
+  const days=Math.round((new Date(f.date+'T12:00:00Z')-new Date(crisisEdition.date+'T12:00:00Z'))/864e5);
+  return [String(days),shortDate(f.date),f.kind||'',f.title||'',f.area||'crisis',f.record||''];
+ }).filter(e=>Number(e[0])>=0);
+}
+function newsList(){
+ const year=String(crisisEdition.date||'').slice(0,4);
+ return (DB.news||[]).concat((DB.settings.news_from_signals||[]).map(id=>signals.find(x=>x.id===id)).filter(Boolean).map(item=>
+  ({...item,id:'supervisory-'+item.id,authority:item.source,type:'Publication',date:item.date+' '+year,level:undefined})));
+}
+function nextRadarClose(){
+ const open=DB.radar.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.close||'')&&x.close>=DB.settings.radar_edition).sort((a,b)=>a.close.localeCompare(b.close))[0];
+ if(!open)return 'No open consultation';
+ const f=(DB.frontDates||[]).find(x=>x.record===open.id);
+ return esc(shortDate(open.close)+' · '+(f?f.title:open.title));
+}
+function madridParts(d){return Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'}).formatToParts(d).map(p=>[p.type,p.value]));}
+function stamp(iso){if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso);const p=madridParts(d);return p.day+' '+p.month+' '+p.year+', '+p.hour+':'+p.minute+' '+p.timeZoneName;}
+function printedLabel(){return 'Printed '+stamp(new Date().toISOString());}
+addEventListener('beforeprint',()=>document.querySelectorAll('[data-printed]').forEach(x=>x.textContent=printedLabel()));
+
+/* apply a new data set without reloading the page */
+function applyDB(db,source){
+ DB=db;DATA_SOURCE=source;
+ edition=DB.settings.news_edition;crisisEdition=DB.crisisEdition;signals=DB.signals;previousSignals=DB.previousSignals;radar=DB.radar;radarEdition=DB.settings.radar_edition;
+ crisisAudiences=DB.crisisAudiences;euroAreaPlaces=new Set(DB.euroAreaPlaces);radarClassification=DB.radarClassification;radarEvents=DB.radarEvents;executiveBrief=DB.executiveBrief;
+ peerNames=DB.peerNames;peerSignals=DB.peerSignals;executiveTopics=DB.executiveTopics;intelligence=DB.intelligence;geopoliticsBriefs=DB.geopoliticsBriefs;geopoliticsContext=DB.geopoliticsContext;
+ archiveBriefs=DB.archiveBriefs;scheduleLabels=DB.scheduleLabels;additionalScheduleTopics=DB.additionalScheduleTopics;
+ news=newsList();events=frontEvents();derive();
+ briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;reportKey=briefKey+'.report';
+ saved.clear();try{for(const id of JSON.parse(localStorage.getItem(briefKey)||'[]'))if(signals.some(x=>x.id===id))saved.add(id);}catch{}
+ state.crisis.region='';state.crisis.executiveCountry='';state.news.region='';state.radar.region='';
+}
+
+/* libraries: inlined in the offline build, otherwise loaded on first use */
+function ensureLib(name){
+ if(name==='XLSX'&&window.XLSX)return Promise.resolve();
+ if(name==='jspdf'&&window.jspdf)return Promise.resolve();
+ return new Promise((ok,fail)=>{const s=document.createElement('script');s.src=RM_LIBS[name];s.onload=()=>ok();s.onerror=()=>fail(new Error('could not load the '+name+' library (are you offline? use index-offline.html)'));document.head.append(s);});
+}
+function download(name,blob){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+
+/* ----- the settings panel (gear icon) ----- */
+function paintGear(){const dot=document.querySelector('.gear-dot');if(dot)dot.hidden=!(DATA_SOURCE.issues||[]).length;}
+function settingsPanel(msg,bad,pending){
+ const issues=pending||DATA_SOURCE.issues||[];
+ const count=(n,w)=>n+' '+w+(n===1?'':'s');
+ const prev=previousSignals.length,eds=crisisEdition.editions.length;
+ const rows=[
+  ['Signals',count(signals.length,'row')+' in this edition'+(prev?' · '+prev+' in earlier editions':'')],
+  ['Editions',count(eds,'edition')+' · showing '+crisisEdition.label],
+  ['Events',count(crisisEdition.events.length,'active event')+' · '+crisisEdition.retired.filter(x=>/^E/.test(x.id)).length+' retired'],
+  ['Bank incidents',count(crisisEdition.victims.length,'active incident')+' · '+crisisEdition.retired.filter(x=>!/^E/.test(x.id)).length+' retired'],
+  ['Markets',count(crisisEdition.markets.length,'market')+' · '+['red','amber','green'].map(r=>crisisEdition.markets.filter(m=>m._rag===r).length+' '+r).join(', ')],
+  ['Intelligence',count(Object.values(intelligence).flat().length,'card')],
+  ['Briefs',count(geopoliticsBriefs.length,'geopolitics brief')],
+  ['News',count(DB.news.length,'item')+(DB.settings.news_from_signals.length?' + '+DB.settings.news_from_signals.length+' from signals':'')],
+  ['Radar',count(radar.length,'item')+' · '+radarEvents.length+' calendar '+(radarEvents.length===1?'entry':'entries')]
+ ];
+ const ap=crisisEdition.approval||{};
+ const html=
+  (msg?'<p class="set-msg'+(bad?' bad':'')+'" role="status">'+esc(msg)+'</p>':'')+
+  '<section class="set-sec"><div class="eyebrow">Showing</div><h3>'+esc(DATA_SOURCE.name||'Built-in data')+'</h3><p class="meta">'+(DATA_SOURCE.kind==='upload'?'Uploaded to this browser':'Saved inside this page')+(DATA_SOURCE.at?' · '+esc(stamp(DATA_SOURCE.at)):'')+'</p>'+
+  '<p>Crisis edition <b>'+esc(crisisEdition.label)+'</b> · '+esc(crisisEdition.window)+' · <span class="status '+(ap.status==='approved'?'green':'amber')+'"><span class="dot"></span>'+esc(ap.status==='approved'?'Approved'+(ap.approved_by?' by '+ap.approved_by:''):'Draft · pending approval')+'</span></p></section>'+
+  '<section class="set-sec"><h3>Upload Excel</h3><div class="drop" data-drop><p>Drop the workbook here, or</p><button class="action" data-xlsx-pick>Choose Excel file</button><p class="meta">The page reads every sheet, checks every row and lists any problems below. Nothing is sent anywhere: the file stays on this computer.</p></div></section>'+
+  '<section class="set-sec"><h3>Checks <span class="meta">('+issues.length+')</span></h3>'+
+  (issues.length?'<ul class="set-checks">'+issues.slice(0,200).map(i=>'<li'+(i.fatal?' class="red"':'')+'><b>'+esc([i.sheet,i.row?'row '+i.row:'',i.col].filter(Boolean).join(' · '))+'</b> '+esc(i.msg)+(i.fatal?' <b>(not loaded)</b>':'')+'</li>').join('')+'</ul>'+(issues.length>200?'<p class="meta">Showing the first 200.</p>':'')
+   :'<p class="meta">No problems found. Every row passed the checks.</p>')+'</section>'+
+  '<section class="set-sec"><h3>What is loaded</h3><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>'+
+  '<section class="set-sec"><h3>Actions</h3><div class="set-actions">'+
+   '<button data-xlsx-download><b>Download data as Excel</b><span class="meta">The workbook to edit: every sheet, with a README sheet explaining each column.</span></button>'+
+   '<button data-save-page><b>Save page with this data</b><span class="meta">A copy of this page that opens with the current data built in. Share that file.</span></button>'+
+   (DATA_SOURCE.kind==='upload'?'<button data-use-embedded><b>Use the data built into this page</b><span class="meta">Forget the uploaded workbook in this browser.</span></button>':'')+
+  '</div></section>'+
+  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Download data as Excel (or open your saved workbook).</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, upload here, and fix anything listed under Checks.</li><li>Save page with this data, and share that file.</li></ol></section>';
+ show('Data',html);
+ dialog.classList.add('settings-drawer');
+}
+async function loadWorkbookFile(file){
+ if(!file)return;
+ settingsPanel('Reading '+file.name+' …');
+ try{
+  await ensureLib('XLSX');
+  const wb=XLSX.read(await file.arrayBuffer(),{cellDates:true});
+  const {db,issues}=RMX.fromWorkbook(wb,XLSX);
+  if(issues.some(i=>i.fatal)){settingsPanel(file.name+' was not loaded. Fix the problems marked "not loaded", save, and upload again.',true,issues);return;}
+  const at=new Date().toISOString();
+  applyDB(db,{kind:'upload',name:file.name,at,issues});
+  try{localStorage.setItem(RM_STORE,JSON.stringify({db,name:file.name,at,issues}));}catch(e){}
+  render();
+  settingsPanel('Loaded '+file.name+': '+signals.length+' signals in the '+crisisEdition.label+' edition'+(issues.length?', with '+issues.length+' check'+(issues.length===1?'':'s')+' to review below.':'. Every row passed the checks.'));
+ }catch(err){settingsPanel('Could not read '+file.name+': '+err.message,true);}
+}
+async function downloadWorkbook(){
+ try{await ensureLib('XLSX');XLSX.writeFile(RMX.toWorkbook(DB,XLSX),'Risk-Monitor-Data_'+crisisEdition.date+'.xlsx');}
+ catch(err){settingsPanel('Could not create the workbook: '+err.message,true);}
+}
+function savePage(){
+ const data={...DB,_meta:{updated_at:new Date().toISOString(),source:DATA_SOURCE.name,issues:DATA_SOURCE.issues||[]}};
+ const json=JSON.stringify(data).replace(/</g,'\\u003c');
+ const html=PRISTINE.replace(/(<script id="rm-db" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+ download('risk-monitor_'+crisisEdition.date+'.html',new Blob([html],{type:'text/html'}));
+ settingsPanel('Saved risk-monitor_'+crisisEdition.date+'.html with the current data built in.');
+}
+function useEmbedded(){
+ try{localStorage.removeItem(RM_STORE);}catch(e){}
+ applyDB(DB_EMBEDDED,{kind:'embedded',name:(DB_EMBEDDED._meta&&DB_EMBEDDED._meta.source)||'Built-in data',at:DB_EMBEDDED._meta&&DB_EMBEDDED._meta.updated_at,issues:(DB_EMBEDDED._meta&&DB_EMBEDDED._meta.issues)||[]});
+ render();settingsPanel('Now showing the data built into this page.');
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-settings],[data-xlsx-pick],[data-xlsx-download],[data-save-page],[data-use-embedded]');
+ if(!t)return;
+ if(t.hasAttribute('data-settings'))settingsPanel();
+ else if(t.hasAttribute('data-xlsx-pick'))document.getElementById('xlsx-file').click();
+ else if(t.hasAttribute('data-xlsx-download'))downloadWorkbook();
+ else if(t.hasAttribute('data-save-page'))savePage();
+ else if(t.hasAttribute('data-use-embedded'))useEmbedded();
+});
+document.addEventListener('change',e=>{if(e.target.id==='xlsx-file'){loadWorkbookFile(e.target.files[0]);e.target.value='';}});
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('[data-drop]');if(d){e.preventDefault();d.classList.add('over');}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('[data-drop]');if(d)d.classList.remove('over');});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('[data-drop]');if(!d)return;e.preventDefault();d.classList.remove('over');loadWorkbookFile(e.dataTransfer.files[0]);});
+const labels={home:'Front Page',crisis:'Crisis Management',news:'Supervisory News',radar:'Regulatory Radar'};
+let edition=DB.settings.news_edition;
+let crisisEdition=DB.crisisEdition;
+let signals=DB.signals;
+let previousSignals=DB.previousSignals;
+let news=newsList();
+
+let radar=DB.radar;
+let radarEdition=DB.settings.radar_edition;
+const dateFormat=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const displayDate=value=>/^\d{4}-/.test(value||'')?dateFormat.format(new Date(value)):value||'Not announced';
+function milestones(item){
+ return [
+  [item.planned?'Indicative launch':'Consultation opens',item.start||item.planned,item.planned?'Planned':'Opened'],
+  ['Consultation closes',item.close,item.close&&(item.close<radarEdition||item.close.startsWith('Closed'))?'Closed':'Open'],
+  ['Final guideline issued',item.final,item.final?'Issued':'Awaiting publication'],
+  ['Implementation period closes',item.apply,item.apply&&item.apply<radarEdition?'In effect':'Upcoming']
+ ].map(([label,date,status])=>({label,date:displayDate(date),status:date?status:'Not announced'}));
+}
+function radarStage(item){
+ const steps=milestones(item);
+ if(item.planned)return 'Upcoming consultation';
+ if(item.final)return steps[3].status==='In effect'?'In effect':'Implementation';
+ return steps[1].status==='Open'?'Consultation open':'Awaiting final';
+}
+function timeline(item){
+ const classes=['opening','closing','publication','application'];
+ return '<ol class="radar-track" aria-label="Regulatory milestones">'+milestones(item).map((step,index)=>
+  '<li class="'+classes[index]+(step.status==='Not announced'||step.status==='Planned'?' unconfirmed':'')+
+  '"><span class="track-marker" aria-hidden="true"></span><span class="meta">'+step.label+'</span><strong>'+step.date+'</strong>'+
+  (step.date===step.status?'':'<small>'+step.status+'</small>')+'</li>').join('')+'</ol>';
+}
+function timelineLegend(){
+ return '<div class="track-legend" aria-label="Timeline legend"><span class="consult-key">Consultation</span><span class="review-key">Awaiting publication</span><span class="publication-key">Final publication</span><span class="implementation-key">Implementation</span><span class="track-scale">Milestone order · spacing is illustrative</span></div>';
+}
+let events=frontEvents();
+const state={crisis:{tab:'All signals',region:'',query:'',level:'priority',audience:'all',executiveCountry:''},news:{tab:'All updates',region:'',query:''},radar:{tab:'All milestones',region:'',query:'',scope:'euro', institution:'si', topic:'all'}};
+const saved=new Set();
+let briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;
+let reportKey=briefKey+'.report';
+const reportDraft={title:'Crisis Management Brief',summary:null,notes:{}};
+try{
+ const draft=JSON.parse(localStorage.getItem(reportKey)||'null');
+ if(draft&&typeof draft.title==='string')reportDraft.title=draft.title;
+ if(draft&&typeof draft.summary==='string')reportDraft.summary=draft.summary;
+ if(draft?.notes&&typeof draft.notes==='object')reportDraft.notes=draft.notes;
+}catch{}
+function persistBrief(){
+ try{
+  localStorage.setItem(briefKey,JSON.stringify([...saved]));
+  localStorage.setItem(reportKey,JSON.stringify(reportDraft));
+ }catch{}
+}
+const reportView=()=>route()==='#crisis/report';
+const briefItems=()=>[...saved].map(id=>signals.find(x=>x.id===id)).filter(Boolean);
+function briefToggle(item){
+ const active=saved.has(item.id);
+ return '<button data-save="'+esc(item.id)+'" aria-pressed="'+active+'">'+(active?'✓ In report':'+ Add to report')+'</button>';
+}
+try{for(const id of JSON.parse(localStorage.getItem(briefKey)||'[]'))if(signals.some(x=>x.id===id))saved.add(id);}catch{}
+let crisisAudiences=DB.crisisAudiences;
+let crisisLists,crisisGeos,crisisHigh,crisisThreat,catalog;
+function derive(){
+ crisisLists={'Events calendar':crisisEdition.events,'Bank incidents':crisisEdition.victims};
+ crisisGeos=[...new Set([...signals.flatMap(x=>x.geos),...crisisEdition.markets.map(m=>m.label)])].sort();
+ crisisHigh=signals.filter(x=>x.level==='High').length;
+ crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
+ catalog={crisis:signals,news,radar};
+ // Market status is calculated unless the workbook overrides it: red if any Critical, amber if any High, green otherwise.
+ crisisEdition.markets.forEach(m=>{const rows=signals.filter(x=>marketOf(x).includes(m.label));m._rag=m.status||(rows.some(x=>x.level==='Critical')?'red':rows.some(x=>x.level==='High')?'amber':'green');});
+}
+derive();
+const esc=(value)=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const calendarView=()=>route()==='#radar/calendar';
+const crisisTopic=()=>executiveTopics.find(topic=>topicRoute(topic)===route());
+const crisisIncident=()=>[...signals,...previousSignals].find(item=>route()==='#crisis/incident/'+item.id);
+const crisisCalendarRoute=topic=>'#crisis/calendar'+(topic?'?topic='+encodeURIComponent(topic):'');
+const crisisCalendarParams=()=>new URLSearchParams(route().split('?')[1]||'');
+const crisisScheduleTopic=()=>executiveTopics.find(topic=>topic===crisisCalendarParams().get('topic'))||'';
+const crisisView=()=>({'#crisis/breakdown':'breakdown','#crisis/calendar':'calendar'}[route().split('?')[0]]||'executive');
+const page=()=>route().startsWith('#crisis/')?'crisis':calendarView()?'radar':Object.hasOwn(labels,route().slice(1))?route().slice(1):'home';
+const tone=(level)=>({Critical:'red',High:'red',Watch:'amber',Low:'green'}[level]||'');
+const status=(level)=>'<span class="status '+tone(level)+'"><span class="dot"></span>'+level+'</span>';
+let euroAreaPlaces=new Set(DB.euroAreaPlaces);
+let radarClassification=DB.radarClassification;
+const scopeLabels={euro:'Euro area',global:'Global'};
+const institutionLabels={si:'SIs only',small:'Small institutions',all:'All institutions'};
+const topicLabels={all:'All topics',supervisory:'Supervisory',resolution:'Resolution'};
+function radarScope(){
+ const {scope,institution,topic}=state.radar;
+ return radar.filter(item=>{
+  const classification=radarClassification[item.id];
+  return (scope==='global'||euroAreaPlaces.has(item.place))
+   &&(institution==='all'||classification.audience.includes(institution))
+   &&(topic==='all'||classification.topic===topic);
+ });
+}
+function radarControl(field,label,options){
+ return '<label><span>'+label+'</span><select data-radar-field="'+field+'">'+Object.entries(options).map(([id,name])=>
+  '<option value="'+id+'"'+(state.radar[field]===id?' selected':'')+'>'+name+'</option>').join('')+'</select></label>';
+}
+function radarControls(){
+ return '<div class="radar-controls">'+radarControl('scope','Geography',scopeLabels)+
+  radarControl('topic','Topic',{...topicLabels,all:'All'})+
+  radarControl('institution','Institution',{...institutionLabels,si:'SIs'})+'</div>';
+}
+function radarNavigation(){
+ return '<nav class="radar-navigation" aria-label="Regulatory Radar views">'+
+  [['#radar','Milestones'],['#radar/calendar','Calendar']].map(([href,label])=>
+   '<a href="'+href+'"'+((label==='Calendar')===calendarView()?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+}
+let radarEvents=DB.radarEvents;
+function radarCalendar(items){
+ const events=radarEvents.filter(event=>state.radar.institution!=='small'&&(state.radar.topic==='all'||state.radar.topic===event.topic));
+ const deadlines=items.flatMap(x=>[['close','Consultation deadline'],['apply','Application'],['planned','Planned consultation']].filter(([field])=>(field==='planned'?Boolean(x.planned):/^\d{4}-/.test(x[field]||'')&&x[field]>=radarEdition)).map(([field,kind])=>({
+  when:displayDate(x[field]),order:field==='planned'?x.planned.slice(-4)+'-'+String((Number(x.planned[1])-1)*3+1).padStart(2,'0'):x[field],kind,title:x.title,document:x.documents[0]
+ })));
+ const entries=[...deadlines,...events].sort((a,b)=>a.order.localeCompare(b.order));
+ const groups=[['Upcoming',event=>event.order>=radarEdition],['Past publications',event=>event.order<radarEdition]];
+ return '<section class="panel section radar-calendar"><h2>Regulatory calendar</h2>'+groups.map(([label,include])=>{
+  const rows=entries.filter(include);
+  if(!rows.length)return '';
+  return '<section class="schedule-group"><h3>'+label+'</h3><ul class="schedule">'+rows.map(event=>
+   '<li><strong class="schedule-date">'+event.when+'</strong><div><span class="meta">'+event.kind+'</span><h3>'+event.title+'</h3>'+
+   (event.detail?'<p>'+event.detail+'</p>':'')+'</div><div class="schedule-source">'+documentLink(event.document)+'</div></li>').join('')+'</ul></section>';
+ }).join('')+(entries.length?'':'<p>No calendar events for this view.</p>')+'</section>';
+}
+function radarOverview(){
+ const scope=state.radar.scope;
+ const items=radarScope();
+ const highlights=[
+  ['Next consultation close','close','Consultation open'],
+  ['Next implementation date','apply','Implementation']
+ ].map(([label,field,stage])=>{
+  const next=items.filter(x=>x[field]&&radarStage(x)===stage).sort((a,b)=>a[field].localeCompare(b[field]))[0];
+  return '<div class="panel '+(field==='close'?'mint':'')+'"><div class="eyebrow">'+label+'</div>'+
+   (next?'<h2>'+displayDate(next[field])+' · '+next.title+'</h2><p>'+next.authority+' · '+next.place+'</p>':'<p>No date in this edition</p>')+'</div>';
+ }).join('');
+ return radarControls()+'<div class="split">'+highlights+'</div>';
+}
+const hits=(key)=>{
+ const f=state[key];
+ return (key==='crisis'?(crisisLists[f.tab]||signals):key==='radar'?radarScope():catalog[key]).filter(x=>(!f.region||(x.geos?x.geos.includes(f.region):x.place.split(' · ').includes(f.region)))&&(!f.level||(f.level==='priority'?isHighPriority(x):x.level===f.level))&&(!f.query||Object.values(x).join(' ').toLowerCase().includes(f.query.toLowerCase()))&&(
+ key==='crisis'?(['Executive','Countries','All signals'].includes(f.tab)||Object.hasOwn(crisisLists,f.tab)||x.areas?.includes(f.tab)):
+ key==='news'?f.tab==='All updates'||x.type===f.tab:
+ f.tab==='All milestones'||radarStage(x)===f.tab));
+};
+function home(){
+ return '<div class="edition"><span>Executive briefing</span><span>'+crisisEdition.label+' · '+editionState()+'</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">'+esc(DB.settings.front_checkpoint_label||'')+'</div><h2>'+esc(DB.settings.front_checkpoint_title||'')+'</h2><p>'+esc(DB.settings.front_checkpoint_text||'')+'</p><a class="link" href="#crisis">Open Crisis Management →</a></article><article class="panel feature"><div class="eyebrow">The front page</div><h1>'+esc(DB.settings.front_headline||'')+'</h1><p>'+esc(DB.settings.front_text||'')+'</p></article></div>'+
+ '<section class="section"><div class="sectionhead"><h2>Coming up</h2><span class="meta">From this edition</span></div><div class="grid dates">'+events.map(([days,date,kind,title,key,id],i)=>'<a class="tile '+(i===0?'mint':'')+'" href="#'+key+'" data-open="'+id+'"><div class="num">'+(days==='0'?'Today':days+' <small>days</small>')+'</div><span class="meta">'+date+' · '+kind+'</span><h3>'+title+'</h3></a>').join('')+'</div></section>'+
+ '<section class="section"><div class="sectionhead"><h2>Across the desk</h2></div><div class="grid">'+[['crisis',crisisEdition.label,signals.length+' signals · '+crisisEdition.events.length+' tracked events'],['news','Latest supervisory update',esc(DB.settings.news_desk_title||'')],['radar','Next consultation close',nextRadarClose()]].map(([key,tag,title])=>'<a class="tile" href="#'+key+'"><div class="meta">'+labels[key]+' · '+tag+'</div><h3>'+title+'</h3><span class="link">Open workspace →</span></a>').join('')+'</div></section>';
+}
+function filters(key,tabs){
+ const f=state[key];
+ return '<div class="toolbar subnav" aria-label="View filters">'+tabs.map(t=>'<button class="pill '+(f.tab===t?'active':'')+'" aria-pressed="'+(f.tab===t)+'" data-tab="'+t+'">'+t+'</button>').join('')+'</div><div class="toolbar"><select aria-label="Jurisdiction" data-filter="region"><option value="">All jurisdictions</option>'+[...new Set((key==='crisis'?crisisGeos:(key==='radar'?radarScope():catalog[key]).map(x=>x.place)))].map(p=>'<option '+(f.region===p?'selected':'')+'>'+p+'</option>').join('')+'</select>'+
+ (key==='crisis'&&!Object.hasOwn(crisisLists,f.tab)?'<select aria-label="News priority" data-filter="level"><option value="">All priorities</option>'+['priority','Critical','High','Watch','Low'].map(p=>'<option '+(f.level===p?'selected':'')+'>'+ (p==='priority'?'High priority (High or Critical)':p)+'</option>').join('')+'</select>':'')+
+ '<input type="search" aria-label="Search this workspace" placeholder="Search this workspace…" data-filter="query" value="'+esc(f.query)+'"></div>';
+}
+function records(key,list){
+ if(!list.length)return '<p>No items match these filters.</p>';
+ if(key==='radar'){
+  const sections=[
+   ['Open and upcoming consultations',x=>['Consultation open','Upcoming consultation'].includes(radarStage(x))],
+   ['Other regulatory milestones',x=>!['Consultation open','Upcoming consultation'].includes(radarStage(x))]
+  ];
+  return sections.map(([heading,include])=>{
+   const entries=list.filter(include);
+   if(!entries.length)return '';
+   return '<section class="radar-group"><h3>'+heading+'</h3>'+entries.map(x=>{
+    const stage=radarStage(x);
+    const classification=radarClassification[x.id];
+    return '<article class="radar-record '+(stage==='Consultation open'?'radar-open':stage==='Upcoming consultation'?'radar-planned':'radar-other')+'"><div class="radar-identity"><span class="radar-badge '+(stage==='Consultation open'?'open':stage==='Upcoming consultation'?'planned':'')+'">'+stage+'</span>'+
+     '<h3>'+x.title+'</h3><div class="meta">'+x.authority+' · '+x.place+' · '+topicLabels[classification.topic]+'</div><div class="meta">'+classification.label+'</div>'+
+     '<p class="radar-summary">'+x.text+'</p><div class="radar-links"><button data-open="'+x.id+'">Read briefing</button>'+documentLink(x.documents[0])+'</div></div>'+timeline(x)+'</article>';
+   }).join('')+'</section>';
+  }).join('');
+ }
+ return list.map(x=>'<article class="record"><div>'+(x.level?status(x.level):'<div class="eyebrow">'+x.type+'</div>')+'<div class="meta">'+(esc(x.date||x.stage))+'</div></div><div><h3>' +esc(x.title)+'</h3><div class="meta">'+esc(x.authority||x.source)+' · '+esc(x.place)+'</div><p>'+esc(x.text)+'</p></div><div class="record-actions"><button data-open="'+x.id+'">Details ↗</button>'+(key==='crisis'&&x.level?briefToggle(x):'')+'</div></article>').join('');
+}
+function crisisAside(){
+ const approval=crisisEdition.approval;
+ return '<aside class="aside"><section class="panel"><div class="eyebrow '+(approval.status==='draft'?'amber':'green')+'">Edition '+esc(approval.status)+'</div><p>'+esc(approval.approved_by||'Pending approval')+' · '+crisisEdition.label+'</p><hr style="border:0;border-top:1px solid var(--line);margin:17px 0"><div class="eyebrow">Threat level at edition</div><h2>'+crisisThreat+'</h2><p>'+crisisHigh+' high-severity signals.</p></section><section class="panel"><h2>Key messages</h2><ul class="items">'+crisisEdition.messages.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section></aside>';
+}
+function register(){
+ return '<section class="panel section"><div class="sectionhead"><h2>Market register</h2><span class="meta">Select a market to filter signals</span></div><div class="tablebox"><table><thead><tr><th>Market</th><th>Status</th><th>Signals</th><th>Highest</th><th>Desk note</th></tr></thead><tbody>'+crisisEdition.markets.filter(m=>!state.crisis.region||m.label===state.crisis.region).map(m=>{
+  const items=signals.filter(x=>x.geos.includes(m.label)).sort((a,b)=>sevRank(a.level)-sevRank(b.level));
+  return '<tr><td><button data-region="'+esc(m.label)+'">'+esc(m.label)+'</button></td><td class="'+esc(m._rag||'')+'"><span class="dot"></span>'+esc(m._rag?m._rag[0].toUpperCase()+m._rag.slice(1):'Unrated')+'</td><td>'+items.length+'</td><td>'+esc(items[0]?.level||'—')+'</td><td>'+esc(m.detail)+'</td></tr>';
+ }).join('')+'</tbody></table></div></section>';
+}
+function crisisSummary(){
+ const tab=state.crisis.tab;
+ const text=tab==='Countries'?(crisisEdition.country[state.crisis.region]||crisisEdition.summaries[tab]):crisisEdition.summaries[tab];
+ return text&&!state.crisis.query?'<section class="panel section"><h2>'+ (tab==='Executive'?'Executive summary':'Desk summary')+'</h2>'+text.split('\n').filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('')+'</section>':'';
+}
+function crisisHistory(){
+ return '<section class="panel"><h2>Edition history</h2><p>'+crisisEdition.editions.length+' edition'+(crisisEdition.editions.length===1?'':'s')+' in the supplied archive.</p><div class="tablebox"><table><thead><tr><th>Date</th><th>Signal</th><th>Severity</th><th>Status</th></tr></thead><tbody>'+
+ crisisEdition.history.map(x=>'<tr><td>'+esc(x.edition_date)+'</td><td><button data-open="'+esc(x.id)+'">'+esc(x.headline)+'</button></td><td>'+esc(x.sev)+'</td><td>'+esc(x.status)+'</td></tr>').join('')+'</tbody></table></div><details><summary>Retired events and bank incident records ('+crisisEdition.retired.length+')</summary><ul class="items">'+crisisEdition.retired.map(x=>'<li><button data-open="'+esc(x.id)+'">'+esc(x.title)+'</button></li>').join('')+'</ul></details></section>';
+}
+let executiveBrief=DB.executiveBrief;
+const topicRoute=topic=>'#crisis/intelligence/'+encodeURIComponent(topic.toLowerCase());
+let peerNames=DB.peerNames;
+let peerSignals=DB.peerSignals;
+let executiveTopics=DB.executiveTopics;
+function crisisNavigation(){
+ return '<nav class="radar-navigation" aria-label="Crisis Management views">'+
+ [['executive','#crisis','Executive view'],['breakdown','#crisis/breakdown','Breakdown'],['calendar','#crisis/calendar','Calendar']].map(([view,href,label])=>
+ '<a href="'+href+'"'+(crisisView()===view?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+}
+function executiveSignals(){
+ const {audience,executiveCountry}=state.crisis;
+ return signals.filter(x=>{
+  if(audience==='santander')return crisisAudiences[x.id][0];
+  if(audience==='peers')return crisisAudiences[x.id][1];
+  if(audience==='countries')return x.areas.includes('Countries')&&(!executiveCountry||x.geos.includes(executiveCountry));
+  return true;
+ });
+}
+function crisisExecutive(){
+ const rows=executiveSignals();
+ const {audience,executiveCountry}=state.crisis;
+ const options={all:'All signals',santander:'Santander only',countries:'Countries',peers:'Peers'};
+ const select='<label>Show <select data-executive-filter="audience">'+Object.entries(options).map(([id,label])=>'<option value="'+id+'"'+(audience===id?' selected':'')+'>'+label+'</option>').join('')+'</select></label>'+
+ (audience==='countries'?'<label>Country <select data-executive-filter="executiveCountry"><option value="">All countries</option>'+crisisGeos.map(geo=>'<option value="'+esc(geo)+'"'+(executiveCountry===geo?' selected':'')+'>'+esc(geo)+'</option>').join('')+'</select></label>':'');
+ return '<section class="panel crisis-executive-summary"><div class="row"><h2>Executive summary</h2><span class="status amber">Threat level · '+crisisThreat+'</span></div><p>'+executiveBrief+'</p><details><summary>Read full edition summary</summary>'+crisisEdition.summaries.Executive.split('\n').filter(Boolean).map(line=>'<p>'+esc(line)+'</p>').join('')+'</details></section>'+
+ '<section class="section"><div class="sectionhead crisis-topic-heading"><div><h2>Risk by topic</h2><p class="meta">'+rows.length+' signals in this view · A signal may appear under multiple topics.</p></div><div class="radar-controls">'+select+'</div></div><div class="grid crisis-topic-grid">'+
+ executiveTopics.map(topic=>{
+  const items=rows.filter(x=>x.areas.includes(topic));
+  const high=items.filter(x=>['High','Critical'].includes(x.level)).length;
+  return '<article class="tile crisis-topic"><h3><a href="'+topicRoute(topic)+'">'+esc(topic)+'</a></h3><strong>'+items.length+'</strong> <small>'+ (items.length===1?'signal':'signals')+'</small><div class="crisis-risk-bar" aria-hidden="true">'+(high?'<span style="width:'+high/items.length*100+'%"></span>':'')+'</div><span class="meta '+(high?'red':'')+'">'+high+' High or Critical</span><div class="crisis-topic-actions"><a href="'+topicRoute(topic)+'">View intelligence →</a><a href="'+crisisCalendarRoute(topic)+'">Topic schedule →</a></div></article>';
+ }).join('')+'</div></section>';
+}
+let intelligence=DB.intelligence;
+function incidentLink(item){
+ return '<a class="link" href="#crisis/incident/'+item.id+'">'+esc(item.title)+' →</a>';
+}
+let geopoliticsBriefs=DB.geopoliticsBriefs;
+let geopoliticsContext=DB.geopoliticsContext;
+let archiveBriefs=DB.archiveBriefs;
+const newestSignalFirst=(a,b)=>b.published.localeCompare(a.published);
+const monthNumbers={Jan:'01',Feb:'02',Mar:'03',Apr:'04',May:'05',Jun:'06',Jul:'07',Aug:'08',Sep:'09',Oct:'10',Nov:'11',Dec:'12'};
+function briefingDate(label){
+ const match=/^(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/.exec(label);
+ if(!match)return '';
+ let year=Number(crisisEdition.date.slice(0,4));const md=monthNumbers[match[2]]+'-'+match[1].padStart(2,'0');
+ if(year+'-'+md>crisisEdition.date&&Number(monthNumbers[match[2]])-Number(crisisEdition.date.slice(5,7))>6)year--; // e.g. "28 Dec" seen in a January edition
+ return year+'-'+md;
+}
+function briefingOrder(entry,global){
+ if(global)return entry[3].map(([label])=>briefingDate(label)).filter(date=>date<=crisisEdition.date).sort().at(-1)||'';
+ return signals.filter(item=>entry[2].includes(item.id)).sort(newestSignalFirst)[0]?.published||'';
+}
+function factBrief(title,summary,bullets,sources){
+ const context=geopoliticsContext[title];
+ const metricStrip=context?'<dl class="geopolitics-metrics">'+context.metrics.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>':'';
+ return '<article class="tile intel-card fact-brief geopolitics-brief '+(context?context.tone:'neutral')+'"><h3>'+esc(title)+'</h3>'+metricStrip+'<p class="geopolitics-summary"><strong>Executive summary</strong> '+esc(summary)+'</p>'+
+ '<ul class="fact-list">'+bullets.slice().sort((a,b)=>briefingDate(b[0]).localeCompare(briefingDate(a[0]))).map(([label,detail])=>'<li><strong>'+esc(label)+'</strong><span>'+esc(detail)+'</span></li>').join('')+'</ul>'+
+ (sources.length?'<details><summary>Sources</summary>'+sources.map(documentLink).join('')+'</details>':'')+'</article>';
+}
+function archiveIntelBrief(topic,[,title,ids,,,eventIds=[]]){
+ const related=ids.map(id=>signals.find(x=>x.id===id)).filter(Boolean).sort(newestSignalFirst);
+ const checkpoints=crisisEdition.events.filter(event=>eventIds.includes(event.id)||(topic==='Cyber & fraud'&&ids.includes(event.related))).sort((a,b)=>b.date.localeCompare(a.date));
+ return '<article class="tile intel-card fact-brief"><h3>'+esc(title)+'</h3><p><strong>Executive summary</strong> '+esc(archiveBriefs[title]||'')+'</p>'+
+ '<ul class="fact-list">'+related.map(item=>'<li><strong>'+esc(item.date+' · Recorded')+'</strong><span>'+incidentLink(item)+'</span></li>').join('')+
+ checkpoints.map(event=>'<li><strong>'+esc(event.dateLabel||displayDate(event.date))+' · Scheduled in edition</strong><span><button data-open="'+event.id+'">'+esc(event.title)+'</button></span></li>').join('')+'</ul>'+
+ (checkpoints.length?'':'<p class="meta">No dated follow-up recorded in this edition.</p>')+'</article>';
+}
+function crisisIntel(topic){
+ if(topic==='Countries'||topic==='Peers')return exposureCalendar(topic);
+ const global=topic==='Geopolitics';
+ const entries=(global?geopoliticsBriefs:intelligence[topic]).slice().sort((a,b)=>briefingOrder(b,global).localeCompare(briefingOrder(a,global)));
+ const groups=[...new Set(entries.map(x=>x[0]))];
+ return '<section class="panel"><h2>'+esc(topic)+' intelligence</h2><p class="meta">'+
+ (global?'Source check · '+esc(DB.settings.geopolitics_as_of)+'. The linked news breakdown is from the '+esc(crisisEdition.label.replace(/ \d{4}$/,''))+' Crisis Pulse edition.':'Edition snapshot · '+crisisEdition.label)+'</p>'+
+ groups.map(group=>'<section class="section"><h3>'+esc(group)+'</h3><div class="intel-stack">'+entries.filter(x=>x[0]===group).map(entry=>
+ global?factBrief(...entry.slice(1)):archiveIntelBrief(topic,entry)).join('')+'</div></section>').join('')+
+ '<a class="link" href="#crisis/breakdown" data-crisis-topic="'+esc(topic)+'">Open edition '+esc(topic)+' news breakdown →</a>'+(global?'<details><summary>Crisis Pulse geopolitics signals</summary>'+signals.filter(x=>x.areas.includes('Geopolitics')).sort(newestSignalFirst).map(incidentLink).join('')+'</details>':'')+'</section>';
+}
+function geopoliticsExport(){
+ return geopoliticsBriefs.slice().sort((a,b)=>briefingOrder(b,true).localeCompare(briefingOrder(a,true))).map(([group,title,summary,events,sources])=>({title,place:group,source:'Source check',date:DB.settings.geopolitics_as_of,text:summary+' '+events.slice().sort((a,b)=>briefingDate(b[0]).localeCompare(briefingDate(a[0]))).map(([label,copy])=>label+': '+copy).join(' '),sources}));
+}
+const exposureDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'});
+function signalDay(item){
+ const parts=Object.fromEntries(exposureDate.formatToParts(new Date(item.published)).map(p=>[p.type,p.value]));
+ return parts.year+'-'+parts.month+'-'+parts.day;
+}
+function exposureRows(topic,name){
+ return signals.filter(x=>topic==='Countries'?x.geos.includes(name):peerSignals[x.id].includes(name));
+}
+function exposureCalendar(topic){
+ const countries=topic==='Countries';
+ const names=countries?crisisEdition.markets.map(m=>m.label):peerNames;
+ const days=[];
+ for(let day=new Date(crisisEdition.start);day.toISOString().slice(0,10)<=crisisEdition.date;day.setUTCDate(day.getUTCDate()+1))days.push(day.toISOString().slice(0,10));
+ return '<section class="panel exposure-panel"><h2>'+(countries?'Santander markets':'Santander peers')+'</h2><p class="meta">'+crisisEdition.window+' · Select a count to see the signals. Dates reflect publication in Madrid. Totals include every signal in the edition.</p>'+
+ '<div class="tablebox"><table class="exposure-table"><thead><tr><th>'+(countries?'Market':'Peer')+'</th>'+days.map(day=>'<th>'+displayDate(day).split(' ').slice(0,2).join(' ')+'</th>').join('')+'<th>Edition total</th></tr></thead><tbody>'+
+ names.map((name,index)=>{
+  const rows=exposureRows(topic,name);
+  const cell=(items,day)=>{
+   if(!items.length)return '<td class="exposure-zero">—</td>';
+   const high=items.some(x=>['High','Critical'].includes(x.level));
+   return '<td><button class="exposure-count '+(high?'exposure-high':'')+'" data-exposure="'+index+'" data-exposure-day="'+day+'" aria-label="'+esc(name+' · '+(day?displayDate(day):'Edition total')+' · '+items.length+' signals')+'">'+items.length+'</button></td>';
+  };
+  return '<tr><th scope="row">'+esc(name)+'</th>'+days.map(day=>cell(rows.filter(x=>signalDay(x)===day),day)).join('')+cell(rows,'')+'</tr>';
+ }).join('')+'</tbody></table></div><p class="meta">Red counts include High or Critical signals. A signal may be counted for multiple markets or peers.</p></section>';
+}
+function openExposure(index,day){
+ const topic=crisisTopic();
+ const names=topic==='Countries'?crisisEdition.markets.map(m=>m.label):peerNames;
+ const name=names[index];
+ const rows=exposureRows(topic,name).filter(x=>!day||signalDay(x)===day);
+ show(esc(name),'<p class="meta">'+(day?displayDate(day):crisisEdition.window)+' · '+rows.length+' signals</p><ul class="items">'+rows.map(x=>
+ '<li>'+status(x.level)+incidentLink(x)+'<p>'+esc(x.reason||x.text)+'</p></li>').join('')+'</ul>');
+ dialog.classList.add('exposure-drawer');
+}
+function crisisIncidentPage(item){
+ return '<article class="panel"><div class="row"><h2>'+esc(item.title)+'</h2>'+status(item.level)+'</div><p class="meta">'+esc([item.source,item.place,item.date,item.stage].filter(Boolean).join(' · '))+'</p><p>'+esc(item.text)+'</p>'+
+ '<section class="brief-section"><h3>Why it matters</h3><p>'+esc(item.reason)+'</p></section>'+
+ '<section class="brief-documents"><h3>Sources</h3>'+item.sources.map(documentLink).join('')+'</section>'+
+ '<p>'+(signals.includes(item)?briefToggle(item):'')+'</p></article>';
+}
+function isHighPriority(item){
+ return ['High','Critical'].includes(item?.level);
+}
+let crisisCalendarGroup='';
+let calendarPriority='all';
+const calendarTopic=event=>event.text.split(' · ')[0];
+const calendarEventLevel=event=>[...signals,...previousSignals].find(signal=>signal.id===event.related)?.level;
+const calendarEvents=()=>[...crisisEdition.events,...crisisEdition.retired.filter(x=>x.id.startsWith('E'))];
+const calendarGroups=()=>['',...new Set(calendarEvents().map(calendarTopic))];
+const calendarDate=event=>/^\d{4}-\d{2}-\d{2}$/.test(event.date)?event.date:'';
+const calendarPast=event=>event.recordStatus==='retired'||(calendarDate(event)!==''&&calendarDate(event)<crisisEdition.date);
+const calendarPriorityMatch=event=>calendarPriority==='all'||event.id==='E13'||isHighPriority({level:calendarEventLevel(event)});
+let scheduleLabels=DB.scheduleLabels;
+let additionalScheduleTopics=DB.additionalScheduleTopics;
+function scheduleMatchesTopic(event,topic){
+ if(!topic)return true;
+ if(topic==='Countries'&&event.place.split(' · ').some(place=>crisisEdition.markets.some(market=>market.label===place)))return true;
+ const signal=[...signals,...previousSignals].find(item=>item.id===event.related);
+ return Boolean(signal?.areas.includes(topic)||additionalScheduleTopics[event.id]?.includes(topic));
+}
+function crisisScheduleEvents(){
+ return calendarEvents().filter(event=>scheduleMatchesTopic(event,crisisScheduleTopic())&&calendarPriorityMatch(event)&&(!crisisCalendarGroup||calendarTopic(event)===crisisCalendarGroup)).sort((a,b)=>{
+  const aPast=calendarPast(a),bPast=calendarPast(b);
+  if(aPast!==bPast)return Number(aPast)-Number(bPast);
+  return aPast?calendarDate(b).localeCompare(calendarDate(a)):(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999');
+ });
+}
+function crisisCalendar(){
+ const visible=crisisScheduleEvents();
+ const topic=crisisScheduleTopic();
+ const priority=calendarEvents().filter(event=>scheduleMatchesTopic(event,topic)&&calendarPriorityMatch(event));
+ const groups=[['Upcoming events',visible.filter(x=>!calendarPast(x))],['Past events',visible.filter(calendarPast)]];
+ return '<section class="panel"><h2>'+(topic?esc(topic)+' schedule':'Crisis schedule')+'</h2><p class="meta">As of '+crisisEdition.label+' · Past dates can include milestones whose outcomes are still unverified.</p>'+
+ '<div class="toolbar"><label>Executive topic <select data-schedule-topic><option value="">All executive topics</option>'+executiveTopics.map(name=>'<option'+(name===topic?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label><label>Priority <select data-calendar-priority><option value="all"'+(calendarPriority==='all'?' selected':'')+'>All priorities</option><option value="high"'+(calendarPriority==='high'?' selected':'')+'>High priority</option></select></label></div><div class="toolbar" role="group" aria-label="Schedule topics">'+
+ calendarGroups().map((name,i)=>'<button class="pill '+(name===crisisCalendarGroup?'active':'')+'" data-crisis-calendar-group="'+i+'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+esc(name||'All topics')+' <small>'+priority.filter(x=>!name||calendarTopic(x)===name).length+'</small></button>').join('')+'</div>'+
+ groups.map(([label,rows])=>'<section class="schedule-group"><div class="sectionhead"><h3>'+label+'</h3><span class="meta">'+rows.length+'</span></div>'+
+ (rows.length?'<ul class="schedule">'+rows.map(x=>{
+  const [title,brief]=scheduleLabels[x.id]||[x.title,x.text];
+  return '<li><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+'</strong><div><span class="schedule-topic">'+esc(calendarTopic(x))+'</span> <small>'+esc(x.place)+'</small><h3>'+esc(title)+'</h3><p>'+esc(brief)+'</p></div><div class="schedule-source"><button data-open="'+esc(x.id)+'">Details ↗</button></div></li>';
+ }).join('')+'</ul>':'<p class="meta">No events match these filters.</p>')+'</section>').join('')+'</section>';
+}
+function crisisScheduleExport(){
+ return crisisScheduleEvents().map(item=>{
+  const [title,brief]=scheduleLabels[item.id]||[item.title,item.text];
+  return {...item,title,date:item.dateLabel||item.date,text:(calendarPast(item)?'Past event':'Upcoming event')+' | '+calendarTopic(item)+'. '+brief,
+   sources:item.sources};
+ });
+}
+function workspace(key){
+ const config={
+ crisis:['Incident signals, market exposure and escalation checkpoints.',['All signals','Geopolitics','Reputational','Cyber & fraud','Third parties','Countries','Peers','Bank incidents','Edition history'],'Incident signals'],
+ news:['Publications, speeches, guidance and priorities from supervisory authorities worldwide.',['All updates','Supervisory priorities','Speech','Publication','Guidance'],'Authority updates'],
+ radar:['Track consultation deadlines and implementation dates across jurisdictions.',['All milestones','Upcoming consultation','Consultation open','Awaiting final','Implementation'],'Regulatory milestones']
+ }[key];
+ const top='<div class="edition"><span>Monitoring workspace</span><span>'+(key==='crisis'?(crisisTopic()==='Geopolitics'?DB.settings.geopolitics_as_of:crisisEdition.label+' · '+crisisEdition.window):edition)+(key==='crisis'?(crisisTopic()==='Geopolitics'?' · Source snapshot':' · '+editionState()):key==='radar'?' · Official-source snapshot':' · Demo edition')+'</span></div><div class="titlebar"><div><h1>'+labels[key]+'</h1><p>'+config[0]+'</p></div><div class="toolbar">'+(key==='crisis'?'<button class="brief-toggle" data-brief>Report cart ('+saved.size+')</button>':'')+(calendarView()||key==='crisis'&&crisisView()==='breakdown'&&state.crisis.tab==='Edition history'?'':'<button class="action" data-export>↓ Export PDF</button>')+'</div></div>'+(key==='radar'?radarNavigation():key==='crisis'?crisisNavigation():'');
+ if(key==='crisis'&&reportView())return crisisReport();
+ if(key==='crisis'&&crisisIncident())return top+crisisIncidentPage(crisisIncident());
+ if(key==='crisis'&&crisisTopic())return top+'<div class="crisis-back"><a href="#crisis">← Back to executive view</a></div>'+crisisIntel(crisisTopic());
+ if(key==='crisis'&&crisisView()==='executive')return top+crisisExecutive();
+ if(key==='crisis'&&crisisView()==='calendar')return top+crisisCalendar();
+ if(key==='crisis'&&state.crisis.tab==='Edition history')return top+filters(key,config[1]).split('<div class="toolbar"><select')[0]+crisisHistory();
+ if(key==='radar'&&calendarView())return top+radarControls()+radarCalendar(radarScope());
+ const lead=key==='crisis'?'':
+ key==='news'?'<div class="panel"><div class="eyebrow">'+esc(DB.settings.news_lead_eyebrow||'')+'</div><h2>'+esc(DB.settings.news_lead_title||'')+'</h2><p>'+esc(DB.settings.news_lead_meta||'')+'</p><button class="link" data-open="'+esc(DB.settings.news_lead_id||'')+'">Read briefing ↗</button></div>':
+ radarOverview();
+ const body='<div class="'+(key==='crisis'?'area':'')+'"><div><section class="panel"><div class="sectionhead"><h2>'+(key==='crisis'&&Object.hasOwn(crisisLists,state.crisis.tab)?state.crisis.tab:config[2])+'</h2><span id="count" class="meta">'+hits(key).length+' items</span></div>'+(key==='radar'?timelineLegend():'')+'<div id="results">'+records(key,hits(key))+'</div></section></div>'+(key==='crisis'?crisisAside():'')+'</div>';
+ const extras=key==='crisis'?(state.crisis.tab==='Countries'?register():'')+crisisSummary():'';
+ return top+lead+'<div class="section">'+filters(key,config[1])+body+extras+'</div>';
+}
+function render(){
+ const key=page();
+ document.body.dataset.page=key;
+ document.body.classList.toggle('printing-brief',reportView());
+ document.getElementById('nav').innerHTML=Object.entries(labels).map(([k,v])=>'<a '+(key===k?'aria-current="page" ':'')+'href="#'+k+'">'+v+'</a>').join('');
+ document.getElementById('main').innerHTML=key==='home'?home():workspace(key);
+ document.getElementById('footer').textContent=DB.settings.footer||'';
+ paintGear();
+}
+const dialog=document.getElementById('detail');
+function show(title,content){
+ dialog.classList.remove('exposure-drawer','report-cart','settings-drawer');
+ dialog.innerHTML='<div class="row"><h2>'+title+'</h2><form method="dialog"><button aria-label="Close">×</button></form></div>'+content;
+ if(!dialog.open)dialog.showModal();
+}
+function documentLink([label,url]){
+ return '<a class="link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>';
+}
+function regulatoryBrief(item){
+ const sections=[['What changes',item.change],['Who is affected',item.scope],['What to assess',item.assessment]];
+ return '<div class="meta">'+esc(item.authority)+' · '+esc(item.place)+' · '+radarStage(item)+'</div>'+
+  '<section class="brief-documents"><h3>Primary documents</h3>'+
+  item.documents.map(documentLink).join('')+
+  documentLink(['Official announcement or consultation page',item.url])+'</section>'+
+  sections.map(([label,copy])=>'<section class="brief-section"><h3>'+label+'</h3><p>'+esc(copy)+'</p></section>').join('')+
+  '<section class="brief-section"><h3>Regulatory timeline</h3>'+timeline(item)+'</section>';
+}
+function openRecord(id){
+ const x=Object.values(catalog).flat().concat(...Object.values(crisisLists),previousSignals,crisisEdition.retired).find(item=>item.id===id);
+ if(!x)return;
+ if(x.documents){show(x.title,regulatoryBrief(x));return;}
+ const content='<div class="meta">'+esc([x.authority||x.source,x.place,x.dateLabel||x.date,x.stage].filter(Boolean).join(' · '))+'</div><p>'+esc(scheduleLabels[x.id]?.[1]||x.text)+'</p>'+
+ (x.reason?'<h3>Why it matters</h3><p>'+esc(x.reason)+'</p>':'')+
+ (x.tags?.length?'<p class="meta">'+esc(x.tags.join(' · '))+'</p>':'')+
+ (x.sources?.length?'<section class="brief-documents"><h3>Sources</h3>'+x.sources.map(documentLink).join('')+'</section>':'')+
+ (x.related&&signals.some(s=>s.id===x.related)?'<p><button data-open="'+esc(x.related)+'">Read linked signal</button></p>':'')+
+ (x.level?'<p>'+status(x.level)+'</p>'+(signals.includes(x)?briefToggle(x):''):'');
+ show(esc(x.title),content);
+}
+function reportTitle(){
+ return reportDraft.title.trim()||'Crisis Management Brief';
+}
+function reportSummary(){
+ return reportDraft.summary??executiveBrief;
+}
+function reportCart(){
+ const items=briefItems();
+ show('Report cart <span class="meta">('+items.length+')</span>',
+  (items.length?'<ol class="brief-cart-list">'+items.map((x,i)=>'<li><div><small>'+esc(x.level)+' · '+esc(x.date)+'</small><strong>'+esc(x.title)+'</strong></div>'+
+   '<div class="brief-cart-actions"><button data-brief-move="'+x.id+'" data-direction="-1" aria-label="Move item '+(i+1)+' up"'+(i===0?' disabled':'')+'>↑</button>'+
+   '<button data-brief-move="'+x.id+'" data-direction="1" aria-label="Move item '+(i+1)+' down"'+(i===items.length-1?' disabled':'')+'>↓</button>'+
+   '<button data-brief-remove="'+x.id+'">Remove</button></div></li>').join('')+'</ol>':
+   '<p>Add signals from the <a class="link" data-close-cart href="#crisis/breakdown">news breakdown</a> to build your report.</p>')+
+  '<div class="toolbar"><a class="brief-report-link" data-close-cart href="#crisis/report">Open report builder →</a></div>');
+ dialog.classList.add('report-cart');
+}
+function reportPreview(){
+ const items=briefItems();
+ return '<header class="report-cover"><div class="eyebrow">Risk Monitor · '+esc(crisisEdition.approval.status)+' edition</div><h2>'+esc(reportTitle())+'</h2>'+
+  '<div class="meta">'+esc(crisisEdition.label)+' · '+esc(crisisEdition.window)+' · '+items.length+' selected '+(items.length===1?'signal':'signals')+' · <span data-printed>'+esc(printedLabel())+'</span></div></header>'+
+  (reportSummary().trim()?'<section class="report-summary"><h3>Executive summary</h3><p>'+esc(reportSummary())+'</p></section>':'')+
+  '<section><h3>Selected intelligence</h3>'+
+  (items.length?items.map((x,i)=>'<article class="report-story"><div class="report-story-meta">'+status(x.level)+' <small>'+esc([x.date,x.place,x.source].filter(Boolean).join(' · '))+'</small></div>'+
+   '<h3>'+(i+1)+'. '+esc(x.title)+'</h3><p>'+esc(x.text)+'</p>'+
+   (x.reason?'<p><strong>Why it matters</strong> '+esc(x.reason)+'</p>':'')+
+   (reportDraft.notes[x.id]?.trim()?'<p class="report-note"><strong>Briefing note</strong> '+esc(reportDraft.notes[x.id])+'</p>':'')+
+   (x.sources?.length?'<div class="report-sources"><strong>Sources</strong> '+x.sources.map(documentLink).join('')+'</div>':'')+'</article>').join(''):'<p>No signals selected.</p>')+'</section>';
+}
+function crisisReport(){
+ const items=briefItems();
+ return '<div class="edition"><span>Monitoring workspace</span><span>'+esc(crisisEdition.label)+'</span></div>'+
+  '<div class="titlebar"><div><div class="crisis-back"><a href="#crisis">← Back to Crisis Management</a></div><h1>Report builder</h1></div>'+
+  '<div class="toolbar"><button data-brief>Report cart ('+items.length+')</button><button class="action" data-print-report'+(items.length?'':' disabled')+'>Print / Save PDF</button></div></div>'+
+  (crisisEdition.approval.status!=='approved'?'<p class="meta amber report-draft-note">This edition is a '+esc(crisisEdition.approval.status||'draft')+' (pending approval). The printout says so on its cover.</p>':'')+
+  '<div class="report-builder"><section class="panel report-editor"><h2>Report settings</h2>'+
+  '<label>Report title<input data-report-field="title" maxlength="120" value="'+esc(reportDraft.title)+'"></label>'+
+  '<label>Executive summary<textarea data-report-field="summary" rows="5" maxlength="3000">'+esc(reportSummary())+'</textarea></label>'+
+  (items.length?'<h3>Briefing notes</h3>'+items.map((x,i)=>'<label>'+ (i+1)+'. '+esc(x.title)+'<textarea data-report-note="'+x.id+'" rows="2" maxlength="1000">'+esc(reportDraft.notes[x.id]||'')+'</textarea></label>').join(''):'<p>Add news from the <a class="link" href="#crisis/breakdown">breakdown</a>.</p>')+
+  '</section><section id="brief-preview" class="panel report-preview" aria-label="Report preview">'+reportPreview()+'</section></div>';
+}
+async function exportPDF(key,items=hits(key)){
+ // jsPDF writer: Western European letters print as written, symbols are mapped, links stay clickable, every page carries the print date.
+ try{await ensureLib('jspdf');}catch(err){alert('The PDF library could not be loaded: '+err.message);return;}
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+ const clean=s=>String(s??'').replace(/€/g,'EUR ').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—−]/g,'-').replace(/…/g,'...').replace(/→/g,'->').replace(/↗/g,'').replace(/[ŁŃŚŹŻłńśźż]/g,c=>c.normalize('NFD')[0]).replace(/[^\x00-\xFF]/g,'');
+ const W=210,M=18,CW=W-2*M,BOT=297-18,INK=[24,25,27],MUTED=[87,90,98],LINK=[16,95,82],LINE=[222,223,223];
+ const printed=printedLabel();
+ const asOf=key==='crisis'?(crisisTopic()==='Geopolitics'?DB.settings.geopolitics_as_of:crisisEdition.label+' | '+crisisEdition.window):edition;
+ const scope=key==='radar'?'Official-source snapshot | '+scopeLabels[state.radar.scope]+' | '+topicLabels[state.radar.topic]+' | '+institutionLabels[state.radar.institution]:key==='crisis'?(crisisTopic()==='Geopolitics'?'Geopolitics intelligence snapshot':editionState()):'Illustrative data and dates';
+ let y=M;
+ const font=(size,style='normal',col=INK)=>{doc.setFont('helvetica',style);doc.setFontSize(size);doc.setTextColor(...col);};
+ const need=h=>{if(y+h>BOT){doc.addPage();y=M;}};
+ const para=(text,size,style,col,lh,indent=0)=>{font(size,style,col);doc.splitTextToSize(clean(text),CW-indent).forEach(l=>{need(lh);doc.text(l,M+indent,y,{baseline:'top'});y+=lh;});};
+ const link=(label,url)=>{if(!url)return;font(8.5,'normal',MUTED);const L=doc.splitTextToSize(clean(label),CW);L.forEach(l=>{need(4);doc.text(l,M,y,{baseline:'top'});y+=3.8;});
+  font(8,'normal',LINK);const u=clean(url);const fit=doc.splitTextToSize(u,CW)[0];need(4);doc.textWithLink(fit+(fit.length<u.length?'...':''),M,y,{url,baseline:'top'});y+=4.6;};
+ font(20,'bold');doc.text(clean(labels[key]),M,y,{baseline:'top'});y+=9;
+ para('Edition: '+asOf+'  |  '+scope,9,'normal',MUTED,4.4);
+ doc.setDrawColor(...INK);doc.setLineWidth(.4);doc.line(M,y+1.5,W-M,y+1.5);y+=6;
+ if(key==='crisis'&&crisisView()==='executive'&&!crisisTopic()&&!crisisIncident()){para('Threat level at edition: '+crisisThreat,11,'bold',INK,5.2);para(executiveBrief,10,'normal',INK,4.8);y+=3;}
+ if(!items.length)para('No entries match the selected filters.',10,'normal',MUTED,5);
+ items.forEach((x,i)=>{
+  need(24);if(i){doc.setDrawColor(...LINE);doc.setLineWidth(.25);doc.line(M,y,W-M,y);y+=4;}
+  para(x.title,12,'bold',INK,5.4);
+  para([x.authority||x.source,x.place,x.level||x.type||(x.url?radarStage(x):''),x.date||x.stage||''].filter(Boolean).join(' | '),8.5,'normal',MUTED,4);
+  y+=1;
+  if(x.url&&x.documents)milestones(x).forEach(step=>para(step.label+': '+step.date+' ('+step.status+')',8.8,'normal',INK,4.2));
+  if(x.text){y+=1;para(x.text,9.6,'normal',INK,4.6);}
+  if(x.reason){y+=1;para('Why it matters: '+x.reason,9.6,'normal',INK,4.6);}
+  if(x.documents){y+=1;para('What changes: '+x.change,9.4,'normal',INK,4.5);para('Who is affected: '+x.scope,9.4,'normal',INK,4.5);para('What to assess: '+x.assessment,9.4,'normal',INK,4.5);}
+  const links=[...(x.sources||[]),...(x.documents||[]),...(x.documents&&x.url?[['Official announcement or consultation page',x.url]]:[])];
+  if(links.length){y+=2;links.forEach(([label,url])=>link(label,url));}
+  y+=3;
+ });
+ const n=doc.getNumberOfPages();
+ for(let p=1;p<=n;p++){doc.setPage(p);doc.setDrawColor(...LINE);doc.setLineWidth(.25);doc.line(M,297-13,W-M,297-13);font(7.5,'normal',MUTED);
+  doc.text(clean('Risk Monitor - '+labels[key]+' - '+printed),M,297-9.5);doc.text('Page '+p+' of '+n,W-M,297-9.5,{align:'right'});}
+ doc.setProperties({title:clean(labels[key]+' - '+asOf),subject:printed,creator:'Risk Monitor'});
+ const day=key==='crisis'?crisisEdition.date:radarEdition;
+ doc.save(labels[key].toLowerCase().replaceAll(' ','-')+'-'+day+'.pdf');
+}
+function setRadarScope(scope){
+ const filters=state.radar;
+ if(filters.scope===scope)return;
+ filters.scope=scope;
+ filters.region='';
+ filters.tab='All milestones';
+ filters.query='';
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-exposure],[data-crisis-calendar-group],[data-open],[data-tab],[data-crisis-topic],[data-region],[data-export],[data-brief],[data-save],[data-brief-move],[data-brief-remove],[data-close-cart],[data-print-report]');
+ if(!el)return;
+ const key=page();
+ if(el.dataset.open){
+  if(el.tagName==='A'){
+   e.preventDefault();
+   const item=radar.find(x=>x.id===el.dataset.open);
+   if(item)setRadarScope(euroAreaPlaces.has(item.place)?'euro':'global');
+   go(el.getAttribute('href'));
+  }
+  openRecord(el.dataset.open);
+ }
+ if(el.hasAttribute('data-exposure'))openExposure(Number(el.dataset.exposure),el.dataset.exposureDay);
+ if(el.hasAttribute('data-crisis-calendar-group')){
+  crisisCalendarGroup=calendarGroups()[Number(el.dataset.crisisCalendarGroup)];
+  render();
+  document.querySelector('[data-crisis-calendar-group="'+el.dataset.crisisCalendarGroup+'"]').focus();
+ }
+ if(el.dataset.crisisTopic){
+  state.crisis.tab=el.dataset.crisisTopic;
+  state.crisis.query='';
+  state.crisis.level='priority';
+  state.crisis.region='';
+ }
+ if(el.dataset.tab){state[key].tab=el.dataset.tab;if(key==='crisis'&&Object.hasOwn(crisisLists,el.dataset.tab)){state.crisis.level='';state.crisis.region='';}render();[...document.querySelectorAll('[data-tab]')].find(b=>b.dataset.tab===el.dataset.tab)?.focus();}
+ if(el.dataset.region){state[key].region=el.dataset.region;render();}
+ if(el.hasAttribute('data-export'))exportPDF(key,key==='crisis'&&crisisIncident()?[crisisIncident()]:key==='crisis'&&crisisTopic()==='Geopolitics'?geopoliticsExport():key==='crisis'&&crisisTopic()?signals.filter(x=>x.areas.includes(crisisTopic())).sort(newestSignalFirst):key==='crisis'&&crisisView()==='executive'?executiveSignals():key==='crisis'&&crisisView()==='calendar'?crisisScheduleExport():hits(key));
+ if(el.hasAttribute('data-brief'))reportCart();
+ if(el.hasAttribute('data-close-cart')&&dialog.open)dialog.close();
+ if(el.hasAttribute('data-print-report')&&briefItems().length)window.print();
+ if(el.dataset.briefMove||el.dataset.briefRemove){
+  const id=el.dataset.briefMove||el.dataset.briefRemove;
+  const order=[...saved];
+  const from=order.indexOf(id);
+  if(from<0)return;
+  if(el.dataset.briefMove){
+   const to=from+Number(el.dataset.direction);
+   if(to<0||to>=order.length)return;
+   [order[from],order[to]]=[order[to],order[from]];
+  }else order.splice(from,1);
+  saved.clear();
+  order.forEach(item=>saved.add(item));
+  persistBrief();
+  render();
+  reportCart();
+  (dialog.querySelector('[data-brief-move="'+id+'"]:not([disabled])')||dialog.querySelector('[data-brief-remove]')||dialog.querySelector('[data-close-cart]'))?.focus();
+ }
+ if(el.dataset.save&&signals.some(x=>x.id===el.dataset.save)){
+  const id=el.dataset.save;
+  if(saved.has(id))saved.delete(id);else saved.add(id);
+  persistBrief();
+  const detailOpen=dialog.open;
+  render();
+  if(detailOpen)openRecord(id);
+  (detailOpen?dialog:document).querySelector('[data-save="'+id+'"]')?.focus();
+ }
+});
+document.addEventListener('change',e=>{
+ if(e.target.hasAttribute('data-schedule-topic')){go(crisisCalendarRoute(e.target.value));return;}
+ if(e.target.hasAttribute('data-calendar-priority')){calendarPriority=e.target.value;render();document.querySelector('[data-calendar-priority]').focus();return;}
+ const executiveField=e.target.dataset.executiveFilter;
+ if(executiveField){
+  state.crisis[executiveField]=e.target.value;
+  render();
+  document.querySelector('[data-executive-filter="'+executiveField+'"]').focus();
+  return;
+ }
+ const field=e.target.dataset.radarField;
+ if(!field)return;
+ if(field==='scope')setRadarScope(e.target.value);
+ else{
+  state.radar[field]=e.target.value;
+  state.radar.region='';
+ }
+ render();
+ document.querySelector('[data-radar-field="'+field+'"]').focus();
+});
+document.addEventListener('input',e=>{
+ const reportField=e.target.dataset.reportField;
+ const note=e.target.dataset.reportNote;
+ if(reportField||note){
+  if(note)reportDraft.notes[note]=e.target.value;
+  else reportDraft[reportField]=e.target.value;
+  persistBrief();
+  document.getElementById('brief-preview').innerHTML=reportPreview();
+  return;
+ }
+ const field=e.target.dataset.filter;
+ if(!field)return;
+ const key=page();
+ state[key][field]=e.target.value;
+ if(field==='region'&&key==='crisis'){render();document.querySelector('[data-filter="region"]').focus();return;}
+ const list=hits(key);
+ const lead=document.getElementById('lead-signal');
+ if(lead)lead.hidden=!list.some(x=>x.id===signals[0].id);
+ document.getElementById('count').textContent=list.length+' items';
+ document.getElementById('results').innerHTML=records(key,list);
+});
+/* Views switch in script; the address bar is updated only where the browser allows it.
+   (Sandboxed previews block link navigation, which used to leave a blank page.) */
+function go(hash){
+ ROUTE=hash&&hash!=='#'?hash:'#home';
+ try{if(location.hash!==ROUTE)history.replaceState(null,'',ROUTE);}catch{}
+ crisisCalendarGroup='';if(dialog.open&&dialog.classList.contains('exposure-drawer'))dialog.close();render();try{window.scrollTo(0,0);}catch{}
+}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');
+ if(!a||a.getAttribute('href')==='#'||a.hasAttribute('data-open'))return;
+ e.preventDefault();go(a.getAttribute('href'));
+},true);
+window.addEventListener('hashchange',()=>{if(location.hash!==ROUTE)go(location.hash);});
+render();
+</script></body></html>
