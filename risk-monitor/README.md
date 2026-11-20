@@ -87,3 +87,15 @@ node tests/sticky.js index.html <outdir>                                  # 42 f
 - **Regulatory Radar:** 41 regulation items (50 in total) and 18 deadlines. The four items already on the Radar keep their text and gain the pack's source link.
 
 The 330 baseline items with no home on the current page are listed separately, each with a suggested section. `tests/parity.js` now differs from the original file in text, because the data grew. The layout and journeys are unchanged; `tests/app.js` and `tests/sticky.js` cover them.
+
+### Gaps filled by web search (20 Nov 2026)
+
+`tools/pack_enrich.json` holds the details found by web search, keyed by pack ID, with a source link for each, and `merge_pack.js` applies them. They cover 14 bank incidents, 8 news items and 6 new signals.
+
+Search also corrected four pack claims:
+- R76: the Dutch arrests are marked as reported only.
+- R77: the official central-bank count is 99 incidents to September; 115 comes from a secondary report.
+- R79: the 2.7% non-accrual figure is attributed to its source, and the confirmed Q3 fill rate is added.
+- R80: the exchange ratio is 0.4260.
+
+Events from the last few days, such as the 19 Nov SREP release, were not yet in the search index, so those keep the pack's wording.

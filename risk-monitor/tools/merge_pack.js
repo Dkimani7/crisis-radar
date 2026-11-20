@@ -5,6 +5,7 @@
 const fs=require('fs'),path=require('path');const XLSX=require(path.join(process.env.LIBS,'node_modules','xlsx'));
 const RMX=require(path.join(__dirname,'..','src','dbxlsx.js'));
 const [PACK,REGJ,WBIN,WBOUT,UNPLACED]=process.argv.slice(2);
+const EN=JSON.parse(fs.readFileSync(path.join(__dirname,'pack_enrich.json'),'utf8'));   // details found by web search
 const wb=XLSX.readFile(WBIN);const book=Object.fromEntries(wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:true})]));
 const {db}=RMX.fromSheets(book);const ce=db.crisisEdition;
 const base=JSON.parse(fs.readFileSync(path.join(PACK,'crisis-radar-baseline-2026','Crisis-Radar-Baseline-2026.json'),'utf8'));
@@ -44,6 +45,7 @@ for(const x of NEW){const bs=x.ids.map(i=>B[i]).filter(b=>b&&ok(b));if(!bs.lengt
   level:x.level,source:lead.source.split(/[;/]/)[0].trim(),date:(+iso(lead.date).slice(8))+' '+MON[+iso(lead.date).slice(5,7)-1],type:x.type,areas:x.areas,geos:x.geos,place:x.place,stage:'confirmed',
   reason:why+' Severity set on the desk scale from the research pack; review before approval.',sources:bs.map(src).filter((v,i,a)=>a.findIndex(w=>w[1]===v[1])===i),tags:['Research pack 20 Nov'],relevance:x.direct?'direct':'context',
   published:iso(lead.date)+'T12:00:00Z',santanderCountries:x.geos.filter(g=>MARKETS.includes(g)),edition_date:ce.date};
+ const e=EN.signals[id];if(e){if(e.title)s.title=e.title;if(e.text)s.text+=' '+e.text;if(e.stage)s.stage=e.stage;(e.sources||[]).forEach(z=>{if(!s.sources.some(w=>w[1]===z[1]))s.sources.push(z);});}
  db.signals.push(s);db.crisisAudiences[id]=[!!x.direct,x.areas.includes('Peers')];db.peerSignals[id]=x.title.includes('Sabadell')?['Banco Sabadell']:[];
  log.signalsAdded.push(id+' '+x.title.slice(0,70));}
 
@@ -51,14 +53,16 @@ for(const x of NEW){const bs=x.ids.map(i=>B[i]).filter(b=>b&&ok(b));if(!bs.lengt
 const INC=[398,396,383,375,369,340,303,302,270,246,242,235,224,222,218,162,120,86,74,315];
 for(const i of INC){const b=B[i];if(!b||!ok(b))continue;if([...ce.victims,...ce.retired].some(v=>(v.sources||[]).some(s=>s[1]===b.url)))continue;
  const extra=i===222?B[223]:null;
- ce.victims.push({id:'BV'+(100+i),title:b.entity,text:b.headline+'.',date:label(b.date),place:b.region,type:b.sub_category||b.category,reason:b.crisis,source:b.source.split(/[;/]/)[0].trim(),
-  sources:[src(b)].concat(extra&&ok(extra)?[src(extra)]:[]),related:null,recordStatus:'active'});log.incidents.push(b.entity+' · '+label(b.date));}
+ const ei=EN.incidents[i]||{};
+ ce.victims.push({id:'BV'+(100+i),title:ei.entity||b.entity,text:b.headline+'.'+(ei.text?' '+ei.text:''),date:label(b.date),place:b.region,type:b.sub_category||b.category,reason:b.crisis,source:b.source.split(/[;/]/)[0].trim(),
+  sources:[src(b)].concat(extra&&ok(extra)?[src(extra)]:[]).concat(ei.sources||[]),related:null,recordStatus:'active'});log.incidents.push(b.entity+' · '+label(b.date));}
 
 /* 4. supervisory and enforcement news */
 const typeOf=b=>/speech|hearing|conference|Bruegel/i.test(b.headline+b.sub_category)?'Speech':/holds|rate|deposit rate/i.test(b.headline)?'Press conference':/letter|deadline|guid/i.test(b.headline+b.sub_category)?'Guidance':'Publication';
 const NEWS=[414,408,403,387,376,371,365,345,334,325,317,299,292,288,278,279,275,253,256,251,236,226,214,209,197,198,201,175,168,154,133,134,110,93,87];
 for(const i of NEWS){const b=B[i];if(!b||!ok(b))continue;if([...db.news,...db.resolutionNews].some(x=>(x.sources||[]).some(s=>s[1]===b.url)))continue;
- const item={id:'pack-'+i,authority:b.entity,place:b.region,type:typeOf(b),date:label(b.date),title:b.headline,text:b.crisis,sources:[src(b)]};
+ const en=EN.news[i]||{};
+ const item={id:'pack-'+i,authority:b.entity,place:b.region,type:typeOf(b),date:label(b.date),title:b.headline,text:b.crisis+(en.text?' '+en.text:''),sources:[src(b)].concat(en.sources||[])};
  (/Single Resolution Board|SRB/.test(b.entity)?db.resolutionNews:db.news).push(item);log.news.push(label(b.date)+' · '+b.headline.slice(0,60));}
 db.news.sort((a,b)=>new Date(b.date.replace(/ ·.*/,''))-new Date(a.date.replace(/ ·.*/,'')));
 
