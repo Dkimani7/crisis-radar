@@ -1,0 +1,252 @@
+/* ===== Research library: the pack's datasets, read from the workbook's library sheets =====
+   Crisis Management gains "2026 Signals" (the 426-item log, with category, month, severity and verification filters)
+   and "Supplier register" (104 third-party providers). Peers gains the capital and P2R tables and a results dossier.
+   A new top-level page, Supervision, holds SREP 2026, capital and P2R, decisions under challenge and who decides. */
+const LIB=()=>{const l=DB.library;return l&&Object.values(l).some(a=>a&&a.length)?l:((DB_EMBEDDED&&DB_EMBEDDED.library)||{});};
+const libRows=k=>LIB()[k]||[];
+const LIB_DEFAULT={cat:'All',sev:'',ver:'',region:'',q:'',month:'',limit:60,spGroup:'',spDes:'',spInc:'',spQ:'',caseRes:'',casePeer:'',orgQ:''};
+const libState={...LIB_DEFAULT,sup:'srep',org:'ECB'};
+try{const s=JSON.parse(localStorage.getItem('risk-monitor.library')||'{}');if(s.sup)libState.sup=s.sup;if(s.org)libState.org=s.org;}catch{}
+const libSave=()=>{try{localStorage.setItem('risk-monitor.library',JSON.stringify({sup:libState.sup,org:libState.org}));}catch{}};
+labels.supervision='Supervision';
+const libNum=v=>v===''||v==null||isNaN(Number(v))?null:Number(v);
+const libRoute=()=>({'#crisis/log':'log','#crisis/suppliers':'suppliers'}[activeRoute.split('?')[0]]||'');
+const libPct=v=>v==null?'—':v.toFixed(2).replace(/\.?0+$/,'')+'%';
+const libBp=v=>v==null?'—':(v>0?'+':'')+Math.round(v)+' bp';
+const libDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):d||'Undated';
+const libSevTone=s=>({High:'red',Medium:'amber',Low:'green'}[s]||'');
+const libVerified=v=>/^yes/i.test(v||'');
+const libLink=(label,url)=>url?'<a class="link lib-src" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label||'Source')+' ↗</a>':'';
+const libLines=v=>String(v||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(' | ');return i<0?[l,'']:[l.slice(0,i),l.slice(i+3)];});
+const libNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(groupe?|groep|group|banco|bank|sa|plc|ag)\b/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const LIB_CAT_COL={'Geopolitics':'#2F6FB0','Macro/markets':'#0E7C86','Supervisory':'#5A6270','Policy':'#7A7A00','Bank disclosure':'#357266','Rating action':'#9C4A1A','Failure/Resolution':'#8F0A1E','Operational disruption':'#C25E00','Santander':'#C8102E','Cyber':'#6B4FA0','AI risk':'#3B5BA9','Fraud':'#A23B72','AML/Enforcement':'#5A5A5A','Third party':'#B5651D'};
+const libCatCol=c=>LIB_CAT_COL[c]||'#5A6270';
+const LIB_CAT_NOTE={'Bank disclosure':'Peer & results dossier','Rating action':'Ratings tracker','Failure/Resolution':'Failure tracker','Macro/markets':'Markets & macro','Santander':'Santander dossier','Geopolitics':'Geopolitics archive','Third party':'Third-party incidents'};
+
+function libTop(title,intro,nav){
+ return '<div class="edition"><span>Research library</span><span>'+esc(crisisEdition.label)+' · pack of 20 Nov 2026</span></div><div class="titlebar"><div><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p></div></div>'+(nav||'');
+}
+const libSevBar=rows=>{const n=rows.length||1,c=s=>rows.filter(x=>x.severity===s).length;
+ return '<span class="lib-sevbar" aria-hidden="true"><i style="width:'+c('High')/n*100+'%;background:#b42318"></i><i style="width:'+c('Medium')/n*100+'%;background:#c27c00"></i><i style="width:'+c('Low')/n*100+'%;background:#8a9099"></i></span>';};
+
+/* ---------- Crisis navigation with the two library views ---------- */
+crisisNavigation=function(){
+ const cur=libRoute()||crisisTopic()||crisisView();
+ return '<nav class="radar-navigation crisis-navigation" aria-label="Crisis Management views">'+
+ [['executive','#crisis','Executive view'],['breakdown','#crisis/breakdown','Breakdown'],['calendar','#crisis/calendar','Calendar'],['Countries',topicRoute('Countries'),'Santander Markets'],['Peers',topicRoute('Peers'),'Peers'],['log','#crisis/log','2026 Signals'],['suppliers','#crisis/suppliers','Supplier register']].map(([view,href,label])=>
+ '<a href="'+href+'"'+(cur===view?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+};
+
+/* ---------- 2026 Signals ---------- */
+const libMonth=x=>/^\d{4}-\d{2}/.test(x.date)?x.date.slice(0,7):'';
+function libLogHits(skip){
+ const f=libState,q=f.q.trim().toLowerCase();
+ return libRows('log').filter(x=>(skip==='cat'||f.cat==='All'||x.category===f.cat)&&(!f.sev||x.severity===f.sev)&&(skip==='month'||!f.month||libMonth(x)===f.month)
+  &&(!f.region||x.region===f.region)&&(!f.ver||(f.ver==='yes')===libVerified(x.verified))
+  &&(!q||[x.headline,x.entity,x.region,x.crisis,x.sub,x.source,x.category].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>String(b.date).localeCompare(String(a.date))||Number(b.id)-Number(a.id));
+}
+function libLogRecord(x){
+ return '<article class="record lib-record" style="--cc:'+libCatCol(x.category)+'"><div><div class="meta">'+esc(libDate(x.date))+'</div><span class="lib-region">'+esc(x.region||'')+'</span></div><div>'+
+  '<h3>'+esc(x.headline)+'</h3>'+(x.crisis?'<p>'+esc(x.crisis)+'</p>':'')+
+  '<div class="lib-tags"><span class="status '+libSevTone(x.severity)+'"><span class="dot"></span>'+esc(x.severity||'—')+'</span><span class="lib-cat">'+esc(x.category)+'</span>'+(x.sub?'<span class="lib-sub">'+esc(x.sub)+'</span>':'')+
+  (x.entity?'<strong class="lib-entity">'+esc(x.entity)+'</strong>':'')+libLink(x.source,x.url)+(libVerified(x.verified)?'':'<span class="lib-unverified" title="'+esc(x.verified)+'">Unverified</span>')+'</div></div>'+
+  '<div class="record-actions"><button data-lib-open="'+esc(x.id)+'">Details ↗</button></div></article>';
+}
+function libLogView(){
+ const all=libRows('log'),hits=libLogHits(),f=libState;
+ const cats=[...new Set(all.map(x=>x.category))].sort((a,b)=>all.filter(x=>x.category===b).length-all.filter(x=>x.category===a).length);
+ const base=libLogHits('cat');
+ const tile=(c,rows)=>'<button class="tile lib-cat-tile'+(f.cat===c?' active':'')+'" style="--cc:'+(c==='All'?'#18191b':libCatCol(c))+'" data-lib-set="cat" data-value="'+esc(c)+'" aria-pressed="'+(f.cat===c)+'"><span class="eyebrow">'+esc(c==='All'?'All signals':c)+'</span><span class="num">'+rows.length+'</span>'+(LIB_CAT_NOTE[c]?'<small>'+esc(LIB_CAT_NOTE[c])+'</small>':'')+libSevBar(rows)+'</button>';
+ const monthRows=libLogHits('month'),months=[...new Set(all.map(libMonth).filter(m=>m.startsWith('2026')))].sort();
+ const max=Math.max(1,...months.map(m=>monthRows.filter(x=>libMonth(x)===m).length));
+ const timeline='<div class="lib-timeline" role="group" aria-label="Signals by month">'+months.map(m=>{const rows=monthRows.filter(x=>libMonth(x)===m),h=c=>rows.filter(x=>x.severity===c).length/max*100;
+  return '<button data-lib-set="month" data-value="'+(f.month===m?'':m)+'" aria-pressed="'+(f.month===m)+'" class="'+(f.month===m?'active':'')+'"><span class="lib-col"><i style="height:'+h('Low')+'%;background:#8a9099"></i><i style="height:'+h('Medium')+'%;background:#c27c00"></i><i style="height:'+h('High')+'%;background:#b42318"></i></span><small>'+new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'}).format(new Date(m+'-15T12:00:00Z'))+' · '+rows.length+'</small></button>';}).join('')+'</div>';
+ const regions=[...new Set(all.map(x=>x.region).filter(Boolean))].sort();
+ const sel=(field,label,opts)=>'<select aria-label="'+label+'" data-lib-field="'+field+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(f[field]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+ const controls='<div class="toolbar">'+sel('sev','Severity',[['','All severities'],['High','High'],['Medium','Medium'],['Low','Low']])+sel('ver','Verification',[['','Verified and unverified'],['yes','Verified only'],['no','Unverified only']])+
+  sel('region','Region',[['','All regions'],...regions.map(r=>[r,r])])+'<input type="search" placeholder="Search entity, headline, region…" aria-label="Search 2026 signals" data-lib-q value="'+esc(f.q)+'"></div>';
+ const high=all.filter(x=>x.severity==='High').length,ver=all.filter(x=>libVerified(x.verified)).length;
+ return libTop('Crisis Management','Baseline log of crisis signals across 2026, from the research pack.',crisisNavigation())+
+  '<section class="panel lib-readfirst"><div class="eyebrow">Read first</div><p><strong>'+all.length+'</strong> sourced items across geopolitics, markets, supervision, ratings, bank disclosures, failures, outages, Santander, cyber, AI, fraud and third parties. <strong>'+high+'</strong> are rated High. <strong>'+ver+'</strong> are verified; items marked Unverified need checking before use. Severity here is the pack’s High / Medium / Low, not the desk scale.</p></section>'+
+  '<div class="lib-cat-grid">'+tile('All',base)+cats.map(c=>tile(c,base.filter(x=>x.category===c))).join('')+'</div>'+timeline+
+  '<div class="section">'+stickyFilters('2026 Signals filters',controls)+'<section class="panel"><div class="sectionhead"><h2>'+esc(f.cat==='All'?'All 2026 signals':f.cat)+'</h2><span class="meta">'+hits.length+' items</span></div>'+
+  (hits.length?hits.slice(0,f.limit).map(libLogRecord).join('')+(hits.length>f.limit?'<p><button class="action" data-lib-more>Show '+Math.min(60,hits.length-f.limit)+' more of '+(hits.length-f.limit)+'</button></p>':''):'<p>No items match these filters.</p>')+'</section></div>';
+}
+function libLogDetail(id){
+ const x=libRows('log').find(r=>String(r.id)===String(id));if(!x)return;
+ const rows=[['Date',libDate(x.date)],['Region',x.region],['Category',x.category],['Sub-category',x.sub],['Entity',x.entity],['Crisis or exposure',x.crisis],['Severity (pack)',x.severity],['Verification',x.verified],['Baseline ID',x.id]].filter(r=>r[1]);
+ show(esc(x.headline),'<table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+(x.url?'<section class="brief-documents"><h3>Source</h3>'+documentLink([x.source||'Source',x.url])+'</section>':''));
+}
+
+/* ---------- Supplier register ---------- */
+const LIB_SP_GROUPS=[['Cloud & hosting',/cloud|data cent|cdn/i],['Core banking & software',/core|software|saas|erp|crm|itsm|productivity|wealth|platform|digital/i],['Payments & market infrastructure',/payment|card|messag|p2p|csd|ccp|settlement|fmi|scheme/i],['Market data & ratings',/market data|rating|indices|credit data/i],['Cyber & identity',/cyber|identity/i],['KYC, AML & fraud',/kyc|aml|fraud/i],['IT outsourcing & BPO',/outsourc|bpo|cx|intra-group/i],['Telecoms',/telecom/i],['AI',/\bai\b/i]];
+const libSpGroup=p=>(LIB_SP_GROUPS.find(([,re])=>re.test(p.category))||['Other'])[0];
+const libYes=v=>/^yes/i.test(v||'');
+const libInc=p=>p.incidents&&!/^none/i.test(p.incidents);
+const libSantander=p=>/santander/i.test(p.clients+' '+p.note);
+function libSpHits(){
+ const f=libState,q=f.spQ.trim().toLowerCase();
+ return libRows('providers').filter(p=>(!f.spGroup||libSpGroup(p)===f.spGroup)&&(!f.spInc||(f.spInc==='yes'?libInc(p):f.spInc==='santander'?libSantander(p):!libInc(p)))
+  &&(!f.spDes||(f.spDes==='dora'?libYes(p.dora):f.spDes==='uk'?libYes(p.uk):f.spDes==='both'?libYes(p.dora)&&libYes(p.uk):!libYes(p.dora)&&!libYes(p.uk)))
+  &&(!q||Object.values(p).join(' ').toLowerCase().includes(q)));
+}
+const libBadge=(v,label)=>libYes(v)?'<span class="lib-badge yes" title="'+esc(v)+'">'+label+'</span>':'<span class="lib-badge" title="'+esc(v||'')+'">'+esc((v||'—').replace(/\s*\(.*$/,''))+'</span>';
+function libSuppliersView(){
+ const all=libRows('providers'),hits=libSpHits(),f=libState;
+ const kpi=(n,label,set,val,col)=>'<button class="tile lib-kpi'+(f[set]===val?' active':'')+'" style="--cc:'+col+'" data-lib-set="'+set+'" data-value="'+(f[set]===val?'':val)+'" aria-pressed="'+(f[set]===val)+'"><span class="eyebrow">'+label+'</span><span class="num">'+n+'</span></button>';
+ const sel=(field,label,opts)=>'<select aria-label="'+label+'" data-lib-field="'+field+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(f[field]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+ const controls='<div class="toolbar">'+sel('spGroup','Category',[['','All categories'],...[...LIB_SP_GROUPS.map(g=>g[0]),'Other'].map(g=>[g,g])])+
+  sel('spDes','Designation',[['','Any designation'],['dora','DORA critical ICT provider'],['uk','UK critical third party'],['both','Both'],['none','Neither']])+
+  sel('spInc','Incidents',[['','All providers'],['yes','2026 incident recorded'],['no','No 2026 incident'],['santander','Santander named as client']])+
+  '<input type="search" placeholder="Search provider, service, bank…" aria-label="Search supplier register" data-lib-q="spQ" value="'+esc(f.spQ)+'"></div>';
+ return libTop('Crisis Management','Critical third parties to banks: designation, concentration and 2026 incidents.',crisisNavigation())+
+  '<div class="lib-kpis">'+kpi(all.length,'Providers','spDes','','#18191b')+kpi(all.filter(p=>libYes(p.dora)).length,'DORA critical ICT','spDes','dora','#2F6FB0')+kpi(all.filter(p=>libYes(p.uk)).length,'UK critical third party','spDes','uk','#6B4FA0')+
+  kpi(all.filter(libInc).length,'2026 incident recorded','spInc','yes','#b42318')+kpi(all.filter(libSantander).length,'Santander named','spInc','santander','#C8102E')+'</div>'+
+  '<div class="section">'+stickyFilters('Supplier register filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Supplier register</h2><span class="meta">'+hits.length+' providers</span></div>'+
+  (hits.length?'<div class="tablebox lib-table"><table><thead><tr><th>Provider</th><th>Category</th><th>Services to banks</th><th>Notable bank clients</th><th>DORA</th><th>UK CTP</th><th>2026 incidents</th><th>Concentration</th><th>Source</th></tr></thead><tbody>'+
+  hits.map(p=>'<tr class="'+(libInc(p)?'lib-hot':'')+'"><td><strong>'+esc(p.name)+'</strong><div class="meta">'+esc(p.hq)+'</div></td><td><span class="lib-cat">'+esc(libSpGroup(p))+'</span><div class="meta">'+esc(p.category)+'</div></td><td>'+esc(p.services)+'</td><td>'+esc(p.clients)+'</td><td>'+libBadge(p.dora,'CTPP')+'</td><td>'+libBadge(p.uk,'CTP')+'</td><td>'+esc(p.incidents)+'</td><td>'+esc(p.note)+'</td><td>'+libLink('Link',p.url)+'</td></tr>').join('')+
+  '</tbody></table></div>':'<p>No providers match these filters.</p>')+'</section></div>';
+}
+
+/* ---------- Peer capital (Peers view and Supervision) ---------- */
+const LIB_PARTS=[['p1','Pillar 1 CET1','#1f3a5f'],['p2r','P2R in CET1','#C8102E'],['ccb','Conservation buffer','#8b8378'],['sys','G-SIB / O-SII','#c27c00'],['ccyb','Countercyclical','#3d7f8a'],['oth','Systemic risk / other','#bdb5a8']];
+function libCapital(){
+ return libRows('capital').map(b=>{const o={...b,me:/^true$/i.test(b.me)};['cet1','req27','req26','tcr27',...LIB_PARTS.map(p=>p[0])].forEach(k=>o[k]=libNum(b[k]));o.head=o.cet1!=null&&o.req27!=null?(o.cet1-o.req27)*100:null;return o;})
+  .sort((a,b)=>(b.head??-1e9)-(a.head??-1e9));
+}
+function libCapitalPanel(only){
+ const banks=libCapital().filter(b=>!only||b===only||libNorm(b.name)===libNorm(only.name));if(!banks.length)return '';
+ const scale=Math.max(16,...banks.map(b=>b.cet1||0))+1,w=v=>(v/scale*100).toFixed(2)+'%';
+ const asOf=(libRows('srep').find(r=>/^SREP/.test(r.section))||{}).section||'';
+ const chart='<div class="lib-stack">'+banks.map(b=>{
+  const parts=b.req27!=null?LIB_PARTS.filter(([k])=>b[k]).map(([k,label,col])=>'<i style="width:'+w(b[k])+';background:'+col+'" title="'+esc(label)+' '+libPct(b[k])+'"></i>').join(''):'<span class="lib-stack-na">2027 requirement not public</span>';
+  return '<div class="lib-stack-row'+(b.me?' me':'')+'"><div><strong>'+esc(b.name)+'</strong><div class="meta">'+esc(b.sub)+'</div></div><div class="lib-stack-bar">'+parts+
+   (b.req27!=null&&b.cet1!=null?'<span class="lib-head-line" style="left:'+w(b.req27)+';width:'+w(b.cet1-b.req27)+'"></span>':'')+(b.cet1!=null?'<span class="lib-tick" style="left:'+w(b.cet1)+'"><b>'+libPct(b.cet1)+'</b></span>':'')+'</div>'+
+   '<div class="lib-head"><strong>'+(b.head!=null?Math.round(b.head)+' bp':'—')+'</strong><small>'+(b.head!=null?'headroom':esc(b.conf))+'</small></div></div>';
+ }).join('')+'</div>';
+ const legend='<div class="lib-legend">'+LIB_PARTS.map(([,label,col])=>'<span><i style="background:'+col+'"></i>'+esc(label)+'</span>').join('')+'<span><i class="tick"></i>CET1 ratio, latest</span><span><i class="dash"></i>Headroom to MDA trigger</span></div>';
+ const table='<div class="tablebox lib-table"><table><thead><tr><th>Bank</th><th>CET1</th><th>As of</th><th>CET1 req. 2027</th><th>CET1 req. 2026</th><th>Change</th><th>Headroom</th><th>Total capital req. 2027</th><th>Management target</th><th>How sourced</th><th>Sources</th></tr></thead><tbody>'+
+  banks.map(b=>'<tr class="'+(b.me?'me':'')+'"><td><strong>'+esc(b.name)+'</strong><div class="meta">'+esc(b.sub)+'</div></td><td>'+libPct(b.cet1)+'</td><td>'+esc(b.cet1Src||'')+'</td><td>'+libPct(b.req27)+'</td><td>'+libPct(b.req26)+'</td><td>'+(b.req27!=null&&b.req26!=null?libBp((b.req27-b.req26)*100):'—')+'</td><td><strong>'+(b.head!=null?Math.round(b.head)+' bp':'—')+'</strong></td><td>'+libPct(b.tcr27)+'</td><td>'+esc(b.target||'')+'</td><td>'+esc(b.conf||'')+'</td><td>'+libLines(b.sources).map(([l,u])=>libLink(l,u)).join('<br>')+'</td></tr>').join('')+'</tbody></table></div>';
+ return '<section class="panel lib-capital"><div class="sectionhead"><div><h2>Peer capital: 2027 CET1 requirement vs latest CET1</h2><p class="meta">'+esc(asOf)+' · bank disclosures</p></div></div>'+
+  '<p>Each bar is the CET1 requirement the bank must meet from 1 January 2027, built from its parts. The black tick is the latest reported CET1 ratio; the dotted line between them is headroom to the MDA trigger, before Pillar 2 guidance.</p>'+legend+chart+table+(only?'':libP2RTable())+'</section>';
+}
+function libP2RTable(only){
+ const rows=libRows('p2rHist').filter(r=>!only||libNorm(r.name)===libNorm(only));if(!rows.length)return '';
+ const yrs=['2024','2025','2026','2027'];
+ return '<h3 class="lib-h3">P2R history, '+yrs[0]+'–'+yrs[3]+'</h3><div class="tablebox lib-table"><table><thead><tr><th>Bank</th><th>Group</th>'+yrs.map(y=>'<th>P2R '+y+'</th>').join('')+'<th>'+yrs[0]+' → latest</th></tr></thead><tbody>'+
+  rows.map(r=>{const v=yrs.map(y=>libNum(r['y'+y])),last=[...v].reverse().find(x=>x!=null),d=v[0]!=null&&last!=null?(last-v[0])*100:null;
+   return '<tr class="'+(r.group==='Santander'?'me':'')+'"><td><strong>'+esc(r.name)+'</strong></td><td>'+esc(r.group||'')+'</td>'+v.map((x,i)=>'<td>'+(x==null?'<span class="meta">'+(i===3?'not yet published':'—')+'</span>':libPct(x))+'</td>').join('')+'<td class="'+(d>0?'lib-up':d<0?'lib-down':'')+'">'+(d==null?'—':d===0?'unchanged':libBp(d))+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+const libPeerMatch=(name,x)=>{const n=libNorm(name);return !!n&&(libNorm(x.entity).includes(n)||libNorm(x.headline).includes(n));};
+function libDossier(name){
+ const rows=libRows('log').filter(x=>['Bank disclosure','Rating action','Failure/Resolution','Supervisory','AML/Enforcement'].includes(x.category)&&(!name||libPeerMatch(name,x)))
+  .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ if(!rows.length)return name?'':'';
+ const shown=name?rows:rows.filter(x=>['Bank disclosure','Rating action'].includes(x.category));
+ return '<section class="panel section lib-dossier"><div class="sectionhead"><div><h2>'+(name?esc(name)+': results, ratings and supervision':'Peer & results dossier')+'</h2><p class="meta">From the 2026 Signals log · '+shown.length+' items</p></div>'+
+  '<a class="link" href="#crisis/log" data-lib-goto="'+(name?'':'Bank disclosure')+'" data-q="'+esc(name||'')+'">Open in 2026 Signals →</a></div>'+
+  shown.slice(0,name?40:12).map(libLogRecord).join('')+(!name&&shown.length>12?'<p class="meta">'+(shown.length-12)+' more in 2026 Signals.</p>':'')+'</section>';
+}
+const exposureWorkspaceBase=exposureWorkspace;
+exposureWorkspace=function(topic){
+ let html=exposureWorkspaceBase(topic);
+ if(topic!=='Peers'||isMentionView())return html;
+ const selected=selectedExposure(exposureData(topic));
+ let add;
+ if(selected){const bank=libCapital().find(b=>libNorm(b.name)===libNorm(selected.label));add=(bank?libCapitalPanel(bank):'')+(libP2RTable(selected.label)?'<section class="panel section">'+libP2RTable(selected.label)+'</section>':'')+libDossier(selected.label);}
+ else add=libCapitalPanel()+libDossier('');
+ const i=html.indexOf('data-sfb-status'),j=i<0?-1:html.indexOf('</div></div>',i);
+ return j<0?html+add:html.slice(0,j+12)+add+html.slice(j+12);
+};
+
+/* ---------- Supervision page ---------- */
+const LIB_SUP=[['srep','SREP 2026'],['capital','Capital & P2R'],['cases','Decisions under challenge'],['people','Who decides']];
+function libSupNav(){
+ return '<nav class="radar-navigation crisis-navigation" aria-label="Supervision views">'+LIB_SUP.map(([id,label])=>'<a href="#supervision" data-lib-sup="'+id+'"'+(libState.sup===id?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+}
+function libSrepView(){
+ const rows=libRows('srep'),sections=[...new Set(rows.map(r=>r.section))].filter(s=>s!=='Sources');
+ const tile=r=>{const v=libNum(r.value),p=libNum(r.prev),d=v!=null&&p!=null?v-p:null;
+  return '<article class="tile lib-kpi-static"><span class="eyebrow">'+esc(r.metric)+'</span><span class="num">'+esc(r.value)+'</span>'+(r.prev?'<small class="'+(d>0?'lib-up':d<0?'lib-down':'')+'">'+(d===0?'Unchanged':(d>0?'▲ ':'▼ ')+Math.abs(Math.round(d*100)/100))+' vs '+esc(r.prev)+' last year</small>':'')+(r.note?'<small>'+esc(r.note)+'</small>':'')+'</article>';};
+ const srcs=rows.filter(r=>r.section==='Sources');
+ return sections.map(s=>'<section class="panel section"><h2>'+esc(s)+'</h2><div class="lib-kpis">'+rows.filter(r=>r.section===s).map(tile).join('')+'</div></section>').join('')+
+  (srcs.length?'<details class="panel section"><summary><strong>Sources ('+srcs.length+')</strong></summary><ol class="lib-sources">'+srcs.map(r=>'<li>'+libLink(r.value,r.note)+'</li>').join('')+'</ol></details>':'');
+}
+const LIB_RES_TONE={'Supervisor won':'green','Bank won':'red','Mixed':'amber','Pending':'amber'};
+function libCaseHits(){const f=libState;return libRows('cases').filter(c=>(!f.caseRes||c.result===f.caseRes)&&(!f.casePeer||/^true$/i.test(c.peer))).sort((a,b)=>String(b.date).localeCompare(String(a.date)));}
+function libCasesView(){
+ const all=libRows('cases'),hits=libCaseHits(),f=libState,abor=libRows('srep').filter(r=>/Board of Review/.test(r.section));
+ const results=[...new Set(all.map(c=>c.result))];
+ const controls='<div class="toolbar"><select aria-label="Result" data-lib-field="caseRes"><option value="">All results</option>'+results.map(r=>'<option'+(f.caseRes===r?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+
+  '<select aria-label="Parties" data-lib-field="casePeer"><option value="">All banks</option><option value="1"'+(f.casePeer?' selected':'')+'>Santander and peers only</option></select></div>';
+ return (abor.length?'<section class="panel section"><h2>'+esc(abor[0].section)+'</h2><div class="lib-kpis">'+abor.map(r=>'<article class="tile lib-kpi-static"><span class="eyebrow">'+esc(r.metric)+'</span><span class="num">'+esc(r.value)+'</span></article>').join('')+'</div></section>':'')+
+  '<div class="section">'+stickyFilters('Decisions under challenge filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Decisions under challenge in EU courts</h2><span class="meta">'+hits.length+' cases</span></div>'+
+  (hits.length?'<div class="tablebox lib-table"><table><thead><tr><th>Date</th><th>Case</th><th>Parties</th><th>Question</th><th>Outcome</th><th>Result</th></tr></thead><tbody>'+
+  hits.map(c=>'<tr class="'+(/santander/i.test(c.parties)?'me':'')+'"><td>'+esc(libDate(c.date))+'</td><td><strong>'+esc(c.case)+'</strong></td><td>'+esc(c.parties)+(/^true$/i.test(c.peer)?' <span class="lib-badge yes">Peer</span>':'')+'</td><td>'+esc(c.question)+'</td><td>'+esc(c.outcome)+'</td><td><span class="status '+(LIB_RES_TONE[c.result]||'')+'"><span class="dot"></span>'+esc(c.result)+'</span></td></tr>').join('')+'</tbody></table></div>':'<p>No cases match these filters.</p>')+'</section></div>';
+}
+function libPeopleView(){
+ const orgs=libRows('orgs'),org=orgs.find(o=>o.org===libState.org)||orgs[0];if(!org)return '<p>No supervisor data in the workbook.</p>';
+ const q=libState.orgQ.trim().toLowerCase(),match=p=>!q||Object.values(p).join(' ').toLowerCase().includes(q);
+ const people=libRows('people').map((p,i)=>({...p,_i:i})).filter(p=>p.org===org.org);
+ const tiers=[...new Set(people.map(p=>p.tier))],top=people.filter(p=>p.tier===tiers[0]&&match(p)),rest=people.filter(p=>p.tier!==tiers[0]);
+ const groups=[...new Set(rest.map(p=>p.group))];
+ const card=p=>'<button class="lib-person'+(p.flag?' flagged':'')+'" data-person="'+p._i+'"><strong>'+esc(p.unit||p.role)+'</strong><span>'+esc(p.name)+(p.deputies?' · dep. '+esc(p.deputies):'')+'</span>'+(p.flag?'<em>'+esc(p.flag)+'</em>':'')+'<small>'+esc(String(p.topics||'').split(' | ').slice(0,3).join(' · '))+'</small></button>';
+ const controls='<div class="toolbar subnav" role="group" aria-label="Organisation">'+orgs.map(o=>'<button class="pill '+(o.org===org.org?'active':'')+'" aria-pressed="'+(o.org===org.org)+'" data-lib-org="'+esc(o.org)+'">'+esc(o.org)+'</button>').join('')+'</div>'+
+  '<div class="toolbar"><input type="search" placeholder="Search name, unit or topic…" aria-label="Search people" data-lib-q="orgQ" value="'+esc(libState.orgQ)+'"></div>';
+ return '<div class="section">'+stickyFilters('Who decides filters',controls)+
+  '<section class="panel lib-readfirst"><div class="eyebrow">'+esc(org.orgName||org.org)+'</div><p>'+esc(org.summary)+'</p>'+(org.watch?'<p class="lib-watch"><strong>Watch list · </strong>'+esc(org.watch)+'</p>':'')+'</section>'+
+  '<section class="panel section"><h2>'+esc(tiers[0]||'')+'</h2><div class="lib-people top">'+(top.map(p=>'<button class="lib-person lead" data-person="'+p._i+'"><small>'+esc(p.role)+'</small><strong>'+esc(p.name)+'</strong><span>'+esc(p.since)+'</span></button>').join('')||'<p class="meta">No match.</p>')+'</div></section>'+
+  groups.map(g=>{const rows=rest.filter(p=>p.group===g&&match(p));if(!rows.length)return '';return '<details class="panel section lib-group" open><summary><strong>'+esc(g||rest.find(p=>p.group===g).tier)+'</strong> <span class="meta">'+rows.length+' unit'+(rows.length>1?'s':'')+'</span></summary><div class="lib-people">'+rows.map(card).join('')+'</div></details>';}).join('')+'</div>';
+}
+function libPerson(i){
+ const p=libRows('people')[i];if(!p)return;
+ const rows=[['Role',p.unit?p.role||'Head of unit':p.role],['Unit',p.unit],['Portfolio',p.group],['In post',p.since],['Term',p.term],['Deputies',p.deputies],['Nationality',p.nat],['Education',p.edu],['Flag',p.flag]].filter(r=>r[1]);
+ const list=(t,v)=>v?'<h3>'+t+'</h3><ul>'+String(v).split(' | ').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+ show(esc(p.name),'<div class="meta">'+esc(p.org)+'</div><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+
+  (p.why?'<h3>Why it matters</h3><p>'+esc(p.why)+'</p>':'')+list('Portfolio and topics',p.topics)+list('Career',p.career)+(p.source?'<section class="brief-documents"><h3>Source</h3>'+documentLink(['Official profile',p.source])+'</section>':''));
+}
+function supervisionView(){
+ const s=libState.sup,intro={srep:'ECB SREP 2026 results and the appeals record.',capital:'Capital requirements and buffers for Santander and peers.',cases:'Supervisory decisions challenged by banks, and how they ended.',people:'The boards and units that make the decisions.'}[s];
+ const top='<div class="edition"><span>Monitoring workspace</span><span>Research pack · 20 Nov 2026</span></div><div class="titlebar"><div><h1>Supervision</h1><p>'+esc(intro)+'</p></div></div>'+libSupNav();
+ return top+(s==='capital'?libCapitalPanel():s==='cases'?libCasesView():s==='people'?libPeopleView():libSrepView());
+}
+
+/* ---------- routing, filter bar and events ---------- */
+const workspaceBase=workspace;
+workspace=function(key){
+ if(key==='supervision')return supervisionView();
+ if(key==='crisis'&&libRoute()==='log')return libLogView();
+ if(key==='crisis'&&libRoute()==='suppliers')return libSuppliersView();
+ return workspaceBase(key);
+};
+const libView=()=>page()==='supervision'?'sup:'+libState.sup:libRoute();
+const LIB_FIELDS={log:[['cat',v=>v!=='All'&&v],['month',v=>v&&new Intl.DateTimeFormat('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(v+'-15T12:00:00Z'))],['sev',v=>v],['ver',v=>v&&(v==='yes'?'Verified only':'Unverified only')],['region',v=>v],['q',v=>v&&'“'+v+'”']],
+ suppliers:[['spGroup',v=>v],['spDes',v=>v&&({dora:'DORA critical ICT',uk:'UK critical third party',both:'Both designations',none:'No designation'}[v])],['spInc',v=>v&&({yes:'2026 incident',no:'No 2026 incident',santander:'Santander named'}[v])],['spQ',v=>v&&'“'+v+'”']],
+ 'sup:cases':[['caseRes',v=>v],['casePeer',v=>v&&'Santander and peers']],'sup:people':[['orgQ',v=>v&&'“'+v+'”']]};
+const sfbChipsBase=sfbChips;
+sfbChips=function(){const v=libView(),fs=LIB_FIELDS[v];if(!v)return sfbChipsBase();return (fs||[]).map(([k,fn])=>[k,fn(libState[k])]).filter(c=>c[1]).map(([k,l])=>['lib:'+k,l]);};
+const sfbCountBase=sfbCount;
+sfbCount=function(){const v=libView();if(!v)return sfbCountBase();
+ const n=v==='log'?libLogHits().length:v==='suppliers'?libSpHits().length:v==='sup:cases'?libCaseHits().length:null;return n==null?'':n+' item'+(n===1?'':'s');};
+const sfbClearBase=sfbClear;
+sfbClear=function(field){
+ if(!libView())return sfbClearBase(field);
+ const one=f=>{const k=f.replace(/^lib:/,'');if(k in LIB_DEFAULT)libState[k]=LIB_DEFAULT[k];};
+ if(field==='all')sfbChips().forEach(([f])=>one(f));else one(field);
+ libState.limit=60;render();
+};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-lib-set],[data-lib-more],[data-lib-open],[data-lib-sup],[data-lib-org],[data-person],[data-lib-goto]');if(!t)return;
+ if(t.dataset.libSet){libState[t.dataset.libSet]=t.dataset.value;libState.limit=60;render();return;}
+ if(t.hasAttribute('data-lib-more')){libState.limit+=60;render();return;}
+ if(t.dataset.libOpen){libLogDetail(t.dataset.libOpen);return;}
+ if(t.dataset.libSup){e.preventDefault();libState.sup=t.dataset.libSup;libSave();if(activeRoute!=='#supervision')navigate('#supervision');else{render();window.scrollTo(0,0);}return;}
+ if(t.dataset.libOrg){libState.org=t.dataset.libOrg;libSave();render();return;}
+ if(t.dataset.person){libPerson(Number(t.dataset.person));return;}
+ if(t.hasAttribute('data-lib-goto')){Object.assign(libState,LIB_DEFAULT,{cat:t.dataset.libGoto||'All',q:t.dataset.q||''});}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-lib-field]');if(!s)return;libState[s.dataset.libField]=s.value;libState.limit=60;render();});
+let libTyping;
+document.addEventListener('input',e=>{const s=e.target.closest('[data-lib-q]');if(!s)return;const field=s.dataset.libQ||'q';libState[field]=s.value;libState.limit=60;
+ clearTimeout(libTyping);libTyping=setTimeout(()=>{const pos=s.selectionStart;render();const n=document.querySelector('[data-lib-q'+(s.dataset.libQ?'="'+field+'"':'')+']');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch{}}},180);});

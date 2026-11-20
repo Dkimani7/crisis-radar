@@ -77,6 +77,18 @@ const SETTINGS_KEYS = [
  ['front_headline','Front page headline'],['front_text','Front page paragraphs, one per line: Lead | text'],['news_desk_title','Front page "Across the desk" news title'],
  ['peer_names','Peer banks, separated by " | "'],['euro_area_places','Places counted as Euro area on the Radar, separated by " | "'],['footer','Footer line']];
 const SHEETS = [['Signals',SIGNALS],['Editions',EDITIONS],['Country notes',COUNTRY],['Markets',MARKETS],['Events',EVENTS],['Bank incidents',VICTIMS],['Front page',FRONT],['Intelligence',INTEL],['Briefs',BRIEFS],['News',NEWS],['SSM priorities',SSM],['Resources',RESOURCES],['Radar',RADAR],['Radar events',RADAR_EV],['Settings',null]];
+
+/* Research library: optional sheets. A missing sheet only leaves its section empty. Rows are kept as text. */
+const LIBRARY = [
+  ['2026 Signals','log',[['ID','id','Baseline number.'],['Date','date','YYYY-MM-DD where known; otherwise as written.'],['Region','region',''],['Category','category','e.g. Geopolitics, Bank disclosure, Failure/Resolution, Rating action, Macro/markets, Santander, Cyber, Third party'],['Sub-category','sub',''],['Entity','entity',''],['Headline','headline',''],['Crisis','crisis','The crisis or exposure the item points to.'],['Severity','severity','High, Medium or Low'],['Source','source',''],['URL','url',''],['Verified','verified','Yes, or Unverified with the reason.']]],
+  ['Third parties','providers',[['Provider','name',''],['HQ','hq',''],['Category','category',''],['Services to banks','services',''],['Notable bank clients','clients',''],['DORA CTPP','dora','Designated critical ICT third-party provider under DORA (Yes/No/…)'],['UK CTP','uk','Designated UK critical third party'],['2026 incidents','incidents',''],['Concentration note','note',''],['Source URL','url','']]],
+  ['Peer capital','capital',[['Bank ID','id',''],['Bank','name',''],['Profile','sub','e.g. G-SIB · ES'],['Santander','me','TRUE for the Santander row.'],['CET1 %','cet1','Latest reported CET1 ratio.'],['CET1 as of','cet1Src',''],['CET1 requirement 2027 %','req27','Blank if not published.'],['CET1 requirement 2026 %','req26',''],['Total capital requirement 2027 %','tcr27',''],['Pillar 1 %','p1',''],['P2R in CET1 %','p2r',''],['Conservation buffer %','ccb',''],['G-SIB / O-SII %','sys',''],['Countercyclical %','ccyb',''],['Systemic risk / other %','oth',''],['Management target','target',''],['Confidence','conf','How the figures were sourced.'],['Sources','sources','One per line: Label | URL']]],
+  ['P2R history','p2rHist',[['Bank','name',''],['Group','group','Core peer or Other peer'],['P2R 2024 %','y2024',''],['P2R 2025 %','y2025',''],['P2R 2026 %','y2026',''],['P2R 2027 %','y2027','Blank if not yet published.']]],
+  ['SREP 2026','srep',[['Section','section',''],['Metric','metric',''],['Value','value',''],['Previous','prev',''],['Note','note','']]],
+  ['Court cases','cases',[['Date','date','YYYY-MM-DD'],['Case','case',''],['Parties','parties',''],['Question','question',''],['Outcome','outcome',''],['Result','result','Supervisor won, Bank won, Mixed, Withdrawn, Pending or Not stated'],['Peer bank','peer','TRUE when a Santander peer is a party.']]],
+  ['Supervisors','people',[['Organisation','org','ECB, ECB Banking Supervision, Banco de España, EBA'],['Tier','tier',''],['Portfolio','group','Board member or division the unit sits under.'],['Unit','unit',''],['Name','name',''],['Role','role',''],['Deputies','deputies',''],['In post since','since',''],['Term','term',''],['Nationality','nat',''],['Topics','topics','Separated by " | "'],['Career','career','Separated by " | "'],['Education','edu',''],['Why it matters','why',''],['Flag','flag','e.g. verify, in transition'],['Source','source','URL']]],
+  ['Supervisor notes','orgs',[['Organisation','org',''],['Full name','orgName',''],['Summary','summary',''],['Watch list','watch','']]]
+];
 const DATE_FIELDS = new Set(['Edition Date','Window Start','Date','End Date','Opens','Closes','Final','Applies','Sort Date']);
 const STAMP_FIELDS = new Set(['First Publication Date','Approved At (UTC)']);
 
@@ -141,6 +153,7 @@ function toSheets(db){
   add('Resources', RESOURCES, db.srbResources.map(([label,url])=>({label,url})));
   add('Radar', RADAR, db.radar.map(r=>({...r, documents:unlines(r.documents), topic:(db.radarClassification[r.id]||{}).topic||'', audience:join((db.radarClassification[r.id]||{}).audience), audienceLabel:(db.radarClassification[r.id]||{}).label||''})));
   add('Radar events', RADAR_EV, db.radarEvents.map(e=>({...e, document:e.document?unlines([e.document]):''})));
+  LIBRARY.forEach(([name,key,cols])=>add(name, cols, ((db.library||{})[key])||[]));
   const st = db.settings;
   add('Settings', [['Key','k'],['Value','v'],['What it does','n']], SETTINGS_KEYS.map(([k,n])=>({k, v:Array.isArray(st[k])?join(st[k]):(st[k]==null?'':st[k]), n})));
   return out;
@@ -164,7 +177,8 @@ function readme(){
    '• Market status (Red / Amber / Green) is calculated from Santander Countries and Severity unless you type an override in Markets → Status.',
    '• Edition history is built from the Signals rows of every edition. There is no separate history sheet.',
    '', 'COLUMNS'];
-  SHEETS.forEach(([name, cols])=>{ out.push(''); out.push(name.toUpperCase()); (cols || SETTINGS_KEYS.map(([k,n])=>[k,k,n])).forEach(c=>out.push('  '+c[0]+(c[2]?' — '+c[2]:''))); });
+  out.splice(out.indexOf('COLUMNS'),0,'RESEARCH LIBRARY','Sheets '+LIBRARY.map(l=>l[0]).join(', ')+' feed the 2026 Signals, Third parties, Peers capital and Supervision views. They are optional: a missing sheet leaves its section empty.','');
+  SHEETS.concat(LIBRARY.map(l=>[l[0],l[2]])).forEach(([name, cols])=>{ out.push(''); out.push(name.toUpperCase()); (cols || SETTINGS_KEYS.map(([k,n])=>[k,k,n])).forEach(c=>out.push('  '+c[0]+(c[2]?' — '+c[2]:''))); });
   return out;
 }
 
@@ -249,7 +263,10 @@ function fromSheets(book){
     const x = {id:o.id, place:o.place, authority:o.authority, title:o.title, close:o.close||null, final:o.final||null, apply:o.apply||null, text:o.text, url:o.url, change:o.change, scope:o.scope, assessment:o.assessment, documents:lines(o.documents)};
     if(o.start) x.start = o.start; if(o.planned) x.planned = o.planned; if(!x.documents.length) flag('Radar',r.n,'Documents','No document links.'); return x; }).filter(Boolean);
   const radarEvents = S['Radar events'].rows.map(r=>{ const o = obj(RADAR_EV,r); const d = lines(o.document)[0]; return clean({topic:o.topic, when:o.when, order:o.order, kind:o.kind, title:o.title, detail:o.detail, document:d||undefined}); }).filter(e=>e.title);
-  const db = {crisisEdition, signals, previousSignals, crisisAudiences, peerSignals, peerNames:settings.peer_names, executiveBrief:E.executiveBrief||'',
+  const library = {};
+  LIBRARY.forEach(([name,key,cols])=>{ const r = sheetRows(book, name); if(!r){ library[key] = []; flag(name,'','','Sheet is missing (its section shows empty).'); return; }
+    library[key] = r.rows.map(row=>{ const o = {}; cols.forEach(([h,k])=>{ const v = row.get(h); if(v!=='') o[k] = String(v); }); return o; }).filter(o=>Object.keys(o).length); });
+  const db = {library, crisisEdition, signals, previousSignals, crisisAudiences, peerSignals, peerNames:settings.peer_names, executiveBrief:E.executiveBrief||'',
     news:newsRows.filter(n=>n.stream!=='resolution').map(nws), resolutionNews:newsRows.filter(n=>n.stream==='resolution').map(nws),
     ssmTopics:ssm, srbResources:S.Resources.rows.map(r=>[r.get('Label'), r.get('URL')]).filter(r=>r[0]),
     radar, radarClassification, radarEvents, intelligence, geopoliticsBriefs, geopoliticsContext, archiveBriefs, scheduleLabels, additionalScheduleTopics, frontDates,
@@ -326,6 +343,6 @@ async function readXlsx(buffer){
   return book;
 }
 
-const API = {toSheets, fromSheets, writeXlsx, readXlsx, SHEETS, SEVERITIES, RISKS};
+const API = {toSheets, fromSheets, writeXlsx, readXlsx, SHEETS, LIBRARY, SEVERITIES, RISKS};
 if(typeof module!=='undefined' && module.exports) module.exports = API; else root.RMX = API;
 })(typeof self!=='undefined' ? self : this);

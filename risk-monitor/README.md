@@ -86,7 +86,7 @@ node tests/sticky.js index.html <outdir>                                  # 42 f
 - **S&R News:** 34 supervisory and enforcement updates.
 - **Regulatory Radar:** 41 regulation items (50 in total) and 18 deadlines. The four items already on the Radar keep their text and gain the pack's source link.
 
-The 330 baseline items with no home on the current page are listed separately, each with a suggested section. `tests/parity.js` now differs from the original file in text, because the data grew. The layout and journeys are unchanged; `tests/app.js` and `tests/sticky.js` cover them.
+All 426 baseline items now also appear in full under **Crisis Management → 2026 Signals** (see Research library below). `tests/parity.js` now differs from the original file in text, because the data grew. The layout and journeys are unchanged; `tests/app.js` and `tests/sticky.js` cover them.
 
 ### Gaps filled by web search (20 Nov 2026)
 
@@ -99,3 +99,18 @@ Search also corrected four pack claims:
 - R80: the exchange ratio is 0.4260.
 
 Events from the last few days, such as the 19 Nov SREP release, were not yet in the search index, so those keep the pack's wording.
+
+## Research library (20 Nov 2026)
+
+The research pack's datasets each have a section on the page, fed by its own workbook sheet. `tools/merge_library.js` loads them from the pack; after that, edit the sheets like any other.
+
+| Where on the page | What it shows | Sheet |
+|---|---|---|
+| Crisis Management → **2026 Signals** | All 426 baseline items with severity, verification and source. Category tiles act as the trackers (failures, ratings, markets and macro, Santander dossier, geopolitics archive, peer results). Also has a month timeline and filters for severity, verification, region and search. | 2026 Signals |
+| Crisis Management → **Supplier register** | 104 third-party providers, with DORA critical ICT and UK critical third-party designations, 2026 incidents, concentration notes and the banks named as clients. | Third parties |
+| Crisis Management → **Peers** | Capital stack (2027 CET1 requirement by part vs latest CET1, headroom in bp), capital table, P2R history 2024–2027 for 16 banks, and the peer and results dossier. Selecting a peer narrows all of these to that bank. | Peer capital, P2R history, 2026 Signals |
+| **Supervision** (new top-level page) | SREP 2026 aggregates and the appeals board record; Capital & P2R; Decisions under challenge (18 EU court cases); Who decides (ECB, ECB Banking Supervision, Banco de España and EBA boards and units, with a profile for each person). | SREP 2026, Court cases, Supervisors, Supervisor notes |
+
+These sheets are optional. A workbook without them still loads; the missing sections show empty and are listed under Checks. Unverified pack items are kept, but each is labelled Unverified. Severity in 2026 Signals is the pack's High / Medium / Low, not the desk scale.
+
+`node tests/library.js <outdir>` runs 34 checks: counts, filters, the Peers and Supervision views, an Excel round trip, phone width and script errors.
