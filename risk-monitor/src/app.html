@@ -641,7 +641,7 @@ function radarCalendar(items){
   if(!rows.length)return '';
   return '<section class="schedule-group"><h3>'+label+'</h3><ul class="schedule">'+rows.map(event=>
    '<li><strong class="schedule-date">'+event.when+'</strong><div><span class="meta">'+event.kind+'</span><h3>'+event.title+'</h3>'+
-   (event.detail?'<p>'+event.detail+'</p>':'')+'</div><div class="schedule-source">'+documentLink(event.document)+'</div></li>').join('')+'</ul></section>';
+   (event.detail?'<p>'+event.detail+'</p>':'')+'</div><div class="schedule-source">'+(event.document?documentLink(event.document):'')+'</div></li>').join('')+'</ul></section>';
  }).join('')+(entries.length?'':'<p>No calendar events for this view.</p>')+'</section>';
 }
 function radarOverview(){

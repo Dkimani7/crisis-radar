@@ -76,3 +76,14 @@ node tests/parity.js src/risk-monitor.original.html index.html           # every
 LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 31 behaviour checks
 node tests/sticky.js index.html <outdir>                                  # 42 frozen-bar checks at 1440, 1024 and 390px
 ```
+
+## Research pack merge (20 Nov 2026)
+
+`tools/merge_pack.js` merged the Crisis-Radar-Complete-Pack into the workbook. It uses only fields the pack recorded (headline, why it matters, source, link, verification); rows marked Unverified are left out. Severities follow the desk scale: the pack's High becomes Watch unless Santander is directly affected, so the threat level is not re-rated by import.
+
+- **Current edition:** 8 new signals (R74–R81) and 20 extra sources on existing stories. R66 also gets JPMorgan's 19 Nov confirmation.
+- **Bank incidents:** 17 confirmed incidents at named banks, including outages at Santander España, Santander UK, Santander México, Lloyds, CaixaBank and Bankinter.
+- **S&R News:** 34 supervisory and enforcement updates.
+- **Regulatory Radar:** 41 regulation items (50 in total) and 18 deadlines. The four items already on the Radar keep their text and gain the pack's source link.
+
+The 330 baseline items with no home on the current page are listed separately, each with a suggested section. `tests/parity.js` now differs from the original file in text, because the data grew. The layout and journeys are unchanged; `tests/app.js` and `tests/sticky.js` cover them.
