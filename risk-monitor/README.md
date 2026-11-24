@@ -134,7 +134,7 @@ The desk's newer `Risk-Monitor.html` is now the base. `tools/make_app.py` applie
 - **Crisis Management tabs:** Executive view, Incidents, Calendar, Map, All Signals, **2026 Signals**, **Third parties**. The two research views no longer hide behind links at the bottom of the Executive view.
 - **S&R News → Capital:** SREP 2026 tiles, the peer capital stack (CET1 against the 2027 requirement, with headroom), the capital table and P2R history.
 - **Decisions under challenge:** the appeals record, plus a court-case table that links to each docket.
-- **Organigrams:** one tab per authority, with portraits-free person cards and full profiles.
+- **Organigrams:** one tab per authority, with a card and full profile for each person.
 - **Topic briefings:** shadowed cards with the freshness label above the headline. Each card keeps the desk's "Read more" facts or source link.
 - **Frozen filter bar:** freezes just below the docked tab bar.
 - **Phones:**
