@@ -437,6 +437,28 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 }
 .lib-table .lib-cat{white-space:normal}
 .lib-table th{white-space:normal}
+/* topic briefing cards */
+.brief-group{margin-top:22px}
+.brief-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--topic,#18191b);padding-bottom:8px;margin-bottom:12px}
+.brief-group-head h3{margin:0;font-size:19px;letter-spacing:-.01em}
+.brief-group-head b{color:#155f56}
+.brief-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.brief-card{--acc:#8a9099;position:relative;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:14px;padding:15px 17px 14px;transition:box-shadow .15s,transform .15s}
+.brief-card.fresh{--acc:var(--topic,#155f56)}
+.brief-card:hover{box-shadow:0 6px 18px rgba(24,25,27,.08);transform:translateY(-1px)}
+.brief-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)}
+.brief-flag{font-size:10.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:20px;background:#efefea;color:var(--muted)}
+.brief-card.fresh .brief-flag{background:color-mix(in srgb,var(--acc) 14%,#fff);color:color-mix(in srgb,var(--acc) 80%,#000)}
+.brief-card h4{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.01em}
+.brief-card h4 a{color:inherit;text-decoration:none}
+.brief-card h4 a::after{content:"";position:absolute;inset:0;border-radius:14px}
+.brief-card h4 a:focus-visible{outline:none}.brief-card:has(h4 a:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.brief-card p{margin:0;font-size:14px;color:#3d4047;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.brief-figures{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0}
+.brief-figures div{background:#f4f4f0;border-radius:8px;padding:4px 9px}
+.brief-figures dt{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.brief-figures dd{margin:0;font-weight:700;font-size:13.5px}
+.brief-more{margin-top:auto;padding-top:4px;font-size:13px;font-weight:700;color:color-mix(in srgb,var(--acc) 80%,#000);position:relative;z-index:1}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -2013,5 +2035,30 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-lib-field
 let libTyping;
 document.addEventListener('input',e=>{const s=e.target.closest('[data-lib-q]');if(!s)return;const field=s.dataset.libQ||'q';libState[field]=s.value;libState.limit=60;
  clearTimeout(libTyping);libTyping=setTimeout(()=>{const pos=s.selectionStart;render();const n=document.querySelector('[data-lib-q'+(s.dataset.libQ?'="'+field+'"':'')+']');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch{}}},180);});
+
+/* ===== Topic briefings as cards: status and date on their own row, headline, summary, key figures, Read more ===== */
+function briefMeta(topic,title){
+ const global=topic==='Geopolitics';
+ const entry=(global?geopoliticsBriefs:(intelligence[topic]||[])).find(e=>e[1]===title);
+ let date=entry?briefingOrder(entry,global):'';
+ if(!date){const s=signals.find(x=>x.title===title);date=s?.published||'';}
+ date=String(date).slice(0,10);
+ const fresh=date&&date>=(crisisEdition.start||crisisEdition.date);
+ const ctx=global?geopoliticsContext[title]:null;
+ return {date,fresh,metrics:(ctx?.metrics||[]).slice(0,3),tone:ctx?.tone||''};
+}
+intelTopicCards=function(topic,briefs){
+ const groups=[...new Set(briefs.map(b=>b.group))];
+ return groups.map(group=>{
+  const rows=briefs.filter(b=>b.group===group).map(b=>({...b,m:briefMeta(topic,b.title)})).sort((a,b)=>b.m.date.localeCompare(a.m.date));
+  const fresh=rows.filter(r=>r.m.fresh).length;
+  return '<section class="section brief-group"><div class="brief-group-head"><h3>'+esc(group)+'</h3><span class="meta">'+rows.length+' briefing'+(rows.length>1?'s':'')+(fresh?' · <b>'+fresh+' new this edition</b>':'')+'</span></div><div class="brief-grid">'+
+   rows.map(b=>{const href=esc(briefingRoute(topic,b.title));
+    return '<article class="brief-card'+(b.m.fresh?' fresh':'')+(b.m.tone?' tone-'+esc(b.m.tone):'')+'"><div class="brief-card-meta"><span class="brief-flag">'+(b.m.fresh?'New development':'Background')+'</span>'+(b.m.date?'<time datetime="'+b.m.date+'">'+esc(displayDate(b.m.date))+'</time>':'')+'</div>'+
+     '<h4><a href="'+href+'">'+esc(b.title)+'</a></h4>'+(b.summary?'<p>'+esc(b.summary)+'</p>':'')+
+     (b.m.metrics.length?'<dl class="brief-figures">'+b.m.metrics.map(([l,v])=>'<div><dt>'+esc(l)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
+     '<a class="brief-more" href="'+href+'" aria-label="Read more about '+esc(b.title)+'">Read more <span aria-hidden="true">→</span></a></article>';}).join('')+'</div></section>';
+ }).join('');
+};
 render();
 </script></body></html>

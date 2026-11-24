@@ -250,3 +250,28 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-lib-field
 let libTyping;
 document.addEventListener('input',e=>{const s=e.target.closest('[data-lib-q]');if(!s)return;const field=s.dataset.libQ||'q';libState[field]=s.value;libState.limit=60;
  clearTimeout(libTyping);libTyping=setTimeout(()=>{const pos=s.selectionStart;render();const n=document.querySelector('[data-lib-q'+(s.dataset.libQ?'="'+field+'"':'')+']');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch{}}},180);});
+
+/* ===== Topic briefings as cards: status and date on their own row, headline, summary, key figures, Read more ===== */
+function briefMeta(topic,title){
+ const global=topic==='Geopolitics';
+ const entry=(global?geopoliticsBriefs:(intelligence[topic]||[])).find(e=>e[1]===title);
+ let date=entry?briefingOrder(entry,global):'';
+ if(!date){const s=signals.find(x=>x.title===title);date=s?.published||'';}
+ date=String(date).slice(0,10);
+ const fresh=date&&date>=(crisisEdition.start||crisisEdition.date);
+ const ctx=global?geopoliticsContext[title]:null;
+ return {date,fresh,metrics:(ctx?.metrics||[]).slice(0,3),tone:ctx?.tone||''};
+}
+intelTopicCards=function(topic,briefs){
+ const groups=[...new Set(briefs.map(b=>b.group))];
+ return groups.map(group=>{
+  const rows=briefs.filter(b=>b.group===group).map(b=>({...b,m:briefMeta(topic,b.title)})).sort((a,b)=>b.m.date.localeCompare(a.m.date));
+  const fresh=rows.filter(r=>r.m.fresh).length;
+  return '<section class="section brief-group"><div class="brief-group-head"><h3>'+esc(group)+'</h3><span class="meta">'+rows.length+' briefing'+(rows.length>1?'s':'')+(fresh?' · <b>'+fresh+' new this edition</b>':'')+'</span></div><div class="brief-grid">'+
+   rows.map(b=>{const href=esc(briefingRoute(topic,b.title));
+    return '<article class="brief-card'+(b.m.fresh?' fresh':'')+(b.m.tone?' tone-'+esc(b.m.tone):'')+'"><div class="brief-card-meta"><span class="brief-flag">'+(b.m.fresh?'New development':'Background')+'</span>'+(b.m.date?'<time datetime="'+b.m.date+'">'+esc(displayDate(b.m.date))+'</time>':'')+'</div>'+
+     '<h4><a href="'+href+'">'+esc(b.title)+'</a></h4>'+(b.summary?'<p>'+esc(b.summary)+'</p>':'')+
+     (b.m.metrics.length?'<dl class="brief-figures">'+b.m.metrics.map(([l,v])=>'<div><dt>'+esc(l)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
+     '<a class="brief-more" href="'+href+'" aria-label="Read more about '+esc(b.title)+'">Read more <span aria-hidden="true">→</span></a></article>';}).join('')+'</div></section>';
+ }).join('');
+};
