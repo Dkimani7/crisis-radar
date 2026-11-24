@@ -109,3 +109,27 @@
 .brief-card{border:0;border-radius:16px;padding:17px 19px 15px;box-shadow:0 1px 2px rgba(24,25,27,.05),0 6px 18px rgba(24,25,27,.06)}
 .brief-card:hover{box-shadow:0 2px 4px rgba(24,25,27,.06),0 12px 28px rgba(24,25,27,.10);transform:translateY(-2px)}
 .brief-figures div{background:#f5f5f1}
+.brief-card .intel-disclosure{margin-top:auto;position:relative;z-index:1}
+.brief-card .intel-disclosure summary{display:inline-flex;border:0;padding:4px 0 0;background:none;font-size:13px;font-weight:700;color:color-mix(in srgb,var(--acc) 80%,#000);cursor:pointer;list-style:none}
+.brief-card .intel-disclosure summary::-webkit-details-marker{display:none}
+.brief-card .intel-disclosure[open]{grid-column:1/-1}
+.brief-card .intel-inline-facts{margin-top:8px;font-size:13.5px}
+.brief-card .brief-more-wrap{margin-top:auto;position:relative;z-index:1}
+.brief-card .brief-more-wrap .link{margin:0}
+.brief-card-meta:empty{display:none}
+.brief-group-head h3 a{color:inherit;text-decoration:none}
+.brief-group-head h3 a:hover{text-decoration:underline}
+/* phones: tab bars scroll sideways, so fade the edge to show there is more */
+@media(max-width:700px){
+ nav.crisis-navigation{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-right:26px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}
+ nav.crisis-navigation::-webkit-scrollbar{display:none}
+ nav.crisis-navigation a{flex:none}
+}
+@media(max-width:700px){
+ .sticky-filter-bar:not(.sfb-open)>.toolbar:has(.pill){flex:1 1 0;flex-wrap:nowrap;order:1;padding-right:24px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+ .sticky-filter-bar:not(.sfb-open)>.toolbar:has(.pill) label{flex:none}
+}
+/* long links or names never widen the incident feed */
+.incident-feed{grid-template-columns:minmax(0,1fr)}
+.incident-report{min-width:0;overflow-wrap:anywhere}
+.incident-tags .status{white-space:normal}

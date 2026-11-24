@@ -1,16 +1,16 @@
 /* ===== Research library: the pack's datasets, read from the workbook's library sheets =====
-   Crisis Management gains "2026 Signals" (the 426-item log, with category, month, severity and verification filters)
-   and "Supplier register" (104 third-party providers). Peers gains the capital and P2R tables and a results dossier.
-   A new top-level page, Supervision, holds SREP 2026, capital and P2R, decisions under challenge and who decides. */
+   Crisis Management: "2026 Signals" (#crisis/research, the 426-item log) and "Third parties" (#crisis/providers) join the tab bar.
+   S&R News: Capital shows SREP 2026, the peer capital stack and P2R history; Decisions under challenge and Organigrams get
+   their own layouts. Peers gains the capital tables and a results dossier. The watchlist keeps the desk's own research page. */
 const LIB=()=>{const l=DB.library;return l&&Object.values(l).some(a=>a&&a.length)?l:((DB_EMBEDDED&&DB_EMBEDDED.library)||{});};
 const libRows=k=>LIB()[k]||[];
 const LIB_DEFAULT={cat:'All',sev:'',ver:'',region:'',q:'',month:'',limit:60,spGroup:'',spDes:'',spInc:'',spQ:'',caseRes:'',casePeer:'',orgQ:''};
-const libState={...LIB_DEFAULT,sup:'srep',org:'ECB'};
-try{const s=JSON.parse(localStorage.getItem('risk-monitor.library')||'{}');if(s.sup)libState.sup=s.sup;if(s.org)libState.org=s.org;}catch{}
-const libSave=()=>{try{localStorage.setItem('risk-monitor.library',JSON.stringify({sup:libState.sup,org:libState.org}));}catch{}};
-labels.supervision='Supervision';
+const libState={...LIB_DEFAULT,org:'ECB'};
+try{const s=JSON.parse(localStorage.getItem('risk-monitor.library')||'{}');if(s.org)libState.org=s.org;}catch{}
+const libSave=()=>{try{localStorage.setItem('risk-monitor.library',JSON.stringify({org:libState.org}));}catch{}};
 const libNum=v=>v===''||v==null||isNaN(Number(v))?null:Number(v);
-const libRoute=()=>({'#crisis/log':'log','#crisis/suppliers':'suppliers'}[activeRoute.split('?')[0]]||'');
+const LIB_ROUTES={'#crisis/research':'log','#crisis/providers':'suppliers','#news/capital':'capital','#news/decisions':'cases','#news/organisations':'people','#radar/monitoring':'regs'};
+const libRoute=()=>LIB_ROUTES[activeRoute.split('?')[0]]||'';
 const libPct=v=>v==null?'—':v.toFixed(2).replace(/\.?0+$/,'')+'%';
 const libBp=v=>v==null?'—':(v>0?'+':'')+Math.round(v)+' bp';
 const libDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):d||'Undated';
@@ -23,18 +23,16 @@ const LIB_CAT_COL={'Geopolitics':'#2F6FB0','Macro/markets':'#0E7C86','Supervisor
 const libCatCol=c=>LIB_CAT_COL[c]||'#5A6270';
 const LIB_CAT_NOTE={'Bank disclosure':'Peer & results dossier','Rating action':'Ratings tracker','Failure/Resolution':'Failure tracker','Macro/markets':'Markets & macro','Santander':'Santander dossier','Geopolitics':'Geopolitics archive','Third party':'Third-party incidents'};
 
-function libTop(title,intro,nav){
- return '<div class="edition"><span>Research library</span><span>'+esc(crisisEdition.label)+' · pack of 20 Nov 2026</span></div><div class="titlebar"><div><h1>'+esc(title)+'</h1><p>'+esc(intro)+'</p></div></div>'+(nav||'');
-}
 const libSevBar=rows=>{const n=rows.length||1,c=s=>rows.filter(x=>x.severity===s).length;
  return '<span class="lib-sevbar" aria-hidden="true"><i style="width:'+c('High')/n*100+'%;background:#b42318"></i><i style="width:'+c('Medium')/n*100+'%;background:#c27c00"></i><i style="width:'+c('Low')/n*100+'%;background:#8a9099"></i></span>';};
 
-/* ---------- Crisis navigation with the two library views ---------- */
+/* ---------- Crisis navigation: the desk's tabs plus the two library views ---------- */
 crisisNavigation=function(){
- const cur=libRoute()||crisisTopic()||crisisView();
- return '<nav class="radar-navigation crisis-navigation" aria-label="Crisis Management views">'+
- [['executive','#crisis','Executive view'],['breakdown','#crisis/breakdown','Breakdown'],['calendar','#crisis/calendar','Calendar'],['Countries',topicRoute('Countries'),'Santander Markets'],['Peers',topicRoute('Peers'),'Peers'],['log','#crisis/log','2026 Signals'],['suppliers','#crisis/suppliers','Supplier register']].map(([view,href,label])=>
- '<a href="'+href+'"'+(cur===view?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
+ const v=libRoute()==='log'?'research':libRoute()==='suppliers'?'providers':crisisView();
+ const current=crisisTopic()==='Countries'?'map':crisisTopic()==='Peers'||crisisIncident()?'incidents':crisisTopic()?'executive':v;
+ return '<div class="crisis-nav-dock"><nav class="radar-navigation crisis-navigation" aria-label="Crisis Management views">'+
+ [['executive','#crisis','Executive view'],['incidents','#crisis/incidents','Incidents'],['calendar','#crisis/calendar','Calendar'],['map','#crisis/map','Map'],['breakdown','#crisis/signals','All Signals'],['research','#crisis/research','2026 Signals'],['providers','#crisis/providers','Third parties']].map(([view,href,label])=>
+ '<a href="'+href+'"'+(view==='breakdown'?' data-crisis-topic="All signals"':'')+(current===view?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav></div>';
 };
 
 /* ---------- 2026 Signals ---------- */
@@ -50,7 +48,7 @@ function libLogRecord(x){
  return '<article class="record lib-record" style="--cc:'+libCatCol(x.category)+'"><div><div class="meta">'+esc(libDate(x.date))+'</div><span class="lib-region">'+esc(x.region||'')+'</span></div><div>'+
   '<h3>'+esc(x.headline)+'</h3>'+(x.crisis?'<p>'+esc(x.crisis)+'</p>':'')+
   '<div class="lib-tags"><span class="status '+libSevTone(x.severity)+'"><span class="dot"></span>'+esc(x.severity||'—')+'</span><span class="lib-cat">'+esc(x.category)+'</span>'+(x.sub?'<span class="lib-sub">'+esc(x.sub)+'</span>':'')+
-  (x.entity?'<strong class="lib-entity">'+esc(x.entity)+'</strong>':'')+libLink(x.source,x.url)+(libVerified(x.verified)?'':'<span class="lib-unverified" title="'+esc(x.verified)+'">Unverified</span>')+'</div></div>'+
+  (x.entity?'<strong class="lib-entity">'+esc(x.entity)+'</strong>':'')+libLink(x.source,x.url)+(x.checkUrl?libLink('Checked: '+(x.checkLabel||'source'),x.checkUrl):'')+(libVerified(x.verified)?'':'<span class="lib-unverified" title="'+esc(x.verified)+'">Unverified</span>')+'</div></div>'+
   '<div class="record-actions"><button data-lib-open="'+esc(x.id)+'">Details ↗</button></div></article>';
 }
 function libLogView(){
@@ -67,16 +65,15 @@ function libLogView(){
  const controls='<div class="toolbar">'+sel('sev','Severity',[['','All severities'],['High','High'],['Medium','Medium'],['Low','Low']])+sel('ver','Verification',[['','Verified and unverified'],['yes','Verified only'],['no','Unverified only']])+
   sel('region','Region',[['','All regions'],...regions.map(r=>[r,r])])+'<input type="search" placeholder="Search entity, headline, region…" aria-label="Search 2026 signals" data-lib-q value="'+esc(f.q)+'"></div>';
  const high=all.filter(x=>x.severity==='High').length,ver=all.filter(x=>libVerified(x.verified)).length;
- return libTop('Crisis Management','Baseline log of crisis signals across 2026, from the research pack.',crisisNavigation())+
-  '<section class="panel lib-readfirst"><div class="eyebrow">Read first</div><p><strong>'+all.length+'</strong> sourced items across geopolitics, markets, supervision, ratings, bank disclosures, failures, outages, Santander, cyber, AI, fraud and third parties. <strong>'+high+'</strong> are rated High. <strong>'+ver+'</strong> are verified; items marked Unverified need checking before use. Severity here is the pack’s High / Medium / Low, not the desk scale.</p></section>'+
+ return '<section class="panel lib-readfirst"><div class="eyebrow">Read first</div><p><strong>'+all.length+'</strong> sourced items across geopolitics, markets, supervision, ratings, bank disclosures, failures, outages, Santander, cyber, AI, fraud and third parties. <strong>'+high+'</strong> are rated High. <strong>'+ver+'</strong> are verified; items marked Unverified need checking before use. Severity here is the pack’s High / Medium / Low, not the desk scale.</p></section>'+
   '<div class="lib-cat-grid">'+tile('All',base)+cats.map(c=>tile(c,base.filter(x=>x.category===c))).join('')+'</div>'+timeline+
   '<div class="section">'+stickyFilters('2026 Signals filters',controls)+'<section class="panel"><div class="sectionhead"><h2>'+esc(f.cat==='All'?'All 2026 signals':f.cat)+'</h2><span class="meta">'+hits.length+' items</span></div>'+
   (hits.length?hits.slice(0,f.limit).map(libLogRecord).join('')+(hits.length>f.limit?'<p><button class="action" data-lib-more>Show '+Math.min(60,hits.length-f.limit)+' more of '+(hits.length-f.limit)+'</button></p>':''):'<p>No items match these filters.</p>')+'</section></div>';
 }
 function libLogDetail(id){
  const x=libRows('log').find(r=>String(r.id)===String(id));if(!x)return;
- const rows=[['Date',libDate(x.date)],['Region',x.region],['Category',x.category],['Sub-category',x.sub],['Entity',x.entity],['Crisis or exposure',x.crisis],['Severity (pack)',x.severity],['Verification',x.verified],['Baseline ID',x.id]].filter(r=>r[1]);
- show(esc(x.headline),'<table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+(x.url?'<section class="brief-documents"><h3>Source</h3>'+documentLink([x.source||'Source',x.url])+'</section>':''));
+ const rows=[['Date',libDate(x.date)],['Region',x.region],['Category',x.category],['Sub-category',x.sub],['Entity',x.entity],['Crisis or exposure',x.crisis],['Severity (pack)',x.severity],['Verification',x.verified],['Desk source check',x.checkNote],['Baseline ID',x.id]].filter(r=>r[1]);
+ show(esc(x.headline),'<table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+(x.url?'<section class="brief-documents"><h3>Sources</h3>'+documentLink([x.source||'Source',x.url])+(x.checkUrl?documentLink([x.checkLabel||'Source check',x.checkUrl]):'')+'</section>':''));
 }
 
 /* ---------- Supplier register ---------- */
@@ -100,8 +97,7 @@ function libSuppliersView(){
   sel('spDes','Designation',[['','Any designation'],['dora','DORA critical ICT provider'],['uk','UK critical third party'],['both','Both'],['none','Neither']])+
   sel('spInc','Incidents',[['','All providers'],['yes','2026 incident recorded'],['no','No 2026 incident'],['santander','Santander named as client']])+
   '<input type="search" placeholder="Search provider, service, bank…" aria-label="Search supplier register" data-lib-q="spQ" value="'+esc(f.spQ)+'"></div>';
- return libTop('Crisis Management','Critical third parties to banks: designation, concentration and 2026 incidents.',crisisNavigation())+
-  '<div class="lib-kpis">'+kpi(all.length,'Providers','spDes','','#18191b')+kpi(all.filter(p=>libYes(p.dora)).length,'DORA critical ICT','spDes','dora','#2F6FB0')+kpi(all.filter(p=>libYes(p.uk)).length,'UK critical third party','spDes','uk','#6B4FA0')+
+ return '<section class="panel lib-readfirst"><div class="eyebrow">Third-party register</div><p>Critical third parties to banks: designation under DORA and the UK regime, concentration and 2026 incidents. Designations come from the pack; check them against the '+libLink('EU DORA oversight list','https://www.eba.europa.eu/activities/direct-supervision-and-oversight/digital-operational-resilience-act/dora-oversight')+' and the '+libLink('UK critical third-party announcement','https://www.bankofengland.co.uk/news/2026/july/uk-financial-regulators-to-begin-overseeing-critical-third-parties-announced-by-hmt')+'.</p></section><div class="lib-kpis">'+kpi(all.length,'Providers','spDes','','#18191b')+kpi(all.filter(p=>libYes(p.dora)).length,'DORA critical ICT','spDes','dora','#2F6FB0')+kpi(all.filter(p=>libYes(p.uk)).length,'UK critical third party','spDes','uk','#6B4FA0')+
   kpi(all.filter(libInc).length,'2026 incident recorded','spInc','yes','#b42318')+kpi(all.filter(libSantander).length,'Santander named','spInc','santander','#C8102E')+'</div>'+
   '<div class="section">'+stickyFilters('Supplier register filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Supplier register</h2><span class="meta">'+hits.length+' providers</span></div>'+
   (hits.length?'<div class="tablebox lib-table"><table><thead><tr><th>Provider</th><th>Category</th><th>Services to banks</th><th>Notable bank clients</th><th>DORA</th><th>UK CTP</th><th>2026 incidents</th><th>Concentration</th><th>Source</th></tr></thead><tbody>'+
@@ -145,7 +141,7 @@ function libDossier(name){
  if(!rows.length)return name?'':'';
  const shown=name?rows:rows.filter(x=>['Bank disclosure','Rating action'].includes(x.category));
  return '<section class="panel section lib-dossier"><div class="sectionhead"><div><h2>'+(name?esc(name)+': results, ratings and supervision':'Peer & results dossier')+'</h2><p class="meta">From the 2026 Signals log · '+shown.length+' items</p></div>'+
-  '<a class="link" href="#crisis/log" data-lib-goto="'+(name?'':'Bank disclosure')+'" data-q="'+esc(name||'')+'">Open in 2026 Signals →</a></div>'+
+  '<a class="link" href="#crisis/research" data-lib-goto="'+(name?'':'Bank disclosure')+'" data-q="'+esc(name||'')+'">Open in 2026 Signals →</a></div>'+
   shown.slice(0,name?40:12).map(libLogRecord).join('')+(!name&&shown.length>12?'<p class="meta">'+(shown.length-12)+' more in 2026 Signals.</p>':'')+'</section>';
 }
 const exposureWorkspaceBase=exposureWorkspace;
@@ -160,11 +156,7 @@ exposureWorkspace=function(topic){
  return j<0?html+add:html.slice(0,j+12)+add+html.slice(j+12);
 };
 
-/* ---------- Supervision page ---------- */
-const LIB_SUP=[['srep','SREP 2026'],['capital','Capital & P2R'],['cases','Decisions under challenge'],['people','Who decides']];
-function libSupNav(){
- return '<nav class="radar-navigation crisis-navigation" aria-label="Supervision views">'+LIB_SUP.map(([id,label])=>'<a href="#supervision" data-lib-sup="'+id+'"'+(libState.sup===id?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav>';
-}
+/* ---------- S&R News: Capital, Decisions under challenge, Organigrams ---------- */
 function libSrepView(){
  const rows=libRows('srep'),sections=[...new Set(rows.map(r=>r.section))].filter(s=>s!=='Sources');
  const tile=r=>{const v=libNum(r.value),p=libNum(r.prev),d=v!=null&&p!=null?v-p:null;
@@ -183,7 +175,7 @@ function libCasesView(){
  return (abor.length?'<section class="panel section"><h2>'+esc(abor[0].section)+'</h2><div class="lib-kpis">'+abor.map(r=>'<article class="tile lib-kpi-static"><span class="eyebrow">'+esc(r.metric)+'</span><span class="num">'+esc(r.value)+'</span></article>').join('')+'</div></section>':'')+
   '<div class="section">'+stickyFilters('Decisions under challenge filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Decisions under challenge in EU courts</h2><span class="meta">'+hits.length+' cases</span></div>'+
   (hits.length?'<div class="tablebox lib-table"><table><thead><tr><th>Date</th><th>Case</th><th>Parties</th><th>Question</th><th>Outcome</th><th>Result</th></tr></thead><tbody>'+
-  hits.map(c=>'<tr class="'+(/santander/i.test(c.parties)?'me':'')+'"><td>'+esc(libDate(c.date))+'</td><td><strong>'+esc(c.case)+'</strong></td><td>'+esc(c.parties)+(/^true$/i.test(c.peer)?' <span class="lib-badge yes">Peer</span>':'')+'</td><td>'+esc(c.question)+'</td><td>'+esc(c.outcome)+'</td><td><span class="status '+(LIB_RES_TONE[c.result]||'')+'"><span class="dot"></span>'+esc(c.result)+'</span></td></tr>').join('')+'</tbody></table></div>':'<p>No cases match these filters.</p>')+'</section></div>';
+  hits.map(c=>'<tr class="'+(/santander/i.test(c.parties)?'me':'')+'"><td>'+esc(libDate(c.date))+'</td><td><a class="link lib-src" href="https://curia.europa.eu/juris/liste.jsf?num='+encodeURIComponent(c.case)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(c.case)+'</strong> ↗</a></td><td>'+esc(c.parties)+(/^true$/i.test(c.peer)?' <span class="lib-badge yes">Peer</span>':'')+'</td><td>'+esc(c.question)+'</td><td>'+esc(c.outcome)+'</td><td><span class="status '+(LIB_RES_TONE[c.result]||'')+'"><span class="dot"></span>'+esc(c.result)+'</span></td></tr>').join('')+'</tbody></table></div>':'<p>No cases match these filters.</p>')+'</section></div>';
 }
 function libPeopleView(){
  const orgs=libRows('orgs'),org=orgs.find(o=>o.org===libState.org)||orgs[0];if(!org)return '<p>No supervisor data in the workbook.</p>';
@@ -195,7 +187,7 @@ function libPeopleView(){
  const controls='<div class="toolbar subnav" role="group" aria-label="Organisation">'+orgs.map(o=>'<button class="pill '+(o.org===org.org?'active':'')+'" aria-pressed="'+(o.org===org.org)+'" data-lib-org="'+esc(o.org)+'">'+esc(o.org)+'</button>').join('')+'</div>'+
   '<div class="toolbar"><input type="search" placeholder="Search name, unit or topic…" aria-label="Search people" data-lib-q="orgQ" value="'+esc(libState.orgQ)+'"></div>';
  return '<div class="section">'+stickyFilters('Who decides filters',controls)+
-  '<section class="panel lib-readfirst"><div class="eyebrow">'+esc(org.orgName||org.org)+'</div><p>'+esc(org.summary)+'</p>'+(org.watch?'<p class="lib-watch"><strong>Watch list · </strong>'+esc(org.watch)+'</p>':'')+'</section>'+
+  '<section class="panel lib-readfirst"><div class="eyebrow">'+esc(org.orgName||org.org)+'</div><p>'+esc(org.summary)+'</p>'+(org.url?'<p>'+libLink('Official organisation chart',org.url)+'</p>':'')+(org.watch?'<p class="lib-watch"><strong>Watch list · </strong>'+esc(org.watch)+'</p>':'')+'</section>'+
   '<section class="panel section"><h2>'+esc(tiers[0]||'')+'</h2><div class="lib-people top">'+(top.map(p=>'<button class="lib-person lead" data-person="'+p._i+'"><small>'+esc(p.role)+'</small><strong>'+esc(p.name)+'</strong><span>'+esc(p.since)+'</span></button>').join('')||'<p class="meta">No match.</p>')+'</div></section>'+
   groups.map(g=>{const rows=rest.filter(p=>p.group===g&&match(p));if(!rows.length)return '';return '<details class="panel section lib-group" open><summary><strong>'+esc(g||rest.find(p=>p.group===g).tier)+'</strong> <span class="meta">'+rows.length+' unit'+(rows.length>1?'s':'')+'</span></summary><div class="lib-people">'+rows.map(card).join('')+'</div></details>';}).join('')+'</div>';
 }
@@ -206,42 +198,43 @@ function libPerson(i){
  show(esc(p.name),'<div class="meta">'+esc(p.org)+'</div><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+
   (p.why?'<h3>Why it matters</h3><p>'+esc(p.why)+'</p>':'')+list('Portfolio and topics',p.topics)+list('Career',p.career)+(p.source?'<section class="brief-documents"><h3>Source</h3>'+documentLink(['Official profile',p.source])+'</section>':''));
 }
-function supervisionView(){
- const s=libState.sup,intro={srep:'ECB SREP 2026 results and the appeals record.',capital:'Capital requirements and buffers for Santander and peers.',cases:'Supervisory decisions challenged by banks, and how they ended.',people:'The boards and units that make the decisions.'}[s];
- const top='<div class="edition"><span>Monitoring workspace</span><span>Research pack · 20 Nov 2026</span></div><div class="titlebar"><div><h1>Supervision</h1><p>'+esc(intro)+'</p></div></div>'+libSupNav();
- return top+(s==='capital'?libCapitalPanel():s==='cases'?libCasesView():s==='people'?libPeopleView():libSrepView());
-}
-
 /* ---------- routing, filter bar and events ---------- */
-const workspaceBase=workspace;
-workspace=function(key){
- if(key==='supervision')return supervisionView();
- if(key==='crisis'&&libRoute()==='log')return libLogView();
- if(key==='crisis'&&libRoute()==='suppliers')return libSuppliersView();
- return workspaceBase(key);
+function libCapitalPage(){
+ const tiles=libRows('srep').filter(r=>/^SREP/.test(r.section));
+ return (tiles.length?'<section class="panel section"><h2>'+esc(tiles[0].section)+'</h2><div class="lib-kpis">'+tiles.map(r=>{const v=libNum(r.value),p=libNum(r.prev),d=v!=null&&p!=null?v-p:null;
+  return '<article class="tile lib-kpi-static"><span class="eyebrow">'+esc(r.metric)+'</span><span class="num">'+esc(r.value)+'</span>'+(r.prev?'<small class="'+(d>0?'lib-up':d<0?'lib-down':'')+'">'+(d===0?'Unchanged':(d>0?'▲ ':'▼ ')+Math.abs(Math.round(d*100)/100))+' vs '+esc(r.prev)+' last year</small>':'')+'</article>';}).join('')+'</div></section>':'')+
+  libCapitalPanel()+(()=>{const srcs=libRows('srep').filter(r=>r.section==='Sources');return srcs.length?'<details class="panel section"><summary><strong>Sources ('+srcs.length+')</strong></summary><ol class="lib-sources">'+srcs.map(r=>'<li>'+libLink(r.value,r.note)+'</li>').join('')+'</ol></details>':'';})();
+}
+const researchWorkspaceBase=researchWorkspace;
+researchWorkspace=function(key){
+ if(key==='baseline')return libLogView();
+ if(key==='providers')return libSuppliersView();
+ if(key==='capital')return libCapitalPage();
+ if(key==='decisions')return libCasesView();
+ if(key==='offices')return libPeopleView();
+ return researchWorkspaceBase(key);
 };
-const libView=()=>page()==='supervision'?'sup:'+libState.sup:libRoute();
+const libView=libRoute;
 const LIB_FIELDS={log:[['cat',v=>v!=='All'&&v],['month',v=>v&&new Intl.DateTimeFormat('en-GB',{month:'long',timeZone:'UTC'}).format(new Date(v+'-15T12:00:00Z'))],['sev',v=>v],['ver',v=>v&&(v==='yes'?'Verified only':'Unverified only')],['region',v=>v],['q',v=>v&&'“'+v+'”']],
  suppliers:[['spGroup',v=>v],['spDes',v=>v&&({dora:'DORA critical ICT',uk:'UK critical third party',both:'Both designations',none:'No designation'}[v])],['spInc',v=>v&&({yes:'2026 incident',no:'No 2026 incident',santander:'Santander named'}[v])],['spQ',v=>v&&'“'+v+'”']],
- 'sup:cases':[['caseRes',v=>v],['casePeer',v=>v&&'Santander and peers']],'sup:people':[['orgQ',v=>v&&'“'+v+'”']]};
+ cases:[['caseRes',v=>v],['casePeer',v=>v&&'Santander and peers']],people:[['orgQ',v=>v&&'“'+v+'”']]};
 const sfbChipsBase=sfbChips;
-sfbChips=function(){const v=libView(),fs=LIB_FIELDS[v];if(!v)return sfbChipsBase();return (fs||[]).map(([k,fn])=>[k,fn(libState[k])]).filter(c=>c[1]).map(([k,l])=>['lib:'+k,l]);};
+sfbChips=function(){const v=libView(),fs=LIB_FIELDS[v];if(!v||v==='regs')return sfbChipsBase();return (fs||[]).map(([k,fn])=>[k,fn(libState[k])]).filter(c=>c[1]).map(([k,l])=>['lib:'+k,l]);};
 const sfbCountBase=sfbCount;
 sfbCount=function(){const v=libView();if(!v)return sfbCountBase();
- const n=v==='log'?libLogHits().length:v==='suppliers'?libSpHits().length:v==='sup:cases'?libCaseHits().length:null;return n==null?'':n+' item'+(n===1?'':'s');};
+ const n=v==='log'?libLogHits().length:v==='suppliers'?libSpHits().length:v==='cases'?libCaseHits().length:null;return n==null?'':n+' item'+(n===1?'':'s');};
 const sfbClearBase=sfbClear;
 sfbClear=function(field){
- if(!libView())return sfbClearBase(field);
+ if(!libView()||libView()==='regs')return sfbClearBase(field);
  const one=f=>{const k=f.replace(/^lib:/,'');if(k in LIB_DEFAULT)libState[k]=LIB_DEFAULT[k];};
  if(field==='all')sfbChips().forEach(([f])=>one(f));else one(field);
  libState.limit=60;render();
 };
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-lib-set],[data-lib-more],[data-lib-open],[data-lib-sup],[data-lib-org],[data-person],[data-lib-goto]');if(!t)return;
+ const t=e.target.closest('[data-lib-set],[data-lib-more],[data-lib-open],[data-lib-org],[data-person],[data-lib-goto]');if(!t)return;
  if(t.dataset.libSet){libState[t.dataset.libSet]=t.dataset.value;libState.limit=60;render();return;}
  if(t.hasAttribute('data-lib-more')){libState.limit+=60;render();return;}
  if(t.dataset.libOpen){libLogDetail(t.dataset.libOpen);return;}
- if(t.dataset.libSup){e.preventDefault();libState.sup=t.dataset.libSup;libSave();if(activeRoute!=='#supervision')navigate('#supervision');else{render();window.scrollTo(0,0);}return;}
  if(t.dataset.libOrg){libState.org=t.dataset.libOrg;libSave();render();return;}
  if(t.dataset.person){libPerson(Number(t.dataset.person));return;}
  if(t.hasAttribute('data-lib-goto')){Object.assign(libState,LIB_DEFAULT,{cat:t.dataset.libGoto||'All',q:t.dataset.q||''});}
@@ -252,26 +245,36 @@ document.addEventListener('input',e=>{const s=e.target.closest('[data-lib-q]');i
  clearTimeout(libTyping);libTyping=setTimeout(()=>{const pos=s.selectionStart;render();const n=document.querySelector('[data-lib-q'+(s.dataset.libQ?'="'+field+'"':'')+']');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch{}}},180);});
 
 /* ===== Topic briefings as cards: status and date on their own row, headline, summary, key figures, Read more ===== */
-function briefMeta(topic,title){
- const global=topic==='Geopolitics';
- const entry=(global?geopoliticsBriefs:(intelligence[topic]||[])).find(e=>e[1]===title);
- let date=entry?briefingOrder(entry,global):'';
- if(!date){const s=signals.find(x=>x.title===title);date=s?.published||'';}
- date=String(date).slice(0,10);
- const fresh=date&&date>=(crisisEdition.start||crisisEdition.date);
- const ctx=global?geopoliticsContext[title]:null;
- return {date,fresh,metrics:(ctx?.metrics||[]).slice(0,3),tone:ctx?.tone||''};
-}
 intelTopicCards=function(topic,briefs){
- const groups=[...new Set(briefs.map(b=>b.group))];
+ const groups=[...new Set(briefs.map(b=>b.group))],groupViews=topic==='Geopolitics';
  return groups.map(group=>{
-  const rows=briefs.filter(b=>b.group===group).map(b=>({...b,m:briefMeta(topic,b.title)})).sort((a,b)=>b.m.date.localeCompare(a.m.date));
-  const fresh=rows.filter(r=>r.m.fresh).length;
-  return '<section class="section brief-group"><div class="brief-group-head"><h3>'+esc(group)+'</h3><span class="meta">'+rows.length+' briefing'+(rows.length>1?'s':'')+(fresh?' · <b>'+fresh+' new this edition</b>':'')+'</span></div><div class="brief-grid">'+
-   rows.map(b=>{const href=esc(briefingRoute(topic,b.title));
-    return '<article class="brief-card'+(b.m.fresh?' fresh':'')+(b.m.tone?' tone-'+esc(b.m.tone):'')+'"><div class="brief-card-meta"><span class="brief-flag">'+(b.m.fresh?'New development':'Background')+'</span>'+(b.m.date?'<time datetime="'+b.m.date+'">'+esc(displayDate(b.m.date))+'</time>':'')+'</div>'+
-     '<h4><a href="'+href+'">'+esc(b.title)+'</a></h4>'+(b.summary?'<p>'+esc(b.summary)+'</p>':'')+
-     (b.m.metrics.length?'<dl class="brief-figures">'+b.m.metrics.map(([l,v])=>'<div><dt>'+esc(l)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>':'')+
-     '<a class="brief-more" href="'+href+'" aria-label="Read more about '+esc(b.title)+'">Read more <span aria-hidden="true">→</span></a></article>';}).join('')+'</div></section>';
+  const rows=briefs.filter(b=>b.group===group).slice().sort((a,b)=>String(b.freshness?.date||'').localeCompare(String(a.freshness?.date||'')));
+  const fresh=rows.filter(r=>r.freshness?.recent).length;
+  const heading=groupViews?'<a href="'+esc(briefingRoute(topic,'',group))+'">'+esc(group)+' <span aria-hidden="true">→</span></a>':esc(group);
+  return '<section class="section brief-group"><div class="brief-group-head"><h3>'+heading+'</h3><span class="meta">'+rows.length+' briefing'+(rows.length>1?'s':'')+(fresh?' · <b>'+fresh+' new this edition</b>':'')+'</span></div><div class="brief-grid">'+
+   rows.map(b=>{const href=esc(briefingRoute(topic,b.title)),f=b.freshness;
+    const more=b.source?'<div class="brief-more-wrap">'+documentLink(b.source)+'</div>':groupViews&&b.facts?inlineIntelligence(b.facts):'<a class="brief-more" href="'+href+'" aria-label="Read more about '+esc(b.title)+'">Read more <span aria-hidden="true">→</span></a>';
+    return '<article class="brief-card'+(f?.recent?' fresh':'')+'"><div class="brief-card-meta">'+(f?'<span class="brief-flag">'+esc(f.label)+'</span>'+(f.date?'<time datetime="'+esc(f.date)+'">'+esc(displayDate(f.date))+'</time>':''):'')+'</div>'+
+     '<h4><a href="'+href+'">'+esc(b.title)+'</a></h4>'+(b.summary?'<p>'+esc(b.summary)+'</p>':'')+more+'</article>';}).join('')+'</div></section>';
  }).join('');
+};
+
+/* keep the current tab in view on narrow screens */
+const renderTabs=render;
+render=function(){renderTabs();document.querySelectorAll('nav.crisis-navigation').forEach(n=>{const a=n.querySelector('[aria-current="page"]');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.clientWidth/2+a.offsetWidth/2);});};
+
+/* ===== Incidents page: the Bank incidents sheet joins the signal-based reports ===== */
+const incidentReportsBase=incidentReports;
+function bankIncidentGroup(v){
+ const t=String(v.title||''),n=libNorm(t);
+ if(/santander/i.test(t))return /santander (uk|espa|m[eé]x|bras|consumer|chile|argentina|portugal|polska|us)/i.test(t)?'Subsidiaries':'Group';
+ return peerNames.some(p=>{const q=libNorm(p);return q&&n.includes(q);})?'Peers':'Other';
+}
+incidentReports=function(){
+ const group=crisisCalendarParams().get('group'),base=incidentReportsBase(),inFeed=new Set(base.map(r=>r.item.id));
+ const banks=crisisEdition.victims.filter(v=>v.recordStatus!=='retired'&&!(v.related&&inFeed.has(v.related)))
+  .map(v=>({item:v,classification:[bankIncidentGroup(v),[v.title],v.type||'Bank incident','']}))
+  .filter(r=>!incidentGroups.includes(group)||r.classification[0]===group);
+ const when=x=>Date.parse(x.published||x.date)||0,cur=r=>signals.includes(r.item)||String(r.item.id).startsWith('BV');
+ return [...base,...banks].sort((a,b)=>Number(cur(b))-Number(cur(a))||when(b.item)-when(a.item));
 };

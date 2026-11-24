@@ -105,30 +105,29 @@ a, b = stmt('workbookTemplate'); h = h[:a] + h[b:]
 a, b = stmt('editionStore'); h = h[:a] + h[b:]
 a = h.index('async function readWorkbook(buffer){'); b = h.index("try{\n const country=localStorage.getItem('risk-monitor.crisis.country');")
 h = h[:a] + 'let importedWorkbook=null;   // always null: all data comes from the embedded workbook data (#rm-db)\n' + h[b:]
-rep("settingsButton.addEventListener('click',settingsPanel);\nrender();", part('ui_extras.js') + "\n" + part('library.js') + "\nrender();")
+rep("settingsButton.addEventListener('click',settingsPanel);\n", part('ui_extras.js') + "\n" + part('library.js') + "\n")
 rep('<script id="embedded-workbook" type="application/json">null</script>', '<script id="rm-db" type="application/json">/*DB*/</script>\n<script>/*DBXLSX*/</script>')
 rep('<circle cx="12" cy="12" r="3"/></svg></button>', '<circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button>')
-rep("<script>\nconst labels=", "<script>\n" + part('data_layer.js') + "\nconst labels=")
+rep("<script>\nconst researchPack=", "<script>\n" + part('data_layer.js') + "\nconst researchPack=")
+swap('researchPack', 'let researchPack=researchFromDB();')
+a, b = stmt('researchRows'); lit = h[a:b][h[a:b].index('=')+1:].rstrip(';')
+h = h[:a] + 'function buildResearchRows(){return ' + lit + ';}\nlet researchRows=buildResearchRows();' + h[b:]   # rebuilt after an Excel upload
+swap('researchRecords', 'let researchRecords=new Map(Object.values(researchRows).flat().map(row=>[row.id,row]));')
 
 # ---------- 4. frozen filter bar: the shared component replaces the simple wrapper ----------
 a = h.index('function stickyFilters(label,controls){'); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]
 
-# ---------- 5. calendar ----------
-rep("""'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+esc(name||'All topics')+' <small>'""",
-    """'" aria-pressed="'+(name===crisisCalendarGroup)+'">'+(name?'<i class="cal-dot" style="--c:'+calColor(name)+'"></i>':'')+esc(name||'All topics')+' <small>'""")
-rep("""'<li><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+'</strong>""",
-    """'<li style="--c:'+calColor(calendarTopic(x))+'"><strong class="schedule-date">'+esc(x.dateLabel||displayDate(x.date))+(x.time?'<small>'+esc(x.time)+' Madrid</small>':'')+'</strong>""")
-i = h.index('data-calendar-priority'); j = h.index('</select></label>', i) + len('</select></label>')
-h = h[:j] + """<label class="sfb-check"><input type="checkbox" data-calendar-core'+(calendarCore?' checked':'')+'> Core markets only</label>""" + h[j:]
+# ---------- 5. deadlines without a document link no longer break the Radar calendar ----------
+rep("""'</div><div class="schedule-source">'+documentLink(event.document)+'</div></li>'""", """'</div><div class="schedule-source">'+(event.document?documentLink(event.document):'')+'</div></li>'""")
 
-rep("""'<div class="toolbar"><button data-calendar-mode="agenda" aria-pressed="'+(crisisCalendarMode==='agenda')+'">Agenda</button><button data-calendar-mode="month" aria-pressed="'+(crisisCalendarMode==='month')+'">Month</button>""",
-    """'<div class="toolbar cal-modes">'+[['day','Day'],['week','Week'],['month','Month'],['agenda','Schedule']].map(([m,l])=>'<button data-calendar-mode="'+m+'" aria-pressed="'+(crisisCalendarMode===m)+'">'+l+'</button>').join('')+'""")
-rep("(crisisCalendarMode==='month'?crisisMonth(visible):", "(crisisCalendarMode==='month'?crisisMonth(visible):crisisCalendarMode==='week'?crisisWeek(visible):crisisCalendarMode==='day'?crisisDay(visible):")
-
-rep("""'</div><div class="schedule-source">'+documentLink(event.document)+'</div>""", """'</div><div class="schedule-source">'+(event.document?documentLink(event.document):'')+'</div>""")   # deadlines without a link no longer break the calendar
-
-# ---------- 6. markets map ----------
-rep("""return '<section class="panel exposure-panel">'+heading+\n  (active.length?""", """return '<section class="panel exposure-panel">'+heading+(topic==='Countries'?marketMap(data):'')+\n  (active.length?""")
+# ---------- 6. Incidents page: classifications come from the Signals sheet (Incident columns); bank incidents join the feed ----------
+rep(" if(!importedWorkbook)return bundledIncidentDetails[item.id];\n", "")
+a, b = stmt('bundledIncidentDetails'); h = h[:a] + h[b:]
+rep("'<article class=\"tile incident-report\"><div class=\"row\"><h3>'+esc(item.title)+'</h3>'+status(item.level)+'</div>",
+    "'<article class=\"tile incident-report\"><div class=\"row\"><h3>'+esc(item.title)+'</h3>'+(item.level?status(item.level):'<span class=\"status\">Bank incident</span>')+'</div>")
+rep("!signals.includes(item)?'Earlier edition':''", "!signals.includes(item)&&!String(item.id).startsWith('BV')?'Earlier edition':''")
+rep("incidentLink({...item,title:'Open report'})+(signals.includes(item)?briefToggle(item):'')",
+    "(String(item.id).startsWith('BV')?'<button data-open=\"'+esc(item.id)+'\">Open report</button>':incidentLink({...item,title:'Open report'}))+(signals.includes(item)?briefToggle(item):'')")
 
 # ---------- 7. styles ----------
 rep("</style>", part('app.css') + "\n" + part('library.css') + "\n</style>")

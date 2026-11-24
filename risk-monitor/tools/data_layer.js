@@ -57,6 +57,7 @@ function applyDB(db,source){
  crisisHigh=signals.filter(x=>x.level==='High').length;
  crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
  catalog={crisis:signals,news:[...news,...resolutionNews],radar};
+ if(typeof buildResearchRows==='function'){researchPack=researchFromDB();researchRows=buildResearchRows();researchRecords=new Map(Object.values(researchRows).flat().map(row=>[row.id,row]));}
  crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');calAnchor=crisisEdition.date;
  if(state.crisis.region&&!crisisGeos.includes(state.crisis.region))setCrisisCountry('');
  saved.clear();briefKey='risk-monitor.crisis.brief.'+crisisEdition.date;reportKey=briefKey+'.report';
@@ -139,3 +140,38 @@ settingsDialog.addEventListener('change',e=>{if(e.target.id==='edition-workbook'
 settingsDialog.addEventListener('dragover',e=>{const d=e.target.closest('[data-drop]');if(d){e.preventDefault();d.classList.add('over');}});
 settingsDialog.addEventListener('dragleave',e=>{const d=e.target.closest('[data-drop]');if(d)d.classList.remove('over');});
 settingsDialog.addEventListener('drop',e=>{const d=e.target.closest('[data-drop]');if(!d)return;e.preventDefault();d.classList.remove('over');loadWorkbookFile(e.dataTransfer.files[0]);});
+
+/* ----- research library: the workbook's library sheets, in the shape the research pages read ----- */
+function researchFromDB(){
+ const L=DB.library||{},rows=k=>L[k]||[],n=v=>v===''||v==null||isNaN(Number(v))?null:Number(v),yes=v=>/^true$/i.test(String(v||''));
+ const pair=v=>{const t=String(v||''),i=t.indexOf(' | ');return i<0?null:[t.slice(0,i),t.slice(i+3)];};
+ const INSTR={'Level 1 law':'law','RTS / ITS / delegated act':'l2','EBA guidelines':'gl','ECB guide':'guide','Consultation':'cp','Opinion / response':'op','Policy / communication':'pol','Supervisory publication':'sp','Basel standard':'std'};
+ const STAGES=['Consultation or proposal','Negotiation','Political agreement','Adopted or final','Applies'];
+ const RES={'Supervisor won':'ecb','Bank won':'bank','Mixed':'part','Withdrawn':'disc','Pending':'pend','Not stated':'unk'};
+ const srep=rows('srep'),kv=Object.fromEntries(srep.filter(r=>r.key).flatMap(r=>[[r.key,n(r.value)],...(r.prev?[[r.key+'Prev',n(r.prev)]]:[])]));
+ const sources=srep.filter(r=>r.section==='Sources').map(r=>[r.value,r.note]);
+ const hist=name=>{const h=rows('p2rHist').find(r=>r.name===name)||{};return ['2024','2025','2026','2027'].map(y=>n(h['y'+y]));};
+ const cats=[...new Set([...rows('regs'),...rows('regDates')].map(r=>r.category).filter(Boolean))];
+ const people=rows('people');
+ return {
+  baseline:rows('log').map(x=>({id:Number(x.id)||x.id,date:x.date||'',region:x.region||'',category:x.category||'',sub_category:x.sub||'',entity:x.entity||'',headline:x.headline||'',crisis:x.crisis||'',
+   severity:x.severity||'',source:x.source||'',url:x.url||'',verified:x.verified||'',...(x.checkUrl?{check:[x.checkLabel||'Source check',x.checkUrl,x.checkNote||'']}:{}),
+   evidence:/^yes/i.test(x.verified||'')?'Pack marked verified':'Needs review'})),
+  providers:rows('providers').map(x=>({n:x.name||'',hq:x.hq||'',c:x.category||'',sv:x.services||'',cl:x.clients||'',dora:x.dora||'',uk:x.uk||'',inc:x.incidents||'',cn:x.note||'',u:x.url||''})),
+  regulations:rows('regs').map(x=>({c:x.category||'',t:INSTR[x.instrument]||x.instrument||'',d:x.date||'',b:x.authority||'',i:n(x.impact),h:n(x.horizon),s:Math.max(0,STAGES.indexOf(x.stage)),
+   ti:x.title||'',ref:x.ref||'',x:x.summary||'',so:x.soWhat||'',nx:x.next||'',u:x.url||'',...(yes(x.review)?{v:1}:{}),...(pair(x.official)?{official:pair(x.official)}:{})})),
+  categories:Object.fromEntries(cats.map(c=>[c,c])),
+  dates:rows('regDates').map(x=>[x.date||'',x.title||'',x.ref||'',x.category||'']),
+  capital:{asOf:(srep.find(r=>r.key==='asOf')||{}).value||'',
+   srep:Object.fromEntries(Object.entries(kv).filter(([k])=>!k.includes('.')&&k!=='asOf')),
+   abor:Object.fromEntries(Object.entries(kv).filter(([k])=>k.startsWith('abor.')&&!k.endsWith('Prev')).map(([k,v])=>[k.slice(5),v])),
+   banks:rows('capital').map(b=>({id:b.id,name:b.name,sub:b.sub||'',me:yes(b.me),cet1:n(b.cet1),cet1Src:b.cet1Src||'',req27:n(b.req27),req26:n(b.req26),tcr27:n(b.tcr27),
+    parts:Object.fromEntries(['p1','p2r','ccb','sys','ccyb','oth'].map(k=>[k,n(b[k])]).filter(([,v])=>v!=null)),p2r:hist(b.name),target:b.target||'',conf:b.conf||'',
+    src:String(b.sources||'').split(/\r?\n/).map(l=>{const p=pair(l.trim());return p?sources.findIndex(s=>s[1]===p[1])+1:0;}).filter(Boolean)})),
+   otherP2R:rows('p2rHist').filter(r=>r.group==='Other peer').map(r=>({name:r.name,p2r:hist(r.name)})),
+   cases:rows('cases').map(c=>({d:c.date||'',c:c.case||'',p:c.parties||'',t:c.question||'',o:c.outcome||'',w:RES[c.result]||'unk',peer:yes(c.peer)})),
+   sources},
+  offices:rows('orgs').map(o=>{const ps=people.filter(p=>p.org===o.org),top=ps.length?ps[0].tier:'';
+   return {name:o.org,url:o.url||'',people:ps.filter(p=>p.tier===top).map(p=>({name:p.name,role:p.role||'',line:p.since||''})),units:ps.filter(p=>p.tier!==top).map(p=>[p.unit||p.role,p.name])};})
+ };
+}

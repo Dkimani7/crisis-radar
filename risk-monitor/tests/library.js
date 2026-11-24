@@ -13,12 +13,14 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  ok(L.capital.length===9&&L.capital.some(b=>b.me==='TRUE'&&/Santander/.test(b.name)),'Peer capital: Santander and 8 peers');
  ok(L.p2rHist.length===16,'P2R history: 16 banks',L.p2rHist.length);
  ok(L.cases.length===18&&L.people.length===56&&L.orgs.length===4,'Court cases 18, supervisors 56, organisations 4');
+ ok(L.regs.length===45&&L.regDates.length===18&&L.log.filter(x=>x.checkUrl).length===3,'Regulatory watchlist 45 + 18 dates; the desk’s 3 source checks kept');
+ ok(L.capital.find(b=>b.id==='bbva').sources.split('\n').every(l=>/BBVA/i.test(l)),'capital sources line up with their bank (BBVA lists only BBVA sources)');
  // round trip through the page's own Excel writer and reader
  const book=await (async()=>{const bytes=RMX.writeXlsx(RMX.toSheets(db));const b=await chromium.launch();const p=await b.newPage();
   await p.goto('file://'+path.join(__dirname,'..','index.html'));
   const r=await p.evaluate(async a=>{const book=await RMX.readXlsx(new Uint8Array(a).buffer);const {db,issues}=RMX.fromSheets(book);return {lib:Object.fromEntries(Object.entries(db.library).map(([k,v])=>[k,v.length])),fatal:issues.filter(i=>i.fatal).length};},[...bytes]);
   await b.close();return r;})();
- ok(book.fatal===0&&book.lib.log===426&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===56,'Excel download → upload keeps every library sheet',book.lib);
+ ok(book.fatal===0&&book.lib.log===426&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===56&&book.lib.regs===45,'Excel download → upload keeps every library sheet',book.lib);
  const sheets=RMX.toSheets(db).filter(s=>!RMX.LIBRARY.some(l=>l[0]===s.name));
  const r2=RMX.fromSheets(Object.fromEntries(sheets.map(s=>[s.name,s.aoa])));
  ok(!r2.issues.some(i=>i.fatal)&&r2.issues.filter(i=>/section shows empty/.test(i.msg)).length===RMX.LIBRARY.length,'a workbook without the library sheets still loads (sections listed under Checks)');
@@ -26,7 +28,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  const b=await chromium.launch();
  for(const w of [1440,390]){
   const p=await b.newPage({viewport:{width:w,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(__dirname,'..','index.html')+'#crisis/log');await p.waitForTimeout(300);
+  await p.goto('file://'+path.join(__dirname,'..','index.html')+'#crisis/research');await p.waitForTimeout(300);
   const tag=w+'px: ';
   if(w===1440){
    ok(await p.locator('.crisis-navigation a[aria-current="page"]').first().textContent()==='2026 Signals','2026 Signals is a Crisis Management view');
@@ -41,7 +43,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
    await p.locator('[data-lib-open]').first().click();await p.waitForTimeout(150);
    ok(await p.locator('#detail[open] .set-table').count()===1,'Details opens the item with its verification status');
    await p.keyboard.press('Escape');
-   await p.evaluate(()=>location.hash='#crisis/suppliers');await p.waitForTimeout(250);
+   await p.evaluate(()=>location.hash='#crisis/providers');await p.waitForTimeout(250);
    ok((await p.locator('.lib-table tbody tr').count())===104,'Supplier register lists 104 providers');
    await p.click('.lib-kpi:has-text("DORA critical ICT")');await p.waitForTimeout(150);
    const d=await p.locator('.lib-table tbody tr').count();ok(d>0&&d<104,'DORA tile filters the register',d);
@@ -51,14 +53,16 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
    ok(await p.locator('.lib-dossier .lib-record').count()>0,'Peers view has the results dossier');
    await p.selectOption('[data-exposure-entity]','BBVA');await p.waitForTimeout(250);
    ok((await p.locator('.lib-stack-row').count())===1&&/BBVA/.test(await p.locator('.lib-stack-row').textContent()),'selecting BBVA shows BBVA’s capital row');
-   await p.click('nav#nav a[href="#supervision"]');await p.waitForTimeout(250);
-   for(const [id,sel,label] of [['srep','.lib-kpi-static','SREP 2026 tiles'],['capital','.lib-stack-row','Capital & P2R'],['cases','.lib-table tbody tr','18 court cases'],['people','.lib-person','Who decides people']]){
-    await p.click('[data-lib-sup="'+id+'"]');await p.waitForTimeout(200);const c=await p.locator(sel).count();ok(c>0,'Supervision · '+label,c);}
+   for(const [h,sel,label] of [['#news/capital','.lib-kpi-static','Capital: SREP 2026 tiles'],['#news/capital','.lib-stack-row','Capital: peer capital stack'],['#news/decisions','.lib-table tbody tr','Decisions: 18 court cases'],['#news/organisations','.lib-person','Organigrams: people']]){
+    await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(200);const c=await p.locator(sel).count();ok(c>0,'S&R News · '+label,c);}
+   await p.evaluate(()=>location.hash='#radar/monitoring');await p.waitForTimeout(200);
+   ok(/63 records/.test(await p.locator('main').innerText()),'Regulatory watchlist reads 45 items + 18 dates from the workbook');
+   await p.evaluate(()=>location.hash='#news/organisations');await p.waitForTimeout(200);
    await p.click('[data-lib-org="Banco de España"]');await p.waitForTimeout(150);
    await p.locator('.lib-person').first().click();await p.waitForTimeout(150);
    ok(await p.locator('#detail[open]').count()===1,'a person opens their profile');
   }
-  for(const h of ['#crisis/log','#crisis/suppliers','#crisis/intelligence/peers','#supervision']){
+  for(const h of ['#crisis/research','#crisis/providers','#crisis/intelligence/peers','#news/capital','#news/decisions','#news/organisations','#radar/monitoring']){
    await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(250);
    const sw=await p.evaluate(()=>document.documentElement.scrollWidth);ok(sw<=w,tag+h+' has no sideways scroll',sw);}
   await p.screenshot({path:path.join(out,'library-'+w+'.png')});

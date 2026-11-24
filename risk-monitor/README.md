@@ -1,12 +1,13 @@
 # Risk Monitor
 
-The supplied `Risk-Monitor.html` is rebuilt here with its design and journeys kept. All of its content now comes from one Excel workbook, and the page needs no libraries or internet connection, not even to read or write Excel.
+The desk's own `Risk-Monitor.html` (version of 24 Nov 2026) is rebuilt here with its design and journeys kept. All of its content now comes from one Excel workbook, and the page needs no libraries or internet connection, not even to read or write Excel.
 
 | File | What it is |
 |---|---|
 | `index.html` | The page, with the data built in. Open it in any browser. |
 | `data/Risk-Monitor-Data.xlsx` | The workbook: one sheet per thing, one row per item, frozen header rows. Its README sheet explains every column. |
-| `src/risk-monitor.original.html` | The file as supplied, kept for comparison. |
+| `src/risk-monitor.original.html` | The desk's file as supplied (24 Nov 2026): the base the page is built from. |
+| `src/risk-monitor.v1.html` | The first supplied file, kept for reference. |
 | `src/app.html` | The page source, generated from the original by `tools/make_app.py`. |
 | `src/dbxlsx.js` | Workbook ↔ page data, row checks, and a built-in .xlsx reader and writer. |
 
@@ -72,9 +73,10 @@ The drawer also shows which data is in use, the edition and its approval status,
 ```bash
 python3 tools/make_app.py src/risk-monitor.original.html src/app.html   # after changing the transformation
 LIBS=<dir with node_modules/xlsx> node tools/build.js                    # workbook -> index.html
-node tests/parity.js src/risk-monitor.original.html index.html           # every view vs the original (49 of 52 identical; 3 intended changes)
-LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 31 behaviour checks
-node tests/sticky.js index.html <outdir>                                  # 42 frozen-bar checks at 1440, 1024 and 390px
+node tests/parity.js $PWD/src/risk-monitor.original.html $PWD/index.html # text of every view vs the desk's file (differs where the data grew)
+LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 34 behaviour checks
+node tests/sticky.js $PWD/index.html <outdir>                             # 52 frozen-bar checks at 1440, 1024 and 390px
+LIBS=<dir with node_modules/xlsx> node tests/library.js <outdir>         # 43 research-section checks
 ```
 
 ## Research pack merge (20 Nov 2026)
@@ -114,3 +116,31 @@ The research pack's datasets each have a section on the page, fed by its own wor
 These sheets are optional. A workbook without them still loads; the missing sections show empty and are listed under Checks. Unverified pack items are kept, but each is labelled Unverified. Severity in 2026 Signals is the pack's High / Medium / Low, not the desk scale.
 
 `node tests/library.js <outdir>` runs 34 checks: counts, filters, the Peers and Supervision views, an Excel round trip, phone width and script errors.
+
+## Moving to the desk's version (24 Nov 2026)
+
+The desk's newer `Risk-Monitor.html` is now the base. `tools/make_app.py` applies the same data, filter-bar and research changes to it. The desk's own work is kept: incident cards, the Map, the calendar (Month, Week, Day, Schedule), freshness labels, group pages, and the S&R News sub-pages.
+
+**Data**
+- The page reads the workbook, so it carries everything merged since: 35 signals (was 27), 27 bank incidents (was 10), 36 news items (was 4), and 50 Radar items with 20 deadlines (was 9 and 2).
+- The research data that was typed into the page now comes from workbook sheets, and uploads update it at once:
+  - 2026 signals, providers, capital, court cases and organigrams;
+  - new sheets **Regulatory watchlist** and **Watchlist dates**;
+  - the desk's source checks, as extra columns on **2026 Signals**.
+- **Incidents page:** classifications moved from the code into four new **Signals** columns (Incident Group, Units, Nature, Figures). The **Bank incidents** sheet now joins the feed, grouped as Group, Subsidiaries, Peers or Other from the bank's name. The page shows 43 reports (was 19).
+- **Fixed:** peer capital source links were shifted by one, so BBVA listed BNP Paribas's notice. The desk's file numbers sources from 1.
+
+**Layout**
+- **Crisis Management tabs:** Executive view, Incidents, Calendar, Map, All Signals, **2026 Signals**, **Third parties**. The two research views no longer hide behind links at the bottom of the Executive view.
+- **S&R News → Capital:** SREP 2026 tiles, the peer capital stack (CET1 against the 2027 requirement, with headroom), the capital table and P2R history.
+- **Decisions under challenge:** the appeals record, plus a court-case table that links to each docket.
+- **Organigrams:** one tab per authority, with portraits-free person cards and full profiles.
+- **Topic briefings:** shadowed cards with the freshness label above the headline. Each card keeps the desk's "Read more" facts or source link.
+- **Frozen filter bar:** freezes just below the docked tab bar.
+- **Phones:**
+  - tab bars fade at the edge and keep the current tab in view;
+  - pill filters stay on one line;
+  - long names wrap instead of widening the page.
+- **Footer:** the prototype disclaimer is gone.
+
+**Still typed into the code** (unchanged from the desk's file): the conduct overview table, highlight leads on the Executive view, and the extra coverage and social posts shown on incident cards.
