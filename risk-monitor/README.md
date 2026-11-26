@@ -272,3 +272,13 @@ All Signals is now the desk's workspace. Nothing on the main pages changes until
 - **Restore as draft** puts that publication's selection back into the workspace: Dashboard, PDF, report order and front page. Headlines, notes and topics keep their current text.
 
 **Desk topics on the dashboard.** Desk topics on published signals appear as tiles under Key topics on the Executive view. Each tile leads to All Signals, filtered to that topic.
+
+## One file: the editor lives inside index.html (26 Nov 2026)
+
+There is now one page, **`index.html`**. The workspace editor is built into it.
+- **Opened through Start Risk Monitor:** the helper serves the page from this computer (127.0.0.1) with the live workbook, and the editor switches on. You get the green workspace bar, All Signals as the workspace, publishing, and so on.
+- **Opened any other way** (double-clicked, emailed, on a shared drive): the editor stays completely dormant and the page is read-only, showing the last publication.
+
+**Publish and Update write the edition into `index.html` itself.** There is no separate editor page, data file or share copy any more; send `index.html`.
+
+**For the security filters.** The page still contains no file handling (Blob, downloads, archive reading) and loads nothing from the internet. The build checks this. Its only network code is the editor's calls to the helper on this computer, and that code never runs unless the page was opened through Start Risk Monitor.

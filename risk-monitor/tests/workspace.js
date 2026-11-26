@@ -78,11 +78,10 @@ await p.click('[data-ws-do-publish]');await p.waitForTimeout(2500);
 const after=await p.evaluate(()=>({n:signals.length,stamp:editionState(),pub:(DB.publications||[]).length,short:!!signals.find(s=>s.shortTitle==='TEST short headline')}));
 log(after.n>=34&&after.short&&/26 Nov 2026, 14:05 by Test Publisher/.test(after.stamp)&&after.pub===2,'publish freezes the selection and stamps it (name, date, time)',after);
 const html=fs.readFileSync(path.join(W,'index.html'),'utf8');
- log(Buffer.compare(fs.readFileSync(path.join(W,'index.html')),idxBefore)===0&&!/fetch\(|X-Risk-Monitor/.test(html),'publishing leaves index.html untouched (no rebuild)');
- log(/Test Publisher/.test(fs.readFileSync(path.join(W,'risk-monitor-data.js'),'utf8'))&&/Test Publisher/.test(fs.readFileSync(path.join(W,'Risk Monitor (share copy).html'),'utf8')),'publishing writes risk-monitor-data.js and the single-file share copy');
+ log(/Test Publisher/.test(html)&&!fs.existsSync(path.join(W,'editor.html'))&&!fs.existsSync(path.join(W,'risk-monitor-data.js')),'one file: publishing writes the edition into index.html itself (no editor.html, no data file)');
  const rp=await b.newPage();await rp.goto('file://'+path.join(W,'index.html')+'#home');await rp.waitForTimeout(400);
- const rd=await rp.evaluate(()=>({stamp:document.querySelector('main .edition').innerText,head:document.querySelector('main .feature:not(.dark) h1')?.innerText,lead:document.querySelectorAll('main .feature:not(.dark) p').length,src:DATA_SOURCE.kind}));
- log(/26 Nov 2026, 14:05 by Test Publisher/.test(rd.stamp)&&rd.head==='TEST front headline'&&rd.lead===4&&rd.src==='file','index.html shows the new publication on refresh: stamp, front headline and 4 lead stories',rd);
+ const rd=await rp.evaluate(()=>({stamp:document.querySelector('main .edition').innerText,head:document.querySelector('main .feature:not(.dark) h1')?.innerText,lead:document.querySelectorAll('main .feature:not(.dark) p').length,dormant:!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs,[data-ws-tick]')}));
+ log(/26 Nov 2026, 14:05 by Test Publisher/.test(rd.stamp)&&rd.head==='TEST front headline'&&rd.lead===4&&rd.dormant,'the same index.html, opened as a file, shows the new publication read-only (editor dormant)',rd);
  await rp.close();
  // versions: view the first publication, restore it as the draft
  await p.goto(base+'#crisis/signals');await p.waitForTimeout(800);await p.click('[data-ws-tab=publications]');await p.waitForTimeout(600);

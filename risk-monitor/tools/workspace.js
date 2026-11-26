@@ -1,8 +1,9 @@
-/* ===== Risk Monitor workspace (editor.html only; opened by "Start Risk Monitor", served from this computer) =====
+/* ===== Risk Monitor workspace: part of index.html, but dormant unless the page is opened through "Start Risk Monitor" =====
+   (served from this computer, 127.0.0.1, with the live workbook). Opened as a file or from email, the page is read-only.
    All Signals becomes the desk's workspace: decide what is relevant, tick Dashboard and PDF, edit headlines, topics and notes,
    bin with a reason, archive, preview the dashboard and the report, and publish. Every change is saved straight into
    Risk-Monitor-Data.xlsx by the local helper. The main pages keep showing the last publication until you publish. */
-const RM_EDITOR_LIVE=!!(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.editor);
+const RM_EDITOR_LIVE=!!(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.editor)&&/^https?:$/.test(location.protocol)&&['127.0.0.1','localhost'].includes(location.hostname);
 const DB_PUBLISHED=DB;
 const wsState={tab:'workspace',open:'',preview:false,status:'',show:'all',topic:'All'};
 const WS_COLS={'Dashboard':['board',v=>v==='TRUE'],'PDF Report':['pdf',v=>v==='TRUE'],'PDF Order':['pdfOrder',v=>v===''?undefined:Number(v)],'Workspace Status':['ws',v=>v||'New'],
@@ -113,13 +114,13 @@ function workspaceView(){
 function wsSigList(rows,title,all){return sigListHTML(rows,title,wsActions,wsChips,all).replace(/<article class="sig-row/g,'<article class="sig-row ws-row');}
 /* the edit panel opens under its row */
 const sigListBase=sigListHTML;
-sigListHTML=function(hits,title,actions,extra,baseRows){
+if(RM_EDITOR_LIVE)sigListHTML=function(hits,title,actions,extra,baseRows){
  let html=sigListBase(hits,title,actions,extra,baseRows);
  if(wsState.open&&page()==='crisis'){const s=wsRow(wsState.open);if(s){const marker='data-sig-open="'+esc(s.id)+'" data-kind="edition">';const i=html.indexOf(marker);if(i>=0){const end=html.indexOf('</article>',i)+10;html=html.slice(0,end)+wsEditor(s)+html.slice(end);}}}
  return html;
 };
 const libLogViewReader=libLogView;
-libLogView=function(){return RM_EDITOR_LIVE&&wsState.tab!=='research'?workspaceView():(RM_EDITOR_LIVE?wsTabs():'')+libLogViewReader();};
+if(RM_EDITOR_LIVE)libLogView=function(){return RM_EDITOR_LIVE&&wsState.tab!=='research'?workspaceView():(RM_EDITOR_LIVE?wsTabs():'')+libLogViewReader();};
 
 /* ----- actions ----- */
 document.addEventListener('change',e=>{
@@ -165,7 +166,7 @@ function wsEnterPreview(){
 }
 function wsExitPreview(){applyDB(DB_PUBLISHED,{...DATA_SOURCE});wsState.preview=false;document.body.classList.remove('ws-previewing');navigate('#crisis/signals');render();}
 const editionStatePublished=editionState;
-editionState=function(){return wsState.preview==='version'?'Publication of '+stampText((wsState.viewing||{})['Published At'])+' · '+((wsState.viewing||{})['Published By']||''):wsState.preview?'Preview of the draft · not published':editionStatePublished();};
+if(RM_EDITOR_LIVE)editionState=function(){return wsState.preview==='version'?'Publication of '+stampText((wsState.viewing||{})['Published At'])+' · '+((wsState.viewing||{})['Published By']||''):wsState.preview?'Preview of the draft · not published':editionStatePublished();};
 
 /* ----- publish ----- */
 function wsPublishDialog(){
@@ -192,7 +193,7 @@ async function wsDoPublish(btn){
 
 /* ----- frame: editor banner, preview banner ----- */
 const renderEditor=render;
-render=function(){renderEditor();
+if(RM_EDITOR_LIVE)render=function(){renderEditor();
  let bar=document.getElementById('ws-bar');if(!bar){bar=document.createElement('div');bar.id='ws-bar';document.body.prepend(bar);}
  bar.innerHTML=!RM_EDITOR_LIVE?'<b>This editor only works through “Start Risk Monitor”.</b> Close this file and double-click Start Risk Monitor in the same folder.'
   :wsState.preview==='version'?'<b>Viewing the publication of '+esc(stampText((wsState.viewing||{})['Published At']))+'</b> · '+esc((wsState.viewing||{})['Published By']||'')+' <button data-ws-exit>Back to the workspace</button>'
@@ -203,10 +204,10 @@ render=function(){renderEditor();
 
 /* the filter bar counts what the workspace shows */
 const sfbCountReader=sfbCount;
-sfbCount=function(){if(RM_EDITOR_LIVE&&libView()==='log'&&wsState.tab!=='research'){const n=wsState.count||0;return n+' item'+(n===1?'':'s');}return sfbCountReader();};
+if(RM_EDITOR_LIVE)sfbCount=function(){if(libView()==='log'&&wsState.tab!=='research'){const n=wsState.count||0;return n+' item'+(n===1?'':'s');}return sfbCountReader();};
 
 /* the page drew itself before this code loaded: draw again with the workspace */
-render();
+if(RM_EDITOR_LIVE)render();
 
 /* ===== Front page: lead stories picked in the workspace, in order ===== */
 function wsFrontPanel(){
@@ -281,7 +282,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.wsConfirmRestore){wsRestoreVersion(t.dataset.wsConfirmRestore);return;}
  if(t.dataset.wsPreview==='published-pdf'){previewReport(pdfItems());return;}
 },true);
-wsLoadVersions();
+if(RM_EDITOR_LIVE)wsLoadVersions();
 
 /* ===== Topics: select across the ribbon topics and the desk's own topics ===== */
 function wsInTopic(s,t){
