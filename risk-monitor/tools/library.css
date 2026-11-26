@@ -304,3 +304,9 @@
 .wk-choice .wk-bin:hover{background:#fbe9e7;color:#a01414}.wk-choice .wk-arc:hover{background:#eef0f2}
 .wk-rep{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin:0 6px;white-space:nowrap}
 .ws-row .sig-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.ws-incident{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.wk-grid-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.wk-grid{border-collapse:collapse;font-size:13px;min-width:100%}.wk-grid th{position:sticky;top:0;background:#f3f2ee;text-align:left;padding:7px 8px;white-space:nowrap;font-weight:650;z-index:1}
+.wk-grid td{border-top:1px solid var(--line);padding:3px 4px;vertical-align:top}
+.wk-grid input,.wk-grid textarea{width:100%;min-width:120px;border:1px solid transparent;background:transparent;font:inherit;padding:4px 6px;border-radius:6px}
+.wk-grid textarea{min-width:260px;resize:vertical}.wk-grid input:focus,.wk-grid textarea:focus{border-color:#12594e;background:#f6fbf9;outline:none}

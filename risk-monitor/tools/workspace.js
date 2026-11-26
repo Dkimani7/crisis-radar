@@ -7,7 +7,7 @@ const DB_PUBLISHED=DB;
 const wsState={tab:'workspace',open:'',preview:false,status:'',show:'all',topic:'All'};
 const WS_COLS={'Dashboard':['board',v=>v==='TRUE'],'PDF Report':['pdf',v=>v==='TRUE'],'PDF Order':['pdfOrder',v=>v===''?undefined:Number(v)],'Workspace Status':['ws',v=>v||'New'],
  'Desk Note':['deskNote',v=>v],'Desk Topics':['deskTopics',v=>String(v||'').split(/\s*\|\s*/).filter(Boolean)],'Desk Assessment':['assessment',v=>v],'Short Headline':['shortTitle',v=>v],
- 'Severity':['level',v=>v],'Risk Type':['areas',v=>String(v||'').split(/\s*\|\s*/).filter(Boolean)],'Front Page':['frontOrder',v=>v===''?undefined:Number(v)]};
+ 'Severity':['level',v=>v],'Risk Type':['areas',v=>String(v||'').split(/\s*\|\s*/).filter(Boolean)],'Front Page':['frontOrder',v=>v===''?undefined:Number(v)],'Incident Group':['incidentGroup',v=>v||undefined],'Incident Nature':['incidentNature',v=>v||undefined],'Incident Tags':['incidentTags',v=>String(v||'').split(/\s*\|\s*/).filter(Boolean)]};
 const wsKey=s=>s.edition_date+'|'+s.id;
 const wsAll=()=>DB_PUBLISHED.workspace||[];
 const wsLatest=rows=>{const m=new Map();rows.forEach(s=>{const k=s.id,o=m.get(k);if(!o||String(s.edition_date)>String(o.edition_date))m.set(k,s);});return [...m.values()];};
@@ -111,6 +111,9 @@ function wsEditor(s){
   '<fieldset class="wide ws-topic-pick"><legend>Desk topics <small>(from the Topics list; manage them in the Topics tab)</small></legend>'+wsTopicChecklist(s.deskTopics||[])+'</fieldset>'+
   '<label class="ws-check wide"><input type="checkbox" name="front"'+(s.frontOrder&&s.board?' checked':'')+'> Lead story on the front page <small>(order them in the Front page area)</small></label>'+
   '<label>PDF order<input name="PDF Order" type="number" min="1" value="'+esc(s.pdfOrder??'')+'"></label>'+
+  '<fieldset class="wide ws-incident"><legend>Incidents page</legend><div class="ws-grid"><label>Is it an incident?<select name="Incident Group">'+[['','Not an incident'],['Santander','Santander'],['Peers','Peers'],['Third party','Third party'],['Other','Other']].map(([v,l])=>'<option value="'+v+'"'+((s.incidentGroup||'')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+  '<label>Nature<input name="Incident Nature" list="ws-natures" value="'+esc(s.incidentNature||'')+'" placeholder="e.g. Customer-facing service disruption"><datalist id="ws-natures">'+[...new Set(wsAll().map(x=>x.incidentNature).filter(Boolean))].sort().map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist></label>'+
+  '<label class="wide">Incident tags <small>(separate with |)</small><input name="Incident Tags" value="'+esc((s.incidentTags||[]).join(' | '))+'" placeholder="e.g. Outage | Payments"></label></div></fieldset>'+
   '<label class="wide">Desk assessment (So what)<textarea name="Desk Assessment" rows="2">'+esc(s.assessment||'')+'</textarea></label>'+
   '<label class="wide">Desk note <small>(printed under the item in the PDF)</small><textarea name="Desk Note" rows="2">'+esc(s.deskNote||'')+'</textarea></label>'+
   '</div><div class="toolbar"><button class="action" type="submit">Save changes</button><button class="ws-btn" type="button" data-ws-edit="'+esc(k)+'">Close</button></div></form>';
@@ -183,7 +186,7 @@ document.addEventListener('submit',e=>{
  const s=wsRow(f.dataset.wsForm);if(!s)return;const fd=new FormData(f);
  const linked=fd.getAll('linked'),primary=fd.get('primary');
  const set={'Short Headline':fd.get('Short Headline').trim(),'Severity':fd.get('Severity'),'Risk Type':[primary,...linked.filter(t=>t!==primary)].join(' | '),
-  'Desk Topics':fd.getAll('deskTopic').join(' | '),'PDF Order':fd.get('PDF Order'),'Desk Assessment':fd.get('Desk Assessment').trim(),'Desk Note':fd.get('Desk Note').trim()};
+  'Desk Topics':fd.getAll('deskTopic').join(' | '),'PDF Order':fd.get('PDF Order'),'Desk Assessment':fd.get('Desk Assessment').trim(),'Desk Note':fd.get('Desk Note').trim(),'Incident Group':fd.get('Incident Group')||'','Incident Nature':fd.get('Incident Group')?(fd.get('Incident Nature').trim()||'Incident'):'','Incident Tags':fd.get('Incident Group')?fd.get('Incident Tags').trim():''};
  set['Risk Type']=wsWithParents(set['Risk Type'].split(' | '),fd.getAll('deskTopic')).join(' | ');
  const front=fd.get('front')==='on';if(front&&!(s.frontOrder&&s.board)){set['Front Page']=String(wsFront().length+1);set['Dashboard']='TRUE';}else if(!front&&s.frontOrder)set['Front Page']='';
  wsState.open='';wsSave([[s,set]]);
@@ -620,10 +623,11 @@ function workshopView(){
  if(!RM_EDITOR_LIVE)return '<section class="panel"><h1>Workshop</h1><p>The Workshop opens this same file in editing mode.</p><p><a class="action" href="'+esc(location.pathname)+'?workspace#workshop">Open the Workshop</a></p></section>';
  const a=wkState.area,q=wkState.queue,tool=wkState.tool;wsState.count=0;
  const areas='<nav class="wk-areas" aria-label="Workshop area">'+WK_AREAS.map(([k,l])=>'<button data-wk-area="'+k+'" aria-current="'+(a===k?'page':'false')+'">'+esc(l)+(k!=='front'?' <small>'+wkCount(k,'new')+' new</small>':'')+'</button>').join('')+'</nav>';
- const tools=[['','Review'],['topics','Topics'],['excel','Excel'],['archive','Archive'],['publications','Publications'],['current','Current publication']];
+ const tools=[['','Review'],['ref','Reference pages'],['topics','Topics'],['excel','Excel'],['archive','Archive'],['publications','Publications'],['current','Current publication']];
  const tabs='<nav class="ws-tabs" aria-label="Workshop tools">'+tools.map(([k,l])=>'<button data-wk-tool="'+k+'" aria-current="'+(tool===k?'page':'false')+'">'+l+'</button>').join('')+'</nav>';
  let body='';
- if(tool){wsState.tab=tool==='archive'?'archive':tool;body=workspaceView().replace(/^<nav class="ws-tabs"[\s\S]*?<\/nav>/,'');
+ if(tool==='ref')body=wkRefView();
+ else if(tool){wsState.tab=tool==='archive'?'archive':tool;body=workspaceView().replace(/^<nav class="ws-tabs"[\s\S]*?<\/nav>/,'');
   if(tool==='archive'){const sec=['news','radar'].map(k=>{const r=wkSecAll(k).filter(x=>x.ws==='Archive');return r.length?wkSecList(k,r,(k==='news'?'S&R News':'Radar')+' · Archive'):'';}).join('');body+=sec;}}
  else if(a==='front')body=wkFrontView();
  else{
@@ -658,7 +662,7 @@ document.addEventListener('change',e=>{const t=e.target.closest('[data-wk-sel]')
  const b=document.querySelector('.wk-bulk');if(b)b.outerHTML=wkBulkBar();},true);
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-wk-area],[data-wk-queue],[data-wk-tool],[data-wk-act],[data-wk-all],[data-wk-none],[data-wk-bulk],[data-wk-front-del],[data-wk-confirm-bin]');if(!t)return;e.preventDefault();e.stopPropagation();
- if(t.dataset.wkArea){wkState.area=t.dataset.wkArea;wkState.tool='';wkState.sel.clear();render();return;}
+ if(t.dataset.wkArea){wkState.area=t.dataset.wkArea;wkState.sel.clear();render();return;}
  if(t.dataset.wkQueue){wkState.queue=t.dataset.wkQueue;wkState.sel.clear();render();return;}
  if(t.dataset.wkTool!==undefined){wkState.tool=t.dataset.wkTool;render();return;}
  if(t.hasAttribute('data-wk-all')){wkKeysShown().forEach(k=>wkState.sel.add(k));render();return;}
@@ -759,6 +763,44 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-wk-r
   const name=wkDownloadReader(text);wsState.status=(wsState.status&&/^Note/.test(wsState.status)?wsState.status:'')+(name?'Downloaded “'+name+'”: the published page to share, without the Workshop.':'Not saved: could not read the file to make the reader copy.');}
  catch(err){wsState.status='Not saved: '+((err&&err.name==='AbortError')?'no file was chosen.':err.message);}
  render();},true);
+
+
+/* ===== Reference pages: the tables behind Capital, Decisions, Organigrams, SSM priorities, the Radar watchlist and calendar,
+   Crisis events, bank incidents and the supplier register. Edited like a spreadsheet: change a cell, add or remove a row. ===== */
+const WK_REF={front:[['Coming up and checkpoint dates','Front page']],
+ crisis:[['Calendar events','Events'],['Bank incidents','Bank incidents'],['Supplier register (third parties)','Third parties']],
+ news:[['Capital · SREP 2026','SREP 2026'],['Capital · peer capital stack','Peer capital'],['Capital · P2R history','P2R history'],['Decisions under challenge','Court cases'],['Organigrams · supervisors','Supervisors'],['Organigrams · notes','Supervisor notes'],['SSM priorities','SSM priorities']],
+ radar:[['Regulatory watchlist','Regulatory watchlist'],['Watchlist dates','Watchlist dates'],['Radar calendar','Radar events']]};
+const wkRefState={sheet:'',q:'',limit:40};
+function wkRefList(){const a=wkState.area;return a==='all'?[].concat(...Object.values(WK_REF)):(WK_REF[a]||[]);}
+function wkRefView(){
+ const list=wkRefList();if(!list.some(([,n])=>n===wkRefState.sheet))wkRefState.sheet=(list[0]||[])[1]||'';
+ const pick='<div class="toolbar subnav" role="group" aria-label="Table">'+list.map(([l,n])=>'<button class="pill'+(wkRefState.sheet===n?' active':'')+'" data-wk-ref="'+esc(n)+'">'+esc(l)+' <small>'+Math.max(0,(RM_BOOK[n]||[]).length-1)+'</small></button>').join('')+'</div>';
+ const S=RM_BOOK[wkRefState.sheet];
+ if(!S||!S.length)return '<p id="ws-status" class="ws-status">'+esc(wsState.status||'')+'</p>'+pick+'<p class="meta">This table is empty.</p>';
+ const head=S[0],q=wkRefState.q.trim().toLowerCase(),idx=S.slice(1).map((r,i)=>i+1).filter(i=>!q||S[i].join(' ').toLowerCase().includes(q));
+ const cell=(ri,ci,v)=>{v=v==null?'':String(v);const long=v.length>70||v.includes('\n');
+  return '<td>'+(long?'<textarea data-wk-cell="'+ri+','+ci+'" rows="2">'+esc(v)+'</textarea>':'<input data-wk-cell="'+ri+','+ci+'" value="'+esc(v)+'">')+'</td>';};
+ return '<p id="ws-status" class="ws-status">'+esc(wsState.status||'Edits save into this file. The pages show them after the next publication (and in the reader copy).')+'</p>'+pick+
+  '<div class="toolbar"><input type="search" placeholder="Search this table…" data-wk-ref-q value="'+esc(wkRefState.q)+'" style="flex:1;min-width:220px"><button class="ws-btn primary" data-wk-ref-add>+ Add a row</button></div>'+
+  '<div class="wk-grid-wrap"><table class="wk-grid"><thead><tr><th></th>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+  idx.slice(0,wkRefState.limit).map(ri=>'<tr><td><button class="ws-mini" data-wk-ref-del="'+ri+'" title="Remove this row" aria-label="Remove row">×</button></td>'+head.map((_,ci)=>cell(ri,ci,S[ri][ci])).join('')+'</tr>').join('')+'</tbody></table></div>'+
+  (idx.length>wkRefState.limit?'<p><button class="action" data-wk-ref-more>Show more ('+(idx.length-wkRefState.limit)+')</button></p>':'')+'<p class="meta">'+idx.length+' row'+(idx.length===1?'':'s')+'</p>';
+}
+let wkRefTimer=0;
+document.addEventListener('change',e=>{const t=e.target.closest('[data-wk-cell]');if(!t)return;
+ const [ri,ci]=t.dataset.wkCell.split(',').map(Number),S=RM_BOOK[wkRefState.sheet];if(!S||!S[ri])return;
+ while(S[ri].length<=ci)S[ri].push('');S[ri][ci]=/^-?\d+(\.\d+)?$/.test(t.value.trim())&&typeof S[ri][ci]==='number'?Number(t.value):t.value;
+ clearTimeout(wkRefTimer);wkRefTimer=setTimeout(()=>wsCommit().then(wsPaintStatus),300);},true);
+document.addEventListener('input',e=>{const t=e.target.closest('[data-wk-ref-q]');if(!t)return;wkRefState.q=t.value;clearTimeout(wkRefState._t);
+ wkRefState._t=setTimeout(()=>{render();const i=document.querySelector('[data-wk-ref-q]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wk-ref],[data-wk-ref-add],[data-wk-ref-del],[data-wk-ref-more]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.wkRef){wkRefState.sheet=t.dataset.wkRef;wkRefState.q='';wkRefState.limit=40;render();return;}
+ if(t.hasAttribute('data-wk-ref-more')){wkRefState.limit+=40;render();return;}
+ const S=RM_BOOK[wkRefState.sheet];if(!S)return;
+ if(t.hasAttribute('data-wk-ref-add')){S.splice(1,0,S[0].map(()=>''));wkRefState.q='';wsCommit().then(()=>{render();const c=document.querySelector('[data-wk-cell="1,0"]');if(c)c.focus();});return;}
+ const ri=Number(t.dataset.wkRefDel);if(!confirm('Remove this row from '+wkRefState.sheet+'?'))return;S.splice(ri,1);wsCommit().then(render);
+},true);
 
 /* the page drew itself before this code loaded: draw again with the workspace */
 if(RM_EDITOR_LIVE)render();

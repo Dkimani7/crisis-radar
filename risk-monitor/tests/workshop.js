@@ -34,6 +34,25 @@ await p.click(`[data-wk-act=include][data-key="sig:${ED}|T01"]`);await p.waitFor
 await p.click('[data-wk-queue=all]');await p.waitForTimeout(200);
 await p.click(`[data-ws-edit="${ED}|T03"]`);await p.waitForTimeout(200);await p.check(`[data-ws-form="${ED}|T03"] input[name=front]`);await p.click(`[data-ws-form="${ED}|T03"] button[type=submit]`);await p.waitForTimeout(600);
 L(await p.evaluate(k=>!!wsRow(k).frontOrder,ED+'|T03'),'More → Lead story on the front page');
+// More: incident fields
+await p.click(`[data-ws-edit="${ED}|T01"]`);await p.waitForTimeout(200);
+await p.selectOption(`[data-ws-form="${ED}|T01"] [name="Incident Group"]`,'Peers');await p.fill(`[data-ws-form="${ED}|T01"] [name="Incident Nature"]`,'Third-party customer data breach');await p.fill(`[data-ws-form="${ED}|T01"] [name="Incident Tags"]`,'Vendor | Data');
+await p.click(`[data-ws-form="${ED}|T01"] button[type=submit]`);await p.waitForTimeout(600);
+L(await p.evaluate(k=>{const s=wsRow(k);return s.incidentGroup==='Peers'&&s.incidentNature==='Third-party customer data breach'&&s.incidentTags.join()==='Vendor,Data';},ED+'|T01'),'More → incident group, nature and tags');
+// Archive a new Crisis item (stays searchable)
+await p.click('[data-wk-queue=new]');await p.waitForTimeout(200);await p.click(`[data-wk-act=archive][data-key="sig:${ED}|T05"]`);await p.waitForTimeout(500);
+L(await p.evaluate(k=>wsRow(k).ws==='Archive',ED+'|T05'),'Archive a Crisis item');
+// Reference pages: edit the peer capital stack like a spreadsheet, add a row to the watchlist
+await p.click('[data-wk-area=news]');await p.click('[data-wk-tool=ref]');await p.waitForTimeout(300);
+await p.click('[data-wk-ref="Peer capital"]');await p.waitForTimeout(300);
+const cetCol=await p.evaluate(()=>RM_BOOK['Peer capital'][0].indexOf('CET1 %'));
+await p.fill(`[data-wk-cell="1,${cetCol}"]`,'13.9');await p.press(`[data-wk-cell="1,${cetCol}"]`,'Tab');await p.waitForTimeout(700);
+L(await p.evaluate(c=>String(RM_BOOK['Peer capital'][1][c])==='13.9',cetCol)&&/Saved into/.test(await p.textContent('#ws-status')),'Reference pages: a capital-stack value edited and saved');
+await p.click('[data-wk-area=radar]');await p.waitForTimeout(200);await p.click('[data-wk-ref="Watchlist dates"]');await p.waitForTimeout(200);
+const n0w=await p.evaluate(()=>RM_BOOK['Watchlist dates'].length);await p.click('[data-wk-ref-add]');await p.waitForTimeout(500);
+await p.fill('[data-wk-cell="1,0"]','2027-02-09');await p.fill('[data-wk-cell="1,1"]','TEST IRRBB comments due');await p.press('[data-wk-cell="1,1"]','Tab');await p.waitForTimeout(700);
+L(await p.evaluate(n=>RM_BOOK['Watchlist dates'].length===n+1&&RM_BOOK['Watchlist dates'][1][1]==='TEST IRRBB comments due',n0w),'Reference pages: a row added to the Radar watchlist dates');
+await p.click('[data-wk-tool=""]');await p.waitForTimeout(200);
 // S&R: Select all new → Include; Clear all; Archive an old item
 await p.click('[data-wk-area=news]');await p.click('[data-wk-queue=new]');await p.waitForTimeout(300);
 await p.click('[data-wk-all]');await p.waitForTimeout(200);L(await p.evaluate(()=>wkState.sel.size)===5,'Select all selects the 5 new S&R items');
@@ -82,4 +101,8 @@ await r.goto('file://'+encodeURI(RC)+'#crisis/signals');await r.waitForTimeout(5
 const cs=await r.evaluate(()=>({t:signals.map(s=>s.id).filter(i=>/^T0/.test(i)).sort(),more:document.querySelectorAll('.sig-more').length,rep:pdfItems().map(x=>x.id)}));
 L(cs.t.join()==='T01,T02,T03'&&cs.more>5&&cs.rep.includes('T03')&&cs.rep.includes('t-bcbs-irrbb')&&cs.rep.includes('t-srb-wp2027'),'published: T01, T02, T03 on the page; the report has Crisis, S&R and Radar items',cs);
 await r.screenshot({path:SP+'/wk-reader.png'});
+await r.goto('file://'+encodeURI(RC)+'#crisis/signals');await r.waitForTimeout(500);
+L(await r.evaluate(()=>allSignalRows().some(x=>x.id==='T05'&&x.category==='Archived')&&!signals.some(s=>s.id==='T05')),'archived Crisis item: off the page, still in All Signals');
+const inc=await r.evaluate(()=>{const s=signals.find(x=>x.id==='T01');return s&&{g:s.incidentGroup,n:s.incidentNature};});L(inc&&inc.g==='Peers','incident fields published with the item',inc);
+L(await r.evaluate(c=>String(RM_BOOK['Peer capital'][1][c])==='13.9'&&RM_BOOK['Watchlist dates'].some(x=>x[1]==='TEST IRRBB comments due'),cetCol),'reference edits are in the reader copy');
 L(errs.length===0,'no script errors',errs);await b.close();fs.rmSync(W,{recursive:true,force:true});console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();

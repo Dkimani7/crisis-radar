@@ -348,3 +348,13 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - S&R News: ECB/SRB joint recommendations; SRB note to the Eurogroup; EU banking competitiveness dialogue; Buch on resilience; SRB 2027 work programme.
   - Radar: BCBS IRRBB Pillar 2 consultation; BCBS consequential amendments; EBA final internal governance guidelines.
   - The 26 Nov edition texts are carried over from 19 Nov until the desk rewrites them.
+
+## Reference pages, incidents, archived Crisis items (current)
+
+- **Workshop → Reference pages:** the tables behind every page, edited like a spreadsheet. Change a cell, **+ Add a row**, or × remove a row.
+  - Front page: Coming up dates.
+  - Crisis: calendar events, bank incidents, supplier register.
+  - S&R News: Capital (SREP 2026, peer capital stack, P2R history), Decisions under challenge, Organigrams (supervisors, notes), SSM priorities.
+  - Radar: regulatory watchlist, watchlist dates, Radar calendar.
+- **More on a Crisis item → Incidents page:** whether it's an incident (Santander / Peers / Third party / Other), its nature (picked from those already used, or new) and incident tags.
+- **Archived Crisis items** leave the page but stay in Crisis → All Signals, marked Archived, with Read more.

@@ -759,6 +759,12 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .wk-choice .wk-bin:hover{background:#fbe9e7;color:#a01414}.wk-choice .wk-arc:hover{background:#eef0f2}
 .wk-rep{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin:0 6px;white-space:nowrap}
 .ws-row .sig-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.ws-incident{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.wk-grid-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.wk-grid{border-collapse:collapse;font-size:13px;min-width:100%}.wk-grid th{position:sticky;top:0;background:#f3f2ee;text-align:left;padding:7px 8px;white-space:nowrap;font-weight:650;z-index:1}
+.wk-grid td{border-top:1px solid var(--line);padding:3px 4px;vertical-align:top}
+.wk-grid input,.wk-grid textarea{width:100%;min-width:120px;border:1px solid transparent;background:transparent;font:inherit;padding:4px 6px;border-radius:6px}
+.wk-grid textarea{min-width:260px;resize:vertical}.wk-grid input:focus,.wk-grid textarea:focus{border-color:#12594e;background:#f6fbf9;outline:none}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -784,7 +790,8 @@ function rmReaderBook(book){
  const out={...book},sig=book.Signals||[];
  if(sig.length&&rmRecords(book,'Published edition').length){
   const h=sig[0].map(x=>String(x).trim()),ie=h.indexOf('Edition Date'),iw=h.indexOf('Workspace Status'),shown=rmShownEdition(book);
-  out.Signals=[sig[0],...sig.slice(1).filter(r=>(ie<0?'':rmAsDate(r[ie]))<shown&&!(iw>=0&&String(r[iw]??'').trim()==='Bin'))];
+  const st=r=>iw>=0?String(r[iw]??'').trim():'';
+  out.Signals=[sig[0],...sig.slice(1).filter(r=>((ie<0?'':rmAsDate(r[ie]))<shown||st(r)==='Archive')&&st(r)!=='Bin')];   // archived items stay searchable
  }
  return out;
 }
@@ -3168,6 +3175,22 @@ function secDetail(id){   // an archived S&R or Radar item: off the page, still 
  show(esc(x.title),'<div class="meta">'+esc([x.authority,x.place,x.date||x.close||''].filter(Boolean).join(' · '))+' · <b>Archived</b></div>'+(x.text?'<p>'+esc(x.text)+'</p>':'')+(x.deskNote?'<p class="meta">Desk note: '+esc(x.deskNote)+'</p>':'')+
   (src.length?'<section class="brief-documents"><h3>Sources</h3>'+src.map(documentLink).join('')+'</section>':''));
 }
+
+/* archived Crisis signals: off the page, still searchable in All Signals (marked Archived) */
+const allSignalRowsBase=allSignalRows;
+allSignalRows=function(){
+ const rows=allSignalRowsBase(),live=new Set(signals.map(s=>s.id)),seen=new Set();
+ const arch=(DB.workspace||[]).filter(s=>s.ws==='Archive'&&!live.has(s.id)).sort((a,b)=>String(b.edition_date).localeCompare(String(a.edition_date))).filter(s=>!seen.has(s.id)&&seen.add(s.id));
+ return rows.concat(arch.map(s=>({kind:'edition',src:{...s,deskTopics:[...(s.deskTopics||[]),'Archived']},id:s.id,date:String(s.published||'').slice(0,10),category:'Archived',severity:ED_SEV[s.level]||'Low',
+  region:(s.geos||[])[0]||'',regions:s.geos||[],verified:'Yes (desk edition)',find:[s.title,s.text,s.source].join(' ').toLowerCase()})));
+};
+const openRecordBase=openRecord;
+openRecord=function(id){
+ openRecordBase(id);if(dialog.open)return;
+ const s=(DB.workspace||[]).filter(x=>x.id===id).sort((a,b)=>String(b.edition_date).localeCompare(String(a.edition_date)))[0];if(!s)return;
+ show(esc(s.title),'<div class="meta">'+esc([s.source,displayDate(String(s.published||'').slice(0,10))].filter(Boolean).join(' · '))+(s.ws==='Archive'?' · <b>Archived</b>':'')+'</div><p>'+esc(s.text||'')+'</p>'+(s.reason?'<h3>Why it matters</h3><p>'+esc(s.reason)+'</p>':'')+
+  ((s.sources||[]).length?'<section class="brief-documents"><h3>Sources</h3>'+s.sources.map(documentLink).join('')+'</section>':''));
+};
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

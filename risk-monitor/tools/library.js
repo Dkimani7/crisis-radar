@@ -538,3 +538,19 @@ function secDetail(id){   // an archived S&R or Radar item: off the page, still 
  show(esc(x.title),'<div class="meta">'+esc([x.authority,x.place,x.date||x.close||''].filter(Boolean).join(' · '))+' · <b>Archived</b></div>'+(x.text?'<p>'+esc(x.text)+'</p>':'')+(x.deskNote?'<p class="meta">Desk note: '+esc(x.deskNote)+'</p>':'')+
   (src.length?'<section class="brief-documents"><h3>Sources</h3>'+src.map(documentLink).join('')+'</section>':''));
 }
+
+/* archived Crisis signals: off the page, still searchable in All Signals (marked Archived) */
+const allSignalRowsBase=allSignalRows;
+allSignalRows=function(){
+ const rows=allSignalRowsBase(),live=new Set(signals.map(s=>s.id)),seen=new Set();
+ const arch=(DB.workspace||[]).filter(s=>s.ws==='Archive'&&!live.has(s.id)).sort((a,b)=>String(b.edition_date).localeCompare(String(a.edition_date))).filter(s=>!seen.has(s.id)&&seen.add(s.id));
+ return rows.concat(arch.map(s=>({kind:'edition',src:{...s,deskTopics:[...(s.deskTopics||[]),'Archived']},id:s.id,date:String(s.published||'').slice(0,10),category:'Archived',severity:ED_SEV[s.level]||'Low',
+  region:(s.geos||[])[0]||'',regions:s.geos||[],verified:'Yes (desk edition)',find:[s.title,s.text,s.source].join(' ').toLowerCase()})));
+};
+const openRecordBase=openRecord;
+openRecord=function(id){
+ openRecordBase(id);if(dialog.open)return;
+ const s=(DB.workspace||[]).filter(x=>x.id===id).sort((a,b)=>String(b.edition_date).localeCompare(String(a.edition_date)))[0];if(!s)return;
+ show(esc(s.title),'<div class="meta">'+esc([s.source,displayDate(String(s.published||'').slice(0,10))].filter(Boolean).join(' · '))+(s.ws==='Archive'?' · <b>Archived</b>':'')+'</div><p>'+esc(s.text||'')+'</p>'+(s.reason?'<h3>Why it matters</h3><p>'+esc(s.reason)+'</p>':'')+
+  ((s.sources||[]).length?'<section class="brief-documents"><h3>Sources</h3>'+s.sources.map(documentLink).join('')+'</section>':''));
+};

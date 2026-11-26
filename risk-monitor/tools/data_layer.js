@@ -19,7 +19,8 @@ function rmReaderBook(book){
  const out={...book},sig=book.Signals||[];
  if(sig.length&&rmRecords(book,'Published edition').length){
   const h=sig[0].map(x=>String(x).trim()),ie=h.indexOf('Edition Date'),iw=h.indexOf('Workspace Status'),shown=rmShownEdition(book);
-  out.Signals=[sig[0],...sig.slice(1).filter(r=>(ie<0?'':rmAsDate(r[ie]))<shown&&!(iw>=0&&String(r[iw]??'').trim()==='Bin'))];
+  const st=r=>iw>=0?String(r[iw]??'').trim():'';
+  out.Signals=[sig[0],...sig.slice(1).filter(r=>((ie<0?'':rmAsDate(r[ie]))<shown||st(r)==='Archive')&&st(r)!=='Bin')];   // archived items stay searchable
  }
  return out;
 }
