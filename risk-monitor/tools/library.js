@@ -183,19 +183,20 @@ function libPeopleView(){
  const people=libRows('people').map((p,i)=>({...p,_i:i})).filter(p=>p.org===org.org);
  const tiers=[...new Set(people.map(p=>p.tier))],top=people.filter(p=>p.tier===tiers[0]&&match(p)),rest=people.filter(p=>p.tier!==tiers[0]);
  const groups=[...new Set(rest.map(p=>p.group))];
- const card=p=>'<button class="lib-person'+(p.flag?' flagged':'')+'" data-person="'+p._i+'"><strong>'+esc(p.unit||p.role)+'</strong><span>'+esc(p.name)+(p.deputies?' · dep. '+esc(p.deputies):'')+'</span>'+(p.flag?'<em>'+esc(p.flag)+'</em>':'')+'<small>'+esc(String(p.topics||'').split(' | ').slice(0,3).join(' · '))+'</small></button>';
+ const card=p=>'<button class="lib-person'+(p.flag?' flagged':'')+'" data-person="'+p._i+'">'+libAvatar(p)+'<strong>'+esc(p.unit||p.role)+'</strong><span>'+esc(p.name)+(p.deputies?' · dep. '+esc(p.deputies):'')+'</span>'+(p.flag?'<em>'+esc(p.flag)+'</em>':'')+'<small>'+esc(String(p.topics||'').split(' | ').slice(0,3).join(' · '))+'</small></button>';
  const controls='<div class="toolbar subnav" role="group" aria-label="Organisation">'+orgs.map(o=>'<button class="pill '+(o.org===org.org?'active':'')+'" aria-pressed="'+(o.org===org.org)+'" data-lib-org="'+esc(o.org)+'">'+esc(o.org)+'</button>').join('')+'</div>'+
   '<div class="toolbar"><input type="search" placeholder="Search name, unit or topic…" aria-label="Search people" data-lib-q="orgQ" value="'+esc(libState.orgQ)+'"></div>';
  return '<div class="section">'+stickyFilters('Who decides filters',controls)+
   '<section class="panel lib-readfirst"><div class="eyebrow">'+esc(org.orgName||org.org)+'</div><p>'+esc(org.summary)+'</p>'+(org.url?'<p>'+libLink('Official organisation chart',org.url)+'</p>':'')+(org.watch?'<p class="lib-watch"><strong>Watch list · </strong>'+esc(org.watch)+'</p>':'')+'</section>'+
-  '<section class="panel section"><h2>'+esc(tiers[0]||'')+'</h2><div class="lib-people top">'+(top.map(p=>'<button class="lib-person lead" data-person="'+p._i+'"><small>'+esc(p.role)+'</small><strong>'+esc(p.name)+'</strong><span>'+esc(p.since)+'</span></button>').join('')||'<p class="meta">No match.</p>')+'</div></section>'+
+  '<section class="panel section"><h2>'+esc(tiers[0]||'')+'</h2><div class="lib-people top">'+(top.map(p=>'<button class="lib-person lead" data-person="'+p._i+'">'+libAvatar(p,true)+'<small>'+esc(p.role)+'</small><strong>'+esc(p.name)+'</strong><span>'+esc(p.since)+'</span></button>').join('')||'<p class="meta">No match.</p>')+'</div></section>'+
   groups.map(g=>{const rows=rest.filter(p=>p.group===g&&match(p));if(!rows.length)return '';return '<details class="panel section lib-group" open><summary><strong>'+esc(g||rest.find(p=>p.group===g).tier)+'</strong> <span class="meta">'+rows.length+' unit'+(rows.length>1?'s':'')+'</span></summary><div class="lib-people">'+rows.map(card).join('')+'</div></details>';}).join('')+'</div>';
 }
+const libAvatar=(p,big)=>{const src=typeof leadershipPhotos!=='undefined'&&leadershipPhotos[p.name];return src?'<img class="lib-avatar'+(big?' big':'')+'" src="'+esc(src)+'" alt="">':'<span class="lib-avatar initials'+(big?' big':'')+'" aria-hidden="true">'+esc(String(p.name||'').split(/\s+/).filter(w=>/^[A-ZÁÉÍÓÚÑ]/.test(w)).slice(0,2).map(w=>w[0]).join(''))+'</span>';};
 function libPerson(i){
  const p=libRows('people')[i];if(!p)return;
  const rows=[['Role',p.unit?p.role||'Head of unit':p.role],['Unit',p.unit],['Portfolio',p.group],['In post',p.since],['Term',p.term],['Deputies',p.deputies],['Nationality',p.nat],['Education',p.edu],['Flag',p.flag]].filter(r=>r[1]);
  const list=(t,v)=>v?'<h3>'+t+'</h3><ul>'+String(v).split(' | ').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
- show(esc(p.name),'<div class="meta">'+esc(p.org)+'</div><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+
+ show(esc(p.name),libAvatar(p,true)+'<div class="meta">'+esc(p.org)+'</div><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table>'+
   (p.why?'<h3>Why it matters</h3><p>'+esc(p.why)+'</p>':'')+list('Portfolio and topics',p.topics)+list('Career',p.career)+(p.source?'<section class="brief-documents"><h3>Source</h3>'+documentLink(['Official profile',p.source])+'</section>':''));
 }
 /* ---------- routing, filter bar and events ---------- */
@@ -267,14 +268,63 @@ render=function(){renderTabs();document.querySelectorAll('nav.crisis-navigation'
 const incidentReportsBase=incidentReports;
 function bankIncidentGroup(v){
  const t=String(v.title||''),n=libNorm(t);
- if(/santander/i.test(t))return /santander (uk|espa|m[eé]x|bras|consumer|chile|argentina|portugal|polska|us)/i.test(t)?'Subsidiaries':'Group';
- return peerNames.some(p=>{const q=libNorm(p);return q&&n.includes(q);})?'Peers':'Other';
+ if(/santander/i.test(t))return 'Santander';
+ if(/redsys|pix|swift|visa|mastercard|processor|provider|vendor/i.test(t+' '+(v.type||'')))return 'Third party';
+ return peerNames.some(p=>{const q=libNorm(p);return q&&n.includes(q);})||peerCategory(t)!==peerCategories[3]?'Peers':'Other';
 }
 incidentReports=function(){
- const group=crisisCalendarParams().get('group'),base=incidentReportsBase(),inFeed=new Set(base.map(r=>r.item.id));
+ const group=selectedIncidentGroup(),base=incidentReportsBase(),inFeed=new Set(base.map(r=>r.item.id));
  const banks=crisisEdition.victims.filter(v=>v.recordStatus!=='retired'&&!(v.related&&inFeed.has(v.related)))
   .map(v=>({item:v,classification:[bankIncidentGroup(v),[v.title],v.type||'Bank incident','']}))
-  .filter(r=>!incidentGroups.includes(group)||r.classification[0]===group);
+  .filter(r=>group==='ALL'||r.classification[0]===group);
  const when=x=>Date.parse(x.published||x.date)||0,cur=r=>signals.includes(r.item)||String(r.item.id).startsWith('BV');
  return [...base,...banks].sort((a,b)=>Number(cur(b))-Number(cur(a))||when(b.item)-when(a.item));
 };
+
+/* ===== Board view: the Executive view, key topics and front page show the board signals (Signals → Board Material);
+   All Signals keeps every signal, with a "Board material" tab and a Board tag. No board rows in the workbook → everything shows. ===== */
+const boardSignals=()=>{const b=signals.filter(s=>s.board);return b.length?b:signals;};
+const executiveSignalsAll=executiveSignals;
+executiveSignals=function(){const keep=new Set(boardSignals());return executiveSignalsAll().filter(s=>keep.has(s));};
+const matchesCrisisTopicBase=matchesCrisisTopic;
+matchesCrisisTopic=function(item,topic){return topic==='Board material'?!!item.board:matchesCrisisTopicBase(item,topic);};
+const decorateBoard=render;
+render=function(){decorateBoard();document.querySelectorAll('#main .record').forEach(r=>{const id=(r.querySelector('[data-save]')||{dataset:{}}).dataset.save,s=id&&signals.find(x=>x.id===id);
+ if(s&&s.board&&!r.querySelector('.board-tag')){const h=r.querySelector('h3');if(h)h.insertAdjacentHTML('beforebegin','<span class="board-tag" title="'+esc(s.assessment||'Board material')+'">Board</span>');}});};
+
+/* ===== Export PDF: a clean print view; the browser's print dialog saves it as PDF. The page never builds files itself. ===== */
+function exportPDF(key,items=hits(key),brief=false){
+ const printed='Printed '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid'}).format(new Date())+' Madrid';
+ const edition=key==='crisis'?crisisEdition.label+' · '+crisisEdition.window:key==='radar'?'Regulatory Radar · '+radarEdition:'S&R News · '+edition;
+ const lead=brief?'<p class="ps-flag">'+(briefApproved()?'Approved brief':'Draft · internal review')+'</p><p>'+esc(reportSummary())+'</p>'+(reportDraft.threat?'<p><b>Threat level:</b> '+esc(crisisThreat)+'</p>':'')
+  :key==='crisis'&&crisisView()==='executive'?'<p><b>Threat level at edition:</b> '+esc(crisisThreat)+'</p><p>'+esc(executiveBrief)+'</p>':'';
+ const body=items.map(x=>{const meta=[x.authority||x.source,x.place,(brief?reportLevel(x):x.level)||x.type||(x.url&&typeof radarStage==='function'?radarStage(x):''),x.date||x.stage].filter(Boolean).join(' · ');
+  const srcs=(x.sources||[]).concat(x.documents||[]).filter(s=>s&&s[1]);
+  return '<article><h2>'+esc(x.shortTitle||x.title||'')+'</h2><p class="ps-meta">'+esc(meta)+'</p>'+(x.assessment?'<p><b>Board assessment:</b> '+esc(x.assessment)+'</p>':'')+(x.text?'<p>'+esc(x.text)+'</p>':'')+
+   (x.reason?'<p><b>Why it matters:</b> '+esc(x.reason)+'</p>':'')+(brief&&reportDraft.notes?.[x.id]?'<p><b>Desk note:</b> '+esc(reportDraft.notes[x.id])+'</p>':'')+
+   (srcs.length?'<p class="ps-src">'+srcs.map(([l,u])=>esc(l)+': '+esc(u)).join('<br>')+'</p>':'')+'</article>';}).join('');
+ let sheet=document.getElementById('print-sheet');if(!sheet){sheet=document.createElement('div');sheet.id='print-sheet';document.body.append(sheet);}
+ sheet.innerHTML='<header><h1>'+esc(brief?reportTitle():labels[key])+'</h1><p class="ps-meta">'+esc(edition)+' · '+esc(printed)+'</p></header>'+lead+(body||'<p>No items selected.</p>');
+ document.body.classList.add('print-sheet-mode');
+ const done=()=>{document.body.classList.remove('print-sheet-mode');window.removeEventListener('afterprint',done);};
+ window.addEventListener('afterprint',done);window.print();setTimeout(done,1000);
+}
+
+/* ===== Calendar (.ics): the file supplied next to the page, or copy the entries. No file is generated in the browser. ===== */
+function calendarText(){
+ const esc2=v=>String(v||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Risk Monitor//Crisis schedule//EN','CALSCALE:GREGORIAN'];
+ crisisScheduleEvents().filter(calendarGridDate).forEach(ev=>{const d=calendarGridDate(ev).replaceAll('-',''),end=(ev.endDate||calendarGridDate(ev));
+  const next=new Date(Date.parse(end+'T12:00:00Z')+864e5).toISOString().slice(0,10).replaceAll('-','');
+  lines.push('BEGIN:VEVENT','UID:'+ev.id+'-'+crisisEdition.date+'@risk-monitor','DTSTAMP:'+crisisEdition.date.replaceAll('-','')+'T000000Z','DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+next,
+   'SUMMARY:'+esc2(scheduleCopy(ev)[0]),'DESCRIPTION:'+esc2(scheduleCopy(ev)[1]),'END:VEVENT');});
+ lines.push('END:VCALENDAR');return lines.join('\r\n')+'\r\n';
+}
+function downloadCalendar(){
+ show('Add the crisis schedule to Outlook','<p>The calendar file <b>Risk-Monitor-Calendar.ics</b> is supplied next to this page. Open it to add the dated checkpoints to Outlook or another calendar.</p>'+
+  '<p><a class="link" href="Risk-Monitor-Calendar.ics">Open Risk-Monitor-Calendar.ics</a></p>'+
+  '<p class="meta">If you only have this page, or you uploaded a newer workbook: copy the entries, paste them into a new text file and save it with the .ics ending.</p>'+
+  '<textarea id="ics-text" readonly rows="8" style="width:100%;font:12px/1.4 ui-monospace,monospace">'+esc(calendarText())+'</textarea><p><button data-copy-ics>Copy calendar entries</button></p>');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-copy-ics]'))return;const t=document.getElementById('ics-text');t.select();
+ (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{e.target.textContent='Copied';},()=>{try{document.execCommand('copy');e.target.textContent='Copied';}catch{}});});

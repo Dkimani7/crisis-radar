@@ -16,7 +16,8 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+path.join(ROOT,'index.html')+'#crisis');await p.waitForSelector('.crisis-topic h3');
  const tiles=await p.$$eval('.crisis-topic',x=>x.map(t=>t.querySelector('h3').innerText+'='+t.querySelector('strong').innerText));
- log(tiles.join('|')==='Geopolitics=5|Reputational & conduct=2|Cyber, Fraud & AI-related risks=11|Third parties=4|Operational=4|Physical & Environmental=0',`Key topics are the six crisis risks: ${tiles.join(', ')}`);
+ log(tiles.join('|')==='Geopolitics=2|Reputational & conduct=0|Cyber, Fraud & AI-related risks=6|Third parties=2|Operational=2|Physical & Environmental=0',`Key topics are the six crisis risks, counted on the 10 board signals: ${tiles.join(', ')}`);
+ log(await p.evaluate(()=>signals.length===35&&executiveSignals().length===10&&signals.filter(s=>s.board).every(s=>s.assessment)),'board view: 10 assessed board signals on the Executive view; all 35 kept');
  log(await p.evaluate(R=>signals.concat(previousSignals).every(s=>s.areas.every(a=>R.includes(a)||['Countries','Peers'].includes(a))),RISKS),'every signal stores only the six crisis risks (plus Countries / Peers)');
  // 3. settings drawer
  await p.click('#open-settings');await p.waitForSelector('#settings-drawer[open]');await p.waitForTimeout(400);
@@ -25,14 +26,15 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(/Showing[\s\S]*Upload Excel[\s\S]*Checks[\s\S]*What is loaded[\s\S]*Actions[\s\S]*How to publish/i.test(panel.t),'drawer: showing, upload, checks, what is loaded, actions, how-to');
  log(panel.t.includes('35 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
  await p.screenshot({path:path.join(OUT,'rm-drawer.png')});
- const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-xlsx-download]')]);const xp=path.join(OUT,'rm-downloaded.xlsx');await dl.saveAs(xp);
- const raw=fs.readFileSync(xp,'latin1');log(raw.includes('state="frozen"'),'downloaded workbook has frozen header rows');
+ log(await p.evaluate(()=>!document.querySelector('[data-xlsx-download],[data-save-page]')),'drawer offers no generated downloads (the workbook is supplied with the page)');
+ const xp=path.join(OUT,'rm-supplied.xlsx');fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),xp);
+ const raw=fs.readFileSync(xp,'latin1');log(raw.includes('state="frozen"'),'supplied workbook has frozen header rows');
  const wb=XLSX.readFile(xp);log(['README','Signals','Editions','Events','Bank incidents','Markets','Intelligence','Briefs','News','SSM priorities','Resources','Radar','Radar events','Settings'].every(s=>wb.SheetNames.includes(s)),`workbook sheets: ${wb.SheetNames.join(', ')}`);
  const sig=XLSX.utils.sheet_to_json(wb.Sheets.Signals,{defval:''});
  log(Object.keys(sig[0]).slice(0,19).join('|')==='Signal ID|Headline|First Publication Date|Summary|Why It Matters|Source|Source URL|Severity|Risk Type|Signal Theme|Countries|Santander Countries|Santander Impact|Santander Entity|Santander Direct|Santander Role / Exposure|Peers|Peer Group|Third Parties','Signals sheet starts with the 18-field taxonomy');
  // re-upload the page's own workbook: nothing changes
  await p.setInputFiles('#edition-workbook',xp);await p.waitForFunction(()=>/Loaded/.test((document.querySelector('.set-msg')||{}).innerText||''));
- log(await p.evaluate(()=>signals.length===35&&previousSignals.length===29&&crisisEdition.events.length===14),'the downloaded workbook uploads back unchanged (35 + 29 signals, 14 events)');
+ log(await p.evaluate(()=>signals.length===35&&previousSignals.length===29&&crisisEdition.events.length===14),'the supplied workbook uploads back unchanged (35 + 29 signals, 14 events)');
  // edit in Excel and upload
  const t=sig.find(r=>r['Signal ID']==='R50'&&r['Edition Date']==='2026-11-19');t.Severity='Critical';t['Risk Type']='Operational | Countries';
  sig.push({...t,'Signal ID':'R99',Headline:'TEST: flood closes Santander branch network',Severity:'Watch','Risk Type':'Physical & Environmental','Santander Countries':'Portugal',Countries:'Portugal'});
@@ -48,9 +50,6 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const bad=XLSX.readFile(ep);delete bad.Sheets.Editions;bad.SheetNames=bad.SheetNames.filter(s=>s!=='Editions');const bp=path.join(OUT,'rm-bad.xlsx');XLSX.writeFile(bad,bp);
  await p.click('#open-settings');await p.setInputFiles('#edition-workbook',bp);await p.waitForFunction(()=>/was not loaded/.test((document.querySelector('.set-msg')||{}).innerText||''));
  log(await p.evaluate(()=>signals.length===36&&/Editions.*Sheet is missing/.test(document.querySelector('.set-checks').innerText)),'a workbook missing a sheet is refused with the reason; board unchanged');
- const [sp]=await Promise.all([p.waitForEvent('download'),p.click('[data-save-page]')]);const hp=path.join(OUT,'rm-saved.html');await sp.saveAs(hp);
- const p2=await (await b.newContext()).newPage();p2.on('pageerror',e=>errs.push('saved: '+e.message));await p2.goto('file://'+hp);await p2.waitForSelector('#nav a');
- log(await p2.evaluate(()=>signals.length===36&&DATA_SOURCE.kind==='embedded'),'"Save page with this data" opens elsewhere with the data built in');
  await p.click('[data-use-embedded]');log(await p.evaluate(()=>signals.length===35),'"Use the data built into this page" restores the built-in data');
  await p.evaluate(()=>document.getElementById('settings-drawer').close());
  // 4. calendar (the desk's own Month / Week / Day / Schedule views)
@@ -62,7 +61,17 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(col===6,'Key topics tiles each carry their risk colour');
  await p.evaluate(()=>navigate('#crisis/calendar'));
  if(!(await p.locator('[data-calendar-export]').isVisible()))await p.click('[data-sfb-toggle]');
- const [ics]=await Promise.all([p.waitForEvent('download'),p.click('[data-calendar-export]')]);const icp=path.join(OUT,'rm.ics');await ics.saveAs(icp);log((fs.readFileSync(icp,'utf8').match(/BEGIN:VEVENT/g)||[]).length>5,'Outlook export (.ics) has the dated events');
+ let downloads=0;p.on('download',()=>downloads++);
+ await p.click('[data-calendar-export]');await p.waitForTimeout(150);
+ log(await p.evaluate(()=>dialog.open&&(document.getElementById('ics-text').value.match(/BEGIN:VEVENT/g)||[]).length>5),'Calendar (.ics) opens the supplied file link and copyable entries');
+ log((fs.readFileSync(path.join(ROOT,'Risk-Monitor-Calendar.ics'),'utf8').match(/BEGIN:VEVENT/g)||[]).length>5,'Risk-Monitor-Calendar.ics is supplied next to the page with the dated events');
+ await p.keyboard.press('Escape');
+ await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++;};navigate('#crisis');});await p.click('[data-export]');await p.waitForTimeout(200);
+ const pdfBtn=p.locator('dialog[open] button:has-text("Export"),dialog[open] button:has-text("Download"),dialog[open] [type=submit]').first();if(await pdfBtn.count())await pdfBtn.click();await p.waitForTimeout(200);
+ log(await p.evaluate(()=>window.__printed>0&&document.querySelectorAll('#print-sheet article').length>0),'Export PDF opens the print view (Save as PDF)');
+ log(downloads===0,'the page created no download files');
+ const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+ log(!/createObjectURL|data:application\/|data:text\/html|\.download\s*=|src="https?:|url\(https?:/.test(html)&&/Content-Security-Policy/.test(html),'no smuggling patterns: no generated files, no embedded documents, no external loads; security policy set');
  // 5. map and country
  await p.evaluate(()=>navigate('#crisis/map'));await p.waitForTimeout(200);
  const mk=await p.evaluate(()=>({svg:!!document.querySelector('main svg'),markets:crisisEdition.markets.filter(m=>document.querySelector('main').innerText.includes(m.label.replace('United States','USA').replace('United Kingdom','UK'))).length}));
@@ -70,8 +79,8 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.evaluate(()=>navigate('#crisis/map?country=Spain'));await p.waitForTimeout(200);
  log((await p.evaluate(()=>document.querySelector('main').innerText)).includes('Spain'),'a market opens from the map route');
  // incidents now include the merged bank incidents
- await p.evaluate(()=>navigate('#crisis/incidents'));await p.waitForTimeout(150);
- const inc=await p.evaluate(()=>(document.querySelector('main').innerText.match(/All Incidents\s*·\s*(\d+)/)||[])[1]);
+ await p.evaluate(()=>navigate('#crisis/incidents?group=ALL'));await p.waitForTimeout(150);
+ const inc=await p.evaluate(()=>(document.querySelector('main').innerText.match(/All incidents\s*·\s*(\d+)/)||[])[1]);
  log(Number(inc)>19,`Incidents lists the merged bank incidents (${inc} reports)`);
  log(await p.evaluate(()=>!/illustrative|Prototype/i.test(document.getElementById('footer').innerText)),'footer has no prototype disclaimer');
  // 6. phone width

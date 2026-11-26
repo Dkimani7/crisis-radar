@@ -1,12 +1,14 @@
 # Risk Monitor
 
-The desk's own `Risk-Monitor.html` (version of 24 Nov 2026) is rebuilt here with its design and journeys kept. All of its content now comes from one Excel workbook, and the page needs no libraries or internet connection, not even to read or write Excel.
+The desk's own `Risk-Monitor.html` (update of 26 Nov 2026) is rebuilt here with its design and journeys kept. All of its content now comes from one Excel workbook, and the page needs no libraries or internet connection, not even to read or write Excel.
 
 | File | What it is |
 |---|---|
 | `index.html` | The page, with the data built in. Open it in any browser. |
 | `data/Risk-Monitor-Data.xlsx` | The workbook: one sheet per thing, one row per item, frozen header rows. Its README sheet explains every column. |
-| `src/risk-monitor.original.html` | The desk's file as supplied (24 Nov 2026): the base the page is built from. |
+| `src/risk-monitor.original.html` | The desk's file as supplied (26 Nov 2026 update): the base the page is built from. |
+| `src/risk-monitor.v2.html` | The desk's 24 Nov version, kept for reference. |
+| `Risk-Monitor-Calendar.ics` | The crisis schedule for Outlook, written by the build. Supply it with the page. |
 | `src/risk-monitor.v1.html` | The first supplied file, kept for reference. |
 | `src/app.html` | The page source, generated from the original by `tools/make_app.py`. |
 | `src/dbxlsx.js` | Workbook ↔ page data, row checks, and a built-in .xlsx reader and writer. |
@@ -74,8 +76,8 @@ The drawer also shows which data is in use, the edition and its approval status,
 python3 tools/make_app.py src/risk-monitor.original.html src/app.html   # after changing the transformation
 LIBS=<dir with node_modules/xlsx> node tools/build.js                    # workbook -> index.html
 node tests/parity.js $PWD/src/risk-monitor.original.html $PWD/index.html # text of every view vs the desk's file (differs where the data grew)
-LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 34 behaviour checks
-node tests/sticky.js $PWD/index.html <outdir>                             # 52 frozen-bar checks at 1440, 1024 and 390px
+LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 39 behaviour checks
+node tests/sticky.js $PWD/index.html <outdir>                             # 51 frozen-bar checks at 1440, 1024 and 390px
 LIBS=<dir with node_modules/xlsx> node tests/library.js <outdir>         # 43 research-section checks
 ```
 
@@ -144,3 +146,25 @@ The desk's newer `Risk-Monitor.html` is now the base. `tools/make_app.py` applie
 - **Footer:** the prototype disclaimer is gone.
 
 **Still typed into the code** (unchanged from the desk's file): the conduct overview table, highlight leads on the Executive view, and the extra coverage and social posts shown on incident cards.
+
+## Desk update of 26 Nov 2026, and a page that passes security filters
+
+**Why the desk's file was blocked.** It carried the patterns email gateways and endpoint tools flag as HTML smuggling:
+- a complete Excel file embedded as base64 text (the upload template);
+- JavaScript that builds files (PDF, calendar, a copy of the page itself) and pushes them as downloads;
+- photos fetched from other websites.
+
+**What the page does now.**
+- **It never creates or downloads a file.**
+  - Export PDF opens a print view; choose "Save as PDF" in the browser's print dialog.
+  - The Outlook calendar is supplied as `Risk-Monitor-Calendar.ics`, written by the build. The page links to it and can copy the entries.
+  - The Excel workbook is supplied with the page as the master copy. The drawer still uploads it, reading only the file the user picks.
+- **It loads nothing from the internet.** A Content-Security-Policy blocks every network request. Links still open in a new tab when clicked. Photos from other sites are replaced by initials; the embedded photos stay.
+- **What to share:** `index.html`, `Risk-Monitor-Data.xlsx` and `Risk-Monitor-Calendar.ics`, in one folder.
+
+**Ideas taken from the update.** What it typed into the code is now in the workbook (`tools/seed_update.js`).
+- **Board view:** the Executive view, key topics and front page show the signals marked **Board Material** (10 this edition), each with its **Desk Assessment**. **All Signals** keeps every signal, with a "Board material" tab and a Board tag.
+- **Incident cards:** group, units, nature, impact and risk tags come from the Signals sheet. Short card headlines come from **Short Headline**. Groups are Santander, Peers, Third party, Other and ALL, with peer categories. The Bank incidents sheet joins the feed.
+- **Map region breakdown:** region-wide signals and checkpoints carry a **Region**.
+- **Executive summary:** the edition assessment is in Editions → Summary: Executive.
+- **Organigrams:** photos are round portraits on the person cards.

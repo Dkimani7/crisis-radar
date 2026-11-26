@@ -133,3 +133,22 @@
 .incident-feed{grid-template-columns:minmax(0,1fr)}
 .incident-report{min-width:0;overflow-wrap:anywhere}
 .incident-tags .status{white-space:normal}
+/* people photos */
+.lib-avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;margin-bottom:4px;background:#e4ece9}
+.lib-avatar.big{width:64px;height:64px}
+.lib-avatar.initials{display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#29483f;font-size:14px}
+.lib-avatar.initials.big{font-size:19px}
+/* Board tag on All Signals */
+.board-tag{display:inline-block;font-size:10.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;padding:1px 8px;border-radius:20px;background:#12594e;color:#fff;margin:0 0 6px}
+/* print view (Export PDF → browser "Save as PDF") */
+#print-sheet{display:none}
+@media print{
+ body.print-sheet-mode>*:not(#print-sheet){display:none!important}
+ body.print-sheet-mode #print-sheet{display:block;font:11pt/1.45 Arial,sans-serif;color:#000}
+ #print-sheet h1{font-size:18pt;margin:0 0 4pt}
+ #print-sheet h2{font-size:12.5pt;margin:0 0 3pt}
+ #print-sheet article{break-inside:avoid;border-top:1px solid #999;padding:8pt 0}
+ #print-sheet .ps-meta{color:#444;font-size:9.5pt;margin:0 0 4pt}
+ #print-sheet .ps-src{font-size:8.5pt;color:#333;word-break:break-all}
+ #print-sheet .ps-flag{font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+}

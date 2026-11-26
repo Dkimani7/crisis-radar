@@ -8,7 +8,7 @@
 - a map on the Santander Markets view;
 - dates and copy that were typed into the code moved into Settings.
 Each change is an exact, asserted replacement. Usage: python3 tools/make_app.py src/risk-monitor.original.html src/app.html"""
-import re, sys, os
+import re, sys, os, json
 src, out = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 h = open(src, encoding='utf-8').read()
@@ -120,14 +120,36 @@ a = h.index('function stickyFilters(label,controls){'); b = h.index('\n}\n', a) 
 # ---------- 5. deadlines without a document link no longer break the Radar calendar ----------
 rep("""'</div><div class="schedule-source">'+documentLink(event.document)+'</div></li>'""", """'</div><div class="schedule-source">'+(event.document?documentLink(event.document):'')+'</div></li>'""")
 
-# ---------- 6. Incidents page: classifications come from the Signals sheet (Incident columns); bank incidents join the feed ----------
+# ---------- 6. board view, desk assessments and short headlines come from the Signals sheet ----------
+swap('crisisAssessments', "let crisisAssessments=Object.fromEntries(DB.signals.filter(s=>s.assessment).map(s=>[s.id,s.assessment]));")
+rep("signals=signals.filter(item=>crisisAssessments[item.id]);\n", "")   # every signal stays; the board view filters (library.js)
+swap('editionAssessment', "const editionAssessment=DB.executiveBrief;")
+a = h.index("crisisEdition.summaries.Executive=editionAssessment+"); b = h.index('\n', a) + 1; h = h[:a] + h[b:]   # in Editions → Summary: Executive
+swap('bundledHighlights', "let bundledHighlights=Object.fromEntries(DB.signals.concat(DB.previousSignals).filter(s=>s.shortTitle).map(s=>[s.id,s.shortTitle]));")
+h = re.sub(r"\(!importedWorkbook&&bundledHighlights\[(\w+)\.id\]\)", r"\1.shortTitle", h)
+h = re.sub(r"\(!importedWorkbook&&crisisAssessments\[(\w+)\.id\]\)", r"\1.assessment", h)
+
+rep("['All signals',...executiveRiskTypes,santanderTopic,'Countries','Peers','Bank incidents','Edition history']", "['All signals','Board material',...executiveRiskTypes,santanderTopic,'Countries','Peers','Bank incidents','Edition history']")
+rep("signals.length+' signals · '+crisisEdition.events.length+' tracked events'", "boardSignals().length+' board signals · '+signals.length+' in the edition'")
+
+# ---------- 7. Incidents: classification, impact and risk tags come from the Signals sheet; bank incidents join the feed ----------
 rep(" if(!importedWorkbook)return bundledIncidentDetails[item.id];\n", "")
 a, b = stmt('bundledIncidentDetails'); h = h[:a] + h[b:]
-rep("'<article class=\"tile incident-report\"><div class=\"row\"><h3>'+esc(item.title)+'</h3>'+status(item.level)+'</div>",
-    "'<article class=\"tile incident-report\"><div class=\"row\"><h3>'+esc(item.title)+'</h3>'+(item.level?status(item.level):'<span class=\"status\">Bank incident</span>')+'</div>")
-rep("!signals.includes(item)?'Earlier edition':''", "!signals.includes(item)&&!String(item.id).startsWith('BV')?'Earlier edition':''")
-rep("incidentLink({...item,title:'Open report'})+(signals.includes(item)?briefToggle(item):'')",
-    "(String(item.id).startsWith('BV')?'<button data-open=\"'+esc(item.id)+'\">Open report</button>':incidentLink({...item,title:'Open report'}))+(signals.includes(item)?briefToggle(item):'')")
+a = h.index(" const bundled={R54:"); b = h.index('\n', a) + 1; h = h[:a] + h[b:]
+rep(" if(!importedWorkbook&&bundled[item.id])bundled[item.id].forEach(label=>labels.add(label));", " if(item.incidentTags?.length)item.incidentTags.forEach(label=>labels.add(label));")
+a = h.index(" const impacts={R54:"); b = h.index('\n', a) + 1; h = h[:a] + h[b:]
+rep("(!importedWorkbook&&impacts[item.id])||classification[3]", "classification[3]")
+rep("""<div class="incident-byline">'+status(item.level)+' '""", """<div class="incident-byline">'+(item.level?status(item.level):'<span class="status">Bank incident</span>')+' '""")
+rep("(full?'':incidentLink({...item,title:'Open report'}))", """(full?'':String(item.id).startsWith('BV')?'<button data-open="'+esc(item.id)+'">Open report</button>':incidentLink({...item,title:'Open report'}))""")
+
+# ---------- 8. security: the page never builds or downloads files, loads nothing from the internet, and says so ----------
+a = h.index('function exportPDF('); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]            # replaced by a print view (library.js)
+a = h.index('function downloadCalendar('); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]    # replaced by the supplied .ics file + copy (library.js)
+rep(">Download .ics</button>", ">Calendar (.ics)</button>")
+a, b = stmt('leadershipPhotos'); txt = h[a:b]
+photos = {k: v for k, v in json.loads(txt[txt.index('=') + 1:].rstrip(';')).items() if v.startswith('data:image/')}   # no images fetched from other sites
+h = h[:a] + 'const leadershipPhotos=' + json.dumps(photos, ensure_ascii=False) + ';' + h[b:]
+rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n<meta name="referrer" content="no-referrer">')
 
 # ---------- 7. styles ----------
 rep("</style>", part('app.css') + "\n" + part('library.css') + "\n</style>")

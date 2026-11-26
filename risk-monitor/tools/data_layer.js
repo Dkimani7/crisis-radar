@@ -11,7 +11,6 @@ let DB,DATA_SOURCE;
  if(s&&s.db&&s.db.crisisEdition&&(!meta.updated_at||new Date(s.at)>new Date(meta.updated_at))){DB=s.db;DATA_SOURCE={kind:'upload',name:s.name,at:s.at,issues:s.issues||[]};}
  else{DB=DB_EMBEDDED;DATA_SOURCE={kind:'embedded',name:meta.source||'Built-in data',at:meta.updated_at,issues:meta.issues||[]};}
 })();
-const PRISTINE='<!doctype html>\n'+document.documentElement.outerHTML;
 function editionState(){return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function shortDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?String(iso||''):d.getUTCDate()+' '+MONTHS_SHORT[d.getUTCMonth()];}
@@ -57,6 +56,7 @@ function applyDB(db,source){
  crisisHigh=signals.filter(x=>x.level==='High').length;
  crisisThreat=signals.some(x=>x.level==='Critical')?'Severe':crisisHigh>=3?'Elevated':crisisHigh?'Guarded':'Low';
  catalog={crisis:signals,news:[...news,...resolutionNews],radar};
+ if(typeof bundledHighlights!=='undefined'){crisisAssessments=Object.fromEntries(DB.signals.filter(s=>s.assessment).map(s=>[s.id,s.assessment]));bundledHighlights=Object.fromEntries(DB.signals.concat(DB.previousSignals).filter(s=>s.shortTitle).map(s=>[s.id,s.shortTitle]));}
  if(typeof buildResearchRows==='function'){researchPack=researchFromDB();researchRows=buildResearchRows();researchRecords=new Map(Object.values(researchRows).flat().map(row=>[row.id,row]));}
  crisisCalendarMonth=new Date(crisisEdition.date.slice(0,7)+'-01');calAnchor=crisisEdition.date;
  if(state.crisis.region&&!crisisGeos.includes(state.crisis.region))setCrisisCountry('');
@@ -65,7 +65,6 @@ function applyDB(db,source){
  try{for(const id of JSON.parse(localStorage.getItem(briefKey)||'[]'))if(signals.some(x=>x.id===id))saved.add(id);const draft=JSON.parse(localStorage.getItem(reportKey)||'null');if(draft)Object.assign(reportDraft,draft);}catch{}
 }
 
-function download(name,blob){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 
 /* ----- settings drawer (gear icon) ----- */
 const settingsDialog=document.getElementById('settings-drawer');
@@ -95,11 +94,10 @@ function settingsPanel(msg,bad,pending){
    :'<p class="meta">No problems found. Every row passed the checks.</p>')+'</section>'+
   '<section class="set-sec"><h3>What is loaded</h3><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>'+
   '<section class="set-sec"><h3>Actions</h3><div class="set-actions">'+
-   '<button data-xlsx-download><b>Download data as Excel</b><span class="meta">Every sheet, frozen header rows, and a README sheet explaining each column.</span></button>'+
-   '<button data-save-page><b>Save page with this data</b><span class="meta">A copy of this page that opens with the current data built in. Share that file.</span></button>'+
+   '<p class="meta">The master copy of the data is the workbook supplied with this page (<b>Risk-Monitor-Data.xlsx</b>). This page never creates or downloads files, so it passes email and download security filters; edit the workbook in Excel and upload it here.</p>'+
    (DATA_SOURCE.kind==='upload'?'<button data-use-embedded><b>Use the data built into this page</b><span class="meta">Forget the uploaded workbook in this browser.</span></button>':'')+
   '</div></section>'+
-  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Download data as Excel (or open your saved workbook).</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b>, <b>News</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, upload here, and fix anything listed under Checks.</li><li>Save page with this data, and share that file.</li></ol></section>';
+  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Open the workbook supplied with this page (Risk-Monitor-Data.xlsx) in Excel.</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b>, <b>News</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, upload here, and fix anything listed under Checks.</li><li>Share the page together with the saved workbook; colleagues upload the workbook in this drawer, or the desk rebuilds the page from it.</li></ol></section>';
  if(!settingsDialog.open)settingsDialog.showModal();
  settingsButton.setAttribute('aria-expanded','true');
 }
@@ -117,13 +115,6 @@ async function loadWorkbookFile(file){
   settingsPanel('Loaded '+file.name+': '+signals.length+' signals in the '+crisisEdition.label+' edition'+(issues.length?', with '+issues.length+' check'+(issues.length===1?'':'s')+' to review below.':'. Every row passed the checks.'));
  }catch(err){settingsPanel('Could not read '+file.name+': '+err.message,true);}
 }
-function downloadWorkbook(){download('Risk-Monitor-Data_'+crisisEdition.date+'.xlsx',new Blob([RMX.writeXlsx(RMX.toSheets(DB))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));}
-function savePage(){
- const data={...DB,_meta:{updated_at:new Date().toISOString(),source:DATA_SOURCE.name,issues:DATA_SOURCE.issues||[]}};
- const json=JSON.stringify(data).replace(/</g,'\\u003c');
- download('risk-monitor_'+crisisEdition.date+'.html',new Blob([PRISTINE.replace(/(<script id="rm-db" type="application\/json">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b)],{type:'text/html'}));
- settingsPanel('Saved risk-monitor_'+crisisEdition.date+'.html with the current data built in.');
-}
 function useEmbedded(){
  try{localStorage.removeItem(RM_STORE);}catch(e){}
  const meta=DB_EMBEDDED._meta||{};
@@ -133,8 +124,8 @@ function useEmbedded(){
 settingsButton.addEventListener('click',()=>settingsPanel());
 settingsDialog.addEventListener('close',()=>{settingsButton.setAttribute('aria-expanded','false');settingsButton.focus();});
 settingsDialog.addEventListener('click',e=>{
- const t=e.target.closest('[data-xlsx-download],[data-save-page],[data-use-embedded]');if(!t)return;
- if(t.hasAttribute('data-xlsx-download'))downloadWorkbook();else if(t.hasAttribute('data-save-page'))savePage();else useEmbedded();
+ const t=e.target.closest('[data-use-embedded]');if(!t)return;
+ useEmbedded();
 });
 settingsDialog.addEventListener('change',e=>{if(e.target.id==='edition-workbook'){loadWorkbookFile(e.target.files[0]);}});
 settingsDialog.addEventListener('dragover',e=>{const d=e.target.closest('[data-drop]');if(d){e.preventDefault();d.classList.add('over');}});

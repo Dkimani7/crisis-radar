@@ -41,7 +41,12 @@ const SIGNALS = [
  ['Incident Group','incidentGroup','Lists the signal on the Incidents page: Group, Subsidiaries, Peers or Other. Leave blank if it is not an incident.'],
  ['Incident Units','incidentUnits','Units or organisations named, separated by " | ".'],
  ['Incident Nature','incidentNature','e.g. Data leak and regulatory probe. Required for the Incidents page.'],
- ['Incident Figures','incidentFigures','Reported figures, e.g. About 15 million internal files cited. Optional.'],
+ ['Incident Figures','incidentFigures','Impact shown on the incident card, e.g. ~15 million internal files reported. Optional.'],
+ ['Incident Tags','incidentTags','Risk tags on the incident card: Cyber, Fraud, Operational, Third party, Physical & Environmental, separated by " | ". Optional (worked out from the nature if blank).'],
+ ['Board Material','board','TRUE puts the signal on the Executive view, key topics and front page (the board view). Every signal stays under All Signals.'],
+ ['Desk Assessment','assessment','One action line for the board, e.g. Assess shipping and energy exposure if disruption at Hormuz persists.'],
+ ['Short Headline','shortTitle','Shorter headline for cards. Optional.'],
+ ['Region','region','Region-wide signal shown in the Map region breakdown, e.g. Europe. Optional.'],
 ];
 const EDITIONS = [
  ['Edition Date','date','YYYY-MM-DD. The latest edition is the one shown.'],['Label','label','e.g. 19 November 2026'],['Window','window','e.g. 12–19 Nov 2026'],
@@ -58,7 +63,7 @@ const EVENTS = [
  ['Type','text','Group and status, e.g. Elections · scheduled. The group sets the calendar colour.'],['Date','date','YYYY-MM-DD, or text such as "Late Nov" if not fixed (shown under Date to be confirmed).'],
  ['End Date','endDate','YYYY-MM-DD for events over several days. Optional.'],['Time','time','HH:MM, Madrid time. Optional.'],['Date Label','dateLabel','e.g. 29 Nov, Late Nov'],
  ['Place','place','Places separated by " · "'],['Source','source','Outlet'],['Sources','sources','One per line: Outlet | URL'],
- ['Linked Signal','related','Signal ID this event relates to.'],['Extra Topics','extraTopics','Crisis risks this event also belongs to, separated by " | ".']];
+ ['Linked Signal','related','Signal ID this event relates to.'],['Extra Topics','extraTopics','Crisis risks this event also belongs to, separated by " | ".'],['Region','region','Region-wide checkpoint for the Map region breakdown, e.g. Europe. Optional.']];
 const VICTIMS = [['Incident ID','id','BV + number.'],['Record Status','recordStatus','active or retired'],['Bank','title','Bank or banks affected.'],['Description','text',''],
  ['Date','date','e.g. 30 Sep 2026'],['Date Label','dateLabel','Optional'],['Place','place',''],['Attack Type','type','e.g. Intrusion, Data breach'],['Why It Matters','reason',''],
  ['Source','source',''],['Sources','sources','One per line: Outlet | URL'],['Linked Signal','related','Optional']];
@@ -137,7 +142,7 @@ function toSheets(db){
     source_url:(s.sources&&s.sources[0]||[])[1]||'', more_sources:unlines((s.sources||[]).slice(1)),
     direct: isCur ? ((db.crisisAudiences[s.id]||[])[0] ? 'TRUE' : 'FALSE') : (s.direct?'TRUE':''),
     peerView: isCur ? ((db.crisisAudiences[s.id]||[])[1] ? 'TRUE' : 'FALSE') : (s.peerView?'TRUE':''),
-    peers: join(isCur ? db.peerSignals[s.id] : s.peers), peerGroup:join(s.peerGroup), thirdParties:join(s.thirdParties), entity:join(s.entity), incidentUnits:join(s.incidentUnits)});
+    peers: join(isCur ? db.peerSignals[s.id] : s.peers), peerGroup:join(s.peerGroup), thirdParties:join(s.thirdParties), entity:join(s.entity), incidentUnits:join(s.incidentUnits), incidentTags:join(s.incidentTags), board:s.board?'TRUE':'FALSE'});
   add('README', [['Read me','a']], readme().map(a=>({a})));
   add('Signals', SIGNALS, db.signals.map(s=>sigRow(s,true)).concat(db.previousSignals.map(s=>sigRow(s,false))));
   add('Editions', EDITIONS, ce.editions.map(e=>{
@@ -220,7 +225,8 @@ function fromSheets(book){
     if(o.published && isNaN(new Date(o.published))) flag('Signals',n,'First Publication Date','"'+o.published+'" is not a date.');
     return {id:o.id, title:o.title, text:o.text, level:o.level, source:o.source, date:o.date, type:o.type, areas, geos:list(o.geos), place:o.place, stage:o.stage, reason:o.reason, sources, tags:list(o.tags), relevance:o.relevance, published:o.published,
       santanderCountries:sc, theme:o.theme, entity:list(o.entity), role:o.role, peerGroup:list(o.peerGroup), thirdParties:list(o.thirdParties), edition_date:o.edition_date, _direct:bool(o.direct), _peerView:bool(o.peerView), _peers:list(o.peers),
-      ...(o.incidentNature?{incidentGroup:o.incidentGroup, incidentUnits:list(o.incidentUnits), incidentNature:o.incidentNature, incidentFigures:o.incidentFigures||''}:{})};
+      ...(o.incidentNature?{incidentGroup:o.incidentGroup, incidentUnits:list(o.incidentUnits), incidentNature:o.incidentNature, incidentFigures:o.incidentFigures||'', incidentTags:list(o.incidentTags)}:{}),
+      ...(bool(o.board)?{board:true}:{}), ...(o.assessment?{assessment:o.assessment}:{}), ...(o.shortTitle?{shortTitle:o.shortTitle}:{}), ...(o.region?{region:o.region}:{})};
   }).filter(Boolean);
   const signals = allSig.filter(s=>s.edition_date===E.date), previousSignals = allSig.filter(s=>s.edition_date!==E.date);
   if(E.date && !signals.length) flag('Signals','','Edition Date','No signals for the latest edition ('+E.date+').',true);
@@ -237,7 +243,7 @@ function fromSheets(book){
     if(e.date && !/^\d{4}-\d{2}-\d{2}$/.test(e.date)) flag('Events',e._n,'Date','"'+e.date+'" is not YYYY-MM-DD: listed under Date to be confirmed.');
     if(e.endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(e.endDate) || e.endDate<e.date)) flag('Events',e._n,'End Date','"'+e.endDate+'" should be YYYY-MM-DD, on or after Date.');
     if(e.time && !/^\d{1,2}:\d{2}$/.test(e.time)) flag('Events',e._n,'Time','"'+e.time+'" should be HH:MM.');
-    return clean({id:e.id, title:e.title, text:e.text, date:e.date, endDate:e.endDate, time:e.time, dateLabel:e.dateLabel, place:e.place, source:e.source, related:e.related||null, sources:lines(e.sources), recordStatus:e.recordStatus||'active'}); });
+    return clean({id:e.id, title:e.title, text:e.text, date:e.date, endDate:e.endDate, time:e.time, dateLabel:e.dateLabel, place:e.place, source:e.source, related:e.related||null, sources:lines(e.sources), recordStatus:e.recordStatus||'active', region:e.region}); });
   const bv = S['Bank incidents'].rows.map(r=>obj(VICTIMS,r)).filter(v=>v.id).map(v=>clean({id:v.id, title:v.title, text:v.text, date:v.date, dateLabel:v.dateLabel, place:v.place, type:v.type, reason:v.reason, source:v.source, sources:lines(v.sources), related:v.related||null, recordStatus:v.recordStatus||'active'}));
   const country = {}; S['Country notes'].rows.forEach(r=>{ const c = r.get('Country'); if(c) country[c==='All markets'?'_all':c] = r.get('Note'); });
   const sums = e => Object.fromEntries(SUMMARY_TABS.map(t=>[t, e['summary:'+t]||'']).filter(([,v])=>v));

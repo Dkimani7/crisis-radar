@@ -20,4 +20,12 @@ html=html.replace('/*DB*/',()=>JSON.stringify(db).replace(/</g,'\\u003c'))
  .replace('/*DBXLSX*/',()=>safe(fs.readFileSync(path.join(ROOT,'src','dbxlsx.js'),'utf8')))
  .replace('/*WORLDMAP*/null',()=>fs.readFileSync(path.join(ROOT,'src','worldmap.json'),'utf8'));
 fs.writeFileSync(path.join(ROOT,'index.html'),html);
+// the Outlook calendar is supplied as its own file, so the page never has to build one
+const icsEsc=v=>String(v||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Risk Monitor//Crisis schedule//EN','CALSCALE:GREGORIAN'];
+for(const e of db.crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||''))){
+ const next=new Date(Date.parse((e.endDate||e.date)+'T12:00:00Z')+864e5).toISOString().slice(0,10).replace(/-/g,'');
+ const [t,b]=db.scheduleLabels[e.id]||[e.title,e.text];
+ ics.push('BEGIN:VEVENT','UID:'+e.id+'-'+db.crisisEdition.date+'@risk-monitor','DTSTAMP:'+db.crisisEdition.date.replace(/-/g,'')+'T000000Z','DTSTART;VALUE=DATE:'+e.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+next,'SUMMARY:'+icsEsc(t),'DESCRIPTION:'+icsEsc(b),'END:VEVENT');}
+ics.push('END:VCALENDAR');fs.writeFileSync(path.join(ROOT,'Risk-Monitor-Calendar.ics'),ics.join('\r\n')+'\r\n');
 console.log('wrote index.html',Math.round(html.length/1024),'KB ·',db.signals.length,'signals ·',issues.length,'checks');
