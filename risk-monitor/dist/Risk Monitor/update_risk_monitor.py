@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Risk Monitor helper (standard Python only, nothing to install).
 
-  python update_risk_monitor.py           Update: rebuild index.html (the page you share) from Risk-Monitor-Data.xlsx.
+  python update_risk_monitor.py           Update: write risk-monitor-data.js (read by index.html, no rebuild) and the
+                                          single-file share copy from Risk-Monitor-Data.xlsx.
   python update_risk_monitor.py --serve   Start the workspace: opens the editor in your browser (this computer only).
                                           Ticks, edits, bin notes and publications are saved into the workbook;
                                           Publish rebuilds index.html. A backup of the workbook is kept before every save.
@@ -163,8 +164,16 @@ def find_workbook(folder):
     return next((p for p in (os.path.join(folder, 'Risk-Monitor-Data.xlsx'), os.path.join(folder, 'data', 'Risk-Monitor-Data.xlsx')) if os.path.exists(p)), None)
 
 
+SHARE = 'Risk Monitor (share copy).html'
+DATA_JS = 'risk-monitor-data.js'
+
+
+def version_name(at):
+    return re.sub(r'[^0-9]', '', str(at))[:12] or dt.datetime.now().strftime('%Y%m%d%H%M')
+
+
 def update(folder, quiet=False):
-    """Rebuild index.html (the shared page) and the Outlook calendar from the workbook. Returns (ok, message)."""
+    """Write risk-monitor-data.js (index.html reads it: no rebuild), the single-file share copy and the calendar."""
     page, wb = os.path.join(folder, 'index.html'), find_workbook(folder)
     if not os.path.exists(page) or not wb:
         return False, 'Put index.html and Risk-Monitor-Data.xlsx in the same folder as this updater.'
@@ -174,16 +183,30 @@ def update(folder, quiet=False):
         return False, 'Could not read %s: %s\nClose the workbook in Excel if it is open, then try again.' % (os.path.basename(wb), err)
     problems = check(book)
     if problems:
-        return False, 'The page was NOT updated:\n  - ' + '\n  - '.join(problems)
+        return False, 'Nothing was updated:\n  - ' + '\n  - '.join(problems)
     meta = {'source': os.path.basename(wb), 'updated_at': dt.datetime.fromtimestamp(os.path.getmtime(wb), dt.timezone.utc).isoformat()}
-    new = embed(open(page, encoding='utf-8').read(), reader_book(book), meta)
-    if new is None:
-        return False, 'index.html does not look like the Risk Monitor page.'
-    open(page, 'w', encoding='utf-8').write(new)
+    rb = reader_book(book)
+    payload = json.dumps({'book': rb, 'meta': meta}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    tmp = os.path.join(folder, DATA_JS + '.saving')
+    open(tmp, 'w', encoding='utf-8').write('window.RM_DATA=' + payload + ';\n')
+    os.replace(tmp, os.path.join(folder, DATA_JS))
+    html = open(page, encoding='utf-8').read()
+    if '<script id="rm-db" type="application/json">{"book":{}' in html:   # first run: give index.html a built-in copy as fallback
+        open(page, 'w', encoding='utf-8').write(embed(html, rb, meta))
+        html = open(page, encoding='utf-8').read()
+    share = embed(html.replace('<script src="%s"></script>' % DATA_JS, ''), rb, meta)
+    if share:
+        open(os.path.join(folder, SHARE), 'w', encoding='utf-8').write(share)
     open(os.path.join(folder, 'Risk-Monitor-Calendar.ics'), 'w', encoding='utf-8', newline='').write(calendar(book))
     pubs = records(book, 'Publications')
+    if pubs:   # keep every publication as a version that can be viewed or restored
+        vdir = os.path.join(folder, 'publications')
+        os.makedirs(vdir, exist_ok=True)
+        vf = os.path.join(vdir, version_name(pubs[-1].get('Published At')) + '.json')
+        if not os.path.exists(vf):
+            json.dump({'publication': {k: str(v) for k, v in pubs[-1].items()}, 'book': rb, 'meta': meta}, open(vf, 'w', encoding='utf-8'), ensure_ascii=False)
     stamp = ('last published %s by %s' % (pubs[-1].get('Published At'), pubs[-1].get('Published By'))) if pubs else 'not yet published'
-    return True, 'Updated index.html from %s (%s) and Risk-Monitor-Calendar.ics.\nReopen the page; the gear drawer lists any rows to check.' % (os.path.basename(wb), stamp)
+    return True, 'Updated %s (%s): index.html picks it up on refresh.\nAlso wrote "%s" (one file to email) and Risk-Monitor-Calendar.ics.' % (DATA_JS, stamp, SHARE)
 
 
 # ---------- writing the workbook (standard library; same layout as the build tools: frozen, bold header row) ----------
@@ -245,7 +268,7 @@ def backup(wb):
 
 
 # ---------- workspace: save edits, publish ----------
-SIGNAL_COLUMNS = ['Dashboard', 'PDF Report', 'PDF Order', 'Workspace Status', 'Desk Note', 'Desk Topics', 'Desk Assessment', 'Short Headline']
+SIGNAL_COLUMNS = ['Dashboard', 'PDF Report', 'PDF Order', 'Workspace Status', 'Desk Note', 'Desk Topics', 'Desk Assessment', 'Short Headline', 'Front Page']
 
 
 def _head(rows, needed=()):
@@ -289,7 +312,7 @@ def apply_changes(book, changes):
     return n
 
 
-def publish(book, by, at, note, summary=''):
+def publish(book, by, at, note, summary='', headline=None):
     """Freeze the dashboard selection as the published edition, log it, and stamp the edition. Returns a summary dict."""
     rows = book['Signals']
     head = _head(rows, SIGNAL_COLUMNS)
@@ -320,6 +343,15 @@ def publish(book, by, at, note, summary=''):
         log = [['Published At', 'Published By', 'Note', 'Edition Date', 'Dashboard IDs', 'PDF IDs']]
     log.append([at, by, note, latest, ' | '.join(str(_get(r, head, 'Signal ID')) for r in chosen), ' | '.join(str(_get(r, head, 'Signal ID')) for r in pdf)])
     book['Publications'] = log
+    if headline is not None:   # front-page headline chosen at publication (Settings → front_headline)
+        st = book.get('Settings') or [['Key', 'Value', 'What it does']]
+        sh = _head(st)
+        row = next((r for r in st[1:] if str(_get(r, sh, 'Key')) == 'front_headline'), None)
+        if row is None:
+            row = ['front_headline'] + [''] * (len(sh) - 1)
+            st.append(row)
+        _set(row, sh.index('Value'), headline.strip())
+        book['Settings'] = st
     return {'dashboard': len(chosen), 'pdf': len(pdf), 'edition': latest}
 
 
@@ -356,8 +388,19 @@ def serve(folder):
                 meta = {'source': os.path.basename(wb), 'updated_at': dt.datetime.fromtimestamp(os.path.getmtime(wb), dt.timezone.utc).isoformat(), 'editor': True}
                 html = embed(open(shell, encoding='utf-8').read(), {k: v for k, v in book.items() if k != 'README'}, meta)
                 return self._send(200, html, 'text/html; charset=utf-8')
-            if path == '/index.html':
-                return self._send(200, open(os.path.join(folder, 'index.html'), 'rb').read(), 'text/html; charset=utf-8')
+            files = {'/index.html': ('index.html', 'text/html; charset=utf-8'), '/' + DATA_JS: (DATA_JS, 'text/javascript; charset=utf-8'),
+                     '/share': (SHARE, 'text/html; charset=utf-8'), '/Risk-Monitor-Calendar.ics': ('Risk-Monitor-Calendar.ics', 'text/calendar; charset=utf-8')}
+            if path in files and os.path.exists(os.path.join(folder, files[path][0])):
+                return self._send(200, open(os.path.join(folder, files[path][0]), 'rb').read(), files[path][1])
+            if path == '/api/editions':
+                vdir = os.path.join(folder, 'publications')
+                names = sorted(f[:-5] for f in os.listdir(vdir) if f.endswith('.json')) if os.path.isdir(vdir) else []
+                return self._send(200, json.dumps(names))
+            if path == '/api/edition':
+                name = re.sub(r'[^0-9]', '', self.path.split('name=')[-1]) if 'name=' in self.path else ''
+                vf = os.path.join(folder, 'publications', name + '.json')
+                if name and os.path.exists(vf):
+                    return self._send(200, open(vf, 'rb').read())
             return self._send(404, '{"error":"not found"}')
 
         def do_POST(self):
@@ -384,7 +427,7 @@ def serve(folder):
                             return self._send(400, json.dumps({'error': 'Enter who is publishing and the date and time.'}))
                         if req.get('changes'):
                             apply_changes(book, req['changes'])
-                        info = publish(book, by, at, str(req.get('note', '')), str(req.get('summary', '')))
+                        info = publish(book, by, at, str(req.get('note', '')), str(req.get('summary', '')), req.get('headline'))
                         backup(wb)
                         write_xlsx(book, wb)
                         ok, msg = update(folder)

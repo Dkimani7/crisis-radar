@@ -246,3 +246,29 @@ All Signals is now the desk's workspace. Nothing on the main pages changes until
 - bin with a reason, and archive;
 - the dashboard and PDF previews;
 - publishing, with the stamp, the rebuilt shared page and the backup.
+
+## Workspace controls the page without rebuilding (26 Nov 2026)
+
+**The page reads its edition from a data file.** `index.html` loads **`risk-monitor-data.js`** from the same folder, so publishing never rebuilds or rewrites the HTML. After a publish, refresh the page to see the new edition.
+- If the data file is missing, the page uses the copy built into it, and the gear drawer says which one is in use.
+- **`Risk Monitor (share copy).html`** is written at every publish: one self-contained file to email, with the edition inside.
+- Neither page carries editor or file-handling code. The build checks this every time.
+
+**Selecting by topic.** The workspace has a tab for each ribbon topic: the six crisis risks, Santander specific, Countries, Peers, and every desk topic. Each tab shows "on the dashboard / in the workspace". **Tick all shown** and **Untick all shown** select a whole topic at once.
+
+**Suggestions say why**, for example "Suggested · High · Names Santander UK · Peer: Deutsche Bank".
+
+**The front page is picked in the workspace.**
+- Mark lead stories with **☆ Front**, then order them with ↑ ↓ in the "Front page lead stories" panel. The Signals sheet holds the order in its **Front Page** column.
+- The front page builds its lead card from those stories, in that order.
+- The headline is set at publish, in the **Front-page headline** field, and saved to Settings → `front_headline`.
+
+**What changes.** A summary of what moved since the current publication: items added to or taken off the dashboard, severity, topic, headline and assessment edits, PDF and front-page changes, and desk topics. It's a button on the workspace, inside the preview banner, and at the top of the Publish form.
+
+**Current publication.** A tab listing exactly what readers see, with the stamp. It shows the PDF and front-page marks, links to the published page and the published PDF, and has **Edit as draft**.
+
+**Versions.** Every publication is saved as `publications/<date-time>.json`. In the **Publications** tab:
+- **View** shows the whole site exactly as it was published.
+- **Restore as draft** puts that publication's selection back into the workspace: Dashboard, PDF, report order and front page. Headlines, notes and topics keep their current text.
+
+**Desk topics on the dashboard.** Desk topics on published signals appear as tiles under Key topics on the Executive view. Each tile leads to All Signals, filtered to that topic.

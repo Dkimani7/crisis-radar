@@ -24,5 +24,5 @@ fs.writeFileSync(path.join(DIST,'Start Risk Monitor.bat'),'@echo off\r\ncd /d "%
 fs.writeFileSync(path.join(DIST,'Start Risk Monitor.command'),'#!/bin/sh\ncd "$(dirname "$0")"\necho "Starting the Risk Monitor workspace. Keep this window open while you work."\npython3 update_risk_monitor.py --serve\n',{mode:0o755});
 fs.writeFileSync(path.join(DIST,'Update Risk Monitor.command'),'#!/bin/sh\ncd "$(dirname "$0")"\npython3 update_risk_monitor.py\nprintf "Press Enter to close. "; read x\n',{mode:0o755});
 console.log(execFileSync('python3',[path.join(DIST,'update_risk_monitor.py'),DIST],{encoding:'utf8'}).trim());
-for(const f of ['index.html','Risk-Monitor-Calendar.ics'])fs.copyFileSync(path.join(DIST,f),path.join(ROOT,f));
+for(const f of ['index.html','Risk-Monitor-Calendar.ics','risk-monitor-data.js','Risk Monitor (share copy).html'])fs.copyFileSync(path.join(DIST,f),path.join(ROOT,f));
 console.log('wrote dist/Risk Monitor ·',Math.round(fs.statSync(path.join(ROOT,'index.html')).size/1024),'KB page');

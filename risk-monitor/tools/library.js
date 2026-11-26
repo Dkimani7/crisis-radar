@@ -4,7 +4,7 @@
    their own layouts. Peers gains the capital tables and a results dossier. The watchlist keeps the desk's own research page. */
 const LIB=()=>{const l=DB.library;return l&&Object.values(l).some(a=>a&&a.length)?l:((DB_EMBEDDED&&DB_EMBEDDED.library)||{});};
 const libRows=k=>LIB()[k]||[];
-const LIB_DEFAULT={cat:'All',sev:'',ver:'',region:'',q:'',year:'',month:'',day:'',limit:60,spGroup:'',spDes:'',spInc:'',spQ:'',caseRes:'',casePeer:'',orgQ:''};
+const LIB_DEFAULT={cat:'All',sev:'',ver:'',region:'',q:'',dt:'',year:'',month:'',day:'',limit:60,spGroup:'',spDes:'',spInc:'',spQ:'',caseRes:'',casePeer:'',orgQ:''};
 const libState={...LIB_DEFAULT,org:'ECB',mode:'overview'};
 try{const s=JSON.parse(localStorage.getItem('risk-monitor.library')||'{}');if(s.org)libState.org=s.org;}catch{}
 const libSave=()=>{try{localStorage.setItem('risk-monitor.library',JSON.stringify({org:libState.org}));}catch{}};
@@ -56,7 +56,7 @@ function libLogHits(skip){
  const f=libState,q=f.q.trim().toLowerCase();
  return allSignalRows().filter(x=>{const d=isoDay(x.date);
   return (skip==='cat'||f.cat==='All'||x.category===f.cat)&&(skip==='sev'||!f.sev||x.severity===f.sev)&&(!f.region||x.regions.includes(f.region))
-   &&(!f.ver||(f.ver==='yes')===libVerified(x.verified))&&(!q||x.find.includes(q))
+   &&(!f.ver||(f.ver==='yes')===libVerified(x.verified))&&(!q||x.find.includes(q))&&(!f.dt||(x.kind==='edition'&&(x.src.deskTopics||[]).includes(f.dt)))
    &&(skip==='date'||((!f.year||d.slice(0,4)===f.year)&&(!f.month||d.slice(5,7)===f.month)&&(!f.day||d.slice(8,10)===f.day)));})
   .sort((a,b)=>isoDay(b.date).localeCompare(isoDay(a.date))||(a.kind==='edition'?-1:1));
 }
@@ -281,7 +281,7 @@ researchWorkspace=function(key){
  return researchWorkspaceBase(key);
 };
 const libView=libRoute;
-const LIB_FIELDS={log:[['cat',v=>v!=='All'&&v],['year',v=>v],['month',v=>v&&MONTH_NAMES[+v-1]],['day',v=>v&&'Day '+(+v)],['sev',v=>v&&({High:'High / Critical',Medium:'Medium / Watch',Low:'Low'}[v])],['ver',v=>v&&(v==='yes'?'Verified only':'Unverified only')],['region',v=>v],['q',v=>v&&'“'+v+'”']],
+const LIB_FIELDS={log:[['cat',v=>v!=='All'&&v],['dt',v=>v&&'Desk topic: '+v],['year',v=>v],['month',v=>v&&MONTH_NAMES[+v-1]],['day',v=>v&&'Day '+(+v)],['sev',v=>v&&({High:'High / Critical',Medium:'Medium / Watch',Low:'Low'}[v])],['ver',v=>v&&(v==='yes'?'Verified only':'Unverified only')],['region',v=>v],['q',v=>v&&'“'+v+'”']],
  suppliers:[['spGroup',v=>v],['spDes',v=>v&&({dora:'DORA critical ICT',uk:'UK critical third party',both:'Both designations',none:'No designation'}[v])],['spInc',v=>v&&({yes:'2026 incident',no:'No 2026 incident',santander:'Santander named'}[v])],['spQ',v=>v&&'“'+v+'”']],
  cases:[['caseRes',v=>v],['casePeer',v=>v&&'Santander and peers']],people:[['orgQ',v=>v&&'“'+v+'”']]};
 const sfbChipsBase=sfbChips;
@@ -463,3 +463,16 @@ intelligenceBriefs=function(topic){
   freshness:briefSignalFreshness([...signals,...previousSignals],[s.id],[]),source:(s.sources||[])[0],
   content:'<article class="tile intel-card"><h3>'+esc(s.title)+'</h3><p>'+esc(s.reason||s.text)+'</p><p>'+incidentLink(s)+'</p></article>'})));
 };
+
+/* ===== Desk topics: the groupings made in the workspace appear as tiles under Key topics ===== */
+const renderDeskTopics=render;
+render=function(){renderDeskTopics();
+ if(activeRoute.split('?')[0]!=='#crisis'||document.querySelector('.desk-topics'))return;
+ const grid=document.querySelector('#main .crisis-topic-grid');if(!grid)return;
+ const map=new Map();signals.forEach(s=>(s.deskTopics||[]).forEach(t=>{if(!map.has(t))map.set(t,[]);map.get(t).push(s);}));if(!map.size)return;
+ grid.insertAdjacentHTML('afterend','<section class="section desk-topics"><div class="sectionhead"><div><h2>Desk topics</h2><p class="meta">Groupings made by the desk in the workspace</p></div></div><div class="grid">'+
+  [...map.entries()].sort((a,b)=>b[1].length-a[1].length).map(([t,rows])=>{const high=rows.filter(x=>['High','Critical'].includes(x.level)).length;
+   return '<article class="tile crisis-topic desk-topic"><h3><a href="#crisis/signals" data-lib-desk="'+esc(t)+'">'+esc(t)+'</a></h3><p class="crisis-topic-count"><strong>'+rows.length+'</strong> <small>signal'+(rows.length===1?'':'s')+'</small></p>'+
+    '<span class="meta'+(high?' red':'')+'">'+high+' High or Critical</span><ul class="desk-topic-list">'+rows.slice(0,3).map(x=>'<li>'+esc(x.shortTitle||x.title)+'</li>').join('')+'</ul><div class="crisis-topic-actions"><a href="#crisis/signals" data-lib-desk="'+esc(t)+'">View in All Signals →</a></div></article>';}).join('')+'</div></section>');
+};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lib-desk]');if(a){Object.assign(libState,LIB_DEFAULT,{dt:a.dataset.libDesk,mode:'detail'});}});

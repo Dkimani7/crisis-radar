@@ -2,13 +2,25 @@
    The page carries the Excel workbook's sheets as plain rows (#rm-db) and turns them into the board here.
    It has no code that opens, builds or downloads files. To change the data: edit Risk-Monitor-Data.xlsx, save it,
    and double-click "Update Risk Monitor" in the same folder, which rebuilds this page from the workbook. */
-const RM_EMBED=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
+// the published edition comes from risk-monitor-data.js next to this page (written by Publish / Update, no rebuild);
+// the copy built into the page is the fallback; the editor page always uses its own live copy
+const RM_BUILT=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
+const RM_EMBED=(RM_BUILT&&RM_BUILT.meta&&RM_BUILT.meta.editor)?RM_BUILT:(window.RM_DATA&&window.RM_DATA.book?window.RM_DATA:RM_BUILT);
+const RM_FROM_FILE=RM_EMBED!==RM_BUILT;
 const DB_EMBEDDED=(()=>{if(!RM_EMBED)return null;const {db,issues}=RMX.fromSheets(RM_EMBED.book);db._meta={...(RM_EMBED.meta||{}),issues};return db;})();
-let DB=DB_EMBEDDED,DATA_SOURCE={kind:'embedded',name:(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.source)||'Risk-Monitor-Data.xlsx',at:RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.updated_at,issues:DB_EMBEDDED?DB_EMBEDDED._meta.issues:[]};
+let DB=DB_EMBEDDED,DATA_SOURCE={kind:RM_FROM_FILE?'file':'embedded',name:(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.source)||'Risk-Monitor-Data.xlsx',at:RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.updated_at,issues:DB_EMBEDDED?DB_EMBEDDED._meta.issues:[]};
 try{localStorage.removeItem('risk-monitor.data.v2');}catch(e){}   // uploads from earlier versions are no longer used
 function lastPublication(){return (DB.publications||[]).slice(-1)[0]||null;}
 function stampText(at){const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/.exec(String(at||''));return m?shortDate(m[1])+' '+m[1].slice(0,4)+(m[2]?', '+m[2]:''):String(at||'');}
 function editionState(){const p=lastPublication();if(p)return 'Published '+stampText(p.at)+(p.by?' by '+p.by:'');return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
+function frontPicks(){return signals.filter(s=>s.frontOrder).sort((a,b)=>a.frontOrder-b.frontOrder);}
+function frontHeadline(){const p=frontPicks();return DB.settings.front_headline||(p[0]?(p[0].shortTitle||p[0].title):'');}
+function frontLeadHTML(){
+ const p=frontPicks();if(!p.length)return frontParagraphs(DB.settings.front_text);
+ const first=t=>{const m=String(t||'').match(/^.{40,260}?[.!?](?=\s|$)/);return m?m[0]:String(t||'').slice(0,220).replace(/\s+\S*$/,'')+'…';};
+ return p.map(s=>{const label=(s.entity&&s.entity[0])||(s.peers&&s.peers[0])||s.shortTitle||s.title;
+  return '<p><strong>'+esc(label)+'.</strong> '+esc(first(s.text)||s.assessment||s.reason||'')+' <a class="link front-more" href="#crisis/incident/'+esc(s.id)+'">More →</a></p>';}).join('');
+}
 function pdfItems(){return signals.filter(s=>s.pdf).sort((a,b)=>(a.pdfOrder??999)-(b.pdfOrder??999));}
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function shortDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?String(iso||''):d.getUTCDate()+' '+MONTHS_SHORT[d.getUTCMonth()];}

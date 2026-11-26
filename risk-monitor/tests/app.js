@@ -43,15 +43,15 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  wb.Sheets.Signals=XLSX.utils.json_to_sheet(sig);
  const st=XLSX.utils.sheet_to_json(wb.Sheets.Settings,{defval:''});st.find(r=>r.Key==='front_headline').Value='TEST headline from Excel';wb.Sheets.Settings=XLSX.utils.json_to_sheet(st);
  XLSX.writeFile(wb,path.join(W,'Risk-Monitor-Data.xlsx'));   // saved the way Excel saves (shared strings)
- const r1=run();log(r1.ok&&/Updated index.html/.test(r1.out),'Update Risk Monitor rebuilds the page from the saved workbook');
+ const r1=run();log(r1.ok&&/Updated risk-monitor-data.js/.test(r1.out),'Update Risk Monitor writes the data file the page reads (no rebuild)');
  const pd=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();pd.on('pageerror',e=>errs.push('updated: '+e.message));
  await pd.goto('file://'+path.join(W,'index.html')+'#crisis');await pd.waitForSelector('.crisis-topic h3');
  const after=await pd.evaluate(()=>({n:signals.length,threat:crisisThreat,phys:signals.filter(s=>riskTypes(s).includes('Physical & Environmental')).length,board:executiveSignals().length}));
  log(after.n===35&&after.threat==='Guarded'&&after.phys===0&&after.board===35,`Excel edits to the workspace wait for publication: ${after.n} published, threat ${after.threat}, Physical & Environmental ${after.phys}`);
  await pd.evaluate(()=>navigate('#home'));log((await pd.evaluate(()=>document.querySelector('main').innerText)).includes('TEST headline from Excel'),'front page headline comes from Settings');
- const before=fs.readFileSync(path.join(W,'index.html'),'utf8');
+ const before=fs.readFileSync(path.join(W,'risk-monitor-data.js'),'utf8');
  const bad=XLSX.readFile(path.join(W,'Risk-Monitor-Data.xlsx'));delete bad.Sheets.Editions;bad.SheetNames=bad.SheetNames.filter(s=>s!=='Editions');XLSX.writeFile(bad,path.join(W,'Risk-Monitor-Data.xlsx'));
- const r2=run();log(!r2.ok&&/NOT updated[\s\S]*Editions/.test(r2.out)&&fs.readFileSync(path.join(W,'index.html'),'utf8')===before,'a workbook missing a sheet is refused with the reason; the page is left unchanged');
+ const r2=run();log(!r2.ok&&/Nothing was updated[\s\S]*Editions/.test(r2.out)&&fs.readFileSync(path.join(W,'risk-monitor-data.js'),'utf8')===before,'a workbook missing a sheet is refused with the reason; the published data is left unchanged');
  await pd.close();
  await p.evaluate(()=>document.getElementById('settings-drawer').close());
  // 4. calendar (the desk's own Month / Week / Day / Schedule views)

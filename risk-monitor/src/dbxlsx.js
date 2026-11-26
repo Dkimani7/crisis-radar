@@ -49,6 +49,7 @@ const SIGNALS = [
  ['Workspace Status','ws','New, Accepted, Bin or Archive. Blank counts as New. Bin and Archive keep the row but take it out of the workspace.'],
  ['Desk Note','deskNote','Why an item was binned or kept, or a note for the report. Printed under the item in the PDF when it is in the report.'],
  ['Desk Topics','deskTopics','Desk-made topics that group related items, separated by " | ", e.g. Hormuz shipping.'],
+ ['Front Page','frontOrder','Lead stories on the front page, in order (1, 2, 3 …). Blank if not a lead story.'],
  ['Desk Assessment','assessment','One action line for the board, e.g. Assess shipping and energy exposure if disruption at Hormuz persists.'],
  ['Short Headline','shortTitle','Shorter headline for cards. Optional.'],
  ['Region','region','Region-wide signal shown in the Map region breakdown, e.g. Europe. Optional.'],
@@ -240,7 +241,7 @@ function fromSheets(book){
       santanderCountries:sc, theme:o.theme, entity:list(o.entity), role:o.role, peerGroup:list(o.peerGroup), thirdParties:list(o.thirdParties), edition_date:o.edition_date, _direct:bool(o.direct), _peerView:bool(o.peerView), _peers:list(o.peers),
       ...(o.incidentNature?{incidentGroup:o.incidentGroup, incidentUnits:list(o.incidentUnits), incidentNature:o.incidentNature, incidentFigures:o.incidentFigures||'', incidentTags:list(o.incidentTags)}:{}),
       ...(bool(o.board)?{board:true}:{}), ...(o.assessment?{assessment:o.assessment}:{}), ...(o.shortTitle?{shortTitle:o.shortTitle}:{}), ...(o.region?{region:o.region}:{}),
-      ws:(o.ws||'New'), ...(bool(o.pdf)?{pdf:true}:{}), ...(o.pdfOrder!==''&&!isNaN(Number(o.pdfOrder))?{pdfOrder:Number(o.pdfOrder)}:{}), ...(o.deskNote?{deskNote:o.deskNote}:{}), ...(list(o.deskTopics).length?{deskTopics:list(o.deskTopics)}:{})};
+      ws:(o.ws||'New'), ...(bool(o.pdf)?{pdf:true}:{}), ...(o.pdfOrder!==''&&!isNaN(Number(o.pdfOrder))?{pdfOrder:Number(o.pdfOrder)}:{}), ...(o.deskNote?{deskNote:o.deskNote}:{}), ...(list(o.deskTopics).length?{deskTopics:list(o.deskTopics)}:{}), ...(o.frontOrder!==''&&!isNaN(Number(o.frontOrder))?{frontOrder:Number(o.frontOrder)}:{})};
   }).filter(Boolean); };
   const allSig = parseSig(S.Signals.rows, 'Signals');
   const pubSheet = sheetRows(book, 'Published edition');

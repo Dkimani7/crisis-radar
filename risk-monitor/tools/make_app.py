@@ -141,6 +141,10 @@ rep("const briefItems=()=>[...saved].map(id=>signals.find(x=>x.id===id)).filter(
 rep("' · '+esc(crisisEdition.approval.status)+' edition'", "' · '+esc(editionState())")
 rep("Report cart ('+saved.size+')", "PDF report ('+briefItems().length+')")
 
+# the front page lead card is built from the stories picked in the workspace (Signals → Front Page); the data comes from risk-monitor-data.js
+rep("<h1>'+esc(DB.settings.front_headline||'')+'</h1>'+frontParagraphs(DB.settings.front_text)+'", "<h1>'+esc(frontHeadline())+'</h1>'+frontLeadHTML()+'")
+rep('<script id="rm-db" type="application/json">', '<script src="risk-monitor-data.js"></script><script id="rm-db" type="application/json">')
+
 # ---------- 7. Incidents: classification, impact and risk tags come from the Signals sheet; bank incidents join the feed ----------
 rep(" if(!importedWorkbook)return bundledIncidentDetails[item.id];\n", "")
 a, b = stmt('bundledIncidentDetails'); h = h[:a] + h[b:]
