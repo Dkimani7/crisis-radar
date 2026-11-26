@@ -29,7 +29,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.screenshot({path:path.join(OUT,'rm-drawer.png')});
  log(await p.evaluate(()=>!document.querySelector('input[type=file],[data-xlsx-download],[data-save-page]')),'drawer has no upload or download: the page handles no files');
  const xp=path.join(OUT,'rm-supplied.xlsx');fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),xp);
- const raw=fs.readFileSync(xp,'latin1');log(raw.includes('state="frozen"'),'supplied workbook has frozen header rows');
+ const sheetXml=require('child_process').execFileSync('python3',['-c','import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.read("xl/worksheets/sheet2.xml").decode()[:3000])',xp],{encoding:'utf8'});log(sheetXml.includes('state="frozen"'),'supplied workbook has frozen header rows');
  const wb=XLSX.readFile(xp);log(['README','Signals','Editions','Events','Bank incidents','Markets','Intelligence','Briefs','News','SSM priorities','Resources','Radar','Radar events','Settings'].every(s=>wb.SheetNames.includes(s)),`workbook sheets: ${wb.SheetNames.join(', ')}`);
  const sig=XLSX.utils.sheet_to_json(wb.Sheets.Signals,{defval:''});
  log(Object.keys(sig[0]).slice(0,19).join('|')==='Signal ID|Headline|First Publication Date|Summary|Why It Matters|Source|Source URL|Severity|Risk Type|Signal Theme|Countries|Santander Countries|Santander Impact|Santander Entity|Santander Direct|Santander Role / Exposure|Peers|Peer Group|Third Parties','Signals sheet starts with the 18-field taxonomy');
@@ -73,7 +73,9 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(await p.evaluate(()=>window.__printed>0&&document.querySelectorAll('#print-sheet article').length>0),'Export PDF opens the print view (Save as PDF)');
  log(downloads===0,'the page created no download files');
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- log(!/createObjectURL|new Blob|DecompressionStream|0x04034b50|readXlsx|data:application\/|data:text\/html|\.download\s*=|src="https?:|url\(https?:|data:image/.test(html),'no file handling in the page: nothing opened, built or downloaded; no embedded documents or images; no external loads');
+ const readerHtml=html.replace(/<script id="rm-workshop">[\s\S]*?<\/script>/,'');
+ log(readerHtml!==html&&!/createObjectURL|new Blob|DecompressionStream|0x04034b50|readXlsx|data:application\/|data:text\/html|\.download\s*=|src="https?:|url\(https?:|data:image/.test(readerHtml),'no file handling in the reader page (everything outside the Workshop): nothing opened, built or downloaded; no embedded documents or images; no external loads');
+ log(!/DecompressionStream|FileReader|readXlsx|0x04034b50|fetch\(/.test(html),'nothing in the file reads or unzips files, or calls the network (the Workshop only saves)');
  // 5. map and country
  await p.evaluate(()=>navigate('#crisis/map'));await p.waitForTimeout(200);
  const mk=await p.evaluate(()=>({svg:!!document.querySelector('main svg'),markets:crisisEdition.markets.filter(m=>document.querySelector('main').innerText.includes(m.label.replace('United States','USA').replace('United Kingdom','UK'))).length}));

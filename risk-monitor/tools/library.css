@@ -297,3 +297,10 @@
 .wk-bin-list{list-style:none;margin:8px 0 0;padding:0}.wk-bin-list li{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}.wk-bin-list b{display:block}
 .wk-bin-note{display:flex;gap:6px}.wk-bin-note input{flex:1;min-width:0}
 @media(max-width:700px){.radar-navigation{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.radar-navigation a{white-space:nowrap}}
+.wk-choice{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.wk-choice button{border:0;background:none;padding:6px 13px;font:600 13px/1.2 inherit;cursor:pointer;color:inherit}
+.wk-choice button+button{border-left:1px solid var(--line)}
+.wk-choice .wk-inc.on{background:#12594e;color:#fff}.wk-choice .wk-inc:hover{background:#e3f1ec}.wk-choice .wk-inc.on:hover{background:#0e4a41}
+.wk-choice .wk-bin:hover{background:#fbe9e7;color:#a01414}.wk-choice .wk-arc:hover{background:#eef0f2}
+.wk-rep{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin:0 6px;white-space:nowrap}
+.ws-row .sig-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}

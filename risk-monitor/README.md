@@ -333,3 +333,18 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - Crisis Management, S&R News and Regulatory Radar each have their own.
   - Read-only, with Read more on every row and Year / Month / Day filters.
   - "In report" marks items that are in the report.
+
+## Simpler Workshop, reader copy, test run (current)
+
+- **Every item:** **Include** (on the page) · **Bin** (not relevant, with a comment) · **Archive** (off the page, still searchable). Then a **Report** tick, and **More** (headline, topics, front-page lead) on Crisis items.
+- **Show:** All · New · Included · Not included. Select all / Clear all with bulk Include · Bin · Archive · Add to report.
+- **Publish** saves your working file and downloads a **reader copy**, *Risk Monitor <date> <time>.html*. Share that file.
+  - It has no Workshop, no drafts, no bin and no unpublished items.
+  - It has no file, download or network code, and never opens in editing mode.
+  - **Download reader copy** in the Workshop makes another one at any time.
+- **Bin under Settings:** **Download bin with comments (CSV)**, or Copy for Excel.
+- **Test run:** `python3 tools/seed_test_run.py` adds researched late-November 2026 news as New items. Each has its source link.
+  - Crisis (26 Nov edition): JPMorgan/Visa/Mastercard vendor incidents; Chase outage on 16 Nov; Hormuz mine strikes and Brent; Santander CIB Europe head; Santander Brasil buyout meeting.
+  - S&R News: ECB/SRB joint recommendations; SRB note to the Eurogroup; EU banking competitiveness dialogue; Buch on resilience; SRB 2027 work programme.
+  - Radar: BCBS IRRBB Pillar 2 consultation; BCBS consequential amendments; EBA final internal governance guidelines.
+  - The 26 Nov edition texts are carried over from 19 Nov until the desk rewrites them.

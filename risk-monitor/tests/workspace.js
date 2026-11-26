@@ -19,7 +19,7 @@ await p.goto('file://'+encodeURI(FILE)+'#crisis/signals');await p.waitForTimeout
 log(await p.evaluate(()=>!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs')&&signals.length===35),'opened plainly, the file is read-only: no workspace');
 await p.click('#open-settings');await p.waitForTimeout(200);
 log(await p.evaluate(()=>!!document.querySelector('#settings-drawer a[href*="?workspace"]')),'the gear menu has “Open the Workshop”');
-await p.click('#settings-drawer a[href*="?workspace"]');await p.waitForTimeout(900);await p.click('[data-wk-queue=existing]');await p.waitForTimeout(300);
+await p.click('#settings-drawer a[href*="?workspace"]');await p.waitForTimeout(900);await p.click('[data-wk-queue=in]');await p.waitForTimeout(300);
 const s0=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.ws-tabs button')].map(b=>b.textContent),rows:document.querySelectorAll('.ws-row').length,head:document.querySelector('.ws-head h2')?.textContent,bar:document.getElementById('ws-bar').textContent}));
 log(s0.rows>30&&/35 Crisis · 41 S&R News · 50 Radar on the page · 10 in the report/.test(s0.head)&&/Save to file/.test(s0.bar)&&/#workshop/.test(p.url()),'the Workshop opens in the same file with the published selection',s0);
 await p.screenshot({path:(process.argv[2]||os.tmpdir())+'/ed1.png'});
@@ -27,10 +27,10 @@ await p.click('#ws-bar [data-ws-savefile]');await p.waitForTimeout(600);
 log(picks===1&&/Saved into Risk Monitor.html/.test(await p.textContent('#ws-status')),'Save to file asks once which file, then saves into it',picks);
 // untick dashboard on a low item, tick PDF on another
 const k=await p.evaluate(()=>wsLive().find(s=>s.level==='Low'&&s.board).edition_date+'|'+wsLive().find(s=>s.level==='Low'&&s.board).id);
-await p.click(`[data-wk-act=unkeep][data-key="sig:${k}"]`);await p.waitForTimeout(700);
-log(await p.evaluate(k=>!wsRow(k).board,k)&&/Saved/.test(await p.textContent('#ws-status')),'un-keeping takes it off the dashboard and saves',k);
+await p.click(`[data-wk-act=exclude][data-key="sig:${k}"]`);await p.waitForTimeout(700);
+log(await p.evaluate(k=>!wsRow(k).board,k)&&/Saved/.test(await p.textContent('#ws-status')),'un-including takes it off the page and saves',k);
 const k2=await p.evaluate(()=>{const s=wsLive().find(s=>s.board&&!s.pdf);return s.edition_date+'|'+s.id;});
-await p.click(`[data-wk-act=report][data-key="sig:${k2}"]`);await p.waitForTimeout(700);
+await p.check(`[data-wk-report="sig:${k2}"]`);await p.waitForTimeout(700);
 log(await p.evaluate(k=>wsRow(k).pdf&&wsRow(k).pdfOrder===11,k2),'ticking PDF adds it to the report at the end',k2);
 // topics: create within the taxonomy, no code
 await p.click('[data-wk-tool=topics]');await p.waitForTimeout(200);
@@ -52,8 +52,8 @@ log(await p.evaluate(k=>{const s=wsRow(k);return s.shortTitle==='TEST short head
 log(await p.evaluate(k=>wsRow(k).areas.includes('Geopolitics'),k2),'tagging links the item to the parent topic');
 // tag button on another row
 const kT=await p.evaluate(k=>{const s=wsLive().find(s=>s.board&&(s.edition_date+'|'+s.id)!==k);return s.edition_date+'|'+s.id;},k2);
-await p.click(`[data-ws-tag="${kT}"]`);await p.waitForTimeout(200);await p.check('#detail-dialog input[name=deskTopic][value="Hormuz shipping"], dialog input[name=deskTopic][value="Hormuz shipping"]');
-await p.click('[data-ws-tag-form] button[type=submit]');await p.waitForTimeout(700);
+await p.click(`[data-ws-edit="${kT}"]`);await p.waitForTimeout(200);await p.check(`[data-ws-form="${kT}"] input[name=deskTopic][value="Hormuz shipping"]`);
+await p.click(`[data-ws-form="${kT}"] button[type=submit]`);await p.waitForTimeout(700);
 log(await p.evaluate(k=>wsRow(k).deskTopics.includes("Hormuz shipping"),kT),"Tag button assigns a topic from the list",kT);
 // rename carries over to tagged items
 await p.click('[data-wk-tool=topics]');await p.waitForTimeout(200);await p.click('[data-ws-topic-edit="Hormuz shipping"]');await p.waitForTimeout(200);
@@ -67,10 +67,11 @@ await p.click(`[data-wk-act=bin][data-key="sig:${k3}"]`);await p.waitForTimeout(
 log(await p.evaluate(()=>dialog.open),'bin asks for a reason first');
 await p.fill('#wk-bin-note','TEST: duplicate of an existing story');await p.click('[data-wk-confirm-bin]');await p.waitForTimeout(700);
 log(await p.evaluate(k=>wsRow(k).ws==='Bin'&&/duplicate/.test(wsRow(k).deskNote),k3),'binned with the note',k3);
-await p.click('#open-settings');await p.waitForTimeout(300);log(await p.evaluate(()=>/TEST: duplicate/.test(document.querySelector('.wk-bin').innerHTML)),'the Bin under Settings shows the item and why');
+await p.click('#open-settings');await p.waitForTimeout(300);const binDbg=await p.evaluate(()=>({open:settingsDialog.open,bin:document.querySelector('.wk-binbox')?.innerHTML||'none',items:wkBinItems().map(i=>i.key+' '+i.x.deskNote)}));log(/TEST: duplicate/.test(binDbg.bin),'the Bin under Settings shows the item and why',/TEST: duplicate/.test(binDbg.bin)?undefined:binDbg);
 await p.keyboard.press('Escape');await p.waitForTimeout(200);
-await p.click('[data-wk-queue=existing]');await p.waitForTimeout(200);
+await p.click('[data-wk-queue=in]');await p.waitForTimeout(200);
 // archive
+await p.click('[data-wk-queue=all]');await p.waitForTimeout(200);
 const k4=await p.evaluate(()=>{const s=wsLive().find(s=>!s.board&&s.ws==='Accepted');return s.edition_date+'|'+s.id;});
 await p.click(`[data-wk-act=archive][data-key="sig:${k4}"]`);await p.waitForTimeout(700);log(await p.evaluate(k=>wsRow(k).ws==='Archive',k4),'archive keeps the item out of the workspace',k4);
 // main pages unchanged before publishing
@@ -89,15 +90,15 @@ await p.click('#detail [data-dismiss-dialog]');
 await p.click('[data-ws-topic="Geopolitics"]');await p.waitForTimeout(200);
 const geo=await p.evaluate(()=>({rows:document.querySelectorAll('.ws-row').length,all:wsLive().filter(s=>(s.areas||[]).includes('Geopolitics')).length,pills:document.querySelectorAll('[data-ws-topic]').length}));
 log(geo.rows===geo.all&&geo.pills>=10,'topic tabs: Geopolitics shows only its items; one tab per ribbon topic',geo);
-await p.click('[data-wk-all]');await p.waitForTimeout(200);await p.click('[data-wk-bulk=keep]');await p.waitForTimeout(800);
-log(await p.evaluate(()=>wsLive().filter(s=>(s.areas||[]).includes('Geopolitics')).every(s=>s.board)),'Select all + Keep puts the whole key topic on the dashboard');
+await p.click('[data-wk-all]');await p.waitForTimeout(200);await p.click('[data-wk-bulk=include]');await p.waitForTimeout(800);
+log(await p.evaluate(()=>wsLive().filter(s=>(s.areas||[]).includes('Geopolitics')).every(s=>s.board)),'Select all + Include puts the whole key topic on the page');
 await p.click('[data-ws-topic="All"]');await p.waitForTimeout(200);
 const sug=await p.evaluate(()=>{const s=wsLive().find(x=>x.ws==='Accepted'&&!x.board&&['High','Critical'].includes(x.level));if(!s)return null;s.ws='New';wkState.queue='new';render();const t=document.querySelector('main').innerText.match(/Suggested · [^\n]*/)?.[0]||'';wkState.queue='existing';render();return t;});
 log(sug===null||/Suggested · (High|Critical)/.test(sug),'suggestions show their reason',sug);
 // front page picks
 const k5=await p.evaluate(()=>{const s=wsLive().find(s=>s.board&&!s.frontOrder&&s.level==='High');return s.edition_date+'|'+s.id;});
-await p.click(`[data-ws-front="${k5}"]`);await p.waitForTimeout(800);
-log(await p.evaluate(k=>wsRow(k).frontOrder===4&&wsFront().length===4,k5),'☆ Front adds a lead story at the end of the front-page list');
+await p.click(`[data-ws-edit="${k5}"]`);await p.waitForTimeout(200);await p.check(`[data-ws-form="${k5}"] input[name=front]`);await p.click(`[data-ws-form="${k5}"] button[type=submit]`);await p.waitForTimeout(800);
+log(await p.evaluate(k=>wsRow(k).frontOrder===4&&wsFront().length===4,k5),'More → Lead story adds it at the end of the front-page list');
 await p.click('[data-wk-area=front]');await p.waitForTimeout(200);await p.click(`.ws-front [data-ws-front-move="${k5}"][data-dir="-1"]`);await p.waitForTimeout(800);await p.click('[data-wk-area=crisis]');await p.waitForTimeout(200);
 log(await p.evaluate(k=>wsRow(k).frontOrder===3,k5),'↑ moves it up the front page');
 // what changes
@@ -125,10 +126,10 @@ await p.click('[data-wk-tool=""]');await p.waitForTimeout(200);
 // publish
 await p.click('.wk-head [data-ws-publish]');await p.waitForTimeout(200);
 await p.fill('#ws-pub-by','Test Publisher');await p.fill('#ws-pub-date','2026-11-26');await p.fill('#ws-pub-time','14:05');await p.fill('#ws-pub-note','TEST publication');await p.fill('#ws-pub-headline','TEST front headline');
-await p.click('[data-ws-do-publish]');await p.waitForTimeout(2500);
+await p.click('[data-ws-do-publish]');await p.waitForTimeout(4500);
 const after=await p.evaluate(()=>({n:signals.length,stamp:editionState(),pub:(DB.publications||[]).length,short:!!signals.find(s=>s.shortTitle==='TEST short headline')}));
 log(after.n>=34&&after.short&&/26 Nov 2026, 14:05 by Test Publisher/.test(after.stamp)&&after.pub===2,'publish freezes the selection and stamps it (name, date, time)',after);
-log(/Test Publisher/.test(fs.readFileSync(FILE,'utf8'))&&fs.readdirSync(W).length===1,'one file: publishing saves into Risk Monitor.html itself, nothing else is written',fs.readdirSync(W));
+log(/Test Publisher/.test(fs.readFileSync(FILE,'utf8'))&&fs.readdirSync(W).length===1,'publishing saves into Risk Monitor.html itself (the reader copy goes to downloads)',fs.readdirSync(W));
 const rp=await ctx.newPage();rp.on('pageerror',e=>errs.push('reader: '+e.message));await rp.goto('file://'+encodeURI(FILE)+'#home');await rp.waitForTimeout(500);
 const rd=await rp.evaluate(()=>({stamp:document.querySelector('main .edition').innerText,head:document.querySelector('main .feature:not(.dark) h1')?.innerText,lead:document.querySelectorAll('main .feature:not(.dark) p').length,dormant:!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs,[data-ws-tick]'),r999:!!wsAll||true}));
 log(/26 Nov 2026, 14:05 by Test Publisher/.test(rd.stamp)&&rd.head==='TEST front headline'&&rd.lead===4&&rd.dormant,'the same file, opened plainly, shows the new publication read-only',rd);
@@ -150,5 +151,5 @@ await p.reload();await p.waitForTimeout(900);
 log(await p.evaluate(k=>wsRow(k).deskNote==='TEST kept in browser'&&/restored from this browser/.test(document.getElementById('ws-bar').innerText),kk),'unsaved changes come back after a reload, with a notice');
 await p.click('#ws-bar [data-ws-savefile]');await p.waitForTimeout(800);
 log(/TEST kept in browser/.test(fs.readFileSync(FILE,'utf8'))&&await p.evaluate(()=>!localStorage.getItem('risk-monitor.unsaved')),'Save to file writes them into the file and clears the browser copy');
-log(!/fetch\(|createObjectURL|new Blob|\.download\s*=/.test(fs.readFileSync(FILE,'utf8')),'the saved file still has no download or network code');
+log(!/fetch\(|createObjectURL|new Blob|\.download\s*=/.test(fs.readFileSync(FILE,'utf8').replace(/<script id="rm-workshop">[\s\S]*?<\/script>/,'')),'outside the Workshop script, the saved file has no download or network code');
 log(errs.length===0,'no script errors',errs);await b.close();fs.rmSync(W,{recursive:true,force:true});console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();

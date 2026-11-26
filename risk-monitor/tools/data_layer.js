@@ -2,8 +2,9 @@
    One file. The page carries the desk's data as plain rows (#rm-db): every sheet of the former workbook, drafts included.
    Readers see the last published edition only. The workspace (open with ?workspace, from the gear menu) edits the rows
    and saves them back into this same file. It has no code that downloads or builds files. */
-const RM_EDITOR_LIVE=/[?&]workspace(?:[=&]|$)/.test(location.search);
 const RM_BUILT=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
+// a reader copy (downloaded at Publish) has no Workshop and never opens in editing mode
+const RM_EDITOR_LIVE=/[?&]workspace(?:[=&]|$)/.test(location.search)&&!(RM_BUILT&&RM_BUILT.meta&&RM_BUILT.meta.reader);
 // changes made in the workspace but not yet written into the file are kept in this browser until they are
 const RM_UNSAVED=(()=>{if(!RM_EDITOR_LIVE)return null;try{const u=JSON.parse(localStorage.getItem('risk-monitor.unsaved')||'null');
  return u&&u.book&&String(u.at)>String((RM_BUILT&&RM_BUILT.meta&&(RM_BUILT.meta.saved_at||RM_BUILT.meta.updated_at))||'')?u:null;}catch(e){return null;}})();
@@ -116,12 +117,13 @@ function settingsPanel(msg,bad,pending){
   (msg?'<p class="set-msg'+(bad?' bad':'')+'" role="status">'+esc(msg)+'</p>':'')+
   '<section class="set-sec"><div class="eyebrow">Showing</div><h3>'+esc(DATA_SOURCE.name||'Built-in data')+'</h3><p class="meta">'+'Saved inside this page'+(DATA_SOURCE.at?' · '+esc(stamp(DATA_SOURCE.at)):'')+'</p>'+
   '<p>Crisis edition <b>'+esc(crisisEdition.label)+'</b> · '+esc(crisisEdition.window)+' · <span class="status '+(ap.status==='approved'?'green':'amber')+'"><span class="dot"></span>'+esc(ap.status==='approved'?'Approved'+(ap.approved_by?' by '+ap.approved_by:''):'Draft · pending approval')+'</span></p></section>'+
-  '<section class="set-sec"><h3>Workshop</h3><p>News selection, topics and publishing are all done in the Workshop, inside this file. Use Microsoft Edge or Google Chrome: the first time you save, the browser asks which file to save into. Choose this one.</p>'+
-  '<p><a class="action" href="'+esc(location.pathname)+'?workspace#workshop">Open the Workshop</a></p></section>'+  '<section class="set-sec"><h3>Checks <span class="meta">('+issues.length+')</span></h3>'+
+  (typeof RM_HAS_WORKSHOP==='undefined'?'':  '<section class="set-sec"><h3>Workshop</h3><p>News selection, topics and publishing are all done in the Workshop, inside this file. Use Microsoft Edge or Google Chrome: the first time you save, the browser asks which file to save into. Choose this one.</p>'+
+  '<p><a class="action" href="'+esc(location.pathname)+'?workspace#workshop">Open the Workshop</a></p></section>')+
+  '<section class="set-sec"><h3>Checks <span class="meta">('+issues.length+')</span></h3>'+
   (issues.length?'<ul class="set-checks">'+issues.slice(0,200).map(i=>'<li'+(i.fatal?' class="red"':'')+'><b>'+esc([i.sheet,i.row?'row '+i.row:'',i.col].filter(Boolean).join(' · '))+'</b> '+esc(i.msg)+(i.fatal?' <b>(not loaded)</b>':'')+'</li>').join('')+'</ul>'+(issues.length>200?'<p class="meta">Showing the first 200.</p>':'')
    :'<p class="meta">No problems found. Every row passed the checks.</p>')+'</section>'+
   '<section class="set-sec"><h3>What is loaded</h3><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>'+
-  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Open the Workshop (the tools icon next to this gear).</li><li>Bring in new news under <b>Excel</b> → <b>Paste from Excel</b>.</li><li>In each area (Front page, Crisis, S&amp;R News, Radar): review <b>New updates</b> (add to dashboard or bin) and <b>Existing material</b> (keep or archive); tick what goes in the report; tag topics; check <b>Preview</b>.</li><li>Press <b>Publish</b>. The file saves itself; share this one file.</li></ol></section>';
+  (typeof RM_HAS_WORKSHOP==='undefined'?'':  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Open the Workshop (the tools icon next to this gear).</li><li>Bring in new news under <b>Excel</b> → <b>Paste from Excel</b>.</li><li>In each area (Front page, Crisis, S&amp;R News, Radar): review <b>New updates</b> (add to dashboard or bin) and <b>Existing material</b> (keep or archive); tick what goes in the report; tag topics; check <b>Preview</b>.</li><li>Press <b>Publish</b>. The file saves itself; share this one file.</li></ol></section>');
  if(!settingsDialog.open)settingsDialog.showModal();
  settingsButton.setAttribute('aria-expanded','true');
 }
