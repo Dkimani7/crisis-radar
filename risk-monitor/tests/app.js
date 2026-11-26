@@ -108,7 +108,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(as.mode==='overview'&&as.stats===4&&as.risks===9&&as.months===12&&as.year&&as.risk&&as.pills===0,'All Signals opens the high-level view: 4 figures, 9 risk rows, 12 months; Risk type dropdown, no pill row',as);
  await p.selectOption('select[data-lib-date=year]','2026');await p.selectOption('select[data-lib-date=month]','11');await p.waitForTimeout(150);
  const nov=await p.evaluate(()=>({active:document.querySelector('.hl-month.active small')?.textContent,n:libLogHits().length}));
- log(nov.active==='Nov'&&nov.n>100,`November 2026 is highlighted on the month chart (${nov.n} signals)`,nov);
+ log(nov.active==='Nov'&&nov.n>50,`November 2026 is highlighted on the month chart (${nov.n} signals)`,nov);
  await p.selectOption('select[data-lib-field=risk]','Geopolitics');await p.waitForTimeout(150);
  log(await p.evaluate(()=>libLogHits().length>0&&libLogHits().every(x=>sigRisks(x).includes('Geopolitics'))),'Risk type dropdown filters to that risk');
  await p.selectOption('select[data-lib-field=risk]','');await p.waitForTimeout(100);

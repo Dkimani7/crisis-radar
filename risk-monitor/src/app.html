@@ -3557,6 +3557,24 @@ document.addEventListener('click',async e=>{
 },true);
 document.addEventListener('input',e=>{const t=e.target.closest('[data-wg-q]');if(!t)return;wgState.q=t.value;clearTimeout(wgState._t);
  wgState._t=setTimeout(()=>{render();const i=document.querySelector('[data-wg-q]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);});
+
+/* Crisis All Signals shows crisis signals only: the desk's Crisis edition plus the archive items in crisis categories.
+   Supervisory, policy, rating, market and disclosure items belong to S&R News and the research library, not here. */
+const CRISIS_ARCH=new Set(['Geopolitics','Cyber','Fraud','AI risk','Third party','Operational disruption','AML/Enforcement','Santander','Failure/Resolution']);
+const allSignalRowsAll=allSignalRows;
+allSignalRows=function(){return allSignalRowsAll().filter(x=>x.kind!=='archive'||CRISIS_ARCH.has(x.category));};
+
+/* Each ribbon area's All Signals holds its own items only: Crisis takes the crisis categories of the 2026 archive (above),
+   S&R News takes the archive's Supervisory items, Regulatory Radar its Policy items. */
+const SEC_ARCH={news:['Supervisory'],radar:['Policy']};
+const secRowsOwn=secRows;
+secRows=function(key){
+ const arch=libRows('log').filter(x=>(SEC_ARCH[key]||[]).includes(x.category)).map(x=>({id:'A'+x.id,archId:x.id,x:{title:x.headline,text:x.crisis||''},kind:'2026 archive',label:x.category,
+  date:/^\d{4}-\d{2}-\d{2}/.test(x.date||'')?String(x.date).slice(0,10):secIso(x.date),dateText:String(x.date||''),head:x.headline,src:x.source||x.entity,place:x.region,report:false}));
+ return secRowsOwn(key).concat(arch);
+};
+document.addEventListener('click',e=>{const b=e.target.closest('.sec-row');if(!b||!b.dataset.secOpen||!/^A\d+$/.test(b.dataset.secOpen))return;
+ if(e.target.closest('a,input,select'))return;e.preventDefault();e.stopPropagation();libLogDetail(b.dataset.secOpen);},true);
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

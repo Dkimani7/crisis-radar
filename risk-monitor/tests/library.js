@@ -35,13 +35,14 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   if(w===1440){
    ok(await p.locator('.crisis-navigation a[aria-current="page"]').first().textContent()==='All Signals','the 2026 archive opens under the All Signals tab');
    ok((await p.locator('.hl-risk').count())===9,'High-level: one row per risk type (9)');
-   ok(/461 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 461 items (35 edition + 426 archive)');
+   ok(/293 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 293 crisis signals (35 edition + 258 archive items in crisis categories)');
+   ok(await p.evaluate(()=>!allSignalRows().some(x=>['Supervisory','Policy','Rating action','Macro/markets','Bank disclosure'].includes(x.category))),'Crisis All Signals holds no supervisory, policy, rating, market or disclosure items');
    await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(150);
    ok(await p.evaluate(()=>libState.mode==='detail'&&libState.risk==='Third parties'&&libLogHits().length===19)&&(await p.locator('.sfb-chip').count())===1,'clicking a risk row opens its signals in detail (19) with a chip');
    await p.click('.sfb-chip');await p.waitForTimeout(150);
    await p.fill('[data-lib-q]','Santander');await p.waitForTimeout(450);
    const n=Number((await p.locator('[data-sfb-status] .sfb-count').textContent()).split(' ')[0]);
-   ok(n>30&&n<461&&await p.evaluate(()=>document.activeElement.matches('[data-lib-q]')),'search narrows the log and keeps the cursor in the box',n);
+   ok(n>10&&n<293&&await p.evaluate(()=>document.activeElement.matches('[data-lib-q]')),'search narrows the log and keeps the cursor in the box',n);
    await p.click('button[data-lib-set=mode][data-value=detail]');await p.waitForTimeout(150);
    await p.locator('.sig-row[data-kind=archive] .sig-main').first().click();await p.waitForTimeout(150);
    ok(await p.locator('#detail[open] .set-table').count()===1,'clicking a row opens the item with its verification status');
