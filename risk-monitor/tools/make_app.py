@@ -130,11 +130,16 @@ h = re.sub(r"\(!importedWorkbook&&bundledHighlights\[(\w+)\.id\]\)", r"\1.shortT
 h = re.sub(r"\(!importedWorkbook&&crisisAssessments\[(\w+)\.id\]\)", r"\1.assessment", h)
 
 rep("['All signals',...executiveRiskTypes,santanderTopic,'Countries','Peers','Bank incidents','Edition history']", "['All signals','Board material',...executiveRiskTypes,santanderTopic,'Countries','Peers','Bank incidents','Edition history']")
-rep("signals.length+' signals · '+crisisEdition.events.length+' tracked events'", "boardSignals().length+' board signals · '+signals.length+' in the edition'")
+rep("signals.length+' signals · '+crisisEdition.events.length+' tracked events'", "signals.length+' on the dashboard · '+briefItems().length+' in the report'")
 
 rep("subnav+categoryNav+(selected==='Peers'?", "subnav+categoryNav+(selected==='Third party'?'<div class=\"crisis-secondary section\"><a class=\"link\" href=\"#crisis/providers\">Third-party register · 104 providers →</a></div>':'')+(selected==='Peers'?")
 
 rep("geopoliticsBriefs.filter(x=>x[1]==='Middle East conflict')", "geopoliticsBriefs", 2)   # every Geopolitics briefing in the workbook is shown (page and PDF export)
+
+# the report is the published PDF selection (Signals → PDF Report, in PDF Order); the header shows the publication stamp
+rep("const briefItems=()=>[...saved].map(id=>signals.find(x=>x.id===id)).filter(Boolean);", "const briefItems=()=>pdfItems();")
+rep("' · '+esc(crisisEdition.approval.status)+' edition'", "' · '+esc(editionState())")
+rep("Report cart ('+saved.size+')", "PDF report ('+briefItems().length+')")
 
 # ---------- 7. Incidents: classification, impact and risk tags come from the Signals sheet; bank incidents join the feed ----------
 rep(" if(!importedWorkbook)return bundledIncidentDetails[item.id];\n", "")

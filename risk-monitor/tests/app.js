@@ -16,8 +16,9 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+path.join(ROOT,'index.html')+'#crisis');await p.waitForSelector('.crisis-topic h3');
  const tiles=await p.$$eval('.crisis-topic',x=>x.map(t=>t.querySelector('h3').innerText+'='+t.querySelector('strong').innerText));
- log(tiles.join('|')==='Geopolitics=2|Reputational & conduct=0|Cyber, Fraud & AI-related risks=6|Third parties=2|Operational=2|Physical & Environmental=0',`Key topics are the six crisis risks, counted on the 10 board signals: ${tiles.join(', ')}`);
- log(await p.evaluate(()=>signals.length===35&&executiveSignals().length===10&&signals.filter(s=>s.board).every(s=>s.assessment)),'board view: 10 assessed board signals on the Executive view; all 35 kept');
+ log(tiles.join('|')==='Geopolitics=5|Reputational & conduct=2|Cyber, Fraud & AI-related risks=11|Third parties=4|Operational=4|Physical & Environmental=0',`Key topics are the six crisis risks, counted on the published dashboard: ${tiles.join(', ')}`);
+ log(await p.evaluate(()=>signals.length===35&&DB.hasPublication&&pdfItems().length===10&&/Published 19 Nov 2026, 09:00 by Set-up/.test(editionState())),'main pages show the last publication: 35 on the dashboard, 10 in the PDF, with its stamp');
+ log(await p.evaluate(()=>typeof wsState==='undefined'&&typeof fetch==='function'&&!document.querySelector('[data-ws-tick]')),'the shared page carries no workspace editor');
  log(await p.evaluate(R=>signals.concat(previousSignals).every(s=>s.areas.every(a=>R.includes(a)||['Countries','Peers'].includes(a))),RISKS),'every signal stores only the six crisis risks (plus Countries / Peers)');
  // 3. settings drawer
  await p.click('#open-settings');await p.waitForSelector('#settings-drawer[open]');await p.waitForTimeout(400);
@@ -46,7 +47,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const pd=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();pd.on('pageerror',e=>errs.push('updated: '+e.message));
  await pd.goto('file://'+path.join(W,'index.html')+'#crisis');await pd.waitForSelector('.crisis-topic h3');
  const after=await pd.evaluate(()=>({n:signals.length,threat:crisisThreat,phys:signals.filter(s=>riskTypes(s).includes('Physical & Environmental')).length,board:executiveSignals().length}));
- log(after.n===36&&after.threat==='Severe'&&after.phys===1&&after.board===11,`edits show after the update: ${after.n} signals, threat ${after.threat}, Physical & Environmental ${after.phys}, ${after.board} board signals`);
+ log(after.n===35&&after.threat==='Guarded'&&after.phys===0&&after.board===35,`Excel edits to the workspace wait for publication: ${after.n} published, threat ${after.threat}, Physical & Environmental ${after.phys}`);
  await pd.evaluate(()=>navigate('#home'));log((await pd.evaluate(()=>document.querySelector('main').innerText)).includes('TEST headline from Excel'),'front page headline comes from Settings');
  const before=fs.readFileSync(path.join(W,'index.html'),'utf8');
  const bad=XLSX.readFile(path.join(W,'Risk-Monitor-Data.xlsx'));delete bad.Sheets.Editions;bad.SheetNames=bad.SheetNames.filter(s=>s!=='Editions');XLSX.writeFile(bad,path.join(W,'Risk-Monitor-Data.xlsx'));
@@ -107,7 +108,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const nov=await p.evaluate(()=>({bars:document.querySelectorAll('.lib-timeline.days button').length,n:libLogHits().length}));
  log(nov.bars===30&&nov.n>100,`November 2026 shows a day-by-day timeline (${nov.bars} days, ${nov.n} signals)`);
  await p.click('button[data-lib-set=mode][data-value=detail]');await p.waitForTimeout(150);
- log(await p.evaluate(()=>document.querySelectorAll('#main [data-edition] [data-save]').length>0&&document.querySelectorAll('#main .lib-record').length>0),'Detailed lists edition signals (with Add to report) and archive items together');
+ log(await p.evaluate(()=>document.querySelectorAll('#main .sig-row[data-kind=edition]').length>0&&document.querySelectorAll('#main .sig-row[data-kind=archive]').length>0&&document.querySelectorAll('#main .sig-row .sig-mark').length>0),'Detailed lists edition signals (PDF items marked In report) and archive items together, by severity');
  await p.click('[data-sfb-clear=all]');await p.click('button[data-lib-set=mode][data-value=overview]');
  log(await p.evaluate(()=>!/illustrative|Prototype/i.test(document.getElementById('footer').innerText)),'footer has no prototype disclaimer');
  // 6. phone width

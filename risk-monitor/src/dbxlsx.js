@@ -43,7 +43,12 @@ const SIGNALS = [
  ['Incident Nature','incidentNature','e.g. Data leak and regulatory probe. Required for the Incidents page.'],
  ['Incident Figures','incidentFigures','Impact shown on the incident card, e.g. ~15 million internal files reported. Optional.'],
  ['Incident Tags','incidentTags','Risk tags on the incident card: Cyber, Fraud, Operational, Third party, Physical & Environmental, separated by " | ". Optional (worked out from the nature if blank).'],
- ['Board Material','board','TRUE puts the signal on the Executive view, key topics and front page (the board view). Every signal stays under All Signals.'],
+ ['Dashboard','board','TRUE puts the signal on the dashboard at the next publication: Executive view, key topics, Incidents, Map, topic pages and front page. (Older workbooks call this column Board Material.)'],
+ ['PDF Report','pdf','TRUE puts the signal in the PDF report at the next publication.'],
+ ['PDF Order','pdfOrder','Position in the PDF report (1, 2, 3 …). Optional.'],
+ ['Workspace Status','ws','New, Accepted, Bin or Archive. Blank counts as New. Bin and Archive keep the row but take it out of the workspace.'],
+ ['Desk Note','deskNote','Why an item was binned or kept, or a note for the report. Printed under the item in the PDF when it is in the report.'],
+ ['Desk Topics','deskTopics','Desk-made topics that group related items, separated by " | ", e.g. Hormuz shipping.'],
  ['Desk Assessment','assessment','One action line for the board, e.g. Assess shipping and energy exposure if disruption at Hormuz persists.'],
  ['Short Headline','shortTitle','Shorter headline for cards. Optional.'],
  ['Region','region','Region-wide signal shown in the Map region breakdown, e.g. Europe. Optional.'],
@@ -85,6 +90,7 @@ const SETTINGS_KEYS = [
  ['front_checkpoint_label','Front page dark card: date'],['front_checkpoint_title','Front page dark card: title'],['front_checkpoint_text','Front page dark card: text'],
  ['front_headline','Front page headline'],['front_text','Front page paragraphs, one per line: Lead | text'],['news_desk_title','Front page "Across the desk" news title'],
  ['peer_names','Peer banks, separated by " | "'],['euro_area_places','Places counted as Euro area on the Radar, separated by " | "'],['footer','Footer line']];
+const PUBLICATIONS = [['Published At','at','YYYY-MM-DD HH:MM (Madrid)'],['Published By','by',''],['Note','note',''],['Edition Date','edition',''],['Dashboard IDs','dashboard','Signal IDs on the dashboard, separated by " | "'],['PDF IDs','pdf','Signal IDs in the PDF, in report order']];
 const SHEETS = [['Signals',SIGNALS],['Editions',EDITIONS],['Country notes',COUNTRY],['Markets',MARKETS],['Events',EVENTS],['Bank incidents',VICTIMS],['Front page',FRONT],['Intelligence',INTEL],['Briefs',BRIEFS],['News',NEWS],['SSM priorities',SSM],['Resources',RESOURCES],['Radar',RADAR],['Radar events',RADAR_EV],['Settings',null]];
 
 /* Research library: optional sheets. A missing sheet only leaves its section empty. Rows are kept as text. */
@@ -141,11 +147,13 @@ function toSheets(db){
   const sigRow = (s, isCur) => ({...s, edition_date:s.edition_date||cur, areas:join(s.areas), geos:join(s.geos), tags:join(s.tags),
     santanderCountries: join(s.santanderCountries || (s.geos||[]).filter(g=>markets.includes(g))),
     source_url:(s.sources&&s.sources[0]||[])[1]||'', more_sources:unlines((s.sources||[]).slice(1)),
-    direct: isCur ? ((db.crisisAudiences[s.id]||[])[0] ? 'TRUE' : 'FALSE') : (s.direct?'TRUE':''),
-    peerView: isCur ? ((db.crisisAudiences[s.id]||[])[1] ? 'TRUE' : 'FALSE') : (s.peerView?'TRUE':''),
-    peers: join(isCur ? db.peerSignals[s.id] : s.peers), peerGroup:join(s.peerGroup), thirdParties:join(s.thirdParties), entity:join(s.entity), incidentUnits:join(s.incidentUnits), incidentTags:join(s.incidentTags), board:s.board?'TRUE':'FALSE'});
+    direct: (s.direct!==undefined ? s.direct : (db.crisisAudiences[s.id]||[])[0]) ? 'TRUE' : 'FALSE',
+    peerView: (s.peerView!==undefined ? s.peerView : (db.crisisAudiences[s.id]||[])[1]) ? 'TRUE' : 'FALSE',
+    peers: join(s.peers!==undefined ? s.peers : db.peerSignals[s.id]), pdf:s.pdf?'TRUE':'FALSE', ws:s.ws||'New', deskTopics:join(s.deskTopics), peerGroup:join(s.peerGroup), thirdParties:join(s.thirdParties), entity:join(s.entity), incidentUnits:join(s.incidentUnits), incidentTags:join(s.incidentTags), board:s.board?'TRUE':'FALSE'});
   add('README', [['Read me','a']], readme().map(a=>({a})));
-  add('Signals', SIGNALS, db.signals.map(s=>sigRow(s,true)).concat(db.previousSignals.map(s=>sigRow(s,false))));
+  add('Signals', SIGNALS, (db.workspace || db.signals.concat(db.previousSignals)).map(s=>sigRow(s,true)));
+  if(db.hasPublication) add('Published edition', SIGNALS, db.signals.map(s=>sigRow(s,true)));
+  add('Publications', PUBLICATIONS, (db.publications||[]).map(p=>({...p, dashboard:join(p.dashboard), pdf:join(p.pdf)})));
   add('Editions', EDITIONS, ce.editions.map(e=>{
     const c = e.edition_date===cur;
     return {date:e.edition_date, label:c?ce.label:e.edition_label, window:c?ce.window:e.window_label, start:c?ce.start:e.start, asOf:c?ce.asOf:e.asOf,
@@ -207,35 +215,44 @@ function fromSheets(book){
   const eds = S.Editions.rows.map(r=>({...obj(EDITIONS,r), _n:r.n})).filter(e=>e.date);
   eds.forEach(e=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date)) flag('Editions',e._n,'Edition Date','"'+e.date+'" is not a date (YYYY-MM-DD).',true); });
   eds.sort((a,b)=>b.date.localeCompare(a.date));
-  const E = eds[0] || {}; if(!eds.length) flag('Editions','','','No editions found.',true);
+  // the edition shown is the one last published (Publications sheet); before any publication, the latest in Editions
+  const pubLog = (sheetRows(book, 'Publications')||{rows:[]}).rows.filter(r=>r.get('Published At'));
+  const lastPub = pubLog.length ? pubLog[pubLog.length-1].get('Edition Date') : '';
+  const E = eds.find(e=>e.date===lastPub) || eds[0] || {}; if(!eds.length) flag('Editions','','','No editions found.',true);
   const markets = S.Markets.rows.map(r=>obj(MARKETS,r)).filter(m=>m.label), mk = new Set(markets.map(m=>m.label)), seen = {};
   const allowed = new Set([...RISKS, ...LENSES]);
-  const allSig = S.Signals.rows.map(r=>{
-    const o = obj(SIGNALS,r), n = r.n;
-    if(!o.id){ flag('Signals',n,'Signal ID','Row has no Signal ID; skipped.'); return null; }
+  const parseSig = (rows, sheet) => { const seen = {}; return rows.map(r=>{
+    const o = obj(SIGNALS,r), n = r.n; if(o.board===''&&r.get('Board Material')!=='') o.board = r.get('Board Material');
+    if(!o.id){ flag(sheet,n,'Signal ID','Row has no Signal ID; skipped.'); return null; }
     if(!o.edition_date) o.edition_date = E.date;
-    if(!eds.some(e=>e.date===o.edition_date)) flag('Signals',n,'Edition Date','Edition '+o.edition_date+' is not in the Editions sheet.');
-    const key = o.edition_date+'|'+o.id; if(seen[key]) flag('Signals',n,'Signal ID',o.id+' appears twice in edition '+o.edition_date+' (rows '+seen[key]+' and '+n+').'); seen[key] = n;
-    if(!SEVERITIES.includes(o.level)) flag('Signals',n,'Severity','"'+o.level+'" is not one of '+SEVERITIES.join(', ')+'.');
-    if(!o.title) flag('Signals',n,'Headline','Headline is empty.');
-    const areas = list(o.areas); areas.filter(a=>!allowed.has(a)).forEach(a=>flag('Signals',n,'Risk Type','"'+a+'" is not a crisis risk ('+RISKS.join(', ')+') or Countries / Peers.'));
-    const sc = list(o.santanderCountries); sc.filter(c=>!mk.has(c)).forEach(c=>flag('Signals',n,'Santander Countries','"'+c+'" is not in the Markets sheet.'));
+    if(!eds.some(e=>e.date===o.edition_date)) flag(sheet,n,'Edition Date','Edition '+o.edition_date+' is not in the Editions sheet.');
+    const key = o.edition_date+'|'+o.id; if(seen[key]) flag(sheet,n,'Signal ID',o.id+' appears twice in edition '+o.edition_date+' (rows '+seen[key]+' and '+n+').'); seen[key] = n;
+    if(!SEVERITIES.includes(o.level)) flag(sheet,n,'Severity','"'+o.level+'" is not one of '+SEVERITIES.join(', ')+'.');
+    if(!o.title) flag(sheet,n,'Headline','Headline is empty.');
+    const areas = list(o.areas); areas.filter(a=>!allowed.has(a)).forEach(a=>flag(sheet,n,'Risk Type','"'+a+'" is not a crisis risk ('+RISKS.join(', ')+') or Countries / Peers.'));
+    const sc = list(o.santanderCountries); sc.filter(c=>!mk.has(c)).forEach(c=>flag(sheet,n,'Santander Countries','"'+c+'" is not in the Markets sheet.'));
     const sources = (o.source || o.source_url) ? [[o.source, o.source_url]] : [];
     sources.push(...lines(o.more_sources));
-    sources.forEach(([,u])=>{ if(u && !/^https?:\/\//i.test(u)) flag('Signals',n,'Sources','"'+u+'" is not a web link.'); });
-    if(!o.source_url) flag('Signals',n,'Source URL','No source link.');
-    if(o.published && isNaN(new Date(o.published))) flag('Signals',n,'First Publication Date','"'+o.published+'" is not a date.');
+    sources.forEach(([,u])=>{ if(u && !/^https?:\/\//i.test(u)) flag(sheet,n,'Sources','"'+u+'" is not a web link.'); });
+    if(!o.source_url) flag(sheet,n,'Source URL','No source link.');
+    if(o.published && isNaN(new Date(o.published))) flag(sheet,n,'First Publication Date','"'+o.published+'" is not a date.');
     return {id:o.id, title:o.title, text:o.text, level:o.level, source:o.source, date:o.date, type:o.type, areas, geos:list(o.geos), place:o.place, stage:o.stage, reason:o.reason, sources, tags:list(o.tags), relevance:o.relevance, published:o.published,
       santanderCountries:sc, theme:o.theme, entity:list(o.entity), role:o.role, peerGroup:list(o.peerGroup), thirdParties:list(o.thirdParties), edition_date:o.edition_date, _direct:bool(o.direct), _peerView:bool(o.peerView), _peers:list(o.peers),
       ...(o.incidentNature?{incidentGroup:o.incidentGroup, incidentUnits:list(o.incidentUnits), incidentNature:o.incidentNature, incidentFigures:o.incidentFigures||'', incidentTags:list(o.incidentTags)}:{}),
-      ...(bool(o.board)?{board:true}:{}), ...(o.assessment?{assessment:o.assessment}:{}), ...(o.shortTitle?{shortTitle:o.shortTitle}:{}), ...(o.region?{region:o.region}:{})};
-  }).filter(Boolean);
-  const signals = allSig.filter(s=>s.edition_date===E.date), previousSignals = allSig.filter(s=>s.edition_date!==E.date);
-  if(E.date && !signals.length) flag('Signals','','Edition Date','No signals for the latest edition ('+E.date+').',true);
+      ...(bool(o.board)?{board:true}:{}), ...(o.assessment?{assessment:o.assessment}:{}), ...(o.shortTitle?{shortTitle:o.shortTitle}:{}), ...(o.region?{region:o.region}:{}),
+      ws:(o.ws||'New'), ...(bool(o.pdf)?{pdf:true}:{}), ...(o.pdfOrder!==''&&!isNaN(Number(o.pdfOrder))?{pdfOrder:Number(o.pdfOrder)}:{}), ...(o.deskNote?{deskNote:o.deskNote}:{}), ...(list(o.deskTopics).length?{deskTopics:list(o.deskTopics)}:{})};
+  }).filter(Boolean); };
+  const allSig = parseSig(S.Signals.rows, 'Signals');
+  const pubSheet = sheetRows(book, 'Published edition');
+  const published = pubSheet && pubSheet.rows.length ? parseSig(pubSheet.rows, 'Published edition') : null;
+  allSig.forEach(s=>{ if(!['New','Accepted','Bin','Archive'].includes(s.ws)) flag('Signals','', 'Workspace Status', s.id+': "'+s.ws+'" should be New, Accepted, Bin or Archive.'); });
+  // the main pages show the last publication (Published edition); before any publication, the latest edition's rows
+  const signals = published || allSig.filter(s=>s.edition_date===E.date), previousSignals = allSig.filter(s=>s.edition_date<E.date&&s.ws!=='Bin');
+  if(E.date && !signals.length) flag(published?'Published edition':'Signals','','Edition Date','No signals for the latest edition ('+E.date+').',true);
+  const publications = pubLog.map(r=>({at:r.get('Published At'), by:r.get('Published By'), note:r.get('Note'), edition:r.get('Edition Date'), dashboard:list(r.get('Dashboard IDs')), pdf:list(r.get('PDF IDs'))}));
   const crisisAudiences = {}, peerSignals = {};
   signals.forEach(s=>{ crisisAudiences[s.id] = [s._direct, s._peerView]; peerSignals[s.id] = s._peers; });
-  previousSignals.forEach(s=>{ s.direct = s._direct; s.peerView = s._peerView; s.peers = s._peers; });
-  allSig.forEach(s=>{ delete s._direct; delete s._peerView; delete s._peers; });
+  [...allSig, ...(published||[])].forEach(s=>{ s.direct = s._direct; s.peerView = s._peerView; s.peers = s._peers; delete s._direct; delete s._peerView; delete s._peers; });
   const sigIds = new Set(allSig.map(s=>s.id));
   const scheduleLabels = {}, additionalScheduleTopics = {};
   const ev = S.Events.rows.map(r=>({...obj(EVENTS,r), _n:r.n})).filter(e=>e.id).map(e=>{
@@ -281,7 +298,7 @@ function fromSheets(book){
   const library = {};
   LIBRARY.forEach(([name,key,cols])=>{ const r = sheetRows(book, name); if(!r){ library[key] = []; flag(name,'','','Sheet is missing (its section shows empty).'); return; }
     library[key] = r.rows.map(row=>{ const o = {}; cols.forEach(([h,k])=>{ const v = row.get(h); if(v!=='') o[k] = String(v); }); return o; }).filter(o=>Object.keys(o).length); });
-  const db = {library, crisisEdition, signals, previousSignals, crisisAudiences, peerSignals, peerNames:settings.peer_names, executiveBrief:E.executiveBrief||'',
+  const db = {library, workspace:allSig, publications, hasPublication:!!published, crisisEdition, signals, previousSignals, crisisAudiences, peerSignals, peerNames:settings.peer_names, executiveBrief:E.executiveBrief||'',
     news:newsRows.filter(n=>n.stream!=='resolution').map(nws), resolutionNews:newsRows.filter(n=>n.stream==='resolution').map(nws),
     ssmTopics:ssm, srbResources:S.Resources.rows.map(r=>[r.get('Label'), r.get('URL')]).filter(r=>r[0]),
     radar, radarClassification, radarEvents, intelligence, geopoliticsBriefs, geopoliticsContext, archiveBriefs, scheduleLabels, additionalScheduleTopics, frontDates,

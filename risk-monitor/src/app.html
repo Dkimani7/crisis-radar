@@ -599,13 +599,8 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 #print-sheet{display:none}
 @media print{
  body.print-sheet-mode>*:not(#print-sheet){display:none!important}
- body.print-sheet-mode #print-sheet{display:block;font:11pt/1.45 Arial,sans-serif;color:#000}
- #print-sheet h1{font-size:18pt;margin:0 0 4pt}
- #print-sheet h2{font-size:12.5pt;margin:0 0 3pt}
- #print-sheet article{break-inside:avoid;border-top:1px solid #999;padding:8pt 0}
- #print-sheet .ps-meta{color:#444;font-size:9.5pt;margin:0 0 4pt}
- #print-sheet .ps-src{font-size:8.5pt;color:#333;word-break:break-all}
- #print-sheet .ps-flag{font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+ body.print-sheet-mode #print-sheet{display:block}
+}
 }
 .lib-mode{display:inline-flex;gap:4px;padding-right:10px;margin-right:4px;border-right:1px solid var(--line)}
 .lib-timeline-head{display:flex;align-items:baseline;gap:14px;margin:6px 0 4px}.lib-timeline-head h3{margin:0;font-size:16px}
@@ -630,6 +625,90 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .geo-news-row small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
 .geo-news-row b{font-size:15px}.geo-news-row p{margin:2px 0 6px;color:var(--muted);font-size:13.5px}
 @media(max-width:900px){.geo-layout{grid-template-columns:1fr}.geo-side{position:static;border-left:0;padding-left:0}.geo-news-row{grid-template-columns:1fr;gap:4px}}
+/* signal list (All Signals, workspace): severity · headline · source · date */
+.sig-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.sig-pill{border-radius:999px;padding:7px 16px;background:#fff;border:1px solid var(--line);font:inherit;cursor:pointer}
+.sig-pill small{color:var(--muted);margin-left:4px}
+.sig-pill.active{background:#c8102e;border-color:#c8102e;color:#fff}.sig-pill.active small{color:#fff}
+.sig-list{border-top:1px solid var(--line)}
+.sig-row{display:grid;grid-template-columns:118px minmax(0,1fr) 200px 70px auto;gap:18px;align-items:start;padding:16px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.sig-row:hover{background:#fafaf7}
+.sig-sev{font-size:12.5px;font-weight:750;letter-spacing:.08em;display:flex;align-items:center;gap:8px;padding-top:2px;color:#8a9099}
+.sig-sev i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.sev-critical .sig-sev{color:#a01414}.sev-high .sig-sev{color:#d4560f}.sev-watch .sig-sev,.sev-medium .sig-sev{color:#c49a00}.sev-low .sig-sev{color:#5f8f7a}
+.sig-main h3{margin:0 0 5px;font-size:16px;font-weight:550;line-height:1.38}
+.sig-chips{display:flex;flex-wrap:wrap;gap:5px}
+.sig-chip{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 6px}
+.sig-src{color:var(--muted);font-size:14px;padding-top:1px}
+.sig-date{color:var(--muted);font-size:14px;text-align:right;white-space:nowrap;padding-top:1px}
+.sig-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.sig-mark{font-size:11px;font-weight:700;color:#fff;background:#c8102e;border-radius:6px;padding:3px 8px;white-space:nowrap}
+@media(max-width:800px){.sig-row{grid-template-columns:1fr auto;gap:6px 12px}.sig-sev{grid-column:1/-1}.sig-src{grid-column:1}.sig-date{grid-column:2;grid-row:3}.sig-actions{grid-column:1/-1;justify-content:flex-start}}
+/* report sheet (print and on-screen preview), Crisis Radar style */
+.rs-sheet{font:15px/1.55 Georgia,"Times New Roman",serif;color:#18191b;background:#fff;max-width:820px;margin:0 auto}
+.rs-mast{border-bottom:3px double #c8102e;padding:6px 0 14px;margin-bottom:16px;text-align:center}
+.rs-kicker{font:700 11px/1.4 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#c8102e}
+.rs-mast h1{font-size:40px;margin:6px 0 4px;letter-spacing:-.02em}
+.rs-stamp{font:13px Inter,Arial,sans-serif;color:#575a62}.rs-stamp.preview{color:#b42318;font-weight:700}
+.rs-summary{border-top:3px solid #1f3a5f;background:#f7f7f4;padding:14px 18px;margin:0 0 20px}.rs-summary p{margin:6px 0 0}
+.rs-threat{font:13px Inter,Arial,sans-serif;color:#575a62}
+.rs-group h2{font:750 13px/1 Inter,Arial,sans-serif;letter-spacing:.14em;border-bottom:2px solid currentColor;padding-bottom:8px;margin:22px 0 4px}
+.rs-group h2.rs-critical{color:#a01414}.rs-group h2.rs-high{color:#d4560f}.rs-group h2.rs-watch{color:#a8850a}.rs-group h2.rs-low{color:#5f8f7a}
+.rs-item{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid #dedfdf;break-inside:avoid}
+.rs-num{font-size:22px;color:#8a9099;text-align:right}
+.rs-tags{font:700 10.5px Inter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#c8102e}
+.rs-item h3{font-size:19px;line-height:1.3;margin:4px 0}
+.rs-meta{font:12.5px Inter,Arial,sans-serif;color:#575a62;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rs-sev{font-weight:750;letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:0 6px;font-size:11px}
+.rs-sev.rs-critical{color:#a01414}.rs-sev.rs-high{color:#d4560f}.rs-sev.rs-watch{color:#a8850a}.rs-sev.rs-low{color:#5f8f7a}
+.rs-item p{margin:7px 0 0}
+.rs-sowhat{background:#f4f4f0;padding:8px 10px}.rs-sowhat b,.rs-note b{font:750 11px Inter,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#c8102e;margin-right:6px}
+.rs-note{border-left:3px solid #c8102e;padding-left:10px;font-style:italic}
+.rs-src{font:10.5px/1.45 Inter,Arial,sans-serif;color:#575a62;word-break:break-all}
+.rs-foot{font:11px Inter,Arial,sans-serif;color:#8a9099;text-align:center;padding-top:14px}
+#detail.report-preview-dlg{width:min(940px,96vw);max-height:92dvh;overflow:auto;background:#f0f0ec}
+.rs-screen{background:#fff;padding:28px 34px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.rs-actions{position:sticky;bottom:0;background:#f0f0ec;padding:10px 0;justify-content:flex-end}
+@media print{body.print-sheet-mode #print-sheet .rs-sheet{max-width:none}.rs-summary{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+/* desk workspace styles (used by editor.html) */
+#ws-bar{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 14px;background:#12594e;color:#fff;font-size:13px}
+#ws-bar a,#ws-bar button{color:#fff;font:inherit;font-weight:650;background:none;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:2px 10px;cursor:pointer;text-decoration:none}
+#ws-bar.preview{background:#b42318}#ws-bar.bad{background:#7a5a00}
+#ws-bar:empty{display:none}
+.ws-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:6px 0 14px}
+.ws-tabs button{border:0;background:none;padding:10px 14px;font:inherit;font-weight:600;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.ws-tabs button small{color:var(--muted);font-weight:500}
+.ws-tabs button[aria-current=page]{color:var(--ink);border-bottom-color:#c8102e}
+.ws-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;flex-wrap:wrap;border-top:4px solid #12594e}
+.ws-head h2{margin:4px 0}.ws-head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ws-status{font-size:13px;color:#12594e;margin:6px 0 0}.ws-status.bad{color:#b42318;font-weight:650}
+.ws-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 11px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.ws-btn:hover{border-color:#18191b}.ws-btn.ghost{color:var(--muted)}
+.ws-tick{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:650;border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:#fff;cursor:pointer;white-space:nowrap}
+.ws-tick input{accent-color:#12594e;width:16px;height:16px;margin:0}
+.ws-tick.pdf input{accent-color:#c8102e}
+.ws-tick:has(input:checked){border-color:#12594e;background:#edf5f1}.ws-tick.pdf:has(input:checked){border-color:#c8102e;background:#fdeeee}
+.ws-row .sig-actions{flex-wrap:wrap;max-width:360px}
+.ws-row{grid-template-columns:108px minmax(0,1fr) 150px 64px minmax(220px,auto)}
+.ws-chip{font-size:11px;font-weight:700;border-radius:20px;padding:1px 8px;background:#efefea;color:#575a62}
+.ws-chip.new{background:#e4ecfa;color:#2f4f8f}.ws-chip.sug{background:#fdf0d5;color:#8a5a00}.ws-chip.live{background:#e2f2ea;color:#12594e}.ws-chip.note{background:#fbe7e7;color:#8f1b1b;font-weight:500}
+.ws-edit{grid-column:1/-1;background:#f7f7f4;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px}
+.ws-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 16px}
+.ws-grid label,.ws-field{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.ws-grid label small,.ws-field small{font-weight:400;color:var(--muted)}
+.ws-grid .wide{grid-column:1/-1}
+.ws-grid fieldset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.ws-check{flex-direction:row!important;align-items:center;font-weight:400!important}
+.ws-grid input,.ws-grid select,.ws-grid textarea,.ws-field textarea{font:inherit;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+.ws-warn{background:#fdf0d5;border-left:3px solid #c27c00;padding:8px 12px}
+.ws-pubs{list-style:none;padding:0;margin:0}.ws-pubs li{border-top:1px solid var(--line);padding:12px 0}.ws-pubs li.current{border-left:3px solid #12594e;padding-left:12px}
+.ws-note p{margin:0;color:var(--muted)}
+@media(max-width:900px){.ws-row{grid-template-columns:1fr auto}.ws-row .sig-actions{max-width:none}}
+.rs-sheet .rs-mast{display:block;position:static;background:none;text-align:center}
+.rs-sheet .rs-group h2.rs-critical{color:#a01414}.rs-sheet .rs-group h2.rs-high{color:#d4560f}.rs-sheet .rs-group h2.rs-watch{color:#a8850a}.rs-sheet .rs-group h2.rs-low{color:#5f8f7a}
+.rs-sheet h1,.rs-sheet h3{color:#18191b}
+#detail .rs-sheet .rs-group h2.rs-critical,#print-sheet .rs-group h2.rs-critical{color:#a01414}#detail .rs-sheet .rs-group h2.rs-high,#print-sheet .rs-group h2.rs-high{color:#d4560f}
+#detail .rs-sheet .rs-group h2.rs-watch,#print-sheet .rs-group h2.rs-watch{color:#a8850a}#detail .rs-sheet .rs-group h2.rs-low,#print-sheet .rs-group h2.rs-low{color:#5f8f7a}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -642,7 +721,10 @@ const RM_EMBED=(()=>{try{return JSON.parse(document.getElementById('rm-db').text
 const DB_EMBEDDED=(()=>{if(!RM_EMBED)return null;const {db,issues}=RMX.fromSheets(RM_EMBED.book);db._meta={...(RM_EMBED.meta||{}),issues};return db;})();
 let DB=DB_EMBEDDED,DATA_SOURCE={kind:'embedded',name:(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.source)||'Risk-Monitor-Data.xlsx',at:RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.updated_at,issues:DB_EMBEDDED?DB_EMBEDDED._meta.issues:[]};
 try{localStorage.removeItem('risk-monitor.data.v2');}catch(e){}   // uploads from earlier versions are no longer used
-function editionState(){return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
+function lastPublication(){return (DB.publications||[]).slice(-1)[0]||null;}
+function stampText(at){const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/.exec(String(at||''));return m?shortDate(m[1])+' '+m[1].slice(0,4)+(m[2]?', '+m[2]:''):String(at||'');}
+function editionState(){const p=lastPublication();if(p)return 'Published '+stampText(p.at)+(p.by?' by '+p.by:'');return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
+function pdfItems(){return signals.filter(s=>s.pdf).sort((a,b)=>(a.pdfOrder??999)-(b.pdfOrder??999));}
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function shortDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?String(iso||''):d.getUTCDate()+' '+MONTHS_SHORT[d.getUTCMonth()];}
 function frontEvents(){
@@ -831,7 +913,7 @@ function persistBrief(){
 }
 let activeRoute=location.hash||'#home';
 const reportView=()=>activeRoute==='#crisis/report';
-const briefItems=()=>[...saved].map(id=>signals.find(x=>x.id===id)).filter(Boolean);
+const briefItems=()=>pdfItems();
 function briefToggle(item){
  const active=saved.has(item.id);
  return '<button data-save="'+esc(item.id)+'" aria-pressed="'+active+'">'+(active?'✓ In report':'+ Add to report')+'</button>';
@@ -960,7 +1042,7 @@ function home(){
  }
  return '<div class="edition"><span>Executive briefing</span><span>'+esc(crisisEdition.label)+' · '+editionState()+'</span></div><div class="split"><article class="panel feature dark"><div class="eyebrow">Next dated crisis checkpoint</div><div class="date">'+esc(DB.settings.front_checkpoint_label||'')+'</div><h2>'+esc(DB.settings.front_checkpoint_title||'')+'</h2><p>'+esc(DB.settings.front_checkpoint_text||'')+'</p><a class="link" href="#crisis">Open Crisis Management →</a></article><article class="panel feature"><div class="eyebrow">The front page</div><h1>'+esc(DB.settings.front_headline||'')+'</h1>'+frontParagraphs(DB.settings.front_text)+'</article></div>'+
  '<section class="section"><div class="sectionhead"><h2>Coming up</h2><span class="meta">From this edition</span></div><div class="grid dates">'+events.map(([days,date,kind,title,key,id],i)=>'<a class="tile '+(i===0?'mint':'')+'" href="#'+key+'" data-open="'+id+'"><div class="num">'+(days==='0'?'Today':days+' <small>days</small>')+'</div><span class="meta">'+date+' · '+kind+'</span><h3>'+title+'</h3></a>').join('')+'</div></section>'+
- '<section class="section"><div class="sectionhead"><h2>Across the desk</h2></div><div class="grid">'+[['crisis',crisisEdition.label,boardSignals().length+' board signals · '+signals.length+' in the edition'],['news','Latest supervisory update',esc(DB.settings.news_desk_title||'')],['radar','Next consultation close',nextRadarClose()]].map(([key,tag,title])=>'<a class="tile" href="#'+key+'"><div class="meta">'+labels[key]+' · '+tag+'</div><h3>'+title+'</h3><span class="link">Open workspace →</span></a>').join('')+'</div></section>';
+ '<section class="section"><div class="sectionhead"><h2>Across the desk</h2></div><div class="grid">'+[['crisis',crisisEdition.label,signals.length+' on the dashboard · '+briefItems().length+' in the report'],['news','Latest supervisory update',esc(DB.settings.news_desk_title||'')],['radar','Next consultation close',nextRadarClose()]].map(([key,tag,title])=>'<a class="tile" href="#'+key+'"><div class="meta">'+labels[key]+' · '+tag+'</div><h3>'+title+'</h3><span class="link">Open workspace →</span></a>').join('')+'</div></section>';
 }
 function filters(key,tabs){
  const f=state[key];
@@ -1974,7 +2056,7 @@ function workspace(key){
  news:['Supervisory and regulatory news, with a dedicated view for bank resolution.',state.news.stream==='resolution'?['All updates',...new Set(resolutionNews.map(item=>item.type))]:['SSM priorities','All updates',...new Set(news.map(item=>item.type))],newsStreams[state.news.stream]+' updates'],
  radar:['Track consultation deadlines and implementation dates across jurisdictions.',['All milestones','Upcoming consultation','Consultation open','Awaiting final','Implementation'],'Regulatory milestones']
  }[key];
- const top='<div class="edition"><span>Monitoring workspace</span><span>'+(key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?esc(DB.settings.geopolitics_as_of||''):esc(crisisEdition.label)+' · '+esc(crisisEdition.window)):edition)+(key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?' · Source snapshot':' · '+esc(crisisEdition.approval.status)+' edition'):' · Official-source snapshot')+'</span></div><div class="titlebar"><div><h1>'+labels[key]+'</h1><p>'+config[0]+'</p></div><div class="toolbar">'+(key==='crisis'?'<button class="brief-toggle" data-brief>Report cart ('+saved.size+')</button>':'')+(researchRoutes[activeRoute]||calendarView()||key==='crisis'&&crisisView()==='breakdown'&&!breakdownBriefingTopic()&&state.crisis.tab==='Edition history'?'':'<button class="action" data-export>↓ Export PDF</button>')+'</div></div>'+(key==='radar'?radarNavigation():key==='crisis'?crisisNavigation()+(crisisView()==='calendar'||activeRoute==='#crisis'?'':countryChip()):'');
+ const top='<div class="edition"><span>Monitoring workspace</span><span>'+(key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?esc(DB.settings.geopolitics_as_of||''):esc(crisisEdition.label)+' · '+esc(crisisEdition.window)):edition)+(key==='crisis'?(crisisTopic()==='Geopolitics'&&!importedWorkbook?' · Source snapshot':' · '+esc(editionState())):' · Official-source snapshot')+'</span></div><div class="titlebar"><div><h1>'+labels[key]+'</h1><p>'+config[0]+'</p></div><div class="toolbar">'+(key==='crisis'?'<button class="brief-toggle" data-brief>PDF report ('+briefItems().length+')</button>':'')+(researchRoutes[activeRoute]||calendarView()||key==='crisis'&&crisisView()==='breakdown'&&!breakdownBriefingTopic()&&state.crisis.tab==='Edition history'?'':'<button class="action" data-export>↓ Export PDF</button>')+'</div></div>'+(key==='radar'?radarNavigation():key==='crisis'?crisisNavigation()+(crisisView()==='calendar'||activeRoute==='#crisis'?'':countryChip()):'');
  if(researchRoutes[activeRoute])return top+(key==='news'?supervisoryReferenceNav():'')+researchWorkspace(researchRoutes[activeRoute]);
  if(key==='crisis'&&reportView())return crisisReport();
  if(key==='crisis'&&crisisIncident())return top+crisisIncidentPage(crisisIncident());
@@ -2507,6 +2589,7 @@ crisisNavigation=function(){
    High-level: read-first, category tiles and a timeline (years → months → days). Detailed: the list. Year / Month / Day
    filters apply to both. Edition signals keep their record card (risk tags, Board tag, Add to report). */
 const ED_SEV={Critical:'High',High:'High',Watch:'Medium',Low:'Low'};
+const SEV_GROUP={High:'High',Medium:'Watch',Low:'Low'},SEV_RANK={Critical:0,High:1,Watch:2,Medium:2,Low:3};
 const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
 function allSignalRows(){
  const ed=signals.map(s=>({kind:'edition',src:s,id:s.id,date:String(s.published||'').slice(0,10),category:'This edition',severity:ED_SEV[s.level]||'Low',
@@ -2520,7 +2603,7 @@ const isoDay=d=>/^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(0,10):/^\d{4}-\d{2}/.test(d
 function libLogHits(skip){
  const f=libState,q=f.q.trim().toLowerCase();
  return allSignalRows().filter(x=>{const d=isoDay(x.date);
-  return (skip==='cat'||f.cat==='All'||x.category===f.cat)&&(!f.sev||x.severity===f.sev)&&(!f.region||x.regions.includes(f.region))
+  return (skip==='cat'||f.cat==='All'||x.category===f.cat)&&(skip==='sev'||!f.sev||x.severity===f.sev)&&(!f.region||x.regions.includes(f.region))
    &&(!f.ver||(f.ver==='yes')===libVerified(x.verified))&&(!q||x.find.includes(q))
    &&(skip==='date'||((!f.year||d.slice(0,4)===f.year)&&(!f.month||d.slice(5,7)===f.month)&&(!f.day||d.slice(8,10)===f.day)));})
   .sort((a,b)=>isoDay(b.date).localeCompare(isoDay(a.date))||(a.kind==='edition'?-1:1));
@@ -2562,19 +2645,37 @@ function libLogView(){
  const controls='<div class="toolbar subnav" role="group" aria-label="Signal views"><span class="lib-mode" role="group" aria-label="View">'+[['overview','High-level'],['detail','Detailed']].map(([m,l])=>'<button class="pill'+(f.mode===m?' active':'')+'" aria-pressed="'+(f.mode===m)+'" data-lib-set="mode" data-value="'+m+'">'+l+'</button>').join('')+'</span>'+
   tabs.map(t=>'<button class="pill'+(t==='All signals'?' active':'')+'" aria-pressed="'+(t==='All signals')+'" data-tab="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>'+
   '<div class="toolbar">'+sel('year','Year',[['','All years'],...years.map(y=>[y,y])],'data-lib-date')+sel('month','Month',[['',f.year?'All months':'Month'],...months.map(m=>[m,MONTH_NAMES[+m-1]])],'data-lib-date')+sel('day','Day',[['',f.month?'All days':'Day'],...days.map(d=>[d,String(+d)])],'data-lib-date')+
-  sel('sev','Severity',[['','All severities'],['High','High / Critical'],['Medium','Medium / Watch'],['Low','Low']])+sel('ver','Verification',[['','Verified and unverified'],['yes','Verified only'],['no','Unverified only']])+
+  sel('ver','Verification',[['','Verified and unverified'],['yes','Verified only'],['no','Unverified only']])+
   sel('region','Region',[['','All regions'],...regions.map(r=>[r,r])])+'<input type="search" placeholder="Search entity, headline, region…" aria-label="Search all signals" data-lib-q value="'+esc(f.q)+'"></div>';
  const nEd=all.filter(x=>x.kind==='edition').length,nAr=all.length-nEd,high=all.filter(x=>x.severity==='High').length,unver=all.filter(x=>!libVerified(x.verified)).length;
  const scope=[f.day&&String(+f.day),f.month&&MONTH_NAMES[+f.month-1],f.year].filter(Boolean).join(' ')||'All dates';
- const card=x=>x.kind==='edition'?records('crisis',[x.src]).replace('<article class="record','<article data-edition="1" class="record'):libLogRecord(x.src);
- const list='<section class="panel"><div class="sectionhead"><h2>'+esc((f.cat==='All'?'All signals':f.cat)+' · '+scope)+'</h2><span class="meta">'+hits.length+' items</span></div>'+
-  (hits.length?hits.slice(0,f.limit).map(card).join('')+(hits.length>f.limit?'<p><button class="action" data-lib-more>Show '+Math.min(60,hits.length-f.limit)+' more of '+(hits.length-f.limit)+'</button></p>':''):'<p>No signals match these filters.</p>')+'</section>';
+ const list=sigListHTML(hits,(f.cat==='All'?'All signals':f.cat)+' · '+scope,x=>x.kind==='edition'&&x.src.pdf?'<span class="sig-mark" title="In the published PDF report">In report</span>':'');
  const overview='<section class="panel lib-readfirst"><div class="eyebrow">Read first</div><p><strong>'+all.length+'</strong> signals: <strong>'+nEd+'</strong> desk-rated in the '+esc(crisisEdition.label)+' edition and <strong>'+nAr+'</strong> in the 2026 research archive. <strong>'+high+'</strong> are High or Critical; <strong>'+unver+'</strong> archive items are unverified and need checking before use. Archive severity is the pack’s High / Medium / Low.</p></section>'+
   '<div class="lib-cat-grid">'+tile('All',base)+cats.map(c=>tile(c,base.filter(x=>x.category===c))).join('')+'</div>'+
   '<div class="lib-timeline-head"><h3>'+esc(depth==='year'?'By year':depth==='month'?f.year+' by month':MONTH_NAMES[+f.month-1]+' '+f.year+' by day')+'</h3>'+(crumbs?'<span class="lib-crumbs">'+crumbs+'</span>':'')+'</div>'+timeline+
   '<p><button class="action" data-lib-set="mode" data-value="detail">Show the '+hits.length+' signals in detail →</button></p>';
  return '<div class="section">'+stickyFilters('All Signals filters',controls)+(f.mode==='detail'?list:overview)+'</div>';
 }
+/* the signal list: severity, headline, source, date; sorted by severity; severity pills with counts */
+const sevLabel=x=>x.kind==='edition'?x.src.level:x.severity==='Medium'?'Watch':x.severity;
+const sevGroup=x=>SEV_GROUP[x.severity]||'Low';
+const sevRank=x=>SEV_RANK[sevLabel(x)]??4;
+function sigRowHTML(x,actions,extra){
+ const sev=sevLabel(x)||'—',head=x.kind==='edition'?(x.src.shortTitle||x.src.title):x.src.headline;
+ const src=x.kind==='edition'?x.src.source:x.src.source,date=isoDay(x.date)?displayDate(isoDay(x.date)).replace(/ \d{4}$/,''):(x.date||'');
+ const chips=x.kind==='edition'?riskTypes(x.src).slice(0,2).concat(x.src.deskTopics||[]).map(t=>'<span class="sig-chip">'+esc(t)+'</span>').join(''):'<span class="sig-chip">'+esc(x.category)+'</span>';
+ return '<article class="sig-row sev-'+esc(sev.toLowerCase())+'" data-sig-open="'+esc(x.kind==='edition'?x.src.id:x.id)+'" data-kind="'+x.kind+'"><div class="sig-sev"><i></i>'+esc(sev.toUpperCase())+'</div>'+
+  '<div class="sig-main"><h3>'+esc(head)+'</h3><div class="sig-chips">'+chips+(extra||'')+'</div></div><div class="sig-src">'+esc(src||'')+'</div><div class="sig-date">'+esc(date)+'</div><div class="sig-actions">'+(actions?actions(x):'')+'</div></article>';
+}
+function sigListHTML(hits,title,actions,extra,baseRows){
+ const f=libState,groups=['High','Watch','Low'],base=baseRows||libLogHits('sev');
+ const pills='<div class="sig-pills" role="group" aria-label="Severity">'+[['','All',base.length],...groups.map(g=>[g==='Watch'?'Medium':g,g,base.filter(x=>sevGroup(x)===g).length])].map(([v,l,n])=>'<button class="sig-pill'+(f.sev===v?' active':'')+'" data-lib-set="sev" data-value="'+v+'" aria-pressed="'+(f.sev===v)+'">'+l+' <small>'+n+'</small></button>').join('')+'</div>';
+ const rows=hits.slice().sort((a,b)=>sevRank(a)-sevRank(b)||isoDay(b.date).localeCompare(isoDay(a.date)));
+ return '<section class="panel sig-panel">'+pills+'<div class="sectionhead"><h2>'+esc(title)+'</h2><span class="meta">'+rows.length+' · sorted by severity</span></div>'+
+  (rows.length?'<div class="sig-list">'+rows.slice(0,f.limit).map(x=>sigRowHTML(x,actions,extra&&extra(x))).join('')+'</div>'+(rows.length>f.limit?'<p><button class="action" data-lib-more>Show '+Math.min(60,rows.length-f.limit)+' more of '+(rows.length-f.limit)+'</button></p>':''):'<p>No signals match these filters.</p>')+'</section>';
+}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-sig-open]');if(!r||e.target.closest('button,a,input,label,select,textarea,summary,details'))return;
+ if(r.dataset.kind==='edition')openRecord(r.dataset.sigOpen);else libLogDetail(r.dataset.sigOpen);});
 function libLogDetail(id){
  const x=libRows('log').find(r=>String(r.id)===String(id).replace(/^A/,''));if(!x)return;
  const rows=[['Date',libDate(x.date)],['Region',x.region],['Category',x.category],['Sub-category',x.sub],['Entity',x.entity],['Crisis or exposure',x.crisis],['Severity (pack)',x.severity],['Verification',x.verified],['Desk source check',x.checkNote],['Baseline ID',x.id]].filter(r=>r[1]);
@@ -2804,23 +2905,47 @@ const decorateBoard=render;
 render=function(){decorateBoard();document.querySelectorAll('#main .record').forEach(r=>{const id=(r.querySelector('[data-save]')||{dataset:{}}).dataset.save,s=id&&signals.find(x=>x.id===id);
  if(s&&s.board&&!r.querySelector('.board-tag')){const h=r.querySelector('h3');if(h)h.insertAdjacentHTML('beforebegin','<span class="board-tag" title="'+esc(s.assessment||'Board material')+'">Board</span>');}});};
 
-/* ===== Export PDF: a clean print view; the browser's print dialog saves it as PDF. The page never builds files itself. ===== */
-function exportPDF(key,items=hits(key),brief=false){
- const printed='Printed '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid'}).format(new Date())+' Madrid';
- const edition=key==='crisis'?crisisEdition.label+' · '+crisisEdition.window:key==='radar'?'Regulatory Radar · '+radarEdition:'S&R News · '+edition;
- const lead=brief?'<p class="ps-flag">'+(briefApproved()?'Approved brief':'Draft · internal review')+'</p><p>'+esc(reportSummary())+'</p>'+(reportDraft.threat?'<p><b>Threat level:</b> '+esc(crisisThreat)+'</p>':'')
-  :key==='crisis'&&crisisView()==='executive'?'<p><b>Threat level at edition:</b> '+esc(crisisThreat)+'</p><p>'+esc(executiveBrief)+'</p>':'';
- const body=items.map(x=>{const meta=[x.authority||x.source,x.place,(brief?reportLevel(x):x.level)||x.type||(x.url&&typeof radarStage==='function'?radarStage(x):''),x.date||x.stage].filter(Boolean).join(' · ');
+/* ===== The report (Crisis Radar style): masthead, stamp, executive summary, items grouped by severity and numbered.
+   Export PDF prints it (the browser's "Save as PDF" makes the file); the same sheet is the on-screen preview. ===== */
+function reportSheetHTML(key,items,brief,opts={}){
+ const pub=lastPublication(),edition=key==='crisis'?crisisEdition.label+' · '+crisisEdition.window:key==='radar'?'Regulatory Radar · '+radarEdition:'S&R News · '+edition;
+ const stamp=opts.preview?'Preview · not yet published':pub&&key==='crisis'?'Published '+stampText(pub.at)+(pub.by?' by '+pub.by:''):'Printed '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid'}).format(new Date())+' Madrid';
+ const lead=key==='crisis'?'<section class="rs-summary"><div class="rs-kicker">Executive summary</div><p>'+esc(opts.summary||(brief?reportSummary():executiveBrief)||'')+'</p><p class="rs-threat">Threat level · <b>'+esc(crisisThreat)+'</b></p></section>':'';
+ const sev=x=>(brief&&typeof reportLevel==='function'?reportLevel(x):x.level)||'';
+ const groups=['Critical','High','Watch','Low',''];let n=0;
+ const item=x=>{n++;const meta=[x.authority||x.source,x.place,isoDay(String(x.published||''))?displayDate(isoDay(String(x.published))):(x.date||x.stage||'')].filter(Boolean).join(' · ');
+  const tags=[x.source||x.authority,...(x.areas?riskTypes(x).slice(0,2):[]),...(x.deskTopics||[])].filter(Boolean);
   const srcs=(x.sources||[]).concat(x.documents||[]).filter(s=>s&&s[1]);
-  return '<article><h2>'+esc(x.shortTitle||x.title||'')+'</h2><p class="ps-meta">'+esc(meta)+'</p>'+(x.assessment?'<p><b>Board assessment:</b> '+esc(x.assessment)+'</p>':'')+(x.text?'<p>'+esc(x.text)+'</p>':'')+
-   (x.reason?'<p><b>Why it matters:</b> '+esc(x.reason)+'</p>':'')+(brief&&reportDraft.notes?.[x.id]?'<p><b>Desk note:</b> '+esc(reportDraft.notes[x.id])+'</p>':'')+
-   (srcs.length?'<p class="ps-src">'+srcs.map(([l,u])=>esc(l)+': '+esc(u)).join('<br>')+'</p>':'')+'</article>';}).join('');
+  const note=x.deskNote||(brief&&reportDraft.notes?.[x.id]);
+  return '<article class="rs-item"><div class="rs-num">'+n+'</div><div><div class="rs-tags">'+tags.map(esc).join(' · ')+'</div><h3>'+esc(x.shortTitle||x.title||'')+'</h3>'+
+   '<div class="rs-meta">'+(sev(x)?'<span class="rs-sev rs-'+esc(sev(x).toLowerCase())+'">'+esc(sev(x))+'</span>':'')+esc(meta)+'</div>'+
+   (x.text?'<p>'+esc(x.text)+'</p>':'')+(x.assessment||x.reason?'<p class="rs-sowhat"><b>So what</b> '+esc(x.assessment||x.reason)+'</p>':'')+
+   (note?'<p class="rs-note"><b>Editor’s note</b> '+esc(note)+'</p>':'')+(srcs.length?'<p class="rs-src">'+srcs.slice(0,4).map(([l,u])=>esc(l)+' · '+esc(u)).join('<br>')+'</p>':'')+'</div></article>';};
+ const body=groups.map(g=>{const rows=items.filter(x=>(sev(x)||'')===g||(!g&&!groups.includes(sev(x))));if(!rows.length)return '';
+  return '<section class="rs-group">'+(g?'<h2 class="rs-'+g.toLowerCase()+'">'+esc(g.toUpperCase())+' · '+rows.length+'</h2>':'')+rows.map(item).join('')+'</section>';}).join('');
+ return '<div class="rs-sheet"><header class="rs-mast"><div class="rs-kicker">Risk Monitor · '+esc(edition)+'</div><h1>'+esc(brief?reportTitle():key==='crisis'?'Crisis Brief':labels[key])+'</h1><div class="rs-stamp'+(opts.preview?' preview':'')+'">'+esc(stamp)+'</div></header>'+lead+(body||'<p>No items selected for the report.</p>')+
+  '<footer class="rs-foot">'+esc(DB.settings.footer||'Risk Monitor')+' · '+items.length+' item'+(items.length===1?'':'s')+'</footer></div>';
+}
+function exportPDF(key,items=hits(key),brief=false,opts={}){
  let sheet=document.getElementById('print-sheet');if(!sheet){sheet=document.createElement('div');sheet.id='print-sheet';document.body.append(sheet);}
- sheet.innerHTML='<header><h1>'+esc(brief?reportTitle():labels[key])+'</h1><p class="ps-meta">'+esc(edition)+' · '+esc(printed)+'</p></header>'+lead+(body||'<p>No items selected.</p>');
+ sheet.innerHTML=reportSheetHTML(key,items,brief,opts);
  document.body.classList.add('print-sheet-mode');
  const done=()=>{document.body.classList.remove('print-sheet-mode');window.removeEventListener('afterprint',done);};
  window.addEventListener('afterprint',done);window.print();setTimeout(done,1000);
 }
+function previewReport(items,opts={}){
+ show('Report preview','<div class="rs-screen">'+reportSheetHTML('crisis',items,false,opts)+'</div><div class="toolbar rs-actions"><button class="action" data-print-preview>Print / Save as PDF</button></div>');
+ dialog.classList.add('report-preview-dlg');dialog._preview={items,opts};
+}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-print-preview]'))return;const p=dialog._preview;dialog.close();if(p)exportPDF('crisis',p.items,false,p.opts);});
+/* Report cart: the published PDF selection, in order */
+reportCart=function(){
+ const items=pdfItems();
+ show('PDF report <span class="meta">('+items.length+')</span>',(items.length?'<ol class="brief-cart-list">'+items.map(x=>'<li><div><small>'+esc(x.level)+' · '+esc(x.date||'')+'</small><strong>'+esc(x.shortTitle||x.title)+'</strong></div></li>').join('')+'</ol>':'<p>No items are in the published report.</p>')+
+  '<p class="meta">The report is chosen in the workspace (All Signals) and fixed when the edition is published.</p><div class="toolbar"><button class="action" data-report-preview>Preview report</button></div>');
+};
+document.addEventListener('click',e=>{if(e.target.closest('[data-report-preview]')){previewReport(pdfItems());}});
+briefToggle=function(item){return item&&item.pdf?'<span class="sig-mark" title="In the published PDF report">In report</span>':'';};
 
 /* ===== Calendar (.ics): the file supplied next to the page, or copy the entries. No file is generated in the browser. ===== */
 function calendarText(){

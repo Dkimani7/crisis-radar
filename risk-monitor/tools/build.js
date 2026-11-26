@@ -13,9 +13,15 @@ let html=fs.readFileSync(path.join(ROOT,'src','app.html'),'utf8');
 html=html.replace('/*DB*/','{"book":{},"meta":{}}').replace('/*DBXLSX*/',()=>safe(pageLib));
 fs.rmSync(DIST,{recursive:true,force:true});fs.mkdirSync(DIST,{recursive:true});
 fs.writeFileSync(path.join(DIST,'index.html'),html);
+// the workspace editor: the same page plus the workspace code; only ever served by the local helper, never shared
+const editor=html.replace('</body>',()=>'<script>'+safe(fs.readFileSync(path.join(__dirname,'workspace.js'),'utf8'))+'</script></body>');
+if(/fetch\(|X-Risk-Monitor|workspace editor/i.test(html))throw Error('workspace code found in the shared page');
+fs.writeFileSync(path.join(DIST,'editor.html'),editor);
 fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),path.join(DIST,'Risk-Monitor-Data.xlsx'));
 fs.copyFileSync(path.join(__dirname,'update_risk_monitor.py'),path.join(DIST,'update_risk_monitor.py'));
 fs.writeFileSync(path.join(DIST,'Update Risk Monitor.bat'),'@echo off\r\ncd /d "%~dp0"\r\npython update_risk_monitor.py\r\nif errorlevel 9009 py update_risk_monitor.py\r\npause\r\n');
+fs.writeFileSync(path.join(DIST,'Start Risk Monitor.bat'),'@echo off\r\ncd /d "%~dp0"\r\necho Starting the Risk Monitor workspace. Keep this window open while you work.\r\npython update_risk_monitor.py --serve\r\nif errorlevel 9009 py update_risk_monitor.py --serve\r\npause\r\n');
+fs.writeFileSync(path.join(DIST,'Start Risk Monitor.command'),'#!/bin/sh\ncd "$(dirname "$0")"\necho "Starting the Risk Monitor workspace. Keep this window open while you work."\npython3 update_risk_monitor.py --serve\n',{mode:0o755});
 fs.writeFileSync(path.join(DIST,'Update Risk Monitor.command'),'#!/bin/sh\ncd "$(dirname "$0")"\npython3 update_risk_monitor.py\nprintf "Press Enter to close. "; read x\n',{mode:0o755});
 console.log(execFileSync('python3',[path.join(DIST,'update_risk_monitor.py'),DIST],{encoding:'utf8'}).trim());
 for(const f of ['index.html','Risk-Monitor-Calendar.ics'])fs.copyFileSync(path.join(DIST,f),path.join(ROOT,f));

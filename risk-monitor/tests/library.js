@@ -43,8 +43,8 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
    const n=Number((await p.locator('[data-sfb-status] .sfb-count').textContent()).split(' ')[0]);
    ok(n>30&&n<461&&await p.evaluate(()=>document.activeElement.matches('[data-lib-q]')),'search narrows the log and keeps the cursor in the box',n);
    await p.click('button[data-lib-set=mode][data-value=detail]');await p.waitForTimeout(150);
-   await p.locator('[data-lib-open]').first().click();await p.waitForTimeout(150);
-   ok(await p.locator('#detail[open] .set-table').count()===1,'Details opens the item with its verification status');
+   await p.locator('.sig-row[data-kind=archive] .sig-main').first().click();await p.waitForTimeout(150);
+   ok(await p.locator('#detail[open] .set-table').count()===1,'clicking a row opens the item with its verification status');
    await p.keyboard.press('Escape');
    await p.evaluate(()=>location.hash='#crisis/providers');await p.waitForTimeout(250);
    ok((await p.locator('.lib-table tbody tr').count())===104,'Supplier register lists 104 providers');

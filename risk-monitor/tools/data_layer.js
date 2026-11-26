@@ -6,7 +6,10 @@ const RM_EMBED=(()=>{try{return JSON.parse(document.getElementById('rm-db').text
 const DB_EMBEDDED=(()=>{if(!RM_EMBED)return null;const {db,issues}=RMX.fromSheets(RM_EMBED.book);db._meta={...(RM_EMBED.meta||{}),issues};return db;})();
 let DB=DB_EMBEDDED,DATA_SOURCE={kind:'embedded',name:(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.source)||'Risk-Monitor-Data.xlsx',at:RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.updated_at,issues:DB_EMBEDDED?DB_EMBEDDED._meta.issues:[]};
 try{localStorage.removeItem('risk-monitor.data.v2');}catch(e){}   // uploads from earlier versions are no longer used
-function editionState(){return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
+function lastPublication(){return (DB.publications||[]).slice(-1)[0]||null;}
+function stampText(at){const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/.exec(String(at||''));return m?shortDate(m[1])+' '+m[1].slice(0,4)+(m[2]?', '+m[2]:''):String(at||'');}
+function editionState(){const p=lastPublication();if(p)return 'Published '+stampText(p.at)+(p.by?' by '+p.by:'');return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
+function pdfItems(){return signals.filter(s=>s.pdf).sort((a,b)=>(a.pdfOrder??999)-(b.pdfOrder??999));}
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function shortDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?String(iso||''):d.getUTCDate()+' '+MONTHS_SHORT[d.getUTCMonth()];}
 function frontEvents(){

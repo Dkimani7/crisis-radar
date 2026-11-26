@@ -202,3 +202,47 @@ The desk's newer `Risk-Monitor.html` is now the base. `tools/make_app.py` applie
 - **Testing.**
   - A click test clicks every kind of control on 25 views at desktop and phone width, nearly 300 clicks, and checks that each panel closes.
   - The Excel process was tested with a workbook saved the way Excel saves it (real dates, TRUE/FALSE cells, a new signal, a new event), then run through Update Risk Monitor.
+
+## Workspace and publishing (26 Nov 2026)
+
+All Signals is now the desk's workspace. Nothing on the main pages changes until someone publishes.
+
+**Two pages, kept apart**
+- **`index.html`** is the page you share. It shows the last publication only: Executive view, key topics, Incidents, Map, topic pages, front page and the PDF report. It is built like the version that passed the security filters: no editing code, no file handling, nothing loaded from the internet. The build stops if editor code ever reaches it.
+- **`editor.html`** is the workspace. It only works when opened by **Start Risk Monitor**, which runs `update_risk_monitor.py --serve`. That helper serves the editor on this computer only (127.0.0.1) and saves every change into `Risk-Monitor-Data.xlsx`, keeping a backup in `backups/` first. It refuses requests that do not come from the editor, and if Excel has the workbook open it says so and saves nothing.
+
+**The desk's process**
+1. **News comes in.** Add rows to **Signals**. A blank **Workspace Status** counts as New. The main pages don't change.
+2. **Open the workspace.** Double-click Start Risk Monitor, then All Signals.
+   - **Workspace tab:** the items on the dashboard and the new items. Filters: All / New / Suggested / On dashboard / Not on dashboard, plus severity pills and search.
+   - **Suggested:** new High or Critical items, and those naming Santander or a peer.
+3. **Choose and edit.**
+   - Tick **Dashboard** and **PDF** on each row. Ticking PDF also ticks Dashboard.
+   - **Edit** changes the short headline, severity, main topic, linked topics, desk topics (your own groupings, e.g. "Hormuz shipping"), the desk assessment ("So what"), the PDF order and the desk note.
+4. **Bin and Archive.**
+   - **Bin** asks why the item isn't relevant and keeps the reason with it, so the desk learns from it.
+   - **Archive** keeps previously published items out of the workspace.
+   - Both have their own tab with **Restore**.
+5. **Preview.**
+   - **Preview dashboard** shows the whole site as it would publish, under a red banner.
+   - **Preview PDF** shows the report, marked "not yet published".
+6. **Publish.** Enter the name, date and time (pre-filled, editable), the executive summary and an optional note. Publishing:
+   - freezes the selection in the **Published edition** sheet;
+   - logs it in **Publications**;
+   - stamps the edition approved;
+   - rebuilds `index.html`.
+   - The stamp ("Published 26 Nov 2026, 14:05 by …") shows on the front page, the section headers and the PDF.
+7. **Republish.** The **Publications** tab lists every publication. Adjust the workspace and publish again; each publication keeps its own stamp.
+
+**The report.** It follows the Crisis Radar brief: masthead, stamp, executive summary and threat level, then items grouped HIGH / WATCH / LOW and numbered. Each item has its source and topic line, headline, severity, text, "So what", editor's note and sources. **Export PDF** opens it for the browser's "Save as PDF".
+
+**Workbook**
+- **Signals sheet:** new columns Dashboard (formerly Board Material), PDF Report, PDF Order, Workspace Status, Desk Note and Desk Topics.
+- **New sheets:** Published edition and Publications.
+- **Set-up:** `tools/seed_workspace.js` set today's data up so the main pages did not change: 35 on the dashboard, 10 in the PDF, and a first publication "Set-up".
+
+**Tests.** `node tests/workspace.js <outdir>` starts the helper on a copy of the share folder and checks, through the editor:
+- ticking and editing;
+- bin with a reason, and archive;
+- the dashboard and PDF previews;
+- publishing, with the stamp, the rebuilt shared page and the backup.
