@@ -34,10 +34,10 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   const tag=w+'px: ';
   if(w===1440){
    ok(await p.locator('.crisis-navigation a[aria-current="page"]').first().textContent()==='All Signals','the 2026 archive opens under the All Signals tab');
-   ok((await p.locator('.lib-cat-tile').count())===16,'category tiles: All + This edition + 14 archive categories');
+   ok((await p.locator('.hl-risk').count())===9,'High-level: one row per risk type (9)');
    ok(/461 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 461 items (35 edition + 426 archive)');
-   await p.click('.lib-cat-tile:has-text("Failure/Resolution")');await p.waitForTimeout(150);
-   ok(/24 items/.test(await p.locator('[data-sfb-status]').textContent())&&(await p.locator('.sfb-chip').count())===1,'Failure tracker tile filters to 24 with a chip');
+   await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(150);
+   ok(await p.evaluate(()=>libState.mode==='detail'&&libState.risk==='Third parties'&&libLogHits().length===19)&&(await p.locator('.sfb-chip').count())===1,'clicking a risk row opens its signals in detail (19) with a chip');
    await p.click('.sfb-chip');await p.waitForTimeout(150);
    await p.fill('[data-lib-q]','Santander');await p.waitForTimeout(450);
    const n=Number((await p.locator('[data-sfb-status] .sfb-count').textContent()).split(' ')[0]);

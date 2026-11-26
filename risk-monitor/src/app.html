@@ -765,6 +765,26 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .wk-grid td{border-top:1px solid var(--line);padding:3px 4px;vertical-align:top}
 .wk-grid input,.wk-grid textarea{width:100%;min-width:120px;border:1px solid transparent;background:transparent;font:inherit;padding:4px 6px;border-radius:6px}
 .wk-grid textarea{min-width:260px;resize:vertical}.wk-grid input:focus,.wk-grid textarea:focus{border-color:#12594e;background:#f6fbf9;outline:none}
+.hl-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 16px}
+.hl-stat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:0;border-radius:16px;padding:18px 20px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.05);cursor:pointer;font:inherit;color:inherit}
+.hl-stat .num{font-size:38px;font-weight:750;letter-spacing:-.02em;line-height:1}.hl-stat .lbl{font-weight:650}.hl-stat small{color:var(--muted)}
+.hl-stat:hover{box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 24px rgba(0,0,0,.09)}
+.hl-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-bottom:16px}
+.hl-panel{margin:0}.hl-risks{display:flex;flex-direction:column}
+.hl-risk{display:grid;grid-template-columns:minmax(220px,1.6fr) 2fr 40px 58px;gap:12px;align-items:center;border:0;border-top:1px solid var(--line);background:none;padding:10px 4px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hl-risk:first-child{border-top:0}.hl-risk:hover,.hl-risk.active{background:#f4f3ef}
+.hl-name{display:flex;align-items:center;gap:8px;font-weight:600}.hl-name i{width:9px;height:9px;border-radius:50%;flex:none}
+.hl-stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#efeee9}.hl-stack i{display:block;height:100%}
+.hl-n{font-weight:750;text-align:right}.hl-h{color:#b42318;font-size:12px;text-align:right}
+.hl-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:220px;padding-top:8px}
+.hl-month{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit}
+.hl-month:disabled{cursor:default;opacity:.45}.hl-col{flex:1;width:100%;display:flex;flex-direction:column-reverse;border-radius:6px;overflow:hidden;background:#f3f2ee}
+.hl-col i{display:block;width:100%}.hl-month:hover:not(:disabled) .hl-col,.hl-month.active .hl-col{outline:2px solid #18191b}
+.hl-mn{font-size:12px;font-weight:700}.hl-month small{color:var(--muted);font-size:11px}
+.hl-legend{display:flex;gap:14px;align-items:center;margin-top:10px}.hl-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:-8px}
+.lib-mode+.pill{margin-left:6px}
+@media(max-width:900px){.hl-grid{grid-template-columns:1fr}.hl-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hl-risk{grid-template-columns:1fr 1.2fr 34px}.hl-h{display:none}.hl-months{height:160px;gap:3px}}
+.hl-years{display:inline-flex;background:#efeee9;border-radius:999px;padding:3px}.hl-years button{border:0;background:none;border-radius:999px;padding:4px 12px;font:600 12px/1.2 inherit;cursor:pointer;color:inherit}.hl-years button.active{background:#18191b;color:#fff}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -2641,7 +2661,7 @@ render=function(){renderNoColour();decorate();};
    their own layouts. Peers gains the capital tables and a results dossier. The watchlist keeps the desk's own research page. */
 const LIB=()=>{const l=DB.library;return l&&Object.values(l).some(a=>a&&a.length)?l:((DB_EMBEDDED&&DB_EMBEDDED.library)||{});};
 const libRows=k=>LIB()[k]||[];
-const LIB_DEFAULT={cat:'All',sev:'',ver:'',region:'',q:'',dt:'',year:'',month:'',day:'',limit:60,spGroup:'',spDes:'',spInc:'',spQ:'',caseRes:'',casePeer:'',orgQ:''};
+const LIB_DEFAULT={cat:'All',sev:'',risk:'',board:'',ver:'',region:'',q:'',dt:'',year:'',month:'',day:'',limit:60,spGroup:'',spDes:'',spInc:'',spQ:'',caseRes:'',casePeer:'',orgQ:''};
 const libState={...LIB_DEFAULT,org:'ECB',mode:'overview'};
 try{const s=JSON.parse(localStorage.getItem('risk-monitor.library')||'{}');if(s.org)libState.org=s.org;}catch{}
 const libSave=()=>{try{localStorage.setItem('risk-monitor.library',JSON.stringify({org:libState.org}));}catch{}};
@@ -2918,7 +2938,7 @@ researchWorkspace=function(key){
  return researchWorkspaceBase(key);
 };
 const libView=libRoute;
-const LIB_FIELDS={log:[['cat',v=>v!=='All'&&v],['dt',v=>v&&'Desk topic: '+v],['year',v=>v],['month',v=>v&&MONTH_NAMES[+v-1]],['day',v=>v&&'Day '+(+v)],['sev',v=>v&&({High:'High / Critical',Medium:'Medium / Watch',Low:'Low'}[v])],['ver',v=>v&&(v==='yes'?'Verified only':'Unverified only')],['region',v=>v],['q',v=>v&&'“'+v+'”']],
+const LIB_FIELDS={log:[['cat',v=>v!=='All'&&v],['board',v=>v&&'Board material'],['risk',v=>v],['dt',v=>v&&'Desk topic: '+v],['year',v=>v],['month',v=>v&&MONTH_NAMES[+v-1]],['day',v=>v&&'Day '+(+v)],['sev',v=>v&&({High:'High / Critical',Medium:'Medium / Watch',Low:'Low'}[v])],['ver',v=>v&&(v==='yes'?'Verified only':'Unverified only')],['region',v=>v],['q',v=>v&&'“'+v+'”']],
  suppliers:[['spGroup',v=>v],['spDes',v=>v&&({dora:'DORA critical ICT',uk:'UK critical third party',both:'Both designations',none:'No designation'}[v])],['spInc',v=>v&&({yes:'2026 incident',no:'No 2026 incident',santander:'Santander named'}[v])],['spQ',v=>v&&'“'+v+'”']],
  cases:[['caseRes',v=>v],['casePeer',v=>v&&'Santander and peers']],people:[['orgQ',v=>v&&'“'+v+'”']]};
 const sfbChipsBase=sfbChips;
@@ -3191,6 +3211,58 @@ openRecord=function(id){
  show(esc(s.title),'<div class="meta">'+esc([s.source,displayDate(String(s.published||'').slice(0,10))].filter(Boolean).join(' · '))+(s.ws==='Archive'?' · <b>Archived</b>':'')+'</div><p>'+esc(s.text||'')+'</p>'+(s.reason?'<h3>Why it matters</h3><p>'+esc(s.reason)+'</p>':'')+
   ((s.sources||[]).length?'<section class="brief-documents"><h3>Sources</h3>'+s.sources.map(documentLink).join('')+'</section>':''));
 };
+
+/* ===== Crisis All Signals: a simple filter bar (High-level | Detailed · Board material · Risk type) and a readable High-level view ===== */
+libState.risk='';libState.board='';
+const SIG_RISKS=()=>[...executiveRiskTypes,santanderTopic,'Countries','Peers'];
+const ARCH_RISK={'Geopolitics':'Geopolitics','Cyber':cyberTopic,'Fraud':cyberTopic,'AI risk':cyberTopic,'Third party':'Third parties','Operational disruption':'Operational','AML/Enforcement':conductTopic,'Santander':santanderTopic};
+function sigRisks(x){
+ if(x.kind==='edition'){const s=x.src,r=new Set(riskTypes({...s,areas:s.areas||[]}));if(s.direct)r.add(santanderTopic);
+  if((s.santanderCountries||[]).length||(s.areas||[]).includes('Countries'))r.add('Countries');if((s.peers||[]).length||(s.areas||[]).includes('Peers'))r.add('Peers');return [...r];}
+ const m=ARCH_RISK[x.category];return m?[m]:[];
+}
+const isBoard=x=>x.kind==='edition'&&x.category!=='Archived';
+const libLogHitsCore=libLogHits;
+libLogHits=function(skip){return libLogHitsCore(skip).filter(x=>(skip==='risk'||!libState.risk||sigRisks(x).includes(libState.risk))&&(!libState.board||isBoard(x)));};
+function sevStack(rows,max){const n=g=>rows.filter(x=>sevGroup(x)===g).length;
+ return '<span class="hl-stack">'+[['High','#b42318'],['Watch','#c27c00'],['Low','#9aa1a9']].map(([g,c])=>'<i style="width:'+(n(g)/Math.max(1,max)*100)+'%;background:'+c+'" title="'+g+' '+n(g)+'"></i>').join('')+'</span>';}
+libLogView=function(){
+ const f=libState,all=allSignalRows(),hits=libLogHits();
+ const years=libDateBits(all,'year'),months=f.year?libDateBits(all,'month'):[],days=f.year&&f.month?libDateBits(all,'day'):[];
+ const sel=(fld,lbl,opts,attr='data-lib-field')=>'<select aria-label="'+lbl+'" '+attr+'="'+fld+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(f[fld]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+ const regions=[...new Set(all.flatMap(x=>x.regions).filter(Boolean))].sort();
+ const controls='<div class="toolbar subnav" role="group" aria-label="Signal views"><span class="lib-mode" role="group" aria-label="View">'+[['overview','High-level'],['detail','Detailed']].map(([m,l])=>'<button class="pill'+(f.mode===m?' active':'')+'" aria-pressed="'+(f.mode===m)+'" data-lib-set="mode" data-value="'+m+'">'+l+'</button>').join('')+'</span>'+
+  '<button class="pill'+(f.board?' active':'')+'" aria-pressed="'+!!f.board+'" data-lib-set="board" data-value="'+(f.board?'':'1')+'" title="Only the desk-rated items on the page this edition">Board material</button>'+
+  sel('risk','Risk type',[['','All risk types'],...SIG_RISKS().map(r=>[r,r])])+'</div>'+
+  '<div class="toolbar">'+sel('year','Year',[['','All years'],...years.map(y=>[y,y])],'data-lib-date')+sel('month','Month',[['',f.year?'All months':'Month'],...months.map(m=>[m,MONTH_NAMES[+m-1]])],'data-lib-date')+sel('day','Day',[['',f.month?'All days':'Day'],...days.map(d=>[d,String(+d)])],'data-lib-date')+
+  sel('ver','Verification',[['','Verified and unverified'],['yes','Verified only'],['no','Unverified only']])+sel('region','Region',[['','All regions'],...regions.map(r=>[r,r])])+
+  '<input type="search" placeholder="Search entity, headline, region…" aria-label="Search all signals" data-lib-q value="'+esc(f.q)+'"></div>';
+ const scope=[f.board?'Board material':'',f.risk,[f.day&&String(+f.day),f.month&&MONTH_NAMES[+f.month-1],f.year].filter(Boolean).join(' ')].filter(Boolean).join(' · ')||'All signals';
+ if(f.mode==='detail'){
+  const list=sigListHTML(hits,scope,x=>x.kind==='edition'&&x.src.pdf?'<span class="sig-mark" title="In the published PDF report">In report</span>':'');
+  return '<div class="section">'+stickyFilters('All Signals filters',controls)+list+'</div>';
+ }
+ // High-level
+ const high=hits.filter(x=>sevGroup(x)==='High').length,board=hits.filter(isBoard).length,unver=hits.filter(x=>!libVerified(x.verified)).length;
+ const stat=(n,l,sub,act)=>'<button class="hl-stat"'+(act||'')+'><span class="num">'+n+'</span><span class="lbl">'+esc(l)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>';
+ const stats='<div class="hl-stats">'+stat(hits.length,'Signals in scope',scope)+stat(high,'High or Critical',hits.length?Math.round(high/hits.length*100)+'% of signals':'',' data-lib-set="sev" data-value="High"')+
+  stat(board,'Board material','Desk-rated, '+crisisEdition.label,' data-lib-set="board" data-value="1"')+stat(unver,'Unverified','Check before use',' data-lib-set="ver" data-value="no"')+'</div>';
+ const base=libLogHits('risk'),per=SIG_RISKS().map(r=>[r,base.filter(x=>sigRisks(x).includes(r))]).sort((a,b)=>b[1].length-a[1].length),pmax=Math.max(1,...per.map(p=>p[1].length));
+ const byRisk='<section class="panel hl-panel"><div class="sectionhead"><h2>By risk type</h2><span class="meta">Click a risk to see its signals</span></div><div class="hl-risks">'+per.map(([r,rows])=>
+  '<button class="hl-risk'+(f.risk===r?' active':'')+'" data-hl-risk="'+esc(r)+'"><span class="hl-name"><i style="background:'+(RISK_COL[r]||'#5a6270')+'"></i>'+esc(r)+'</span><span class="hl-bar">'+sevStack(rows,pmax)+'</span><span class="hl-n">'+rows.length+'</span><span class="hl-h">'+rows.filter(x=>sevGroup(x)==='High').length+' high</span></button>').join('')+'</div></section>';
+ const yr=f.year||years[years.length-1]||'',inYear=libLogHits('date').filter(x=>isoDay(x.date).startsWith(yr)),mrows=m=>inYear.filter(x=>isoDay(x.date).slice(5,7)===m);
+ const ms=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')),mmax=Math.max(1,...ms.map(m=>mrows(m).length));
+ const byMonth='<section class="panel hl-panel"><div class="sectionhead"><h2>By month · '+esc(yr)+'</h2><span class="hl-years" role="group" aria-label="Year">'+(years.length>1?years.map(y=>'<button class="'+(y===yr?'active':'')+'" data-lib-date="year" data-value="'+y+'" aria-pressed="'+(y===yr)+'">'+y+'</button>').join(''):'')+'</span></div><div class="hl-months">'+ms.map(m=>{const rows=mrows(m),n=g=>rows.filter(x=>sevGroup(x)===g).length;
+  return '<button class="hl-month'+(f.month===m&&f.year===yr?' active':'')+'" data-hl-month="'+yr+'-'+m+'"'+(rows.length?'':' disabled')+'><span class="hl-col">'+[['Low','#9aa1a9'],['Watch','#c27c00'],['High','#b42318']].map(([g,c])=>'<i style="height:'+(n(g)/mmax*100)+'%;background:'+c+'"></i>').join('')+'</span><span class="hl-mn">'+rows.length+'</span><small>'+MONTH_NAMES[+m-1].slice(0,3)+'</small></button>';}).join('')+'</div>'+
+  '<p class="meta hl-legend"><i style="background:#b42318"></i>High or Critical <i style="background:#c27c00"></i>Medium / Watch <i style="background:#9aa1a9"></i>Low</p></section>';
+ const latest=hits.filter(x=>sevGroup(x)==='High').sort((a,b)=>isoDay(b.date).localeCompare(isoDay(a.date))).slice(0,5);
+ const top='<section class="panel sig-panel"><div class="sectionhead"><h2>Latest High and Critical</h2><button class="link" data-lib-set="mode" data-value="detail">All '+hits.length+' in detail →</button></div>'+(latest.length?'<div class="sig-list">'+latest.map(x=>sigRowHTML(x)).join('')+'</div>':'<p class="meta">None in this selection.</p>')+'</section>';
+ return '<div class="section">'+stickyFilters('All Signals filters',controls)+stats+'<div class="hl-grid">'+byRisk+byMonth+'</div>'+top+'</div>';
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-hl-risk],[data-hl-month]');if(!t)return;e.preventDefault();
+ if(t.dataset.hlRisk){libState.risk=libState.risk===t.dataset.hlRisk?'':t.dataset.hlRisk;libState.mode='detail';}
+ else{const [y,m]=t.dataset.hlMonth.split('-');libState.year=y;libState.month=m;libState.day='';libState.mode='detail';}
+ libState.limit=60;render();window.scrollTo({top:0});});
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

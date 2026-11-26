@@ -10,7 +10,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await q.setContent('<iframe id=f sandbox="allow-scripts" style="width:1420px;height:880px;border:0"></iframe>');
  await q.$eval('#f',(f,h)=>f.srcdoc=h,fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));
  const fr=await (await q.$('#f')).contentFrame();await fr.waitForSelector('#nav a');
- for(const [sel,txt] of [['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/research"]','desk-rated'],['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/providers"]','Supplier register'],['a[href="#crisis/calendar"]','Crisis calendar'],['#nav a[href="#news"]','S&R News'],['#nav a[href="#radar"]','Regulatory Radar'],['#nav a[href="#home"]','Coming up']]){
+ for(const [sel,txt] of [['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/research"]','Board material'],['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/providers"]','Supplier register'],['a[href="#crisis/calendar"]','Crisis calendar'],['#nav a[href="#news"]','S&R News'],['#nav a[href="#radar"]','Regulatory Radar'],['#nav a[href="#home"]','Coming up']]){
   await fr.click(sel);await q.waitForTimeout(150);log((await fr.evaluate(()=>document.querySelector('main').innerText)).includes(txt),`sandboxed preview: ${sel} opens (“${txt}”)`);}
  // 2. crisis risks
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -104,11 +104,14 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.evaluate(()=>navigate('#crisis/incidents?group=Third%20party'));await p.waitForTimeout(150);
  log(await p.locator('a[href="#crisis/providers"]').count()>0,'Incidents → Third party links to the provider register');
  await p.evaluate(()=>navigate('#crisis/signals'));await p.waitForTimeout(150);
- const as=await p.evaluate(()=>({tiles:[...document.querySelectorAll('.lib-cat-tile .eyebrow')].map(x=>x.textContent),mode:libState.mode,year:!!document.querySelector('select[data-lib-date=year]')}));
- log(as.mode==='overview'&&as.tiles.includes('This edition')&&as.year,'All Signals opens the high-level view of edition + 2026 archive, with Year / Month / Day filters');
+ const as=await p.evaluate(()=>({stats:document.querySelectorAll('.hl-stat').length,risks:document.querySelectorAll('.hl-risk').length,months:document.querySelectorAll('.hl-month').length,mode:libState.mode,year:!!document.querySelector('select[data-lib-date=year]'),risk:!!document.querySelector('select[data-lib-field=risk]'),pills:document.querySelectorAll('.sticky-filter-bar [data-tab]').length}));
+ log(as.mode==='overview'&&as.stats===4&&as.risks===9&&as.months===12&&as.year&&as.risk&&as.pills===0,'All Signals opens the high-level view: 4 figures, 9 risk rows, 12 months; Risk type dropdown, no pill row',as);
  await p.selectOption('select[data-lib-date=year]','2026');await p.selectOption('select[data-lib-date=month]','11');await p.waitForTimeout(150);
- const nov=await p.evaluate(()=>({bars:document.querySelectorAll('.lib-timeline.days button').length,n:libLogHits().length}));
- log(nov.bars===30&&nov.n>100,`November 2026 shows a day-by-day timeline (${nov.bars} days, ${nov.n} signals)`);
+ const nov=await p.evaluate(()=>({active:document.querySelector('.hl-month.active small')?.textContent,n:libLogHits().length}));
+ log(nov.active==='Nov'&&nov.n>100,`November 2026 is highlighted on the month chart (${nov.n} signals)`,nov);
+ await p.selectOption('select[data-lib-field=risk]','Geopolitics');await p.waitForTimeout(150);
+ log(await p.evaluate(()=>libLogHits().length>0&&libLogHits().every(x=>sigRisks(x).includes('Geopolitics'))),'Risk type dropdown filters to that risk');
+ await p.selectOption('select[data-lib-field=risk]','');await p.waitForTimeout(100);
  await p.click('button[data-lib-set=mode][data-value=detail]');await p.waitForTimeout(150);
  log(await p.evaluate(()=>document.querySelectorAll('#main .sig-row[data-kind=edition]').length>0&&document.querySelectorAll('#main .sig-row[data-kind=archive]').length>0&&document.querySelectorAll('#main .sig-row .sig-mark').length>0),'Detailed lists edition signals (PDF items marked In report) and archive items together, by severity');
  await p.click('[data-sfb-clear=all]');await p.click('button[data-lib-set=mode][data-value=overview]');
