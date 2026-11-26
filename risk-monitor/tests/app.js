@@ -86,7 +86,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.evaluate(()=>navigate('#crisis/incidents?group=ALL'));await p.waitForTimeout(150);
  const inc=await p.evaluate(()=>(document.querySelector('main').innerText.match(/All incidents\s*·\s*(\d+)/)||[])[1]);
  log(Number(inc)>19,`Incidents lists the merged bank incidents (${inc} reports)`);
- log(await p.evaluate(()=>[...document.querySelectorAll('.crisis-navigation a')].map(a=>a.textContent).join('|'))==='Executive view|Incidents|Calendar|Map|All Signals','Crisis tabs are the five desk tabs');
+ log(await p.evaluate(()=>[...document.querySelectorAll('.crisis-navigation a')].map(a=>a.textContent).join('|'))==='Executive view|Incidents|Calendar|Map|All Signals|Wargames','Crisis tabs are the five desk tabs plus Wargames');
  // side panels close with × Close (map country preview, event, signal)
  await p.evaluate(()=>navigate('#crisis/map'));await p.waitForTimeout(200);
  await p.evaluate(()=>document.querySelector('main [data-market-preview]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));await p.waitForTimeout(200);

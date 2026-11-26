@@ -237,7 +237,10 @@ function libCasesView(){
 }
 function libPeopleView(){
  const ORG_FIRST=['ECB','SRB'],orgRank=o=>{const i=ORG_FIRST.findIndex(k=>String(o.org).toUpperCase().startsWith(k));return i<0?ORG_FIRST.length:i;};
- const orgs=libRows('orgs').map((o,i)=>[o,i]).sort((a,b)=>orgRank(a[0])-orgRank(b[0])||a[1]-b[1]).map(x=>x[0]),org=orgs.find(o=>o.org===libState.org)||orgs[0];if(!org)return '<p>No supervisor data in the workbook.</p>';
+ const srbOnly=activeRoute==='#news/srb/organigram';
+ const orgs=libRows('orgs').filter(o=>srbOnly?/^SRB/i.test(o.org):!/^SRB/i.test(o.org)).map((o,i)=>[o,i]).sort((a,b)=>orgRank(a[0])-orgRank(b[0])||a[1]-b[1]).map(x=>x[0]),org=orgs.find(o=>o.org===libState.org)||orgs[0];if(!org)return '<p>No supervisor data in the workbook.</p>';
+ if(srbOnly)libState.org=org.org;
+ libShownOrg=org.org;
  const q=libState.orgQ.trim().toLowerCase(),match=p=>!q||Object.values(p).join(' ').toLowerCase().includes(q);
  const people=libRows('people').map((p,i)=>({...p,_i:i})).filter(p=>p.org===org.org);
  const tiers=[...new Set(people.map(p=>p.tier))],top=people.filter(p=>p.tier===tiers[0]&&match(p)),rest=people.filter(p=>p.tier!==tiers[0]);
@@ -615,3 +618,245 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-hl-risk],[
  if(t.dataset.hlRisk){libState.risk=libState.risk===t.dataset.hlRisk?'':t.dataset.hlRisk;libState.mode='detail';}
  else{const [y,m]=t.dataset.hlMonth.split('-');libState.year=y;libState.month=m;libState.day='';libState.mode='detail';}
  libState.limit=60;render();window.scrollTo({top:0});});
+
+/* ===================== S&R News: three levels =====================
+   Banking Supervision → SSM (News · Priorities · Capital Requirements · ABOR Review · Organigram · Calendar) | Other jurisdictions
+   Resolution → SRB (News feed · Key topics · 7 dimensions · Resolved banks · Consultation papers · Organigram · Other) | Other resolution authorities
+   All Signals. */
+const SR_SSM=[['#news','News'],['#news/ssm/priorities','Priorities'],['#news/capital','Capital Requirements'],['#news/decisions','ABOR Review'],['#news/organisations','Organigram'],['#news/ssm/calendar','Calendar']];
+const SR_SRB=[['#news/resolution','News feed'],['#news/srb/topics','Key topics'],['#news/srb/dimensions','7 dimensions'],['#news/srb/resolved','Resolved banks'],['#news/srb/consultations','Consultation papers'],['#news/srb/organigram','Organigram'],['#news/srb/other','Other']];
+const SR_JUR=['Euro area','UK','US','LATAM','Other'];
+const srState={j:'Euro area',rj:'Euro area',q:''};
+function srWhere(){const r=activeRoute.split('?')[0];
+ if(SR_SSM.some(([h])=>h===r))return ['bs','ssm'];if(r==='#news/jurisdictions')return ['bs','oj'];
+ if(SR_SRB.some(([h])=>h===r))return ['res','srb'];if(r==='#news/nra')return ['res','nra'];if(r==='#news/signals')return ['all',''];return ['bs','ssm'];}
+const srNav=(items,label,cls)=>{const r=activeRoute.split('?')[0];return '<nav class="radar-navigation crisis-navigation '+(cls||'')+'" aria-label="'+label+'">'+items.map(([h,l,on])=>'<a href="'+h+'"'+((on!==undefined?on:r===h)?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav>';};
+supervisoryReferenceNav=function(){
+ const [g,sub]=srWhere();
+ let html=srNav([['#news','Banking Supervision',g==='bs'],['#news/resolution','Resolution',g==='res'],['#news/signals','All Signals',g==='all']],'S&amp;R News');
+ if(g==='bs')html+=srNav([['#news','SSM',sub==='ssm'],['#news/jurisdictions','Other jurisdictions',sub==='oj']],'Banking Supervision','sr-l2')+(sub==='ssm'?srNav(SR_SSM,'SSM','sr-l3'):'');
+ if(g==='res')html+=srNav([['#news/resolution','SRB',sub==='srb'],['#news/nra','Other resolution authorities',sub==='nra']],'Resolution','sr-l2')+(sub==='srb'?srNav(SR_SRB,'SRB','sr-l3'):'');
+ return '<div class="sr-nav">'+html+'</div>';
+};
+// classification
+const srIsSSM=n=>/\bECB\b|SSM|EBA|European Commission|Council|Parliament|AMLA|ESAs|ESMA|ESRB/i.test(n.authority||'')||/^(EU|Euro area|Europe|European Union)$/i.test(n.place||'');
+const srIsSRB=n=>/Single Resolution Board|\bSRB\b/i.test(n.authority||'');
+const LATAM=/Brazil|Brasil|Mexic|Chile|Argentin|Colombi|Peru|Uruguay|LATAM|Latin America/i;
+function srJur(place){const p=String(place||'');
+ if(/^(UK|United Kingdom)/i.test(p))return 'UK';if(/^(US|USA|United States)/i.test(p))return 'US';if(LATAM.test(p))return 'LATAM';
+ if(euroAreaPlaces.has(p)||/Spain|Germany|France|Italy|Netherlands|Portugal|Ireland|Belgium|Austria|Finland|Luxembourg|Greece|Slovenia|Slovakia|Croatia|Lithuania|Latvia|Estonia|Malta|Cyprus/i.test(p))return 'Euro area';return 'Other';}
+const srSup=()=>(DB.news||[]),srRes=()=>(DB.resolutionNews||[]);
+const srNewsRow=x=>({id:x.id,label:x.type||'Update',kind:x.place||'',head:x.title,src:x.authority,date:secIso(x.date),dateText:x.date,report:!!x.pdfLive});
+const srRadarRow=x=>({id:x.id,label:radarStage(x),kind:x.place||'',head:x.title,src:x.authority,date:[x.close,x.final,x.apply,x.start].map(secIso).find(Boolean)||secIso(x.planned),dateText:x.planned||x.close||'',report:!!x.pdfLive});
+function srRows(rows,title,empty){
+ const q=srState.q.trim().toLowerCase(),list=rows.filter(r=>!q||[r.head,r.src,r.kind,r.label].join(' ').toLowerCase().includes(q)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const row=r=>'<article class="sig-row sev-low sec-row" data-sec-open="'+esc(r.id)+'"><div class="sig-sev"><i></i>'+esc(String(r.label).toUpperCase())+'</div><div class="sig-main"><h3>'+esc(r.head)+'</h3><div class="sig-chips">'+(r.kind?'<span class="sig-chip">'+esc(r.kind)+'</span>':'')+(r.report?'<span class="sig-mark">In report</span>':'')+'</div></div>'+
+  '<div class="sig-src">'+esc(r.src||'')+'</div><div class="sig-date">'+esc(String(r.date).length===10?displayDate(r.date).replace(/ \d{4}$/,''):r.dateText||r.date||'')+'</div><div class="sig-actions"><button class="sig-more" data-open="'+esc(r.id)+'">Read more →</button></div></article>';
+ return '<section class="panel sig-panel"><div class="sectionhead"><h2>'+esc(title)+'</h2><span class="meta">'+list.length+' · newest first</span></div>'+(list.length?'<div class="sig-list">'+list.map(row).join('')+'</div>':'<p class="meta">'+esc(empty||'Nothing here yet.')+'</p>')+'</section>';
+}
+const srSearch=()=>'<div class="toolbar"><input type="search" placeholder="Search headline, authority, place…" aria-label="Search" data-sr-q value="'+esc(srState.q)+'"></div>';
+function srFrame(sub,body){return '<div class="edition"><span>Monitoring workspace</span><span>'+esc(edition)+' · '+esc(editionState())+'</span></div><div class="titlebar"><div><h1>S&amp;R News</h1><p>'+sub+'</p></div></div>'+supervisoryReferenceNav()+body;}
+const srPool=()=>[...srRes().filter(srIsSRB).map(x=>({t:x.title+' '+x.text,row:srNewsRow(x)})),...srSup().filter(srIsSRB).map(x=>({t:x.title+' '+x.text,row:srNewsRow(x)})),
+ ...(DB.radar||[]).filter(x=>(radarClassification[x.id]||{}).topic==='resolution'||srIsSRB(x)).map(x=>({t:[x.title,x.text,x.change].join(' '),row:srRadarRow(x)}))];
+function srTiles(defs,intro,link){
+ const pool=srPool(),ev=(radarEvents||[]).filter(e=>e.topic==='resolution');
+ return '<p class="meta sr-intro">'+intro+'</p><div class="sr-tiles">'+defs.map(([name,desc,re],i)=>{const items=pool.filter(p=>re.test(p.t)),evs=ev.filter(e=>re.test(e.title+' '+(e.detail||'')));
+  return '<article class="tile sr-tile"><div class="eyebrow">'+(link?(i+1)+' · ':'')+esc(String(items.length+evs.length))+' item'+(items.length+evs.length===1?'':'s')+'</div><h3>'+esc(name)+'</h3><p>'+esc(desc)+'</p>'+
+   (items.length||evs.length?'<ul class="sr-list">'+items.slice(0,4).map(p=>'<li><button class="link" data-open="'+esc(p.row.id)+'">'+esc(p.row.head)+'</button></li>').join('')+evs.slice(0,3).map(e=>'<li><span class="meta">'+esc(e.when)+'</span> '+esc(e.title)+'</li>').join('')+'</ul>':'<p class="meta">No items yet.</p>')+'</article>';}).join('')+'</div>'+(link?'<p>'+documentLink(link)+'</p>':'');
+}
+const SRB_TOPICS=[['MREL and loss absorption','Minimum requirement for own funds and eligible liabilities, TLAC and bail-in capacity.',/MREL|TLAC|bail-?in|loss absorption|eligible liabilit/i],
+ ['Resolution planning and resolvability','Resolution plans, resolvability assessments and the heat map.',/resolvab|resolution plan|playbook|heat ?map/i],
+ ['Liquidity and funding in resolution','Funding needs in resolution, collateral and the liquidity framework.',/liquidity|funding/i],
+ ['Crisis management framework (CMDI)','Reform of crisis management and deposit insurance, public interest assessment.',/CMDI|crisis management|deposit insurance|EDIS|public interest/i],
+ ['Testing and crisis readiness','Dry runs, simulation exercises and preparedness.',/test|exercise|dry.?run|readiness|preparedness|simulation/i],
+ ['Simplification and competitiveness','Streamlining reporting and the EU banking competitiveness agenda.',/simplif|competitiveness|reporting/i]];
+const SRB_DIMS=[['Governance','Resolution planning embedded in governance, with clear responsibilities and board oversight.',/governance|board|oversight/i],
+ ['Loss absorption and recapitalisation capacity','Enough MREL in the right places, and a bail-in playbook that can be executed.',/MREL|TLAC|bail-?in|loss absorption|recapitali/i],
+ ['Liquidity and funding in resolution','Estimating needs, identifying collateral and reporting liquidity in resolution.',/liquidity|funding|collateral/i],
+ ['Operational continuity and access to FMI services','Critical services and market infrastructure access continue through resolution.',/operational continuity|FMI|infrastructure|service contract/i],
+ ['Information systems and data requirements','Data and MIS able to deliver valuation and resolution information quickly.',/data|information system|MIS|valuation/i],
+ ['Communication','Internal and external communication plans for resolution weekend and after.',/communicat/i],
+ ['Separability and restructuring','Transfer tools and post-resolution restructuring are workable.',/separab|restructur|transfer|sale of business/i]];
+function srResolved(){
+ const rows=typeof rmRecords==='function'&&typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Resolved banks'):[];
+ if(!rows.length)return '<p class="meta">No resolved banks recorded. Add them in the Workshop → Reference pages → Resolved banks.</p>';
+ return '<section class="panel"><div class="sectionhead"><h2>Banks failing or likely to fail under the SRM</h2><span class="meta">'+rows.length+' cases</span></div><div class="sr-cases">'+rows.slice().sort((a,b)=>String(b.Date).localeCompare(String(a.Date))).map(r=>{const src=String(r.Source||'').split('|').map(x=>x.trim());
+  return '<article class="sr-case"><div class="sr-case-date">'+esc(displayDate(rmAsDate(r.Date)||String(r.Date)))+'</div><div><h3>'+esc(r.Bank)+' <span class="meta">· '+esc(r.Country)+'</span></h3><span class="ws-chip '+(/^Resolution/i.test(r.Outcome)?'live':'')+'">'+esc(r.Outcome)+'</span><p>'+esc(r.Detail)+'</p>'+(src[1]?documentLink([src[0]||'Source',src[1]]):'')+'</div></article>';}).join('')+'</div></section>';
+}
+function srConsultations(){
+ const rows=(DB.radar||[]).filter(x=>srIsSRB(x)||((radarClassification[x.id]||{}).topic==='resolution'&&/consult/i.test(radarStage(x)+x.title))).map(srRadarRow);
+ const ev=(radarEvents||[]).filter(e=>e.topic==='resolution').sort((a,b)=>String(a.order).localeCompare(String(b.order)));
+ return srRows(rows,'SRB and resolution consultations','No consultation papers recorded.')+(ev.length?'<section class="panel"><h2>Consultation and industry calendar</h2><ul class="schedule">'+ev.map(e=>'<li><strong class="schedule-date">'+esc(e.when)+'</strong><div><span class="meta">'+esc(e.kind||'')+'</span><h3>'+esc(e.title)+'</h3>'+(e.detail?'<p>'+esc(e.detail)+'</p>':'')+'</div><div class="schedule-source">'+(e.document?documentLink(e.document):'')+'</div></li>').join('')+'</ul></section>':'');
+}
+function srJurisdictions(kind){
+ const key=kind==='res'?'rj':'j',cur=srState[key];
+ const news=kind==='res'?srRes().filter(x=>!srIsSRB(x)):srSup().filter(x=>!srIsSSM(x));
+ const rad=(DB.radar||[]).filter(x=>{const t=(radarClassification[x.id]||{}).topic||'supervisory';return kind==='res'?(t==='resolution'&&!srIsSRB(x)):(t!=='resolution'&&!srIsSSM(x));});
+ const count=j=>news.filter(x=>srJur(x.place)===j).length+rad.filter(x=>srJur(x.place)===j).length;
+ const tabs='<div class="toolbar subnav sr-jur" role="group" aria-label="Jurisdiction">'+SR_JUR.map(j=>'<button class="pill'+(cur===j?' active':'')+'" data-sr-jur="'+key+'|'+j+'">'+(j==='Euro area'?(kind==='res'?'Euro area NRAs':'Euro area NCAs'):j)+' <small>'+count(j)+'</small></button>').join('')+'</div>';
+ return '<div class="section">'+stickyFilters('Jurisdiction',tabs+srSearch())+srRows(news.filter(x=>srJur(x.place)===cur).map(srNewsRow),'News','No news for this jurisdiction in this edition.')+srRows(rad.filter(x=>srJur(x.place)===cur).map(srRadarRow),'Regulatory items','No regulatory items for this jurisdiction.')+'</div>';
+}
+// SSM calendar: the Crisis calendar (Month · Week · Day · Schedule) fed with supervisory dates
+const SR_CAL=new Map();
+function srCalendarEvents(){
+ SR_CAL.clear();const out=[];let n=0;const add=e=>{const id='srcal-'+(++n);SR_CAL.set(id,e);out.push({id,recordKind:'event',recordStatus:'active',...e});};
+ (radarEvents||[]).filter(e=>e.topic!=='resolution').forEach(e=>add({title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:e.kind||'',source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]}));
+ (DB.radar||[]).filter(x=>(radarClassification[x.id]||{}).topic!=='resolution').forEach(x=>[['close','Consultation closes'],['apply','Applies']].forEach(([f,k])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(x[f]||''))add({title:k+': '+x.title,text:x.text||'',date:x[f],dateLabel:displayDate(x[f]),place:x.authority,source:x.authority,sources:x.documents||[]});}));
+ (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Watchlist dates'):[]).forEach(r=>{const d=rmAsDate(r.Date);if(r.Title)add({title:r.Title,text:[r.Reference,r.Category].filter(Boolean).join(' · '),date:d,dateLabel:d?displayDate(d):String(r.Date||''),place:r.Category||'',source:r.Reference||''});});
+ return out.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+}
+function srCalendar(){
+ const keep=crisisScheduleEvents;crisisScheduleEvents=srCalendarEvents;
+ try{return crisisCalendar().replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,'<h2>SSM calendar</h2>');}finally{crisisScheduleEvents=keep;}
+}
+const openRecordSR=openRecord;
+openRecord=function(id){const e=SR_CAL.get(id);if(!e)return openRecordSR(id);
+ show(esc(e.title),'<div class="meta">'+esc([e.dateLabel,e.place].filter(Boolean).join(' · '))+'</div>'+(e.text?'<p>'+esc(e.text)+'</p>':'')+((e.sources||[]).length?'<section class="brief-documents"><h3>Sources</h3>'+e.sources.map(documentLink).join('')+'</section>':''));};
+function srOther(){
+ const ev=(radarEvents||[]).filter(e=>e.topic==='resolution');
+ return '<section class="panel"><h2>SRB resource directory</h2><ul class="intel-topic-list">'+(srbResources||[]).map(s=>'<li>'+documentLink(s)+'</li>').join('')+'</ul></section>'+
+  '<section class="panel"><h2>Other SRB items</h2><p><a class="link" href="#news/srb/organigram">SRB organigram →</a> · <a class="link" href="#news/srb/resolved">Resolved banks →</a> · <a class="link" href="#radar">Regulatory Radar →</a></p>'+
+  '<p class="meta">'+ev.length+' resolution dates are on the Consultation papers tab.</p></section>';
+}
+const workspaceSR=workspace;
+workspace=function(key){
+ if(key!=='news')return workspaceSR(key);
+ const r=activeRoute.split('?')[0];
+ const page={
+  '#news':()=>srFrame('SSM news: ECB Banking Supervision and EU-level supervisory updates.','<div class="section">'+stickyFilters('Search',srSearch())+srRows(srSup().filter(srIsSSM).map(srNewsRow),'SSM news')+'</div>'),
+  '#news/ssm/priorities':()=>srFrame('ECB Banking Supervision priorities.',ssmPriorityView([]).replace(/^[\s\S]*?(?=<section class="section"><div class="sectionhead"><h2>ECB Banking Supervision priorities)/,'')),
+  '#news/ssm/calendar':()=>srFrame('Supervisory dates: consultations closing, rules applying and the watchlist.',srCalendar()),
+  '#news/jurisdictions':()=>srFrame('Supervisory news and rules outside the SSM, by jurisdiction.',srJurisdictions('bs')),
+  '#news/resolution':()=>srFrame('Single Resolution Board: news feed.','<div class="section">'+stickyFilters('Search',srSearch())+srRows([...srRes().filter(srIsSRB),...srSup().filter(srIsSRB)].map(srNewsRow),'SRB news feed')+'</div>'),
+  '#news/srb/topics':()=>srFrame('SRB key topics, with the items in this edition.',srTiles(SRB_TOPICS,'Topics the desk follows at the SRB. Each lists the related news, consultations and dates.')),
+  '#news/srb/dimensions':()=>srFrame('The seven dimensions of the SRB Expectations for Banks.',srTiles(SRB_DIMS,'The SRB Expectations for Banks set out what banks must show in seven dimensions to be resolvable. Related items in this edition are listed under each.',['SRB Expectations for Banks','https://www.srb.europa.eu/en/content/expectations-banks'])),
+  '#news/srb/resolved':()=>srFrame('Banks the SRB has dealt with under the Single Resolution Mechanism.',srResolved()),
+  '#news/srb/consultations':()=>srFrame('SRB consultation papers and the industry calendar.','<div class="section">'+srConsultations()+'</div>'),
+  '#news/srb/organigram':()=>srFrame('Single Resolution Board: who decides.',researchWorkspace('offices')),
+  '#news/srb/other':()=>srFrame('Other SRB material.',srOther()),
+  '#news/nra':()=>srFrame('Resolution news and rules from other resolution authorities, by jurisdiction.',srJurisdictions('res'))
+ }[r];
+ return page?page():workspaceSR(key);
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-sr-jur]');if(!t)return;e.preventDefault();const [k,j]=t.dataset.srJur.split('|');srState[k]=j;render();});
+document.addEventListener('input',e=>{const t=e.target.closest('[data-sr-q]');if(!t)return;srState.q=t.value;clearTimeout(srState._t);
+ srState._t=setTimeout(()=>{render();const i=document.querySelector('[data-sr-q]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);});
+
+/* ===== Organigram: "Coming and going" on the right — joiners, leavers and upcoming changes, read from each person's
+   'In post since' and 'Term' (edit them in the Workshop → Reference pages → Organigrams). ===== */
+const ORG_MONTHS={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+function orgDate(t){const s=String(t||'');let m=/(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/.exec(s);if(m&&m[2].toLowerCase() in ORG_MONTHS)return new Date(Date.UTC(+m[3],ORG_MONTHS[m[2].toLowerCase()],+m[1]));
+ m=/([A-Za-z]+)\s+(\d{4})/.exec(s);if(m&&m[1].toLowerCase() in ORG_MONTHS)return new Date(Date.UTC(+m[2],ORG_MONTHS[m[1].toLowerCase()],1));m=/\b(20\d{2})\b/.exec(s);return m?new Date(Date.UTC(+m[1],0,1)):null;}
+function orgEnd(t){const s=String(t||'');const m=/(?:ends?|to|until)\s+((?:\d{1,2}\s+)?[A-Za-z]*\s*\d{4})/i.exec(s);return m?orgDate(m[1]):null;}
+function orgChanges(orgName){
+ const today=new Date((crisisEdition.date||new Date().toISOString().slice(0,10))+'T00:00:00Z'),mo=d=>Math.round((d-today)/2629800000);
+ const people=libRows('people').map((p,i)=>({...p,_i:i})).filter(p=>!orgName||p.org===orgName),ev=[];
+ people.forEach(p=>{const since=orgDate(p.since),end=orgEnd(p.term),succ=/succeeded\s+([^);,]+)/i.exec(String(p.since||''));
+  if(since&&mo(since)>=-18&&mo(since)<=0&&!/^\d{4}$/.test(String(p.since).trim()))ev.push({kind:'in',d:since,p,succ:succ&&succ[1].trim()});
+  if(since&&mo(since)>0)ev.push({kind:'in',d:since,p,succ:succ&&succ[1].trim(),future:true});
+  if(succ&&since)ev.push({kind:'out',d:since,name:succ[1].trim(),role:p.role||p.unit,org:p.org});
+  if(end&&end>today)ev.push({kind:'end',d:end,p});});
+ const fmt=d=>d.getUTCDate()>1?d.getUTCDate()+' '+MONTH_NAMES[d.getUTCMonth()].slice(0,3)+' '+d.getUTCFullYear():MONTH_NAMES[d.getUTCMonth()].slice(0,3)+' '+d.getUTCFullYear();
+ const ini=n=>esc(String(n||'').split(/\s+/).filter(w=>/^[A-ZÁÉÍÓÚÑČŠŽ]/.test(w)).slice(0,2).map(w=>w[0]).join(''));
+ const past=ev.filter(e=>e.d<=today&&!e.future).sort((a,b)=>b.d-a.d),next=ev.filter(e=>e.d>today||e.future).sort((a,b)=>a.d-b.d);
+ const item=e=>{const m=mo(e.d),soon=e.kind==='end'&&m<=12;
+  if(e.kind==='out')return '<li class="oc-out"><span class="oc-av">'+ini(e.name)+'</span><div><b>'+esc(e.name)+'</b><span>left · '+esc(e.role||'')+'</span><small>'+fmt(e.d)+'</small></div><i class="oc-tag">Out</i></li>';
+  if(e.kind==='in')return '<li class="oc-in"><button class="oc-av" data-person="'+e.p._i+'">'+ini(e.p.name)+'</button><div><b>'+esc(e.p.name)+'</b><span>'+esc(e.p.role||e.p.unit||'')+(e.succ?' · replaces '+esc(e.succ):'')+'</span><small>'+fmt(e.d)+(e.future?' · in '+m+' month'+(m===1?'':'s'):'')+'</small></div><i class="oc-tag">In</i></li>';
+  return '<li class="oc-end'+(soon?' soon':'')+'"><button class="oc-av" data-person="'+e.p._i+'">'+ini(e.p.name)+'</button><div><b>'+esc(e.p.name)+'</b><span>'+esc(e.p.role||e.p.unit||'')+' · term ends</span><small>'+fmt(e.d)+'</small></div><i class="oc-count"><b>'+m+'</b>mo</i></li>';};
+ const nIn=past.filter(e=>e.kind==='in').length,nOut=past.filter(e=>e.kind==='out').length,nSoon=next.filter(e=>e.kind==='end'&&mo(e.d)<=12).length;
+ return '<aside class="panel org-changes"><div class="eyebrow">Coming and going</div><h2>'+esc(orgName||'All organisations')+'</h2>'+
+  '<div class="oc-stats"><span class="in"><b>'+nIn+'</b>joined</span><span class="out"><b>'+nOut+'</b>left</span><span class="soon"><b>'+nSoon+'</b>within a year</span></div>'+
+  '<h3 class="oc-h">Ahead</h3>'+(next.length?'<ol class="oc-line">'+next.map(item).join('')+'</ol>':'<p class="meta">No dated changes ahead.</p>')+
+  '<div class="oc-now"><span>Today · '+fmt(today)+'</span></div>'+
+  '<h3 class="oc-h">Last 18 months</h3>'+(past.length?'<ol class="oc-line">'+past.map(item).join('')+'</ol>':'<p class="meta">No recent joiners or leavers.</p>')+
+  '<p class="meta oc-note">From each person’s start date and term. <b>Amber</b>: the term ends within 12 months (succession watch).</p></aside>';
+}
+let libShownOrg='';
+const libPeopleViewBase=libPeopleView;
+libPeopleView=function(){const html=libPeopleViewBase();const org=libShownOrg||libState.org;
+ return '<div class="org-layout"><div class="org-main">'+html+'</div>'+orgChanges(org)+'</div>';};
+
+/* ===================== Crisis Management → Wargames =====================
+   Real incidents to reuse in simulation exercises: picked from the Crisis signals, the bank-incident register and the 2026 archive,
+   sorted by scenario type, with a shortlist and a ready-made exercise brief. */
+const WG_TYPES=[
+ ['cyber','Cyber attack and ransomware',/ransom|cyber|hack|breach|malware|ddos|extortion|n0n/i,'#6B4FA0',
+  ['T+0: ransomware note on core banking; online and mobile channels down','T+2h: the attackers publish a sample of customer data','T+6h: supervisor, data-protection authority and press all ask for a statement'],
+  ['When do we classify this as a major ICT incident and start DORA reporting?','Do we isolate, and what stays up? Are backups clean and how long is a restore?','What do we tell customers, and who signs it off?','Is any payment to the attackers ever considered, and who decides?'],
+  ['Crisis management team','CISO and IT operations','Communications','Legal and data protection','Supervisory liaison']],
+ ['outage','IT outage and operational failure',/outage|disruption|it migration|systems? (failure|down)|service (failure|disruption)|glitch|login|payments? delay/i,'#0E7C86',
+  ['T+0: card payments and transfers fail at peak hours','T+1h: social media fills with complaints; branches cannot serve customers','T+4h: the fix fails; the regulator asks for an impact estimate'],
+  ['Which important business services are past their impact tolerance?','What manual workarounds exist and how long can they run?','When do we notify the supervisor, and with what?','Do we compensate customers, and how?'],
+  ['Crisis management team','COO and IT operations','Customer operations','Communications','Supervisory liaison']],
+ ['third','Third-party and vendor failure',/third[- ]party|vendor|supplier|cloud|outsourc/i,'#C25E00',
+  ['T+0: a critical provider reports a breach or outage','T+3h: the provider cannot say what data or services are affected','T+1d: other banks on the same provider are hit; concentration questions start'],
+  ['Which of our services depend on this provider, directly or through sub-contractors?','Can we switch or exit, and how long would it take?','What does our DORA register of information show?','What do we owe customers and the supervisor while we wait for the provider?'],
+  ['Crisis management team','Procurement and vendor management','CISO','Business owners','Supervisory liaison']],
+ ['liquidity','Liquidity run and bank failure',/bank run|deposit|liquidity|failing|insolven|resolution|collapse|bail-?out|withdraw/i,'#B42318',
+  ['T+0: a rumour about our solvency spreads on social media','T+4h: online deposit outflows reach several times normal','T+1d: the supervisor and the resolution authority call'],
+  ['How long do liquidity buffers last at this outflow rate?','What collateral can we mobilise, and how fast?','What do we say publicly, and when?','Which recovery plan options do we trigger?'],
+  ['Crisis management team','Treasury and ALM','Risk','Communications','Supervisory and resolution liaison']],
+ ['fraud','Fraud and financial crime',/fraud|scam|money laundering|\baml\b|mule|sanction breach/i,'#A23B72',
+  ['T+0: a wave of authorised-push-payment scams hits customers','T+1d: losses mount; mule accounts traced to our bank','T+2d: media and the regulator ask about reimbursement'],
+  ['How fast can we detect and block the pattern?','What is our reimbursement position?','Do we have suspicious-activity reporting obligations now?','How do we warn customers without causing panic?'],
+  ['Crisis management team','Fraud and financial crime','Customer operations','Legal and compliance','Communications']],
+ ['leak','Data leak and conduct',/leak|data exposure|whistleblow|misconduct|mis-?selling|journalist/i,'#5A6270',
+  ['T+0: journalists say they hold internal documents','T+1d: publication of the first stories','T+2d: the data-protection authority and the supervisor open enquiries'],
+  ['Is personal data involved, and does the 72-hour notification clock start?','Which documents are out, and what do they show?','What is our public line?','Who leads the internal investigation?'],
+  ['Crisis management team','Legal and data protection','Communications','Compliance','HR']],
+ ['geo','Geopolitical and market shock',/hormuz|war|invasion|tariff|\boil\b|missile|sanction|conflict|blockade/i,'#2F6FB0',
+  ['T+0: a sudden escalation moves energy prices and markets sharply','T+1d: new sanctions affect clients and payments','T+3d: staff safety and operations in an affected country'],
+  ['Which portfolios and clients are most exposed?','What is the market and liquidity impact on the balance sheet?','How do we apply new sanctions quickly and correctly?','Are our people and sites safe?'],
+  ['Crisis management team','Risk and Treasury','Financial crime and sanctions','Security','Country management']]];
+const wgState={type:'',q:'',only:false};
+let wgShort=new Set();try{wgShort=new Set(JSON.parse(localStorage.getItem('risk-monitor.wargames')||'[]'));}catch(e){}
+const wgSaveShort=()=>{try{localStorage.setItem('risk-monitor.wargames',JSON.stringify([...wgShort]));}catch(e){}};
+function wgCandidates(){
+ const out=[],seen=new Set();
+ const push=(o)=>{if(seen.has(o.key))return;seen.add(o.key);const t=[o.title,o.text,o.cat].join(' ');o.types=WG_TYPES.filter(w=>w[2].test(t)).map(w=>w[0]);if(!o.types.length)return;
+  o.score=(/critical|high/i.test(o.sev||'')?2:0)+(/santander/i.test(t)?2:0)+((DB.peerNames||[]).some(p=>p&&t.includes(p))||/JPMorgan|BBVA|Deutsche|BNP|HSBC|ING|UniCredit|Barclays|Sabadell|CaixaBank/i.test(t)?1:0)+(String(o.date)>='2026-09'?1:0);out.push(o);};
+ [...signals,...previousSignals].forEach(s=>push({key:'s:'+s.id,open:s.id,kind:'Crisis signal',title:s.shortTitle||s.title,text:s.text||'',date:String(s.published||'').slice(0,10),src:s.source,sev:s.level}));
+ (crisisEdition.victims||[]).forEach(v=>push({key:'v:'+v.id,open:v.id,kind:'Bank incident',title:v.title+': '+(v.type||String(v.text||'').split(/(?<=\.)\s/)[0]||'incident'),text:[v.text,v.type,v.reason].join(' '),date:v.date||'',src:v.source,sev:'High'}));
+ libRows('log').forEach(x=>push({key:'a:'+x.id,arch:x.id,kind:'2026 archive',title:x.headline,text:[x.crisis,x.entity].join(' '),cat:x.category+' '+(x.sub||''),date:String(x.date||''),src:x.source,sev:x.severity}));
+ return out.sort((a,b)=>b.score-a.score||String(b.date).localeCompare(String(a.date)));
+}
+function wgBrief(c){
+ const w=WG_TYPES.find(t=>t[0]===(wgState.type&&c.types.includes(wgState.type)?wgState.type:c.types[0]));
+ return {title:'Wargame: '+w[1]+' · based on “'+c.title+'”',w,text:['WARGAME BRIEF · '+w[1],'','Based on: '+c.title+(c.date?' ('+c.date+')':'')+(c.src?' · '+c.src:''),'What happened: '+String(c.text||'').slice(0,600),'','Scenario for us: the same thing happens to Santander (or to a critical provider we share).','','Injects:',...w[4].map(x=>'- '+x),'','Key questions:',...w[5].map(x=>'- '+x),'','Who plays: '+w[6].join(', ')].join('\n')};
+}
+function wargamesView(){
+ const all=wgCandidates(),q=wgState.q.trim().toLowerCase();
+ const rows=all.filter(c=>(!wgState.type||c.types.includes(wgState.type))&&(!wgState.only||wgShort.has(c.key))&&(!q||[c.title,c.text,c.src].join(' ').toLowerCase().includes(q)));
+ const tiles='<div class="wg-types">'+WG_TYPES.map(([k,l,,col])=>{const n=all.filter(c=>c.types.includes(k)).length;return '<button class="wg-type'+(wgState.type===k?' active':'')+'" style="--wc:'+col+'" data-wg-type="'+k+'"><span class="num">'+n+'</span><span>'+esc(l)+'</span></button>';}).join('')+'</div>';
+ const card=c=>{const t=WG_TYPES.filter(w=>c.types.includes(w[0]));
+  return '<article class="wg-card"><div class="wg-meta"><span>'+esc(c.kind)+'</span>'+(c.date?' · '+esc(c.date):'')+(c.src?' · '+esc(c.src):'')+'</div><h3><button class="link" '+(c.arch!==undefined?'data-wg-arch="'+esc(c.arch)+'"':'data-open="'+esc(c.open)+'"')+'>'+esc(c.title)+'</button></h3>'+
+   '<div class="wg-chips">'+t.map(w=>'<span class="wg-chip" style="--wc:'+w[3]+'">'+esc(w[1])+'</span>').join('')+(c.sev?'<span class="wg-sev">'+esc(c.sev)+'</span>':'')+'<span class="wg-score" title="Exercise value: severity, Santander or a peer named, recent">'+'●'.repeat(Math.min(5,c.score+1))+'</span></div>'+
+   '<div class="wg-actions"><button class="ws-btn'+(wgShort.has(c.key)?' on':'')+'" data-wg-short="'+esc(c.key)+'">'+(wgShort.has(c.key)?'★ Shortlisted':'☆ Shortlist')+'</button><button class="ws-btn primary" data-wg-brief="'+esc(c.key)+'">Exercise brief</button></div></article>';};
+ const controls='<div class="toolbar"><input type="search" placeholder="Search incidents…" aria-label="Search wargame candidates" data-wg-q value="'+esc(wgState.q)+'" style="flex:1;min-width:220px"><button class="pill'+(wgState.only?' active':'')+'" data-wg-only>★ Shortlist ('+wgShort.size+')</button>'+(wgState.type?'<button class="pill" data-wg-type="">All scenario types</button>':'')+'</div>';
+ return '<section class="panel wg-intro"><div class="eyebrow">Wargames</div><h2>Real incidents to rehearse</h2><p>Incidents from the news that make good simulation exercises. Pick a scenario type, shortlist the cases that fit the next exercise, and open an exercise brief: scenario, injects, key questions and who should play.</p></section>'+
+  tiles+'<div class="section">'+stickyFilters('Wargame filters',controls)+'<p class="meta">'+rows.length+' candidate'+(rows.length===1?'':'s')+' · highest exercise value first</p><div class="wg-grid">'+rows.slice(0,wgState.limit||48).map(card).join('')+'</div>'+(rows.length>(wgState.limit||48)?'<p><button class="action" data-wg-more>Show more</button></p>':'')+'</div>';
+}
+const crisisNavigationWG=crisisNavigation;
+crisisNavigation=function(){const on=activeRoute.split('?')[0]==='#crisis/wargames';
+ let h=crisisNavigationWG();if(on)h=h.replace(/ aria-current="page"/g,'');
+ return h.replace('</nav>','<a href="#crisis/wargames"'+(on?' aria-current="page"':'')+'>Wargames</a></nav>');};
+const workspaceWG=workspace;
+workspace=function(key){
+ if(key==='crisis'&&activeRoute.split('?')[0]==='#crisis/wargames')return '<div class="edition"><span>Monitoring workspace</span><span>'+esc(crisisEdition.label)+' · '+esc(crisisEdition.window)+' · '+esc(editionState())+'</span></div><div class="titlebar"><div><h1>Crisis Management</h1><p>Incident signals, market exposure and escalation checkpoints.</p></div></div>'+crisisNavigation()+wargamesView();
+ return workspaceWG(key);
+};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-wg-type],[data-wg-only],[data-wg-short],[data-wg-brief],[data-wg-copy],[data-wg-arch],[data-wg-more]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.wgType!==undefined){wgState.type=wgState.type===t.dataset.wgType?'':t.dataset.wgType;render();return;}
+ if(t.hasAttribute('data-wg-only')){wgState.only=!wgState.only;render();return;}
+ if(t.hasAttribute('data-wg-more')){wgState.limit=(wgState.limit||48)+48;render();return;}
+ if(t.dataset.wgArch!==undefined){libLogDetail(t.dataset.wgArch);return;}
+ if(t.dataset.wgShort){const k=t.dataset.wgShort;wgShort.has(k)?wgShort.delete(k):wgShort.add(k);wgSaveShort();render();return;}
+ if(t.dataset.wgBrief){const c=wgCandidates().find(x=>x.key===t.dataset.wgBrief);if(!c)return;const b=wgBrief(c);dialog._wg=b.text;
+  show(esc(b.title),'<div class="wg-brief"><p class="meta">Based on a real incident'+(c.date?' · '+esc(c.date):'')+(c.src?' · '+esc(c.src):'')+'</p><p>'+esc(String(c.text||'').slice(0,600))+'</p><p><b>Scenario for us:</b> the same thing happens to Santander, or to a critical provider we share.</p>'+
+   '<h3>Injects</h3><ol>'+b.w[4].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><h3>Key questions</h3><ul>'+b.w[5].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>Who plays</h3><p>'+esc(b.w[6].join(' · '))+'</p>'+
+   '<div class="toolbar"><button class="action" data-wg-copy>Copy brief</button><button class="ws-btn" data-wg-short="'+esc(c.key)+'">'+(wgShort.has(c.key)?'★ Shortlisted':'☆ Shortlist')+'</button></div></div>');return;}
+ if(t.hasAttribute('data-wg-copy')){const ok=await (async()=>{try{await navigator.clipboard.writeText(dialog._wg||'');return true;}catch(x){const a=document.createElement('textarea');a.value=dialog._wg||'';document.body.append(a);a.select();let r=false;try{r=document.execCommand('copy');}catch(y){}a.remove();return r;}})();t.textContent=ok?'Copied':'Copy failed';return;}
+},true);
+document.addEventListener('input',e=>{const t=e.target.closest('[data-wg-q]');if(!t)return;wgState.q=t.value;clearTimeout(wgState._t);
+ wgState._t=setTimeout(()=>{render();const i=document.querySelector('[data-wg-q]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);});

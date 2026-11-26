@@ -358,3 +358,17 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - Radar: regulatory watchlist, watchlist dates, Radar calendar.
 - **More on a Crisis item → Incidents page:** whether it's an incident (Santander / Peers / Third party / Other), its nature (picked from those already used, or new) and incident tags.
 - **Archived Crisis items** leave the page but stay in Crisis → All Signals, marked Archived, with Read more.
+
+## S&R News in three levels, Organigram changes, Wargames (current)
+
+- **S&R News:** Banking Supervision · Resolution · All Signals.
+  - **Banking Supervision → SSM:** News · Priorities · Capital Requirements · ABOR Review · Organigram · Calendar. The calendar is the Crisis calendar (Month / Week / Day / Schedule), fed with supervisory consultations, application dates and the watchlist dates.
+  - **Banking Supervision → Other jurisdictions:** Euro area NCAs · UK · US · LATAM · Other. Shows news and regulatory items for each.
+  - **Resolution → SRB:** News feed · Key topics · 7 dimensions (SRB Expectations for Banks) · Resolved banks · Consultation papers · Organigram · Other.
+  - **Resolution → Other resolution authorities:** split by jurisdiction, like the supervisory view.
+- **Organigram:** a "Coming and going" panel on the right lists joiners, leavers and upcoming term ends, with a countdown. Amber means a term ends within 12 months. It's read from 'In post since' and 'Term'.
+- **Data added:** the SRB organigram (`tools/seed_srb.py`) and **Resolved banks** (`tools/seed_resolved.py`). Both come from SRB sources and can be edited under Reference pages.
+- **Crisis → Wargames:** real incidents to reuse in simulation exercises.
+  - The candidates come from Crisis signals, bank incidents and the 2026 archive, sorted by scenario type and exercise value.
+  - ☆ Shortlist is kept in this browser.
+  - **Exercise brief** gives the scenario, injects, key questions and who plays, with a Copy button.
