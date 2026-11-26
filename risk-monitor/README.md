@@ -188,3 +188,17 @@ The desk's newer `Risk-Monitor.html` is now the base. `tools/make_app.py` applie
   - **Detailed** lists the same signals.
   - **Year, Month and Day** filters apply to both views. So do the tiles, severity, verification, region and search.
   - Edition signals keep their card, with risk tags, the Board tag and "Add to report". **Board material** and the risk tabs open the desk's edition list.
+
+## Fixes from testing (26 Nov 2026)
+
+- **Side panels close again.** The map country panel, event, signal and incident panels close with "× Close", Escape or a click outside. The close handler had been removed together with the desk file's old upload code.
+- **Geopolitics on one page.** The desk's update showed only the Middle East briefing; all six from the workbook are back. The page now has:
+  - the executive summary;
+  - every briefing in full: key figures, dated timeline and sources;
+  - a column of upcoming checkpoints with flags;
+  - News by topic from the 2026 archive;
+  - this edition's geopolitics signals, with Add to report.
+- **Cyber, Fraud & AI.** The page keeps the desk's case list and adds every other cyber signal in the edition, so new signals are no longer left out.
+- **Testing.**
+  - A click test clicks every kind of control on 25 views at desktop and phone width, nearly 300 clicks, and checks that each panel closes.
+  - The Excel process was tested with a workbook saved the way Excel saves it (real dates, TRUE/FALSE cells, a new signal, a new event), then run through Update Risk Monitor.

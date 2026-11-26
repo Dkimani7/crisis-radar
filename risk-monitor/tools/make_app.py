@@ -134,6 +134,8 @@ rep("signals.length+' signals · '+crisisEdition.events.length+' tracked events'
 
 rep("subnav+categoryNav+(selected==='Peers'?", "subnav+categoryNav+(selected==='Third party'?'<div class=\"crisis-secondary section\"><a class=\"link\" href=\"#crisis/providers\">Third-party register · 104 providers →</a></div>':'')+(selected==='Peers'?")
 
+rep("geopoliticsBriefs.filter(x=>x[1]==='Middle East conflict')", "geopoliticsBriefs", 2)   # every Geopolitics briefing in the workbook is shown (page and PDF export)
+
 # ---------- 7. Incidents: classification, impact and risk tags come from the Signals sheet; bank incidents join the feed ----------
 rep(" if(!importedWorkbook)return bundledIncidentDetails[item.id];\n", "")
 a, b = stmt('bundledIncidentDetails'); h = h[:a] + h[b:]

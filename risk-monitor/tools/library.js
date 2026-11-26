@@ -381,3 +381,42 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-copy-ics]'))re
 function setLibDate(field,value){libState[field]=value;if(field==='year'){libState.month='';libState.day='';}if(field==='month')libState.day='';libState.limit=60;render();}
 document.addEventListener('click',e=>{const t=e.target.closest('button[data-lib-date]');if(t){setLibDate(t.dataset.libDate,t.dataset.value);}});
 document.addEventListener('change',e=>{const t=e.target.closest('select[data-lib-date]');if(t){setLibDate(t.dataset.libDate,t.value);}});
+
+/* ===== Panels: "× Close", Escape and a click outside close the side panel and the settings drawer ===== */
+document.addEventListener('click',e=>{
+ const x=e.target.closest('[data-dismiss-dialog]');if(x){const d=x.closest('dialog');if(d&&d.open){e.preventDefault();e.stopPropagation();d.close();}return;}
+ if(e.target.tagName==='DIALOG'&&e.target.open){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}
+},true);
+
+/* ===== Geopolitics on one page: summary, every briefing in full, checkpoints with flags, news by topic, edition signals ===== */
+const GEO_FLAGS={...(typeof marketFlags!=='undefined'?marketFlags:{}),'United States':'🇺🇸','US':'🇺🇸','Russia':'🇷🇺','Ukraine':'🇺🇦','Iran':'🇮🇷','Israel':'🇮🇱','China':'🇨🇳','Taiwan':'🇹🇼','France':'🇫🇷','Italy':'🇮🇹','Japan':'🇯🇵','India':'🇮🇳','Saudi Arabia':'🇸🇦','Qatar':'🇶🇦','Bahrain':'🇧🇭','Venezuela':'🇻🇪','Poland':'🇵🇱','Romania':'🇷🇴','Netherlands':'🇳🇱','Belgium':'🇧🇪','Switzerland':'🇨🇭','Euro area':'🇪🇺','EU':'🇪🇺','Europe':'🇪🇺','Global':'🌐'};
+const geoFlag=place=>String(place||'').split(/\s*[·,|\/]\s*/).map(p=>GEO_FLAGS[p.trim()]).filter(Boolean).slice(0,2).join(' ');
+const GEO_GROUPS=['Elections','War milestones','Negotiation & agreement deadlines','Budgets & fiscal dates','Labour & union actions'];
+function geopoliticsPage(){
+ const topic='Geopolitics',briefs=intelligenceBriefs(topic),groups=[...new Set(briefs.map(b=>b.group))];
+ const main=groups.map(g=>'<section class="geo-group"><h3>'+esc(g)+'</h3>'+briefs.filter(b=>b.group===g).map(b=>String(b.content||'').replace('<details><summary>Sources','<details open><summary>Sources')).join('')+'</section>').join('');
+ const events=crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&!calendarPast(e)&&GEO_GROUPS.includes(calendarTopic(e)))
+  .sort((a,b)=>(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999'));
+ const side='<aside class="geo-side"><h3>Checkpoints</h3>'+(events.length?'<ul>'+events.map(e=>{const [t,brief]=scheduleCopy(e);
+  return '<li><button data-open="'+esc(e.id)+'"><span class="geo-flag" aria-hidden="true">'+(geoFlag(e.place)||'•')+'</span><span><b>'+esc(t)+'</b><small>'+esc(e.dateLabel||displayDate(e.date))+' · '+esc(calendarTopic(e))+'</small><em>'+esc(brief)+'</em></span></button></li>';}).join('')+'</ul>':'<p class="meta">No upcoming checkpoints.</p>')+
+  '<p><a class="link" href="'+esc(crisisCalendarRoute(topic))+'">Topic schedule →</a></p></aside>';
+ const news=libRows('log').filter(x=>x.category==='Geopolitics').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const newsList='<section class="geo-news"><div class="sectionhead"><h3>News by topic · 2026</h3><a class="link" href="#crisis/signals" data-lib-goto="Geopolitics">All '+news.length+' in All Signals →</a></div>'+
+  news.slice(0,12).map(x=>'<article class="geo-news-row"><div><small>'+esc(libDate(x.date))+'</small><span class="lib-region">'+esc(x.sub||x.region)+'</span></div><div><b>'+esc(x.headline)+'</b>'+(x.crisis?'<p>'+esc(x.crisis)+'</p>':'')+'<div class="lib-tags"><span class="status '+libSevTone(x.severity)+'"><span class="dot"></span>'+esc(x.severity)+'</span>'+(x.entity?'<span class="lib-entity">'+esc(x.entity)+'</span>':'')+libLink(x.source,x.url)+(libVerified(x.verified)?'':'<span class="lib-unverified">Unverified</span>')+'</div></div></article>').join('')+'</section>';
+ const sig=signals.filter(x=>riskTypes(x).includes(topic)).sort(newestSignalFirst);
+ return '<section class="panel geo-page"><h2>Geopolitics intelligence</h2><p class="meta">Source check · '+esc(DB.settings.geopolitics_as_of||crisisEdition.label)+' · Reporting window '+esc(crisisEdition.window)+'</p>'+
+  topicExecutiveSummary(topic,briefs)+'<div class="geo-layout"><div class="geo-main">'+main+'</div>'+side+'</div>'+newsList+
+  '<section class="geo-signals"><div class="sectionhead"><h3>This edition’s geopolitics signals · '+sig.length+'</h3><a class="link" href="#crisis/signals?topic=Geopolitics" data-crisis-topic="Geopolitics">Open in All Signals →</a></div>'+(sig.length?records('crisis',sig):'<p class="meta">None this edition.</p>')+'</section></section>';
+}
+const crisisIntelBase=crisisIntel;
+crisisIntel=function(topic){return topic==='Geopolitics'?geopoliticsPage():crisisIntelBase(topic);};
+
+/* ===== Cyber, Fraud & AI page: the desk's case list plus every other cyber signal in the edition (none left out) ===== */
+const intelligenceBriefsBase=intelligenceBriefs;
+intelligenceBriefs=function(topic){
+ const br=intelligenceBriefsBase(topic);if(topic!==cyberTopic||typeof cyberEditionCases==='undefined')return br;
+ const covered=new Set(cyberEditionCases.map(c=>c[0]));
+ return br.concat(signals.filter(s=>matchesCrisisTopic(s,topic)&&!covered.has(s.id)).sort(newestSignalFirst).map(s=>({group:'More edition signals',title:s.shortTitle||s.title,summary:s.assessment||s.reason||s.text,
+  freshness:briefSignalFreshness([...signals,...previousSignals],[s.id],[]),source:(s.sources||[])[0],
+  content:'<article class="tile intel-card"><h3>'+esc(s.title)+'</h3><p>'+esc(s.reason||s.text)+'</p><p>'+incidentLink(s)+'</p></article>'})));
+};

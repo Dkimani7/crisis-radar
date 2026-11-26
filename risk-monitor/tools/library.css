@@ -158,3 +158,20 @@
 .lib-timeline.days{grid-template-columns:repeat(auto-fit,minmax(26px,1fr))}
 .lib-timeline.days small{font-size:10.5px}
 .lib-timeline button:disabled{opacity:.45;cursor:default}
+/* Geopolitics on one page */
+.geo-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:18px;align-items:start}
+.geo-group>h3{font-size:22px;letter-spacing:-.02em;border-top:2px solid #18191b;padding-top:12px;margin:8px 0 12px}
+.geo-group .intel-card{margin-bottom:14px}
+.geo-side{position:sticky;top:calc(var(--crisis-navigation-height,0px) + 12px);border-left:1px solid var(--line);padding-left:18px}
+.geo-side h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:8px 0}
+.geo-side ul{list-style:none;margin:0;padding:0}
+.geo-side li{border-top:1px solid var(--line)}
+.geo-side button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:11px 0;font:inherit;color:inherit;cursor:pointer}
+.geo-side button:hover b{text-decoration:underline}
+.geo-flag{font-size:24px;line-height:1;min-width:30px}
+.geo-side b{display:block;font-size:14.5px}.geo-side small{display:block;font-size:12px;color:var(--muted);margin:1px 0 3px}.geo-side em{font-style:normal;font-size:13px;color:#3d4047}
+.geo-news,.geo-signals{margin-top:26px;border-top:2px solid #18191b;padding-top:6px}
+.geo-news-row{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.geo-news-row small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.geo-news-row b{font-size:15px}.geo-news-row p{margin:2px 0 6px;color:var(--muted);font-size:13.5px}
+@media(max-width:900px){.geo-layout{grid-template-columns:1fr}.geo-side{position:static;border-left:0;padding-left:0}.geo-news-row{grid-template-columns:1fr;gap:4px}}

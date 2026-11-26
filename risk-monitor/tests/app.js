@@ -84,6 +84,20 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const inc=await p.evaluate(()=>(document.querySelector('main').innerText.match(/All incidents\s*·\s*(\d+)/)||[])[1]);
  log(Number(inc)>19,`Incidents lists the merged bank incidents (${inc} reports)`);
  log(await p.evaluate(()=>[...document.querySelectorAll('.crisis-navigation a')].map(a=>a.textContent).join('|'))==='Executive view|Incidents|Calendar|Map|All Signals','Crisis tabs are the five desk tabs');
+ // side panels close with × Close (map country preview, event, signal)
+ await p.evaluate(()=>navigate('#crisis/map'));await p.waitForTimeout(200);
+ await p.evaluate(()=>document.querySelector('main [data-market-preview]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));await p.waitForTimeout(200);
+ const mOpen=await p.evaluate(()=>dialog.open);await p.click('#detail [data-dismiss-dialog]');await p.waitForTimeout(150);
+ log(mOpen&&await p.evaluate(()=>!dialog.open),'map: the country panel opens and closes with × Close');
+ await p.evaluate(()=>{navigate('#crisis/calendar');});await p.waitForTimeout(150);await p.evaluate(()=>openRecord('E02'));await p.click('#detail [data-dismiss-dialog]');await p.waitForTimeout(100);
+ log(await p.evaluate(()=>!dialog.open),'event panel closes with × Close');
+ await p.click('#open-settings');await p.click('#settings-drawer [aria-label^="Close"]');await p.waitForTimeout(100);
+ log(await p.evaluate(()=>!document.getElementById('settings-drawer').open),'settings drawer closes with × Close');
+ // Geopolitics on one page; no topic page leaves signals out
+ await p.evaluate(()=>navigate('#crisis/intelligence/geopolitics'));await p.waitForTimeout(200);
+ const geo=await p.evaluate(()=>({b:document.querySelectorAll('.geo-group .intel-card').length,c:document.querySelectorAll('.geo-side li').length,n:document.querySelectorAll('.geo-news-row').length,s:document.querySelectorAll('.geo-signals .record').length}));
+ log(geo.b===6&&geo.c>0&&geo.n>0&&geo.s>0,`Geopolitics on one page: ${geo.b} briefings in full, ${geo.c} checkpoints, news by topic, ${geo.s} edition signals`);
+ log(await p.evaluate(()=>intelligenceBriefs(cyberTopic).length===signals.filter(s=>matchesCrisisTopic(s,cyberTopic)).length),'Cyber, Fraud & AI page shows every cyber signal in the edition');
  await p.evaluate(()=>navigate('#crisis/incidents?group=Third%20party'));await p.waitForTimeout(150);
  log(await p.locator('a[href="#crisis/providers"]').count()>0,'Incidents → Third party links to the provider register');
  await p.evaluate(()=>navigate('#crisis/signals'));await p.waitForTimeout(150);

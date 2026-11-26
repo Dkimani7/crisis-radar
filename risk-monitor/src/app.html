@@ -613,6 +613,23 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .lib-timeline.days{grid-template-columns:repeat(auto-fit,minmax(26px,1fr))}
 .lib-timeline.days small{font-size:10.5px}
 .lib-timeline button:disabled{opacity:.45;cursor:default}
+/* Geopolitics on one page */
+.geo-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;margin-top:18px;align-items:start}
+.geo-group>h3{font-size:22px;letter-spacing:-.02em;border-top:2px solid #18191b;padding-top:12px;margin:8px 0 12px}
+.geo-group .intel-card{margin-bottom:14px}
+.geo-side{position:sticky;top:calc(var(--crisis-navigation-height,0px) + 12px);border-left:1px solid var(--line);padding-left:18px}
+.geo-side h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:8px 0}
+.geo-side ul{list-style:none;margin:0;padding:0}
+.geo-side li{border-top:1px solid var(--line)}
+.geo-side button{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:0;padding:11px 0;font:inherit;color:inherit;cursor:pointer}
+.geo-side button:hover b{text-decoration:underline}
+.geo-flag{font-size:24px;line-height:1;min-width:30px}
+.geo-side b{display:block;font-size:14.5px}.geo-side small{display:block;font-size:12px;color:var(--muted);margin:1px 0 3px}.geo-side em{font-style:normal;font-size:13px;color:#3d4047}
+.geo-news,.geo-signals{margin-top:26px;border-top:2px solid #18191b;padding-top:6px}
+.geo-news-row{display:grid;grid-template-columns:130px 1fr;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.geo-news-row small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.geo-news-row b{font-size:15px}.geo-news-row p{margin:2px 0 6px;color:var(--muted);font-size:13.5px}
+@media(max-width:900px){.geo-layout{grid-template-columns:1fr}.geo-side{position:static;border-left:0;padding-left:0}.geo-news-row{grid-template-columns:1fr;gap:4px}}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -1253,7 +1270,7 @@ function intelligenceBriefs(topic){
   return briefs;
  }
  const global=topic==='Geopolitics';
- const entries=(global?geopoliticsBriefs.filter(x=>x[1]==='Middle East conflict'):intelligence[topic]).slice().sort((a,b)=>briefingOrder(b,global).localeCompare(briefingOrder(a,global)));
+ const entries=(global?geopoliticsBriefs:intelligence[topic]).slice().sort((a,b)=>briefingOrder(b,global).localeCompare(briefingOrder(a,global)));
  return entries.map(entry=>{
   const update=global?geopoliticsUpdates[entry[1]]:null;
   const date=global?(update?.date||briefingOrder(entry,true)):'';
@@ -1351,7 +1368,7 @@ function briefingExport(topic){
  return briefingSelection(rows,row=>row.place).visible;
 }
 function geopoliticsExport(){
- return geopoliticsBriefs.filter(x=>x[1]==='Middle East conflict').slice().sort((a,b)=>briefingOrder(b,true).localeCompare(briefingOrder(a,true))).map(([group,title,summary,events,sources])=>({title,place:group,source:'Source check',date:DB.settings.geopolitics_as_of,text:summary+' '+events.slice().sort((a,b)=>briefingDate(b[0]).localeCompare(briefingDate(a[0]))).map(([label,copy])=>label+': '+copy).join(' '),sources}));
+ return geopoliticsBriefs.slice().sort((a,b)=>briefingOrder(b,true).localeCompare(briefingOrder(a,true))).map(([group,title,summary,events,sources])=>({title,place:group,source:'Source check',date:DB.settings.geopolitics_as_of,text:summary+' '+events.slice().sort((a,b)=>briefingDate(b[0]).localeCompare(briefingDate(a[0]))).map(([label,copy])=>label+': '+copy).join(' '),sources}));
 }
 const exposureLabels={Countries:'Santander Markets',Peers:'Peers'};
 const exposureEntityRoute=(topic,name)=>topicRoute(topic)+'?entity='+encodeURIComponent(name);
@@ -2830,6 +2847,45 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-copy-ics]'))re
 function setLibDate(field,value){libState[field]=value;if(field==='year'){libState.month='';libState.day='';}if(field==='month')libState.day='';libState.limit=60;render();}
 document.addEventListener('click',e=>{const t=e.target.closest('button[data-lib-date]');if(t){setLibDate(t.dataset.libDate,t.dataset.value);}});
 document.addEventListener('change',e=>{const t=e.target.closest('select[data-lib-date]');if(t){setLibDate(t.dataset.libDate,t.value);}});
+
+/* ===== Panels: "× Close", Escape and a click outside close the side panel and the settings drawer ===== */
+document.addEventListener('click',e=>{
+ const x=e.target.closest('[data-dismiss-dialog]');if(x){const d=x.closest('dialog');if(d&&d.open){e.preventDefault();e.stopPropagation();d.close();}return;}
+ if(e.target.tagName==='DIALOG'&&e.target.open){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}
+},true);
+
+/* ===== Geopolitics on one page: summary, every briefing in full, checkpoints with flags, news by topic, edition signals ===== */
+const GEO_FLAGS={...(typeof marketFlags!=='undefined'?marketFlags:{}),'United States':'🇺🇸','US':'🇺🇸','Russia':'🇷🇺','Ukraine':'🇺🇦','Iran':'🇮🇷','Israel':'🇮🇱','China':'🇨🇳','Taiwan':'🇹🇼','France':'🇫🇷','Italy':'🇮🇹','Japan':'🇯🇵','India':'🇮🇳','Saudi Arabia':'🇸🇦','Qatar':'🇶🇦','Bahrain':'🇧🇭','Venezuela':'🇻🇪','Poland':'🇵🇱','Romania':'🇷🇴','Netherlands':'🇳🇱','Belgium':'🇧🇪','Switzerland':'🇨🇭','Euro area':'🇪🇺','EU':'🇪🇺','Europe':'🇪🇺','Global':'🌐'};
+const geoFlag=place=>String(place||'').split(/\s*[·,|\/]\s*/).map(p=>GEO_FLAGS[p.trim()]).filter(Boolean).slice(0,2).join(' ');
+const GEO_GROUPS=['Elections','War milestones','Negotiation & agreement deadlines','Budgets & fiscal dates','Labour & union actions'];
+function geopoliticsPage(){
+ const topic='Geopolitics',briefs=intelligenceBriefs(topic),groups=[...new Set(briefs.map(b=>b.group))];
+ const main=groups.map(g=>'<section class="geo-group"><h3>'+esc(g)+'</h3>'+briefs.filter(b=>b.group===g).map(b=>String(b.content||'').replace('<details><summary>Sources','<details open><summary>Sources')).join('')+'</section>').join('');
+ const events=crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&!calendarPast(e)&&GEO_GROUPS.includes(calendarTopic(e)))
+  .sort((a,b)=>(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999'));
+ const side='<aside class="geo-side"><h3>Checkpoints</h3>'+(events.length?'<ul>'+events.map(e=>{const [t,brief]=scheduleCopy(e);
+  return '<li><button data-open="'+esc(e.id)+'"><span class="geo-flag" aria-hidden="true">'+(geoFlag(e.place)||'•')+'</span><span><b>'+esc(t)+'</b><small>'+esc(e.dateLabel||displayDate(e.date))+' · '+esc(calendarTopic(e))+'</small><em>'+esc(brief)+'</em></span></button></li>';}).join('')+'</ul>':'<p class="meta">No upcoming checkpoints.</p>')+
+  '<p><a class="link" href="'+esc(crisisCalendarRoute(topic))+'">Topic schedule →</a></p></aside>';
+ const news=libRows('log').filter(x=>x.category==='Geopolitics').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const newsList='<section class="geo-news"><div class="sectionhead"><h3>News by topic · 2026</h3><a class="link" href="#crisis/signals" data-lib-goto="Geopolitics">All '+news.length+' in All Signals →</a></div>'+
+  news.slice(0,12).map(x=>'<article class="geo-news-row"><div><small>'+esc(libDate(x.date))+'</small><span class="lib-region">'+esc(x.sub||x.region)+'</span></div><div><b>'+esc(x.headline)+'</b>'+(x.crisis?'<p>'+esc(x.crisis)+'</p>':'')+'<div class="lib-tags"><span class="status '+libSevTone(x.severity)+'"><span class="dot"></span>'+esc(x.severity)+'</span>'+(x.entity?'<span class="lib-entity">'+esc(x.entity)+'</span>':'')+libLink(x.source,x.url)+(libVerified(x.verified)?'':'<span class="lib-unverified">Unverified</span>')+'</div></div></article>').join('')+'</section>';
+ const sig=signals.filter(x=>riskTypes(x).includes(topic)).sort(newestSignalFirst);
+ return '<section class="panel geo-page"><h2>Geopolitics intelligence</h2><p class="meta">Source check · '+esc(DB.settings.geopolitics_as_of||crisisEdition.label)+' · Reporting window '+esc(crisisEdition.window)+'</p>'+
+  topicExecutiveSummary(topic,briefs)+'<div class="geo-layout"><div class="geo-main">'+main+'</div>'+side+'</div>'+newsList+
+  '<section class="geo-signals"><div class="sectionhead"><h3>This edition’s geopolitics signals · '+sig.length+'</h3><a class="link" href="#crisis/signals?topic=Geopolitics" data-crisis-topic="Geopolitics">Open in All Signals →</a></div>'+(sig.length?records('crisis',sig):'<p class="meta">None this edition.</p>')+'</section></section>';
+}
+const crisisIntelBase=crisisIntel;
+crisisIntel=function(topic){return topic==='Geopolitics'?geopoliticsPage():crisisIntelBase(topic);};
+
+/* ===== Cyber, Fraud & AI page: the desk's case list plus every other cyber signal in the edition (none left out) ===== */
+const intelligenceBriefsBase=intelligenceBriefs;
+intelligenceBriefs=function(topic){
+ const br=intelligenceBriefsBase(topic);if(topic!==cyberTopic||typeof cyberEditionCases==='undefined')return br;
+ const covered=new Set(cyberEditionCases.map(c=>c[0]));
+ return br.concat(signals.filter(s=>matchesCrisisTopic(s,topic)&&!covered.has(s.id)).sort(newestSignalFirst).map(s=>({group:'More edition signals',title:s.shortTitle||s.title,summary:s.assessment||s.reason||s.text,
+  freshness:briefSignalFreshness([...signals,...previousSignals],[s.id],[]),source:(s.sources||[])[0],
+  content:'<article class="tile intel-card"><h3>'+esc(s.title)+'</h3><p>'+esc(s.reason||s.text)+'</p><p>'+incidentLink(s)+'</p></article>'})));
+};
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();
