@@ -10,7 +10,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await q.setContent('<iframe id=f sandbox="allow-scripts" style="width:1420px;height:880px;border:0"></iframe>');
  await q.$eval('#f',(f,h)=>f.srcdoc=h,fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));
  const fr=await (await q.$('#f')).contentFrame();await fr.waitForSelector('#nav a');
- for(const [sel,txt] of [['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/calendar"]','Crisis calendar'],['a[href="#crisis/research"]','sourced items across'],['a[href="#crisis/providers"]','Supplier register'],['#nav a[href="#news"]','S&R News'],['#nav a[href="#radar"]','Regulatory Radar'],['#nav a[href="#home"]','Coming up']]){
+ for(const [sel,txt] of [['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/research"]','sourced items across'],['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/providers"]','Supplier register'],['a[href="#crisis/calendar"]','Crisis calendar'],['#nav a[href="#news"]','S&R News'],['#nav a[href="#radar"]','Regulatory Radar'],['#nav a[href="#home"]','Coming up']]){
   await fr.click(sel);await q.waitForTimeout(150);log((await fr.evaluate(()=>document.querySelector('main').innerText)).includes(txt),`sandboxed preview: ${sel} opens (“${txt}”)`);}
  // 2. crisis risks
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -58,8 +58,8 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  for(const m of ['month','week','day','schedule']){
   const b2=p.locator(`[data-calendar-mode="${m}"]`);if(!(await b2.isVisible()))await p.click('[data-sfb-toggle]');
   await b2.click();await p.waitForTimeout(120);log(await p.evaluate(m=>crisisCalendarMode===m&&document.querySelector('main').innerText.length>500,m),`calendar ${m} view renders`);}
- const col=await p.evaluate(()=>{navigate('#crisis');return [...document.querySelectorAll('.crisis-topic')].filter(t=>t.style.getPropertyValue('--rc')).length;});
- log(col===6,'Key topics tiles each carry their risk colour');
+ const plain=await p.evaluate(()=>{navigate('#crisis');return [...document.querySelectorAll('.crisis-topic')].map(t=>getComputedStyle(t).borderTopWidth+'|'+getComputedStyle(t).backgroundImage);});
+ log(plain.length===6&&plain.every(x=>x==='1px|none'),'Key topics tiles keep the desk’s plain design');
  await p.evaluate(()=>navigate('#crisis/calendar'));
  if(!(await p.locator('[data-calendar-export]').isVisible()))await p.click('[data-sfb-toggle]');
  let downloads=0;p.on('download',()=>downloads++);
@@ -83,6 +83,11 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.evaluate(()=>navigate('#crisis/incidents?group=ALL'));await p.waitForTimeout(150);
  const inc=await p.evaluate(()=>(document.querySelector('main').innerText.match(/All incidents\s*·\s*(\d+)/)||[])[1]);
  log(Number(inc)>19,`Incidents lists the merged bank incidents (${inc} reports)`);
+ log(await p.evaluate(()=>[...document.querySelectorAll('.crisis-navigation a')].map(a=>a.textContent).join('|'))==='Executive view|Incidents|Calendar|Map|All Signals','Crisis tabs are the five desk tabs');
+ await p.evaluate(()=>navigate('#crisis/incidents?group=Third%20party'));await p.waitForTimeout(150);
+ log(await p.locator('a[href="#crisis/providers"]').count()>0,'Incidents → Third party links to the provider register');
+ await p.evaluate(()=>navigate('#crisis/signals'));await p.waitForTimeout(150);
+ log(await p.locator('.lib-archive-link a[href="#crisis/research"]').count()===1,'All Signals links to the 2026 signal archive');
  log(await p.evaluate(()=>!/illustrative|Prototype/i.test(document.getElementById('footer').innerText)),'footer has no prototype disclaimer');
  // 6. phone width
  const pm=await (await b.newContext({viewport:{width:390,height:844}})).newPage();await pm.goto('file://'+path.join(ROOT,'index.html'));await pm.waitForSelector('#nav a');

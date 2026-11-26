@@ -28,10 +28,11 @@ const libSevBar=rows=>{const n=rows.length||1,c=s=>rows.filter(x=>x.severity===s
 
 /* ---------- Crisis navigation: the desk's tabs plus the two library views ---------- */
 crisisNavigation=function(){
- const v=libRoute()==='log'?'research':libRoute()==='suppliers'?'providers':crisisView();
+ // the desk's five tabs; the 2026 archive sits under All Signals, the provider register under Incidents → Third party
+ const v=libRoute()==='log'?'breakdown':libRoute()==='suppliers'?'incidents':crisisView();
  const current=crisisTopic()==='Countries'?'map':crisisTopic()==='Peers'||crisisIncident()?'incidents':crisisTopic()?'executive':v;
  return '<div class="crisis-nav-dock"><nav class="radar-navigation crisis-navigation" aria-label="Crisis Management views">'+
- [['executive','#crisis','Executive view'],['incidents','#crisis/incidents','Incidents'],['calendar','#crisis/calendar','Calendar'],['map','#crisis/map','Map'],['breakdown','#crisis/signals','All Signals'],['research','#crisis/research','2026 Signals'],['providers','#crisis/providers','Third parties']].map(([view,href,label])=>
+ [['executive','#crisis','Executive view'],['incidents','#crisis/incidents','Incidents'],['calendar','#crisis/calendar','Calendar'],['map','#crisis/map','Map'],['breakdown','#crisis/signals','All Signals']].map(([view,href,label])=>
  '<a href="'+href+'"'+(view==='breakdown'?' data-crisis-topic="All signals"':'')+(current===view?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</nav></div>';
 };
 
@@ -65,7 +66,7 @@ function libLogView(){
  const controls='<div class="toolbar">'+sel('sev','Severity',[['','All severities'],['High','High'],['Medium','Medium'],['Low','Low']])+sel('ver','Verification',[['','Verified and unverified'],['yes','Verified only'],['no','Unverified only']])+
   sel('region','Region',[['','All regions'],...regions.map(r=>[r,r])])+'<input type="search" placeholder="Search entity, headline, region…" aria-label="Search 2026 signals" data-lib-q value="'+esc(f.q)+'"></div>';
  const high=all.filter(x=>x.severity==='High').length,ver=all.filter(x=>libVerified(x.verified)).length;
- return '<section class="panel lib-readfirst"><div class="eyebrow">Read first</div><p><strong>'+all.length+'</strong> sourced items across geopolitics, markets, supervision, ratings, bank disclosures, failures, outages, Santander, cyber, AI, fraud and third parties. <strong>'+high+'</strong> are rated High. <strong>'+ver+'</strong> are verified; items marked Unverified need checking before use. Severity here is the pack’s High / Medium / Low, not the desk scale.</p></section>'+
+ return '<div class="crisis-back"><a href="#crisis/signals" data-crisis-topic="All signals">← All Signals</a></div><section class="panel lib-readfirst"><div class="eyebrow">Read first</div><p><strong>'+all.length+'</strong> sourced items across geopolitics, markets, supervision, ratings, bank disclosures, failures, outages, Santander, cyber, AI, fraud and third parties. <strong>'+high+'</strong> are rated High. <strong>'+ver+'</strong> are verified; items marked Unverified need checking before use. Severity here is the pack’s High / Medium / Low, not the desk scale.</p></section>'+
   '<div class="lib-cat-grid">'+tile('All',base)+cats.map(c=>tile(c,base.filter(x=>x.category===c))).join('')+'</div>'+timeline+
   '<div class="section">'+stickyFilters('2026 Signals filters',controls)+'<section class="panel"><div class="sectionhead"><h2>'+esc(f.cat==='All'?'All 2026 signals':f.cat)+'</h2><span class="meta">'+hits.length+' items</span></div>'+
   (hits.length?hits.slice(0,f.limit).map(libLogRecord).join('')+(hits.length>f.limit?'<p><button class="action" data-lib-more>Show '+Math.min(60,hits.length-f.limit)+' more of '+(hits.length-f.limit)+'</button></p>':''):'<p>No items match these filters.</p>')+'</section></div>';
@@ -97,7 +98,7 @@ function libSuppliersView(){
   sel('spDes','Designation',[['','Any designation'],['dora','DORA critical ICT provider'],['uk','UK critical third party'],['both','Both'],['none','Neither']])+
   sel('spInc','Incidents',[['','All providers'],['yes','2026 incident recorded'],['no','No 2026 incident'],['santander','Santander named as client']])+
   '<input type="search" placeholder="Search provider, service, bank…" aria-label="Search supplier register" data-lib-q="spQ" value="'+esc(f.spQ)+'"></div>';
- return '<section class="panel lib-readfirst"><div class="eyebrow">Third-party register</div><p>Critical third parties to banks: designation under DORA and the UK regime, concentration and 2026 incidents. Designations come from the pack; check them against the '+libLink('EU DORA oversight list','https://www.eba.europa.eu/activities/direct-supervision-and-oversight/digital-operational-resilience-act/dora-oversight')+' and the '+libLink('UK critical third-party announcement','https://www.bankofengland.co.uk/news/2026/july/uk-financial-regulators-to-begin-overseeing-critical-third-parties-announced-by-hmt')+'.</p></section><div class="lib-kpis">'+kpi(all.length,'Providers','spDes','','#18191b')+kpi(all.filter(p=>libYes(p.dora)).length,'DORA critical ICT','spDes','dora','#2F6FB0')+kpi(all.filter(p=>libYes(p.uk)).length,'UK critical third party','spDes','uk','#6B4FA0')+
+ return '<div class="crisis-back"><a href="#crisis/incidents?group=Third%20party">← Third-party incidents</a></div><section class="panel lib-readfirst"><div class="eyebrow">Third-party register</div><p>Critical third parties to banks: designation under DORA and the UK regime, concentration and 2026 incidents. Designations come from the pack; check them against the '+libLink('EU DORA oversight list','https://www.eba.europa.eu/activities/direct-supervision-and-oversight/digital-operational-resilience-act/dora-oversight')+' and the '+libLink('UK critical third-party announcement','https://www.bankofengland.co.uk/news/2026/july/uk-financial-regulators-to-begin-overseeing-critical-third-parties-announced-by-hmt')+'.</p></section><div class="lib-kpis">'+kpi(all.length,'Providers','spDes','','#18191b')+kpi(all.filter(p=>libYes(p.dora)).length,'DORA critical ICT','spDes','dora','#2F6FB0')+kpi(all.filter(p=>libYes(p.uk)).length,'UK critical third party','spDes','uk','#6B4FA0')+
   kpi(all.filter(libInc).length,'2026 incident recorded','spInc','yes','#b42318')+kpi(all.filter(libSantander).length,'Santander named','spInc','santander','#C8102E')+'</div>'+
   '<div class="section">'+stickyFilters('Supplier register filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Supplier register</h2><span class="meta">'+hits.length+' providers</span></div>'+
   (hits.length?'<div class="tablebox lib-table"><table><thead><tr><th>Provider</th><th>Category</th><th>Services to banks</th><th>Notable bank clients</th><th>DORA</th><th>UK CTP</th><th>2026 incidents</th><th>Concentration</th><th>Source</th></tr></thead><tbody>'+
@@ -328,3 +329,8 @@ function downloadCalendar(){
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-copy-ics]'))return;const t=document.getElementById('ics-text');t.select();
  (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>{e.target.textContent='Copied';},()=>{try{document.execCommand('copy');e.target.textContent='Copied';}catch{}});});
+
+/* All Signals links to the 2026 archive (no extra tab) */
+const renderArchiveLink=render;
+render=function(){renderArchiveLink();if(activeRoute.split('?')[0]!=='#crisis/signals')return;const head=document.querySelector('#main .area .sectionhead');
+ if(head&&!document.querySelector('.lib-archive-link'))head.insertAdjacentHTML('afterend','<p class="lib-archive-link"><a class="link" href="#crisis/research">2026 signal archive · '+libRows('log').length+' items →</a></p>');};

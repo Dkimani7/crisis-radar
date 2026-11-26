@@ -68,9 +68,6 @@ main [id]{scroll-margin-top:calc(var(--sfb-h,0px) + 12px)}
 }
 
 /* colour */
-.crisis-topic{border-top:4px solid var(--rc,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--rc,#fff) 7%,#fff),#fff 70%)}
-.crisis-topic strong{color:var(--rc,inherit)}
-.crisis-topic h3 a{color:inherit}
 .risk-pill:not(.active)::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rc);margin-right:7px;vertical-align:1px}
 .risk-pill.active{background:var(--rc);border-color:var(--rc);color:#fff}
 .risk-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}

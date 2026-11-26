@@ -132,6 +132,8 @@ h = re.sub(r"\(!importedWorkbook&&crisisAssessments\[(\w+)\.id\]\)", r"\1.assess
 rep("['All signals',...executiveRiskTypes,santanderTopic,'Countries','Peers','Bank incidents','Edition history']", "['All signals','Board material',...executiveRiskTypes,santanderTopic,'Countries','Peers','Bank incidents','Edition history']")
 rep("signals.length+' signals · '+crisisEdition.events.length+' tracked events'", "boardSignals().length+' board signals · '+signals.length+' in the edition'")
 
+rep("subnav+categoryNav+(selected==='Peers'?", "subnav+categoryNav+(selected==='Third party'?'<div class=\"crisis-secondary section\"><a class=\"link\" href=\"#crisis/providers\">Third-party register · 104 providers →</a></div>':'')+(selected==='Peers'?")
+
 # ---------- 7. Incidents: classification, impact and risk tags come from the Signals sheet; bank incidents join the feed ----------
 rep(" if(!importedWorkbook)return bundledIncidentDetails[item.id];\n", "")
 a, b = stmt('bundledIncidentDetails'); h = h[:a] + h[b:]
