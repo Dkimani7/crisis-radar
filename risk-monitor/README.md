@@ -282,3 +282,17 @@ There is now one page, **`index.html`**. The workspace editor is built into it.
 **Publish and Update write the edition into `index.html` itself.** There is no separate editor page, data file or share copy any more; send `index.html`.
 
 **For the security filters.** The page still contains no file handling (Blob, downloads, archive reading) and loads nothing from the internet. The build checks this. Its only network code is the editor's calls to the helper on this computer, and that code never runs unless the page was opened through Start Risk Monitor.
+
+## Topics (no code)
+
+Open the workspace (double-click **Start Risk Monitor**), then go to Crisis Management → All signals → **Topics**.
+
+- **Create:** give it a name, choose the established topic it sits under (Geopolitics, Reputational & conduct, Cyber, Third parties, Operational, Physical, Santander specific, Countries, Peers), and optionally a description.
+- **Rename / move:** renaming updates every item tagged with that topic.
+- **Retire / Restore:** a retired topic stays on past items but can't be picked any more. Nothing is deleted.
+- **Tag items:**
+  - **Tag** on any row picks topics from the list only;
+  - the **Edit** panel has the same checklist;
+  - **Tag all shown…** tags the whole filtered list at once.
+- **Linked to the established topic:** tagging an item also links it to the established topic its desk topic sits under, so it shows on that ribbon page.
+- Topics are kept in the **Topics** sheet of Risk-Monitor-Data.xlsx. The helper refuses names that duplicate an established topic or an existing desk topic.

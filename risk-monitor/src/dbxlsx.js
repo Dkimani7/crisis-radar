@@ -92,6 +92,8 @@ const SETTINGS_KEYS = [
  ['front_headline','Front page headline'],['front_text','Front page paragraphs, one per line: Lead | text'],['news_desk_title','Front page "Across the desk" news title'],
  ['peer_names','Peer banks, separated by " | "'],['euro_area_places','Places counted as Euro area on the Radar, separated by " | "'],['footer','Footer line']];
 const PUBLICATIONS = [['Published At','at','YYYY-MM-DD HH:MM (Madrid)'],['Published By','by',''],['Note','note',''],['Edition Date','edition',''],['Dashboard IDs','dashboard','Signal IDs on the dashboard, separated by " | "'],['PDF IDs','pdf','Signal IDs in the PDF, in report order']];
+const TOPICS = [['Topic','name','A desk topic that groups related signals, e.g. Hormuz shipping.'],['Parent Topic','parent','Where it sits in the established taxonomy: '+RISKS.join(', ')+', Santander specific, Countries or Peers.'],['Description','description','One line on what belongs here.'],['Status','status','active or retired (retired topics stay on past items but cannot be picked).']];
+const TOPIC_PARENTS = [...RISKS, 'Santander specific', ...LENSES];
 const SHEETS = [['Signals',SIGNALS],['Editions',EDITIONS],['Country notes',COUNTRY],['Markets',MARKETS],['Events',EVENTS],['Bank incidents',VICTIMS],['Front page',FRONT],['Intelligence',INTEL],['Briefs',BRIEFS],['News',NEWS],['SSM priorities',SSM],['Resources',RESOURCES],['Radar',RADAR],['Radar events',RADAR_EV],['Settings',null]];
 
 /* Research library: optional sheets. A missing sheet only leaves its section empty. Rows are kept as text. */
@@ -154,6 +156,7 @@ function toSheets(db){
   add('README', [['Read me','a']], readme().map(a=>({a})));
   add('Signals', SIGNALS, (db.workspace || db.signals.concat(db.previousSignals)).map(s=>sigRow(s,true)));
   if(db.hasPublication) add('Published edition', SIGNALS, db.signals.map(s=>sigRow(s,true)));
+  add('Topics', TOPICS, db.topics||[]);
   add('Publications', PUBLICATIONS, (db.publications||[]).map(p=>({...p, dashboard:join(p.dashboard), pdf:join(p.pdf)})));
   add('Editions', EDITIONS, ce.editions.map(e=>{
     const c = e.edition_date===cur;
@@ -254,6 +257,12 @@ function fromSheets(book){
   const crisisAudiences = {}, peerSignals = {};
   signals.forEach(s=>{ crisisAudiences[s.id] = [s._direct, s._peerView]; peerSignals[s.id] = s._peers; });
   [...allSig, ...(published||[])].forEach(s=>{ s.direct = s._direct; s.peerView = s._peerView; s.peers = s._peers; delete s._direct; delete s._peerView; delete s._peers; });
+  const topicRows = (sheetRows(book, 'Topics')||{rows:[]}).rows, seenTopic = {};
+  const topics = topicRows.map(r=>({name:String(r.get('Topic')||'').trim(), parent:r.get('Parent Topic'), description:r.get('Description'), status:(r.get('Status')||'active').toLowerCase(), _n:r.n})).filter(t=>t.name);
+  topics.forEach(t=>{ if(!TOPIC_PARENTS.includes(t.parent)) flag('Topics',t._n,'Parent Topic','"'+t.parent+'" is not an established topic ('+TOPIC_PARENTS.join(', ')+').');
+    const k = t.name.toLowerCase(); if(seenTopic[k]) flag('Topics',t._n,'Topic',t.name+' appears twice.'); seenTopic[k] = 1; delete t._n; });
+  const topicNames = new Set(topics.map(t=>t.name));
+  allSig.forEach(s=>(s.deskTopics||[]).forEach(t=>{ if(!topicNames.has(t)) flag('Signals','','Desk Topics',s.id+': desk topic "'+t+'" is not in the Topics sheet.'); }));
   const sigIds = new Set(allSig.map(s=>s.id));
   const scheduleLabels = {}, additionalScheduleTopics = {};
   const ev = S.Events.rows.map(r=>({...obj(EVENTS,r), _n:r.n})).filter(e=>e.id).map(e=>{
@@ -299,7 +308,7 @@ function fromSheets(book){
   const library = {};
   LIBRARY.forEach(([name,key,cols])=>{ const r = sheetRows(book, name); if(!r){ library[key] = []; flag(name,'','','Sheet is missing (its section shows empty).'); return; }
     library[key] = r.rows.map(row=>{ const o = {}; cols.forEach(([h,k])=>{ const v = row.get(h); if(v!=='') o[k] = String(v); }); return o; }).filter(o=>Object.keys(o).length); });
-  const db = {library, workspace:allSig, publications, hasPublication:!!published, crisisEdition, signals, previousSignals, crisisAudiences, peerSignals, peerNames:settings.peer_names, executiveBrief:E.executiveBrief||'',
+  const db = {library, topics, workspace:allSig, publications, hasPublication:!!published, crisisEdition, signals, previousSignals, crisisAudiences, peerSignals, peerNames:settings.peer_names, executiveBrief:E.executiveBrief||'',
     news:newsRows.filter(n=>n.stream!=='resolution').map(nws), resolutionNews:newsRows.filter(n=>n.stream==='resolution').map(nws),
     ssmTopics:ssm, srbResources:S.Resources.rows.map(r=>[r.get('Label'), r.get('URL')]).filter(r=>r[0]),
     radar, radarClassification, radarEvents, intelligence, geopoliticsBriefs, geopoliticsContext, archiveBriefs, scheduleLabels, additionalScheduleTopics, frontDates,
@@ -378,7 +387,7 @@ async function readXlsx(buffer){
 }
 
 /*PAGE-OMIT-END*/
-const API = {fromSheets, SHEETS, LIBRARY, SEVERITIES, RISKS};
+const API = {fromSheets, SHEETS, LIBRARY, SEVERITIES, RISKS, TOPIC_PARENTS};
 /*PAGE-OMIT-START: build tools only*/Object.assign(API, {toSheets, writeXlsx, readXlsx});/*PAGE-OMIT-END*/
 if(typeof module!=='undefined' && module.exports) module.exports = API; else root.RMX = API;
 })(typeof self!=='undefined' ? self : this);

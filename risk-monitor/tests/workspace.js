@@ -18,11 +18,34 @@ log(await p.evaluate(k=>!wsRow(k).board,k)&&/Saved/.test(await p.textContent('#w
 const k2=await p.evaluate(()=>{const s=wsLive().find(s=>s.board&&!s.pdf);return s.edition_date+'|'+s.id;});
 await p.click(`[data-ws-tick=pdf][data-key="${k2}"]`);await p.waitForTimeout(700);
 log(await p.evaluate(k=>wsRow(k).pdf&&wsRow(k).pdfOrder===11,k2),'ticking PDF adds it to the report at the end',k2);
+// topics: create within the taxonomy, no code
+await p.click('[data-ws-tab=topics]');await p.waitForTimeout(200);
+await p.fill('[data-ws-topic-form] [name=name]','Hormuz shipping');await p.selectOption('[data-ws-topic-form] [name=parent]','Geopolitics');await p.fill('[data-ws-topic-form] [name=description]','Shipping and oil through the Strait');
+await p.click('[data-ws-topic-form] button[type=submit]');await p.waitForTimeout(700);
+log(await p.evaluate(()=>wsTopics().some(t=>t.name==='Hormuz shipping'&&t.parent==='Geopolitics')&&/Hormuz shipping/.test(document.querySelector('main').innerText)),'new topic created under an established topic');
+await p.fill('[data-ws-topic-form] [name=name]','Geopolitics');await p.selectOption('[data-ws-topic-form] [name=parent]','Cyber, Fraud & AI-related risks');await p.click('[data-ws-topic-form] button[type=submit]');await p.waitForTimeout(700);
+log(/Not saved/.test(await p.textContent('#ws-status'))&&await p.evaluate(()=>!wsTopics().some(t=>t.name==='Geopolitics')),'an established topic name is refused',await p.textContent('#ws-status'));
+await p.fill('[data-ws-topic-form] [name=name]','Old topic');await p.selectOption('[data-ws-topic-form] [name=parent]','Cyber, Fraud & AI-related risks');await p.click('[data-ws-topic-form] button[type=submit]');await p.waitForTimeout(700);
+await p.click('[data-ws-topic-act=retire][data-name="Old topic"]');await p.waitForTimeout(700);
+log(await p.evaluate(()=>wsTopics().find(t=>t.name==='Old topic').status==='retired'),'topic retired, not deleted');
+await p.click('[data-ws-tab=workspace]');await p.waitForTimeout(200);
+log(await p.evaluate(()=>[...document.querySelectorAll('main button')].some(b=>b.textContent.trim().startsWith('Hormuz shipping'))&&![...document.querySelectorAll('main button')].some(b=>b.textContent.trim().startsWith('Old topic'))),'topic pills show active topics only');
 // edit: short headline, desk topic, note
 await p.click(`[data-ws-edit="${k2}"]`);await p.waitForTimeout(200);
-await p.fill(`[data-ws-form="${k2}"] [name="Short Headline"]`,'TEST short headline');await p.fill(`[data-ws-form="${k2}"] [name="Desk Topics"]`,'Hormuz shipping');await p.fill(`[data-ws-form="${k2}"] [name="Desk Note"]`,'TEST editor note');
+await p.fill(`[data-ws-form="${k2}"] [name="Short Headline"]`,'TEST short headline');await p.check(`[data-ws-form="${k2}"] input[name=deskTopic][value="Hormuz shipping"]`);await p.fill(`[data-ws-form="${k2}"] [name="Desk Note"]`,'TEST editor note');
 await p.click(`[data-ws-form="${k2}"] button[type=submit]`);await p.waitForTimeout(700);
 log(await p.evaluate(k=>{const s=wsRow(k);return s.shortTitle==='TEST short headline'&&s.deskTopics[0]==='Hormuz shipping'&&s.deskNote==='TEST editor note';},k2),'edit panel saves headline, desk topic and note');
+log(await p.evaluate(k=>wsRow(k).areas.includes('Geopolitics'),k2),'tagging links the item to the parent topic');
+// tag button on another row
+const kT=await p.evaluate(k=>{const s=wsLive().find(s=>s.board&&(s.edition_date+'|'+s.id)!==k);return s.edition_date+'|'+s.id;},k2);
+await p.click(`[data-ws-tag="${kT}"]`);await p.waitForTimeout(200);await p.check('#detail-dialog input[name=deskTopic][value="Hormuz shipping"], dialog input[name=deskTopic][value="Hormuz shipping"]');
+await p.click('[data-ws-tag-form] button[type=submit]');await p.waitForTimeout(700);
+log(await p.evaluate(k=>wsRow(k).deskTopics.includes("Hormuz shipping"),kT),"Tag button assigns a topic from the list",kT);
+// rename carries over to tagged items
+await p.click('[data-ws-tab=topics]');await p.waitForTimeout(200);await p.click('[data-ws-topic-edit="Hormuz shipping"]');await p.waitForTimeout(200);
+await p.fill('[data-ws-topic-edit-form] [name=name]','Hormuz and Red Sea shipping');await p.click('[data-ws-topic-edit-form] button[type=submit]');await p.waitForTimeout(700);
+log(await p.evaluate(([a,b])=>wsRow(a).deskTopics.includes('Hormuz and Red Sea shipping')&&wsRow(b).deskTopics.includes('Hormuz and Red Sea shipping'),[k2,kT]),"renaming updates tagged items");
+await p.click('[data-ws-tab=workspace]');await p.waitForTimeout(200);
 // bin with note
 const k3=await p.evaluate(()=>{const s=wsLive().find(s=>!s.board);return s.edition_date+'|'+s.id;});
 await p.click(`[data-ws-bin="${k3}"]`);await p.waitForTimeout(200);await p.click('[data-ws-confirm-bin]');await p.waitForTimeout(200);

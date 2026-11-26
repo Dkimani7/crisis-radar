@@ -46,6 +46,7 @@ function wsActions(x){
  return '<label class="ws-tick" title="Dashboard: feeds the Executive view, topics, Incidents, Map and front page"><input type="checkbox" data-ws-tick="board" data-key="'+esc(k)+'"'+(s.board?' checked':'')+'><span>Dashboard</span></label>'+
   '<label class="ws-tick pdf" title="PDF: goes into the report"><input type="checkbox" data-ws-tick="pdf" data-key="'+esc(k)+'"'+(s.pdf?' checked':'')+'><span>PDF</span></label>'+
   '<button class="ws-btn'+(s.frontOrder&&s.board?' on':'')+'" data-ws-front="'+esc(k)+'" title="Lead story on the front page">'+(s.frontOrder&&s.board?'★ Front':'☆ Front')+'</button>'+
+  '<button class="ws-btn" data-ws-tag="'+esc(k)+'" title="Tag with desk topics">Tag'+((s.deskTopics||[]).length?' ('+s.deskTopics.length+')':'')+'</button>'+
   '<button class="ws-btn" data-ws-edit="'+esc(k)+'" aria-expanded="'+(wsState.open===k)+'">Edit</button>'+
   '<button class="ws-btn ghost" data-ws-bin="'+esc(k)+'" title="Not relevant: move to the bin with a note">Bin</button>'+
   (wsPublished().has(s.id)||s.ws==='Accepted'?'<button class="ws-btn ghost" data-ws-archive="'+esc(k)+'" title="Keep for the record, out of the workspace">Archive</button>':'');
@@ -63,7 +64,7 @@ function wsEditor(s){
   '<label>Severity<select name="Severity">'+severityOrder.map(l=>'<option'+(s.level===l?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
   '<label>Main topic<select name="primary">'+executiveRiskTypes.map(t=>'<option'+(risk[0]===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select></label>'+
   '<fieldset><legend>Also linked to</legend>'+[...executiveRiskTypes,'Countries','Peers'].map(t=>'<label class="ws-check"><input type="checkbox" name="linked" value="'+esc(t)+'"'+((risk.slice(1).includes(t)||lens.includes(t))?' checked':'')+'> '+esc(t)+'</label>').join('')+'</fieldset>'+
-  '<label>Desk topics <small>(group related items; separate with |)</small><input name="Desk Topics" list="ws-topics" value="'+esc((s.deskTopics||[]).join(' | '))+'" placeholder="e.g. Hormuz shipping"><datalist id="ws-topics">'+all.map(t=>'<option value="'+esc(t)+'">').join('')+'</datalist></label>'+
+  '<fieldset class="wide ws-topic-pick"><legend>Desk topics <small>(from the Topics list; manage them in the Topics tab)</small></legend>'+wsTopicChecklist(s.deskTopics||[])+'</fieldset>'+
   '<label>PDF order<input name="PDF Order" type="number" min="1" value="'+esc(s.pdfOrder??'')+'"></label>'+
   '<label class="wide">Desk assessment (So what)<textarea name="Desk Assessment" rows="2">'+esc(s.assessment||'')+'</textarea></label>'+
   '<label class="wide">Desk note <small>(printed under the item in the PDF)</small><textarea name="Desk Note" rows="2">'+esc(s.deskNote||'')+'</textarea></label>'+
@@ -71,7 +72,7 @@ function wsEditor(s){
 }
 function wsTabs(){
  const n=st=>wsLatest(wsAll().filter(s=>s.ws===st)).length;
- return '<nav class="ws-tabs" aria-label="Workspace">'+[['workspace','Workspace',wsLive().length],['current','Current publication',(DB_PUBLISHED.signals||[]).length],['bin','Bin',n('Bin')],['archive','Archive',n('Archive')],['publications','Publications',(DB_PUBLISHED.publications||[]).length],['research','Research archive',libRows('log').length]]
+ return '<nav class="ws-tabs" aria-label="Workspace">'+[['workspace','Workspace',wsLive().length],['current','Current publication',(DB_PUBLISHED.signals||[]).length],['topics','Topics',wsTopics().filter(t=>t.status!=='retired').length],['bin','Bin',n('Bin')],['archive','Archive',n('Archive')],['publications','Publications',(DB_PUBLISHED.publications||[]).length],['research','Research archive',libRows('log').length]]
   .map(([id,l,c])=>'<button data-ws-tab="'+id+'" aria-current="'+(wsState.tab===id?'page':'false')+'">'+l+' <small>'+c+'</small></button>').join('')+'</nav>';
 }
 function wsHeader(){
@@ -92,15 +93,17 @@ function workspaceView(){
  const tab=wsState.tab;let body='';wsState.count=0;
  const search='<div class="toolbar"><input type="search" placeholder="Search the workspace…" aria-label="Search the workspace" data-lib-q value="'+esc(libState.q)+'"></div>';
  if(tab==='workspace'){
-  const topics=['All',...executiveRiskTypes,santanderTopic,'Countries','Peers',...[...new Set(wsLive().flatMap(s=>s.deskTopics||[]))].sort()];
+  const topics=['All',...executiveRiskTypes,santanderTopic,'Countries','Peers',...wsTopics().filter(t=>t.status!=='retired').map(t=>t.name)];
   const live=wsLive(),tcount=t=>{const r=live.filter(s=>wsInTopic(s,t));return r.filter(s=>s.board).length+'/'+r.length;};
   const topicBar='<div class="toolbar subnav ws-topics" role="group" aria-label="Topic">'+topics.map(t=>'<button class="pill'+(wsState.topic===t?' active':'')+'" data-ws-topic="'+esc(t)+'" title="On the dashboard / in the workspace">'+esc(t==='All'?'All topics':t)+' <small>'+tcount(t)+'</small></button>').join('')+'</div>';
-  const show=topicBar+'<div class="toolbar ws-show" role="group" aria-label="Show">'+[['all','All'],['new','New'],['sug','Suggested'],['dash','On dashboard'],['off','Not on dashboard']].map(([v,l])=>'<button class="pill'+(wsState.show===v?' active':'')+'" data-ws-show="'+v+'">'+l+'</button>').join('')+'<span class="ws-bulk"><button class="ws-btn" data-ws-bulk="on">Tick all shown</button><button class="ws-btn ghost" data-ws-bulk="off">Untick all shown</button></span></div>';
+  const show=topicBar+'<div class="toolbar ws-show" role="group" aria-label="Show">'+[['all','All'],['new','New'],['sug','Suggested'],['dash','On dashboard'],['off','Not on dashboard']].map(([v,l])=>'<button class="pill'+(wsState.show===v?' active':'')+'" data-ws-show="'+v+'">'+l+'</button>').join('')+'<span class="ws-bulk"><button class="ws-btn" data-ws-bulk-tag>Tag all shown…</button><button class="ws-btn" data-ws-bulk="on">Tick all shown</button><button class="ws-btn ghost" data-ws-bulk="off">Untick all shown</button></span></div>';
   const all=wsListRows(wsLive()),rows=all.filter(x=>!libState.sev||x.severity===libState.sev);wsState.count=rows.length;
   body=wsHeader()+'<div class="section">'+stickyFilters('Workspace filters',show+search)+wsSigList(rows,'Workspace',all)+'</div>';
  }else if(tab==='bin'||tab==='archive'){
   const st=tab==='bin'?'Bin':'Archive',all=wsListRows(wsLatest(wsAll().filter(s=>s.ws===st))),rows=all.filter(x=>!libState.sev||x.severity===libState.sev);wsState.count=rows.length;
   body='<section class="panel ws-note"><p>'+(tab==='bin'?'Items judged not relevant, with the reason. They stay in the workbook so the desk can learn from them; Restore brings one back.':'Items kept for the record and taken out of the workspace. Restore brings one back.')+'</p></section><div class="section">'+stickyFilters(st+' filters',search)+wsSigList(rows,st,all)+'</div>';
+ }else if(tab==='topics'){
+  body=wsTopicsView();
  }else if(tab==='current'){
   body=wsCurrentView();
  }else if(tab==='publications'){
@@ -134,7 +137,8 @@ document.addEventListener('submit',e=>{
  const s=wsRow(f.dataset.wsForm);if(!s)return;const fd=new FormData(f);
  const linked=fd.getAll('linked'),primary=fd.get('primary');
  const set={'Short Headline':fd.get('Short Headline').trim(),'Severity':fd.get('Severity'),'Risk Type':[primary,...linked.filter(t=>t!==primary)].join(' | '),
-  'Desk Topics':fd.get('Desk Topics').split(/\s*[|,]\s*/).filter(Boolean).join(' | '),'PDF Order':fd.get('PDF Order'),'Desk Assessment':fd.get('Desk Assessment').trim(),'Desk Note':fd.get('Desk Note').trim()};
+  'Desk Topics':fd.getAll('deskTopic').join(' | '),'PDF Order':fd.get('PDF Order'),'Desk Assessment':fd.get('Desk Assessment').trim(),'Desk Note':fd.get('Desk Note').trim()};
+ set['Risk Type']=wsWithParents(set['Risk Type'].split(' | '),fd.getAll('deskTopic')).join(' | ');
  wsState.open='';wsSave([[s,set]]);
 });
 document.addEventListener('click',e=>{
@@ -206,8 +210,6 @@ if(RM_EDITOR_LIVE)render=function(){renderEditor();
 const sfbCountReader=sfbCount;
 if(RM_EDITOR_LIVE)sfbCount=function(){if(libView()==='log'&&wsState.tab!=='research'){const n=wsState.count||0;return n+' item'+(n===1?'':'s');}return sfbCountReader();};
 
-/* the page drew itself before this code loaded: draw again with the workspace */
-if(RM_EDITOR_LIVE)render();
 
 /* ===== Front page: lead stories picked in the workspace, in order ===== */
 function wsFrontPanel(){
@@ -301,3 +303,60 @@ document.addEventListener('click',e=>{
  else{const todo=rows.filter(s=>s.board);if(todo.length&&confirmBulk(todo.length))wsSave(todo.map(s=>[s,{'Dashboard':'FALSE','PDF Report':'FALSE','Front Page':''}]));}
 },true);
 function confirmBulk(n){return n<=3||window.confirm('Take '+n+' items off the dashboard (and out of the PDF)?');}
+
+/* ===== Topics: desk topics within the established taxonomy (Topics sheet). Created, renamed, retired here; no code. ===== */
+const WS_PARENTS=[...executiveRiskTypes,santanderTopic,'Countries','Peers'];
+const wsTopics=()=>DB_PUBLISHED.topics||(DB_PUBLISHED.topics=[]);
+const wsTopicParent=n=>(wsTopics().find(t=>t.name===n)||{}).parent;
+function wsWithParents(areas,desk){   // tagging a desk topic also links the item to its parent topic in the ribbon
+ const out=[...areas.filter(Boolean)];
+ desk.forEach(n=>{const p=wsTopicParent(n);if(p&&p!==santanderTopic&&!out.includes(p))out.push(p);});
+ return out;
+}
+function wsTopicChecklist(selected,name='deskTopic'){
+ const active=wsTopics().filter(t=>t.status!=='retired'||selected.includes(t.name));
+ if(!active.length)return '<p class="meta">No desk topics yet. Create them in the Topics tab.</p>';
+ return WS_PARENTS.filter(p=>active.some(t=>t.parent===p)).map(p=>'<div class="ws-tgroup"><b>'+esc(p)+'</b>'+active.filter(t=>t.parent===p).map(t=>'<label class="ws-check"><input type="checkbox" name="'+name+'" value="'+esc(t.name)+'"'+(selected.includes(t.name)?' checked':'')+'> '+esc(t.name)+(t.status==='retired'?' <small>(retired)</small>':'')+'</label>').join('')+'</div>').join('');
+}
+function wsTopicsView(){
+ const live=wsLive(),count=n=>live.filter(s=>(s.deskTopics||[]).includes(n)).length,t=wsTopics();
+ const form='<form class="panel ws-topic-new" data-ws-topic-form><h2>New topic</h2><p class="meta">Desk topics group related signals. Each one sits under an established topic, and tagging an item with it also links the item to that topic.</p><div class="ws-grid">'+
+  '<label>Name<input name="name" maxlength="60" required placeholder="e.g. Hormuz shipping"></label><label>Sits under<select name="parent" required><option value="">Choose…</option>'+WS_PARENTS.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select></label>'+
+  '<label class="wide">Description <small>(what belongs here)</small><input name="description"></label></div><div class="toolbar"><button class="action" type="submit">Create topic</button></div></form>';
+ const groups=WS_PARENTS.map(p=>{const rows=t.filter(x=>x.parent===p);
+  return '<section class="ws-tparent"><h3>'+esc(p)+' <small>'+rows.filter(x=>x.status!=='retired').length+'</small></h3>'+(rows.length?'<ul>'+rows.map(x=>'<li class="'+(x.status==='retired'?'retired':'')+'"><div><b>'+esc(x.name)+'</b>'+(x.status==='retired'?' <span class="ws-chip">Retired</span>':'')+' <span class="meta">· '+count(x.name)+' item'+(count(x.name)===1?'':'s')+'</span>'+(x.description?'<div class="meta">'+esc(x.description)+'</div>':'')+'</div>'+
+   '<span class="ws-tactions"><button class="ws-btn" data-ws-topic-items="'+esc(x.name)+'">Show items</button><button class="ws-btn" data-ws-topic-edit="'+esc(x.name)+'">Rename / move</button>'+(x.status==='retired'?'<button class="ws-btn" data-ws-topic-act="restore" data-name="'+esc(x.name)+'">Restore</button>':'<button class="ws-btn ghost" data-ws-topic-act="retire" data-name="'+esc(x.name)+'">Retire</button>')+'</span></li>').join('')+'</ul>':'<p class="meta">No desk topics here yet.</p>')+'</section>';}).join('');
+ return '<p id="ws-status" class="ws-status'+(/^Not saved/.test(wsState.status||'')?' bad':'')+'">'+esc(wsState.status||'Topics are saved to the Topics sheet of Risk-Monitor-Data.xlsx.')+'</p>'+form+'<section class="panel"><h2>Topics</h2><p class="meta">The established topics stay fixed. Desk topics are listed under the topic they belong to. Retired topics stay on past items but can no longer be picked.</p>'+groups+'</section>';
+}
+async function wsTopicCall(req,after){
+ try{await wsPost('/api/topics',req);after();wsState.status='Topics saved to Risk-Monitor-Data.xlsx';}catch(err){wsState.status='Not saved: '+err.message;}
+ if(dialog.open)dialog.close();render();
+}
+document.addEventListener('submit',e=>{
+ const f=e.target.closest('[data-ws-topic-form],[data-ws-topic-edit-form],[data-ws-tag-form],[data-ws-bulk-tag-form]');if(!f)return;e.preventDefault();
+ const fd=new FormData(f);
+ if(f.hasAttribute('data-ws-topic-form')){const req={action:'add',name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim()};
+  wsTopicCall(req,()=>wsTopics().push({name:req.name,parent:req.parent,description:req.description,status:'active'}));return;}
+ if(f.hasAttribute('data-ws-topic-edit-form')){const old=f.dataset.wsTopicEditForm,req={action:'edit',old,name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim()};
+  wsTopicCall(req,()=>{const t=wsTopics().find(x=>x.name===old);Object.assign(t,{name:req.name,parent:req.parent,description:req.description});
+   if(old!==req.name)wsAll().forEach(s=>{if((s.deskTopics||[]).includes(old))s.deskTopics=s.deskTopics.map(x=>x===old?req.name:x);});});return;}
+ if(f.hasAttribute('data-ws-tag-form')){const s=wsRow(f.dataset.wsTagForm),desk=fd.getAll('deskTopic');dialog.close();
+  wsSave([[s,{'Desk Topics':desk.join(' | '),'Risk Type':wsWithParents(s.areas||[],desk).join(' | ')}]]);return;}
+ if(f.hasAttribute('data-ws-bulk-tag-form')){const n=fd.get('topic');if(!n)return;dialog.close();
+  const rows=wsListRows(wsLive()).filter(x=>!libState.sev||x.severity===libState.sev).map(x=>x.src).filter(s=>!(s.deskTopics||[]).includes(n));
+  if(rows.length)wsSave(rows.map(s=>{const desk=[...(s.deskTopics||[]),n];return [s,{'Desk Topics':desk.join(' | '),'Risk Type':wsWithParents(s.areas||[],desk).join(' | ')}];}));return;}
+},true);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-ws-tag],[data-ws-bulk-tag],[data-ws-topic-edit],[data-ws-topic-act],[data-ws-topic-items]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.wsTag){const s=wsRow(t.dataset.wsTag);
+  show('Tag with desk topics','<p><b>'+esc(s.shortTitle||s.title)+'</b></p><form data-ws-tag-form="'+esc(t.dataset.wsTag)+'"><div class="ws-topic-pick">'+wsTopicChecklist(s.deskTopics||[])+'</div><p class="meta">Each topic also links the item to the established topic it sits under. Need a new one? Create it in the Topics tab.</p><div class="toolbar"><button class="action" type="submit">Save tags</button></div></form>');return;}
+ if(t.hasAttribute('data-ws-bulk-tag')){const active=wsTopics().filter(x=>x.status!=='retired');
+  show('Tag all shown items','<form data-ws-bulk-tag-form><p>Adds one desk topic to the '+(wsState.count||0)+' items shown now.</p><label class="ws-field">Topic<select name="topic" required><option value="">Choose…</option>'+WS_PARENTS.filter(p=>active.some(x=>x.parent===p)).map(p=>'<optgroup label="'+esc(p)+'">'+active.filter(x=>x.parent===p).map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><div class="toolbar"><button class="action" type="submit">Tag them</button></div></form>');return;}
+ if(t.dataset.wsTopicEdit){const x=wsTopics().find(y=>y.name===t.dataset.wsTopicEdit);
+  show('Rename or move a topic','<form data-ws-topic-edit-form="'+esc(x.name)+'"><div class="ws-grid"><label>Name<input name="name" maxlength="60" required value="'+esc(x.name)+'"></label><label>Sits under<select name="parent">'+WS_PARENTS.map(p=>'<option'+(p===x.parent?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label class="wide">Description<input name="description" value="'+esc(x.description||'')+'"></label></div><p class="meta">Renaming updates every item tagged with this topic.</p><div class="toolbar"><button class="action" type="submit">Save</button></div></form>');return;}
+ if(t.dataset.wsTopicAct){const name=t.dataset.name,act=t.dataset.wsTopicAct;wsTopicCall({action:act,name},()=>{wsTopics().find(x=>x.name===name).status=act==='retire'?'retired':'active';});return;}
+ if(t.dataset.wsTopicItems){wsState.tab='workspace';wsState.topic=t.dataset.wsTopicItems;render();return;}
+},true);
+
+/* the page drew itself before this code loaded: draw again with the workspace */
+if(RM_EDITOR_LIVE)render();

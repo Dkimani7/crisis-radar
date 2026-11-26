@@ -304,6 +304,56 @@ def apply_changes(book, changes):
     return n
 
 
+TOPIC_PARENTS = ['Geopolitics', 'Reputational & conduct', 'Cyber, Fraud & AI-related risks', 'Third parties', 'Operational',
+                 'Physical & Environmental', 'Santander specific', 'Countries', 'Peers']
+
+
+def edit_topics(book, req):
+    """Create, rename, describe, retire or restore a desk topic. Topics always sit under an established parent topic."""
+    rows = book.get('Topics') or [['Topic', 'Parent Topic', 'Description', 'Status']]
+    if not rows:
+        rows = [['Topic', 'Parent Topic', 'Description', 'Status']]
+    head = _head(rows, ['Topic', 'Parent Topic', 'Description', 'Status'])
+    action, name = req.get('action'), str(req.get('name', '')).strip()
+    find = lambda n: next((r for r in rows[1:] if str(_get(r, head, 'Topic')).strip().lower() == n.lower()), None)
+    if action in ('add', 'edit'):
+        parent, desc = str(req.get('parent', '')).strip(), str(req.get('description', '')).strip()
+        if not name or len(name) > 60:
+            raise ValueError('Give the topic a name (up to 60 characters).')
+        if name.lower() in (t.lower() for t in TOPIC_PARENTS):
+            raise ValueError('"%s" is already an established topic. Pick it directly, or give the desk topic a more specific name.' % name)
+        if parent not in TOPIC_PARENTS:
+            raise ValueError('Choose where the topic sits: one of ' + ', '.join(TOPIC_PARENTS) + '.')
+        old = str(req.get('old', '')).strip() if action == 'edit' else ''
+        clash = find(name)
+        if clash is not None and (action == 'add' or name.lower() != old.lower()):
+            raise ValueError('There is already a topic called "%s".' % name)
+        if action == 'add':
+            rows.append([name, parent, desc, 'active'])
+        else:
+            row = find(old)
+            if row is None:
+                raise ValueError('That topic no longer exists.')
+            for col, v in (('Topic', name), ('Parent Topic', parent), ('Description', desc)):
+                _set(row, head.index(col), v)
+            if old != name:   # renaming: every item tagged with the old name follows
+                sig = book['Signals']
+                sh = _head(sig, ['Desk Topics'])
+                i = sh.index('Desk Topics')
+                for r in sig[1:]:
+                    tags = [t.strip() for t in str(_get(r, sh, 'Desk Topics')).split('|') if t.strip()]
+                    if old in tags:
+                        _set(r, i, ' | '.join(name if t == old else t for t in tags))
+    elif action in ('retire', 'restore'):
+        row = find(name)
+        if row is None:
+            raise ValueError('That topic no longer exists.')
+        _set(row, head.index('Status'), 'retired' if action == 'retire' else 'active')
+    else:
+        raise ValueError('Unknown topic action.')
+    book['Topics'] = rows
+
+
 def publish(book, by, at, note, summary='', headline=None):
     """Freeze the dashboard selection as the published edition, log it, and stamp the edition. Returns a summary dict."""
     rows = book['Signals']
@@ -412,6 +462,11 @@ def serve(folder):
                         backup(wb)
                         write_xlsx(book, wb)
                         return self._send(200, json.dumps({'ok': True, 'rows': n}))
+                    if self.path == '/api/topics':
+                        edit_topics(book, req)
+                        backup(wb)
+                        write_xlsx(book, wb)
+                        return self._send(200, json.dumps({'ok': True}))
                     if self.path == '/api/publish':
                         by, at = str(req.get('by', '')).strip(), str(req.get('at', '')).strip()
                         if not by or not at:
