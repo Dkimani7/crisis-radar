@@ -179,3 +179,12 @@ The desk's newer `Risk-Monitor.html` is now the base. `tools/make_app.py` applie
 - **Map region breakdown:** region-wide signals and checkpoints carry a **Region**.
 - **Executive summary:** the edition assessment is in Editions → Summary: Executive.
 - **Organigrams:** photos are round portraits on the person cards.
+
+## Ribbon and All Signals (26 Nov 2026)
+
+- **Crisis tabs** are the desk's five: Executive view, Incidents, Calendar, Map, All Signals. The provider register sits under **Incidents → Third party**, and Key topics keep the desk's plain tiles.
+- **All Signals** covers every signal: the edition's desk-rated signals and the 2026 research archive.
+  - **High-level** shows a read-first summary, category tiles ("This edition" plus the 14 archive categories) and a timeline. The timeline goes by year, then by month for a chosen year, then by day for a chosen month.
+  - **Detailed** lists the same signals.
+  - **Year, Month and Day** filters apply to both views. So do the tiles, severity, verification, region and search.
+  - Edition signals keep their card, with risk tags, the Board tag and "Add to report". **Board material** and the risk tabs open the desk's edition list.

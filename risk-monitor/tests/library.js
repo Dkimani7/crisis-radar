@@ -33,15 +33,16 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   await p.goto('file://'+path.join(__dirname,'..','index.html')+'#crisis/research');await p.waitForTimeout(300);
   const tag=w+'px: ';
   if(w===1440){
-   ok(await p.locator('.crisis-navigation a[aria-current="page"]').first().textContent()==='All Signals','2026 Signals opens under the All Signals tab');
-   ok((await p.locator('.lib-cat-tile').count())===15,'category tiles: All + 14 categories');
-   ok(/426 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 426 items');
+   ok(await p.locator('.crisis-navigation a[aria-current="page"]').first().textContent()==='All Signals','the 2026 archive opens under the All Signals tab');
+   ok((await p.locator('.lib-cat-tile').count())===16,'category tiles: All + This edition + 14 archive categories');
+   ok(/461 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 461 items (35 edition + 426 archive)');
    await p.click('.lib-cat-tile:has-text("Failure/Resolution")');await p.waitForTimeout(150);
    ok(/24 items/.test(await p.locator('[data-sfb-status]').textContent())&&(await p.locator('.sfb-chip').count())===1,'Failure tracker tile filters to 24 with a chip');
    await p.click('.sfb-chip');await p.waitForTimeout(150);
    await p.fill('[data-lib-q]','Santander');await p.waitForTimeout(450);
    const n=Number((await p.locator('[data-sfb-status] .sfb-count').textContent()).split(' ')[0]);
-   ok(n>30&&n<426&&await p.evaluate(()=>document.activeElement.matches('[data-lib-q]')),'search narrows the log and keeps the cursor in the box',n);
+   ok(n>30&&n<461&&await p.evaluate(()=>document.activeElement.matches('[data-lib-q]')),'search narrows the log and keeps the cursor in the box',n);
+   await p.click('button[data-lib-set=mode][data-value=detail]');await p.waitForTimeout(150);
    await p.locator('[data-lib-open]').first().click();await p.waitForTimeout(150);
    ok(await p.locator('#detail[open] .set-table').count()===1,'Details opens the item with its verification status');
    await p.keyboard.press('Escape');

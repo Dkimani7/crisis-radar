@@ -10,7 +10,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await q.setContent('<iframe id=f sandbox="allow-scripts" style="width:1420px;height:880px;border:0"></iframe>');
  await q.$eval('#f',(f,h)=>f.srcdoc=h,fs.readFileSync(path.join(ROOT,'index.html'),'utf8'));
  const fr=await (await q.$('#f')).contentFrame();await fr.waitForSelector('#nav a');
- for(const [sel,txt] of [['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/research"]','sourced items across'],['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/providers"]','Supplier register'],['a[href="#crisis/calendar"]','Crisis calendar'],['#nav a[href="#news"]','S&R News'],['#nav a[href="#radar"]','Regulatory Radar'],['#nav a[href="#home"]','Coming up']]){
+ for(const [sel,txt] of [['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/research"]','desk-rated'],['#nav a[href="#crisis"]','Key topics'],['a[href="#crisis/providers"]','Supplier register'],['a[href="#crisis/calendar"]','Crisis calendar'],['#nav a[href="#news"]','S&R News'],['#nav a[href="#radar"]','Regulatory Radar'],['#nav a[href="#home"]','Coming up']]){
   await fr.click(sel);await q.waitForTimeout(150);log((await fr.evaluate(()=>document.querySelector('main').innerText)).includes(txt),`sandboxed preview: ${sel} opens (“${txt}”)`);}
  // 2. crisis risks
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -87,7 +87,14 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.evaluate(()=>navigate('#crisis/incidents?group=Third%20party'));await p.waitForTimeout(150);
  log(await p.locator('a[href="#crisis/providers"]').count()>0,'Incidents → Third party links to the provider register');
  await p.evaluate(()=>navigate('#crisis/signals'));await p.waitForTimeout(150);
- log(await p.locator('.lib-archive-link a[href="#crisis/research"]').count()===1,'All Signals links to the 2026 signal archive');
+ const as=await p.evaluate(()=>({tiles:[...document.querySelectorAll('.lib-cat-tile .eyebrow')].map(x=>x.textContent),mode:libState.mode,year:!!document.querySelector('select[data-lib-date=year]')}));
+ log(as.mode==='overview'&&as.tiles.includes('This edition')&&as.year,'All Signals opens the high-level view of edition + 2026 archive, with Year / Month / Day filters');
+ await p.selectOption('select[data-lib-date=year]','2026');await p.selectOption('select[data-lib-date=month]','11');await p.waitForTimeout(150);
+ const nov=await p.evaluate(()=>({bars:document.querySelectorAll('.lib-timeline.days button').length,n:libLogHits().length}));
+ log(nov.bars===30&&nov.n>100,`November 2026 shows a day-by-day timeline (${nov.bars} days, ${nov.n} signals)`);
+ await p.click('button[data-lib-set=mode][data-value=detail]');await p.waitForTimeout(150);
+ log(await p.evaluate(()=>document.querySelectorAll('#main [data-edition] [data-save]').length>0&&document.querySelectorAll('#main .lib-record').length>0),'Detailed lists edition signals (with Add to report) and archive items together');
+ await p.click('[data-sfb-clear=all]');await p.click('button[data-lib-set=mode][data-value=overview]');
  log(await p.evaluate(()=>!/illustrative|Prototype/i.test(document.getElementById('footer').innerText)),'footer has no prototype disclaimer');
  // 6. phone width
  const pm=await (await b.newContext({viewport:{width:390,height:844}})).newPage();await pm.goto('file://'+path.join(ROOT,'index.html'));await pm.waitForSelector('#nav a');

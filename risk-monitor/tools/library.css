@@ -152,4 +152,9 @@
  #print-sheet .ps-src{font-size:8.5pt;color:#333;word-break:break-all}
  #print-sheet .ps-flag{font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 }
-.lib-archive-link{margin:0 0 6px}.lib-archive-link .link{margin:0}
+.lib-mode{display:inline-flex;gap:4px;padding-right:10px;margin-right:4px;border-right:1px solid var(--line)}
+.lib-timeline-head{display:flex;align-items:baseline;gap:14px;margin:6px 0 4px}.lib-timeline-head h3{margin:0;font-size:16px}
+.lib-crumbs .link{margin:0;border:0;background:none;padding:0;font-size:13px}
+.lib-timeline.days{grid-template-columns:repeat(auto-fit,minmax(26px,1fr))}
+.lib-timeline.days small{font-size:10.5px}
+.lib-timeline button:disabled{opacity:.45;cursor:default}
