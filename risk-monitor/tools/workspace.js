@@ -19,6 +19,7 @@ const wsFront=()=>wsDraft().filter(s=>s.frontOrder).sort((a,b)=>a.frontOrder-b.f
 const wsDraft=()=>wsLive().filter(s=>s.board);
 const wsDraftPdf=()=>wsDraft().filter(s=>s.pdf).sort((a,b)=>(a.pdfOrder??999)-(b.pdfOrder??999));
 const wsRow=k=>wsAll().find(s=>wsKey(s)===k);
+const wkRoute=()=>/^#workshop/.test(activeRoute);
 
 /* ----- saving: changes go into the rows this file carries (RM_BOOK), then into the file itself ----- */
 const WS_SIGNAL_COLS=['Dashboard','PDF Report','PDF Order','Workspace Status','Desk Note','Desk Topics','Desk Assessment','Short Headline','Front Page'];
@@ -163,11 +164,10 @@ function wsSigList(rows,title,all){return sigListHTML(rows,title,wsActions,wsChi
 const sigListBase=sigListHTML;
 if(RM_EDITOR_LIVE)sigListHTML=function(hits,title,actions,extra,baseRows){
  let html=sigListBase(hits,title,actions,extra,baseRows);
- if(wsState.open&&page()==='crisis'){const s=wsRow(wsState.open);if(s){const marker='data-sig-open="'+esc(s.id)+'" data-kind="edition">';const i=html.indexOf(marker);if(i>=0){const end=html.indexOf('</article>',i)+10;html=html.slice(0,end)+wsEditor(s)+html.slice(end);}}}
+ if(wsState.open&&wkRoute()){const s=wsRow(wsState.open);if(s){const marker='data-sig-open="'+esc(s.id)+'" data-kind="edition">';const i=html.indexOf(marker);if(i>=0){const end=html.indexOf('</article>',i)+10;html=html.slice(0,end)+wsEditor(s)+html.slice(end);}}}
  return html;
 };
 const libLogViewReader=libLogView;
-if(RM_EDITOR_LIVE)libLogView=function(){return RM_EDITOR_LIVE&&wsState.tab!=='research'?workspaceView():(RM_EDITOR_LIVE?wsTabs():'')+libLogViewReader();};
 
 /* ----- actions ----- */
 document.addEventListener('change',e=>{
@@ -198,7 +198,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.wsArchive){const s=wsRow(t.dataset.wsArchive);wsSave([[s,{'Workspace Status':'Archive','Dashboard':'FALSE','PDF Report':'FALSE'}]]);return;}
  if(t.dataset.wsRestore){const s=wsRow(t.dataset.wsRestore);wsSave([[s,{'Workspace Status':'Accepted'}]]);return;}
  if(t.hasAttribute('data-ws-accept')){wsSave(wsLive().filter(wsSuggested).map(s=>[s,{'Dashboard':'TRUE'}]));return;}
- if(t.dataset.wsPreview==='pdf'){previewReport(wsDraftPdf(),{preview:true});return;}
+ if(t.dataset.wsPreview==='pdf'){previewReport(wsDraftPdf().concat(...['news','radar'].map(k=>wkLiveSec(k).filter(x=>x.board&&x.pdfDraft).map(x=>({...x,_sec:k})))),{preview:true});return;}
  if(t.dataset.wsPreview==='dashboard'){wsEnterPreview();return;}
  if(t.hasAttribute('data-ws-exit')){wsExitPreview();return;}
  if(t.hasAttribute('data-ws-publish')){wsPublishDialog();return;}
@@ -212,7 +212,7 @@ function wsEnterPreview(){
  applyDB({...DB_PUBLISHED,signals:draft,crisisAudiences,peerSignals},{...DATA_SOURCE});
  wsState.preview=true;document.body.classList.add('ws-previewing');navigate('#crisis');render();window.scrollTo(0,0);
 }
-function wsExitPreview(){applyDB(DB_PUBLISHED,{...DATA_SOURCE});wsState.preview=false;document.body.classList.remove('ws-previewing');navigate('#crisis/signals');render();}
+function wsExitPreview(){applyDB(DB_PUBLISHED,{...DATA_SOURCE});wsState.preview=false;document.body.classList.remove('ws-previewing');navigate('#workshop');render();}
 const editionStatePublished=editionState;
 if(RM_EDITOR_LIVE)editionState=function(){return wsState.preview==='version'?'Publication of '+stampText((wsState.viewing||{})['Published At'])+' · '+((wsState.viewing||{})['Published By']||''):wsState.preview?'Preview of the draft · not published':editionStatePublished();};
 
@@ -273,14 +273,14 @@ if(RM_EDITOR_LIVE)render=function(){renderEditor();
  let bar=document.getElementById('ws-bar');if(!bar){bar=document.createElement('div');bar.id='ws-bar';document.body.prepend(bar);}
  bar.innerHTML=wsState.preview==='version'?'<b>Viewing the publication of '+esc(stampText((wsState.viewing||{})['Published At']))+'</b> · '+esc((wsState.viewing||{})['Published By']||'')+' <button data-ws-exit>Back to the workspace</button>'
   :wsState.preview?'<b>Preview of the draft</b> · '+wsDraft().length+' on the dashboard · '+wsDiff().count+' changes · not published <button data-ws-diff>What changes</button><button data-ws-exit>Back to the workspace</button><button data-ws-publish>Publish…</button>'
-  :'<b>Workspace</b> · changes save into '+esc(WS_FILE)+(RM_UNSAVED&&wsState.unsaved!==false?' · <b>changes from '+esc(stampText(String(RM_UNSAVED.at).replace('T',' ').slice(0,16)))+' restored from this browser</b>':'')+
-   ' <a href="#crisis/signals" data-crisis-topic="All signals">Open the workspace</a><button data-ws-savefile>Save to file</button>'+(RM_UNSAVED&&wsState.unsaved!==false?'<button data-ws-discard>Discard unsaved changes</button>':'')+'<a href="'+esc(location.pathname)+'#crisis">Close the workspace</a>';
+  :'<b>Workshop</b> · changes save into '+esc(WS_FILE)+(RM_UNSAVED&&wsState.unsaved!==false?' · <b>changes from '+esc(stampText(String(RM_UNSAVED.at).replace('T',' ').slice(0,16)))+' restored from this browser</b>':'')+
+   ' <a href="#workshop">Open the Workshop</a><button data-ws-savefile>Save to file</button>'+(RM_UNSAVED&&wsState.unsaved!==false?'<button data-ws-discard>Discard unsaved changes</button>':'')+'<a href="'+esc(location.pathname)+'#crisis">Close the Workshop</a>';
  bar.className=wsState.preview?'preview':wsState.unsaved?'unsaved':'';
 };
 
 /* the filter bar counts what the workspace shows */
 const sfbCountReader=sfbCount;
-if(RM_EDITOR_LIVE)sfbCount=function(){if(libView()==='log'&&wsState.tab!=='research'){const n=wsState.count||0;return n+' item'+(n===1?'':'s');}return sfbCountReader();};
+if(RM_EDITOR_LIVE)sfbCount=function(){if(wkRoute()){const n=wsState.count||0;return n+' item'+(n===1?'':'s');}return sfbCountReader();};
 
 
 /* ===== Front page: lead stories picked in the workspace, in order ===== */
@@ -518,6 +518,204 @@ document.addEventListener('click',async e=>{
 },true);
 window.addEventListener('beforeunload',e=>{if(RM_EDITOR_LIVE&&wsState.unsaved){e.preventDefault();e.returnValue='';}});
 if(RM_UNSAVED)wsState.unsaved=true;
+
+
+/* ===================== WORKSHOP =====================
+   The one place that decides what goes into the page (Dashboard) and into the report, for every area:
+   Front page · Crisis Management · S&R News · Regulatory Radar. Each area has New updates (add to dashboard or bin) and
+   Existing material (keep or archive), with Select all / Clear all. All Signals in each section only displays what is published. */
+const WK_AREAS=[['front','Front page'],['crisis','Crisis Management'],['news','S&R News'],['radar','Regulatory Radar'],['all','All']];
+const wkState={area:'crisis',queue:'new',tool:'',sel:new Set()};
+// ----- header icon, next to the gear (everyone sees it; it opens the Workshop in editing mode) -----
+(function(){const g=document.getElementById('open-settings');if(!g||document.getElementById('open-workshop'))return;
+ const b=document.createElement('button');b.type='button';b.id='open-workshop';b.className='settings-gear workshop-icon';b.setAttribute('aria-label','Workshop');b.title='Workshop: choose what goes into the page and the report';
+ b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.3-.2-.2-2.3z"/></svg>';
+ g.before(b);
+ b.addEventListener('click',()=>{if(RM_EDITOR_LIVE)navigate('#workshop');else location.href=location.pathname+'?workspace#workshop';});})();
+// ----- items of S&R News and Radar (rows of the News and Radar sheets) -----
+const wkSecAll=k=>k==='news'?(DB_PUBLISHED.newsAll||[]):(DB_PUBLISHED.radarAll||[]);
+const wkSheet=k=>k==='news'?'News':'Radar';
+const wkLiveSec=k=>wkSecAll(k).filter(x=>x.ws!=='Bin'&&x.ws!=='Archive');
+const wkQueue=(rows,q)=>rows.filter(x=>q==='new'?x.ws==='New':x.ws!=='New');
+function wkApplySheet(book,sheet,id,set){const rows=book[sheet];if(!rows)return 0;const h=wsHead(rows,Object.keys(set));
+ const r=rows.slice(1).find(r=>String(wsGet(r,h,'ID')).trim()===String(id).trim());if(!r)return 0;Object.entries(set).forEach(([k,v])=>wsPut(r,h.indexOf(k),v));return 1;}
+const WK_SEC_COLS={'Dashboard':['board',v=>v==='TRUE'],'PDF Report':['pdfDraft',v=>v==='TRUE'],'Workspace Status':['ws',v=>v],'Desk Note':['deskNote',v=>v]};
+async function wkSaveSec(k,list){   // list: [[item,{Column:value}],…]
+ list.forEach(([x,set])=>{wkApplySheet(RM_BOOK,wkSheet(k),x.id,set);Object.entries(set).forEach(([c,v])=>{const m=WK_SEC_COLS[c];if(m)x[m[0]]=m[1](v);});});
+ await wsCommit();render();
+}
+// one key per item across areas: sig:<edition>|<id>, news:<id>, radar:<id>
+const wkKey=(area,x)=>area==='crisis'?'sig:'+wsKey(x):area+':'+x.id;
+function wkItem(key){const i=key.indexOf(':'),a=key.slice(0,i),id=key.slice(i+1);return a==='sig'?{area:'crisis',x:wsRow(id)}:{area:a,x:wkSecAll(a).find(x=>String(x.id)===id)};}
+function wkDo(keys,action,note){   // the queue actions, on one item or a selection
+ const by={crisis:[],news:[],radar:[]};
+ keys.map(wkItem).filter(o=>o.x).forEach(({area,x})=>{
+  const set=action==='add'?{'Dashboard':'TRUE','Workspace Status':'Accepted'}:action==='keep'?{'Dashboard':'TRUE','Workspace Status':'Accepted'}:action==='unkeep'?{'Dashboard':'FALSE','PDF Report':'FALSE'}
+   :action==='bin'?{'Workspace Status':'Bin','Dashboard':'FALSE','PDF Report':'FALSE',...(note?{'Desk Note':note}:{})}:action==='archive'?{'Workspace Status':'Archive','Dashboard':'FALSE','PDF Report':'FALSE'}
+   :action==='report'?{'PDF Report':'TRUE','Dashboard':'TRUE','Workspace Status':'Accepted',...(area==='crisis'&&!x.pdfOrder?{'PDF Order':String(wsDraftPdf().length+1)}:{})}:action==='unreport'?{'PDF Report':'FALSE'}:action==='restore'?{'Workspace Status':'Accepted'}:null;
+  if(set)by[area].push([x,set]);});
+ wkState.sel.clear();
+ const jobs=[];if(by.crisis.length)jobs.push(wsSave(by.crisis));if(by.news.length)jobs.push(wkSaveSec('news',by.news));if(by.radar.length)jobs.push(wkSaveSec('radar',by.radar));
+ if(!jobs.length)render();return Promise.all(jobs);
+}
+// ----- rows -----
+function wkPick(key){return '<label class="wk-pick" title="Select"><input type="checkbox" data-wk-sel="'+esc(key)+'"'+(wkState.sel.has(key)?' checked':'')+'><span class="sr-only">Select</span></label>';}
+function wkButtons(area,x,key){
+ if(x.ws==='Bin'||x.ws==='Archive')return '<button class="ws-btn" data-wk-act="restore" data-key="'+esc(key)+'">Bring back</button>';
+ const rep=area==='crisis'?x.pdf:x.pdfDraft;
+ const q=x.ws==='New'?'<button class="ws-btn primary" data-wk-act="add" data-key="'+esc(key)+'">Add to dashboard</button><button class="ws-btn ghost" data-wk-act="bin" data-key="'+esc(key)+'">Bin</button>'
+  :'<button class="ws-btn'+(x.board?' on':'')+'" data-wk-act="'+(x.board?'unkeep':'keep')+'" data-key="'+esc(key)+'" aria-pressed="'+!!x.board+'" title="Keep on the dashboard into the next edition">'+(x.board?'✓ Kept':'Keep')+'</button><button class="ws-btn ghost" data-wk-act="archive" data-key="'+esc(key)+'" title="Off the dashboard, still searchable">Archive</button>';
+ const report='<button class="ws-btn'+(rep?' on':'')+'" data-wk-act="'+(rep?'unreport':'report')+'" data-key="'+esc(key)+'" aria-pressed="'+!!rep+'" title="Include in the report">'+(rep?'✓ Report':'+ Report')+'</button>';
+ const crisis=area==='crisis'?'<button class="ws-btn'+(x.frontOrder&&x.board?' on':'')+'" data-ws-front="'+esc(wsKey(x))+'" title="Lead story on the front page">'+(x.frontOrder&&x.board?'★ Front':'☆ Front')+'</button><button class="ws-btn" data-ws-tag="'+esc(wsKey(x))+'">Tag'+((x.deskTopics||[]).length?' ('+x.deskTopics.length+')':'')+'</button><button class="ws-btn" data-ws-edit="'+esc(wsKey(x))+'" aria-expanded="'+(wsState.open===wsKey(x))+'">Edit</button>':'';
+ return q+report+crisis;
+}
+wsActions=function(x){return wkPick(wkKey('crisis',x.src))+wkButtons('crisis',x.src,wkKey('crisis',x.src));};
+function wkSecList(area,rows,title){
+ const label=x=>area==='news'?(x.type||'Update'):radarStage(x);
+ return '<section class="panel sig-panel"><div class="sectionhead"><h2>'+esc(title)+'</h2><span class="meta">'+rows.length+'</span></div>'+(rows.length?'<div class="sig-list">'+rows.map(x=>{const key=wkKey(area,x);
+  return '<article class="sig-row sev-low sec-row ws-row" data-sec-open="'+esc(x.id)+'"><div class="sig-sev"><i></i>'+esc(String(label(x)).toUpperCase())+'</div><div class="sig-main"><h3>'+esc(x.title)+'</h3><div class="sig-chips">'+
+   (x.ws==='New'?'<span class="ws-chip new">New</span>':'')+(x.live?'<span class="ws-chip live">Live</span>':'')+(area==='news'?'<span class="sig-chip">'+esc(x.stream==='resolution'?'Resolution':'Supervisory')+'</span>':'')+(x.place?'<span class="sig-chip">'+esc(x.place)+'</span>':'')+
+   (x.ws==='Bin'&&x.deskNote?'<span class="ws-chip note">Why binned: '+esc(x.deskNote)+'</span>':'')+'</div></div><div class="sig-src">'+esc(x.authority||'')+'</div><div class="sig-date">'+esc(x.date||x.close||x.planned||'')+'</div>'+
+   '<div class="sig-actions">'+wkPick(key)+wkButtons(area,x,key)+'<button class="sig-more" data-open="'+esc(x.id)+'">Read more →</button></div></article>';}).join('')+'</div>':'<p class="meta">Nothing here.</p>')+'</section>';
+}
+function wkRowsFor(area,q){
+ if(area==='crisis')return wkQueue(wsLive(),q);
+ const t=libState.q.trim().toLowerCase();
+ return wkQueue(wkLiveSec(area),q).filter(x=>!t||[x.title,x.text,x.authority,x.place,x.type].join(' ').toLowerCase().includes(t));
+}
+function wkKeysShown(){const a=wkState.area,q=wkState.queue,out=[];
+ (a==='all'?['crisis','news','radar']:[a]).forEach(ar=>{if(ar==='front')return;
+  const rows=ar==='crisis'?wsListRows(wkRowsFor('crisis',q)).filter(x=>!libState.sev||x.severity===libState.sev).map(x=>x.src):wkRowsFor(ar,q);rows.forEach(x=>out.push(wkKey(ar,x)));});
+ return out;}
+function wkBulkBar(){
+ const n=wkState.sel.size,q=wkState.queue;
+ return '<div class="wk-bulk"><button class="ws-btn" data-wk-all>Select all</button><button class="ws-btn ghost" data-wk-none>Clear all</button><span class="meta">'+n+' selected</span>'+
+  (q==='new'?'<button class="ws-btn primary" data-wk-bulk="add"'+(n?'':' disabled')+'>Add to dashboard</button><button class="ws-btn ghost" data-wk-bulk="bin"'+(n?'':' disabled')+'>Move to bin</button>'
+   :'<button class="ws-btn primary" data-wk-bulk="keep"'+(n?'':' disabled')+'>Keep</button><button class="ws-btn ghost" data-wk-bulk="archive"'+(n?'':' disabled')+'>Archive</button>')+
+  '<button class="ws-btn" data-wk-bulk="report"'+(n?'':' disabled')+'>Add to report</button></div>';
+}
+function wkCount(area,q){return area==='front'?wsFront().length:area==='all'?['crisis','news','radar'].reduce((n,a)=>n+wkRowsFor(a,q).length,0):wkRowsFor(area,q).length;}
+function wkHead(){
+ const d=wsDraft().length,nb=wkLiveSec('news').filter(x=>x.board).length,rb=wkLiveSec('radar').filter(x=>x.board).length;
+ const rep=wsDraftPdf().length+wkLiveSec('news').filter(x=>x.pdfDraft).length+wkLiveSec('radar').filter(x=>x.pdfDraft).length,pub=lastPublication();
+ const fresh=['crisis','news','radar'].reduce((n,a)=>n+wkRowsFor(a,'new').length,0);
+ return '<section class="panel ws-head wk-head"><div><div class="eyebrow">Workshop · next publication</div><h2>'+d+' Crisis · '+nb+' S&amp;R News · '+rb+' Radar on the page · '+rep+' in the report</h2>'+
+  '<p class="meta">'+fresh+' new update'+(fresh===1?'':'s')+' to review · Last published: '+(pub?esc(stampText(pub.at)+' by '+pub.by):'never')+'</p>'+
+  '<p id="ws-status" class="ws-status">'+esc(wsState.status||'Every change is saved into this file. The page and the report change only when you publish.')+'</p></div>'+
+  '<div class="ws-head-actions"><button class="ws-btn" data-ws-diff>What changes ('+wsDiff().count+')</button><button class="ws-btn" data-ws-preview="dashboard">Preview the page</button><button class="ws-btn" data-ws-preview="pdf">Preview the report</button><button class="action" data-ws-publish>Publish…</button></div></section>';
+}
+function wkFrontView(){
+ const S=(RM_BOOK['Front page']||[]),h=S.length?S[0].map(x=>String(x).trim()):[],rows=S.slice(1).map((r,i)=>({i:i+1,date:rmAsDate(wsGet(r,h,'Date'))||String(wsGet(r,h,'Date')),kind:wsGet(r,h,'Kind'),title:wsGet(r,h,'Title'),area:wsGet(r,h,'Opens'),record:wsGet(r,h,'Record ID')})).filter(r=>r.title);
+ const head=String((DB_PUBLISHED.settings||{}).front_headline||'');
+ return '<section class="panel wk-front"><h2>Front page headline</h2><form data-wk-headline class="toolbar"><input name="h" value="'+esc(head)+'" placeholder="Leave blank to use the first lead story" style="flex:1;min-width:260px"><button class="action" type="submit">Save headline</button></form></section>'+
+  '<section class="panel">'+wsFrontPanel()+'<p class="meta">Pick lead stories with ☆ Front in Crisis Management. Use ↑ ↓ to order them; the front page shows them in this order.</p></section>'+
+  '<section class="panel wk-coming"><h2>Coming up and the checkpoint</h2><p class="meta">The dated items on the front page. The nearest crisis checkpoint becomes the dark card.</p><ul class="ws-sheets">'+
+  rows.map(r=>'<li><span><b>'+esc(r.date)+'</b> · '+esc(r.kind)+' · '+esc(r.title)+'</span><button class="ws-btn ghost" data-wk-front-del="'+r.i+'">Remove</button></li>').join('')+'</ul>'+
+  '<form data-wk-front-add class="ws-grid"><label>Date<input type="date" name="Date" required></label><label>Kind<input name="Kind" placeholder="Crisis checkpoint or Consultation closes" required></label><label class="wide">Title<input name="Title" required></label><label>Opens<select name="Opens"><option>crisis</option><option>radar</option></select></label><label>Record ID <small>(optional)</small><input name="Record ID"></label><div class="toolbar wide"><button class="action" type="submit">Add date</button></div></form></section>';
+}
+function workshopView(){
+ if(!RM_EDITOR_LIVE)return '<section class="panel"><h1>Workshop</h1><p>The Workshop opens this same file in editing mode.</p><p><a class="action" href="'+esc(location.pathname)+'?workspace#workshop">Open the Workshop</a></p></section>';
+ const a=wkState.area,q=wkState.queue,tool=wkState.tool;wsState.count=0;
+ const areas='<nav class="wk-areas" aria-label="Workshop area">'+WK_AREAS.map(([k,l])=>'<button data-wk-area="'+k+'" aria-current="'+(a===k?'page':'false')+'">'+esc(l)+(k!=='front'?' <small>'+wkCount(k,'new')+' new</small>':'')+'</button>').join('')+'</nav>';
+ const tools=[['','Review'],['topics','Topics'],['excel','Excel'],['archive','Archive'],['publications','Publications'],['current','Current publication']];
+ const tabs='<nav class="ws-tabs" aria-label="Workshop tools">'+tools.map(([k,l])=>'<button data-wk-tool="'+k+'" aria-current="'+(tool===k?'page':'false')+'">'+l+'</button>').join('')+'</nav>';
+ let body='';
+ if(tool){wsState.tab=tool==='archive'?'archive':tool;body=workspaceView().replace(/^<nav class="ws-tabs"[\s\S]*?<\/nav>/,'');
+  if(tool==='archive'){const sec=['news','radar'].map(k=>{const r=wkSecAll(k).filter(x=>x.ws==='Archive');return r.length?wkSecList(k,r,(k==='news'?'S&R News':'Radar')+' · Archive'):'';}).join('');body+=sec;}}
+ else if(a==='front')body=wkFrontView();
+ else{
+  const queue='<div class="toolbar wk-queue" role="group" aria-label="Queue">'+[['new','New updates'],['existing','Existing material']].map(([k,l])=>'<button class="pill'+(q===k?' active':'')+'" data-wk-queue="'+k+'">'+l+' <small>'+wkCount(a,k)+'</small></button>').join('')+
+   '<p class="meta wk-hint">'+(q==='new'?'New material: add it to the dashboard, or bin it with a comment.':'Material already on the page: keep it for the next edition, or archive it (off the page, still searchable).')+'</p></div>';
+  const search='<div class="toolbar"><input type="search" placeholder="Search…" aria-label="Search the Workshop" data-lib-q value="'+esc(libState.q)+'"></div>';
+  const parts=(a==='all'?['crisis','news','radar']:[a]).map(ar=>{
+   if(ar==='crisis'){wsState.show='all';const topics=['All',...executiveRiskTypes,santanderTopic,'Countries','Peers',...wsTopics().filter(t=>t.status!=='retired').map(t=>t.name)];
+    const src=wkRowsFor('crisis',q),tbar='<div class="toolbar subnav ws-topics" role="group" aria-label="Key topics">'+topics.map(t=>'<button class="pill'+(wsState.topic===t?' active':'')+'" data-ws-topic="'+esc(t)+'">'+esc(t==='All'?'All key topics':t)+' <small>'+src.filter(s=>wsInTopic(s,t)).length+'</small></button>').join('')+'</div>';
+    const all=wsListRows(src),rows=all.filter(x=>!libState.sev||x.severity===libState.sev);wsState.count+=rows.length;
+    return (a==='all'?'<h2 class="wk-sec-title">Crisis Management</h2>':'')+tbar+wsSigList(rows,'Crisis Management · '+(q==='new'?'New updates':'Existing material'),all);}
+   const rows=wkRowsFor(ar,q);wsState.count+=rows.length;
+   return wkSecList(ar,rows,(ar==='news'?'S&R News':'Regulatory Radar')+' · '+(q==='new'?'New updates':'Existing material'));}).join('');
+  body='<div class="section">'+stickyFilters('Workshop filters',queue+wkBulkBar()+search)+parts+'</div>';
+ }
+ return '<div class="edition"><span>Workshop</span><span>'+esc(editionState())+'</span></div><div class="titlebar"><div><h1>Workshop</h1><p>Choose what goes into the page and into the report, for every area. All Signals in each section shows what is published.</p></div></div>'+
+  areas+wkHead()+tabs+body;
+}
+// ----- route: #workshop draws the Workshop in place of a page -----
+const renderWk=render;
+render=function(){
+ if(!wkRoute())return renderWk();
+ document.body.dataset.page='workshop';document.body.classList.remove('printing-brief');
+ document.getElementById('nav').innerHTML=Object.entries(labels).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join('');
+ document.getElementById('main').innerHTML=workshopView();
+ const w=document.getElementById('open-workshop');if(w)w.setAttribute('aria-current','page');
+ if(RM_EDITOR_LIVE){let bar=document.getElementById('ws-bar');if(!bar){renderWk();document.getElementById('main').innerHTML=workshopView();}}
+};
+// ----- events -----
+document.addEventListener('change',e=>{const t=e.target.closest('[data-wk-sel]');if(!t)return;t.checked?wkState.sel.add(t.dataset.wkSel):wkState.sel.delete(t.dataset.wkSel);
+ const b=document.querySelector('.wk-bulk');if(b)b.outerHTML=wkBulkBar();},true);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-wk-area],[data-wk-queue],[data-wk-tool],[data-wk-act],[data-wk-all],[data-wk-none],[data-wk-bulk],[data-wk-front-del],[data-wk-confirm-bin]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.wkArea){wkState.area=t.dataset.wkArea;wkState.tool='';wkState.sel.clear();render();return;}
+ if(t.dataset.wkQueue){wkState.queue=t.dataset.wkQueue;wkState.sel.clear();render();return;}
+ if(t.dataset.wkTool!==undefined){wkState.tool=t.dataset.wkTool;render();return;}
+ if(t.hasAttribute('data-wk-all')){wkKeysShown().forEach(k=>wkState.sel.add(k));render();return;}
+ if(t.hasAttribute('data-wk-none')){wkState.sel.clear();render();return;}
+ const keys=t.dataset.wkAct?[t.dataset.key]:t.dataset.wkBulk?[...wkState.sel]:null,act=t.dataset.wkAct||t.dataset.wkBulk;
+ if(keys&&act==='bin'){show('Move to the bin','<p>'+keys.length+' item'+(keys.length===1?'':'s')+'</p><label class="ws-field">Why is this not relevant? <small>(kept with the item; it helps future news searches)</small><textarea id="wk-bin-note" rows="3"></textarea></label><div class="toolbar"><button class="action" data-wk-confirm-bin="'+esc(keys.join('\n'))+'">Move to the bin</button></div>');return;}
+ if(t.dataset.wkConfirmBin){const note=document.getElementById('wk-bin-note').value.trim();if(!note){document.getElementById('wk-bin-note').focus();return;}dialog.close();wkDo(t.dataset.wkConfirmBin.split('\n'),'bin',note);return;}
+ if(keys){wkDo(keys,act);return;}
+ if(t.dataset.wkFrontDel){const S=RM_BOOK['Front page'];S.splice(Number(t.dataset.wkFrontDel),1);wsCommit().then(()=>{wsState.status+=' Front page dates take effect at the next publication.';render();});return;}
+},true);
+document.addEventListener('submit',e=>{
+ const f=e.target.closest('[data-wk-headline],[data-wk-front-add]');if(!f)return;e.preventDefault();const fd=new FormData(f);
+ if(f.hasAttribute('data-wk-headline')){const S=(RM_BOOK.Settings&&RM_BOOK.Settings.length)?RM_BOOK.Settings:[['Key','Value','What it does']],sh=wsHead(S);let r=S.slice(1).find(r=>String(wsGet(r,sh,'Key'))==='front_headline');if(!r){r=['front_headline'];S.push(r);}
+  wsPut(r,sh.indexOf('Value'),String(fd.get('h')).trim());RM_BOOK.Settings=S;DB_PUBLISHED.settings.front_headline=String(fd.get('h')).trim();wsCommit().then(render);return;}
+ const S=(RM_BOOK['Front page']&&RM_BOOK['Front page'].length)?RM_BOOK['Front page']:[['Date','Kind','Title','Opens','Record ID']],h=wsHead(S,['Date','Kind','Title','Opens','Record ID']),row=h.map(()=>'');
+ ['Date','Kind','Title','Opens','Record ID'].forEach(c=>row[h.indexOf(c)]=String(fd.get(c)||'').trim());S.push(row);RM_BOOK['Front page']=S;wsCommit().then(render);
+},true);
+// ----- publish: S&R News and Radar are frozen with the rest -----
+const wsPublishBookCore=wsPublishBook;
+wsPublishBook=function(book,...args){
+ const info=wsPublishBookCore(book,...args);
+ ['news','radar'].forEach(k=>wkSecAll(k).forEach(x=>{const on=x.board&&x.ws!=='Bin'&&x.ws!=='Archive';
+  if(on&&x.ws==='New')x.ws='Accepted';
+  wkApplySheet(book,wkSheet(k),x.id,{'Dashboard':x.board?'TRUE':'FALSE','PDF Report':x.pdfDraft?'TRUE':'FALSE','Workspace Status':x.ws,'Published':on?(x.pdfDraft?'PDF':'TRUE'):'FALSE'});}));
+ return info;
+};
+// ----- preview: the draft of every area -----
+const wsEnterPreviewCore=wsEnterPreview;
+wsEnterPreview=function(){
+ wsEnterPreviewCore();
+ const on=x=>x.board&&x.ws!=='Bin'&&x.ws!=='Archive',mark=x=>({...x,live:true,pdfLive:x.pdfDraft});
+ applyDB({...DB,news:wkSecAll('news').filter(x=>on(x)&&x.stream!=='resolution').map(mark),resolutionNews:wkSecAll('news').filter(x=>on(x)&&x.stream==='resolution').map(mark),radar:wkSecAll('radar').filter(on).map(mark)},{...DATA_SOURCE});render();
+};
+
+
+/* ===== Bin, under Settings: everything binned in any area, with its comment. Bring back to the page or the report;
+   copy the bin with comments for Excel to sharpen future news searches. ===== */
+function wkBinItems(){
+ return wsLatest(wsAll().filter(s=>s.ws==='Bin')).map(x=>({area:'crisis',areaLabel:'Crisis Management',x,key:wkKey('crisis',x),title:x.shortTitle||x.title,src:x.source,date:String(x.published||'').slice(0,10)}))
+  .concat(...['news','radar'].map(k=>wkSecAll(k).filter(x=>x.ws==='Bin').map(x=>({area:k,areaLabel:k==='news'?'S&R News':'Regulatory Radar',x,key:wkKey(k,x),title:x.title,src:x.authority,date:x.date||x.close||''}))));
+}
+function wkBinSection(){
+ const items=wkBinItems();
+ if(!RM_EDITOR_LIVE)return '<section class="set-sec"><h3>Bin <span class="meta">('+items.length+')</span></h3><p class="meta">Items judged not relevant, with the reason. Manage them from the Workshop.</p><p><a class="link" href="'+esc(location.pathname)+'?workspace#workshop">Open the Workshop →</a></p></section>';
+ return '<section class="set-sec wk-bin"><h3>Bin <span class="meta">('+items.length+')</span></h3><p class="meta">Items judged not relevant, with the reason. Bring one back to the page or straight into the report; edit the comment so future news searches improve.</p>'+
+  (items.length?'<div class="toolbar"><button class="ws-btn" data-wk-bin-copy>Copy bin with comments (for Excel)</button></div><ul class="wk-bin-list">'+items.map(i=>'<li><div><span class="meta">'+esc(i.areaLabel)+(i.date?' · '+esc(i.date):'')+(i.src?' · '+esc(i.src):'')+'</span><b>'+esc(i.title)+'</b></div>'+
+   '<form data-wk-bin-note="'+esc(i.key)+'" class="wk-bin-note"><input name="note" value="'+esc(i.x.deskNote||'')+'" placeholder="Comment"><button class="ws-btn" type="submit">Save comment</button></form>'+
+   '<div class="toolbar"><button class="ws-btn primary" data-wk-bin-back="'+esc(i.key)+'" data-to="page">Back to the page</button><button class="ws-btn" data-wk-bin-back="'+esc(i.key)+'" data-to="report">Back into the report</button></div></li>').join('')+'</ul>':'<p>The bin is empty.</p>')+'</section>';
+}
+const settingsPanelCore=settingsPanel;
+settingsPanel=function(...a){settingsPanelCore(...a);const h=settingsDialog.querySelector('.set-sec');if(h)h.insertAdjacentHTML('afterend',wkBinSection());else settingsDialog.insertAdjacentHTML('beforeend',wkBinSection());};
+const wkRefreshSettings=()=>{if(settingsDialog.open)settingsPanel(wsState.status,/^Not saved/.test(wsState.status||''));};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-wk-bin-back],[data-wk-bin-copy]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.hasAttribute('data-wk-bin-copy')){const rows=[['Area','Date','Title','Source','Comment'],...wkBinItems().map(i=>[i.areaLabel,i.date,i.title,i.src||'',i.x.deskNote||''])];
+  wsState.status=await wsCopyText(wsToTSV(rows))?'Copied '+(rows.length-1)+' binned items with comments. Paste into Excel at cell A1.':'Not saved: the browser did not allow copying.';wkRefreshSettings();return;}
+ await wkDo([t.dataset.wkBinBack],t.dataset.to==='report'?'report':'add');wkRefreshSettings();
+},true);
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-wk-bin-note]');if(!f)return;e.preventDefault();
+ const {area,x}=wkItem(f.dataset.wkBinNote),note=new FormData(f).get('note').trim();if(!x)return;
+ if(area==='crisis')await wsSave([[x,{'Desk Note':note}]]);else await wkSaveSec(area,[[x,{'Desk Note':note}]]);wkRefreshSettings();},true);
 
 /* the page drew itself before this code loaded: draw again with the workspace */
 if(RM_EDITOR_LIVE)render();

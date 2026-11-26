@@ -76,11 +76,14 @@ const VICTIMS = [['Incident ID','id','BV + number.'],['Record Status','recordSta
 const FRONT = [['Date','date','YYYY-MM-DD. Days to go are calculated from the edition date.'],['Kind','kind','e.g. Crisis checkpoint, Consultation closes'],['Title','title',''],['Opens','area','crisis or radar'],['Record ID','record','Event or radar item opened on click.']];
 const INTEL = [['Topic','topic','One of the six crisis risks'],['Group','group','Heading the card sits under.'],['Title','title',''],['Summary','summary',''],['Signal IDs','ids','Separated by " | "'],['Event IDs','eventIds','Separated by " | "']];
 const BRIEFS = [['Group','group','e.g. Wars & trade, Elections'],['Title','title',''],['Tone','tone','Colour theme: energy, spain, us, brazil or blank.'],['Summary','summary',''],['Metrics','metrics','One per line: Label | Value'],['Facts','facts','One per line: Label | Detail (a label starting "19 Nov" sorts by date)'],['Sources','sources','One per line: Label | URL']];
+const WORKFLOW = [['Dashboard','board','TRUE puts the item on the page at the next publication (set in the Workshop).'],['PDF Report','pdf','TRUE puts it in the report.'],['Workspace Status','ws','New, Accepted, Bin or Archive (set in the Workshop).'],['Desk Note','deskNote','Comment, e.g. why it was binned.'],['Published','live','Set by Publish: TRUE (on the page), PDF (on the page and in the report) or FALSE. Blank counts as published.']];
 const NEWS = [['ID','id',''],['Stream','stream','supervisory or resolution'],['Place','place',''],['Type','type','Speech, Workshop, Press conference, Guidance, Publication …'],['Authority','authority',''],['Date','date','As shown, e.g. 18 Nov 2026'],['Title','title',''],['Text','text',''],['Sources','sources','One per line: Label | URL']];
+NEWS.push(...WORKFLOW);
 const SSM = [['Priority','topic','ECB priority heading'],['Rating','rating','e.g. High'],['Title','title',''],['Text','text',''],['Source Label','label',''],['Source URL','url','']];
 const RESOURCES = [['Label','label','SRB resource shown on the Resolution stream'],['URL','url','']];
 const RADAR = [['ID','id',''],['Place','place',''],['Authority','authority',''],['Title','title',''],['Opens','start','YYYY-MM-DD'],['Closes','close','YYYY-MM-DD or text such as "Closed · multiple papers"'],['Final','final','YYYY-MM-DD'],['Applies','apply','YYYY-MM-DD'],['Planned','planned','e.g. Q2 2027'],
  ['Summary','text',''],['What Changes','change',''],['Who Is Affected','scope',''],['What To Assess','assessment',''],['URL','url','Official page'],['Documents','documents','One per line: Label | URL'],['Topic','topic','supervisory or resolution'],['Audience','audience','si | small'],['Audience Label','audienceLabel','']];
+RADAR.push(...WORKFLOW);
 const RADAR_EV = [['Topic','topic','supervisory or resolution'],['When','when','As shown, e.g. Q2 2027'],['Sort Date','order','YYYY-MM-DD or YYYY-MM'],['Kind','kind',''],['Title','title',''],['Detail','detail',''],['Document','document','Label | URL']];
 const SETTINGS_KEYS = [
  ['news_edition','Date shown on S&R News'],['radar_edition','Regulatory Radar as-of date (YYYY-MM-DD)'],
@@ -296,22 +299,27 @@ function fromSheets(book){
   S.Briefs.rows.forEach(r=>{ const o = obj(BRIEFS,r); if(!o.title) return; geopoliticsBriefs.push([o.group, o.title, o.summary, lines(o.facts), lines(o.sources)]);
     if(o.tone || o.metrics) geopoliticsContext[o.title] = {tone:o.tone||'neutral', metrics:lines(o.metrics)}; });
   const newsRows = S.News.rows.map(r=>({...obj(NEWS,r), _n:r.n})).filter(n=>n.id);
-  const nws = n => ({id:n.id, authority:n.authority, place:n.place, type:n.type, date:n.date, title:n.title, text:n.text, sources:lines(n.sources)});
+  const truthy = v => v===true || /^(true|yes|y|1|x)$/i.test(String(v??'').trim());
+  const wfOf = o => { const raw = String(o.live??'').trim().toUpperCase(), live = raw===''||raw==='TRUE'||raw==='PDF';
+    const ws = String(o.ws??'').trim() || (live ? 'Accepted' : 'New'), shown = raw==='' ? !['New','Bin','Archive'].includes(ws) : live;
+    return {ws, board:String(o.board??'').trim()==='' ? shown : truthy(o.board), pdfDraft:String(o.pdf??'').trim()==='' ? raw==='PDF' : truthy(o.pdf), deskNote:o.deskNote||'', live:shown, pdfLive:raw==='PDF'}; };
+  const nws = n => ({id:n.id, stream:n.stream, authority:n.authority, place:n.place, type:n.type, date:n.date, title:n.title, text:n.text, sources:lines(n.sources), ...wfOf(n)});
   newsRows.filter(n=>!['supervisory','resolution'].includes(n.stream)).forEach(n=>flag('News',n._n,'Stream','"'+n.stream+'" should be supervisory or resolution.'));
   const ssm = []; S['SSM priorities'].rows.forEach(r=>{ const o = obj(SSM,r); if(!o.title) return; let t = ssm.find(x=>x[0]===o.topic); if(!t){ t = [o.topic, []]; ssm.push(t); } t[1].push([o.rating, o.title, o.text, o.label, o.url]); });
   const radarClassification = {};
   const radar = S.Radar.rows.map(r=>{ const o = obj(RADAR,r); if(!o.id) return null;
     radarClassification[o.id] = {topic:o.topic||'supervisory', audience:list(o.audience).length?list(o.audience):['si','small'], label:o.audienceLabel||''};
-    const x = {id:o.id, place:o.place, authority:o.authority, title:o.title, close:o.close||null, final:o.final||null, apply:o.apply||null, text:o.text, url:o.url, change:o.change, scope:o.scope, assessment:o.assessment, documents:lines(o.documents)};
+    const x = {id:o.id, place:o.place, authority:o.authority, title:o.title, close:o.close||null, final:o.final||null, apply:o.apply||null, text:o.text, url:o.url, change:o.change, scope:o.scope, assessment:o.assessment, documents:lines(o.documents), ...wfOf(o)};
     if(o.start) x.start = o.start; if(o.planned) x.planned = o.planned; if(!x.documents.length) flag('Radar',r.n,'Documents','No document links.'); return x; }).filter(Boolean);
   const radarEvents = S['Radar events'].rows.map(r=>{ const o = obj(RADAR_EV,r); const d = lines(o.document)[0]; return clean({topic:o.topic, when:o.when, order:o.order, kind:o.kind, title:o.title, detail:o.detail, document:d||undefined}); }).filter(e=>e.title);
   const library = {};
   LIBRARY.forEach(([name,key,cols])=>{ const r = sheetRows(book, name); if(!r){ library[key] = []; flag(name,'','','Sheet is missing (its section shows empty).'); return; }
     library[key] = r.rows.map(row=>{ const o = {}; cols.forEach(([h,k])=>{ const v = row.get(h); if(v!=='') o[k] = String(v); }); return o; }).filter(o=>Object.keys(o).length); });
   const db = {library, topics, workspace:allSig, publications, hasPublication:!!published, crisisEdition, signals, previousSignals, crisisAudiences, peerSignals, peerNames:settings.peer_names, executiveBrief:E.executiveBrief||'',
-    news:newsRows.filter(n=>n.stream!=='resolution').map(nws), resolutionNews:newsRows.filter(n=>n.stream==='resolution').map(nws),
+    newsAll:newsRows.map(nws), radarAll:radar,
+    news:newsRows.filter(n=>n.stream!=='resolution').map(nws).filter(n=>n.live), resolutionNews:newsRows.filter(n=>n.stream==='resolution').map(nws).filter(n=>n.live),
     ssmTopics:ssm, srbResources:S.Resources.rows.map(r=>[r.get('Label'), r.get('URL')]).filter(r=>r[0]),
-    radar, radarClassification, radarEvents, intelligence, geopoliticsBriefs, geopoliticsContext, archiveBriefs, scheduleLabels, additionalScheduleTopics, frontDates,
+    radar:radar.filter(x=>x.live), radarClassification, radarEvents, intelligence, geopoliticsBriefs, geopoliticsContext, archiveBriefs, scheduleLabels, additionalScheduleTopics, frontDates,
     euroAreaPlaces:settings.euro_area_places, settings};
   return {db, issues};
 }

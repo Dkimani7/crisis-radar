@@ -24,7 +24,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.click('#open-settings');await p.waitForSelector('#settings-drawer[open]');await p.waitForTimeout(400);
  const panel=await p.evaluate(()=>{const d=document.getElementById('settings-drawer');const r=d.getBoundingClientRect();return {t:d.innerText,right:Math.round(r.right),vw:innerWidth};});
  log(panel.right===panel.vw,'gear opens the drawer on the right');
- log(/Showing[\s\S]*Workspace[\s\S]*Open the workspace[\s\S]*Checks[\s\S]*What is loaded[\s\S]*How to publish/i.test(panel.t),'drawer: showing, the workspace link, checks, what is loaded, how-to');
+ log(/Showing[\s\S]*Workshop[\s\S]*Open the Workshop[\s\S]*Checks[\s\S]*What is loaded[\s\S]*How to publish/i.test(panel.t),'drawer: showing, the workspace link, checks, what is loaded, how-to');
  log(panel.t.includes('35 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
  await p.screenshot({path:path.join(OUT,'rm-drawer.png')});
  log(await p.evaluate(()=>!document.querySelector('input[type=file],[data-xlsx-download],[data-save-page]')),'drawer has no upload or download: the page handles no files');

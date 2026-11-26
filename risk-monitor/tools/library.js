@@ -363,7 +363,7 @@ function reportSheetHTML(key,items,brief,opts={}){
  const pub=lastPublication(),edition=key==='crisis'?crisisEdition.label+' · '+crisisEdition.window:key==='radar'?'Regulatory Radar · '+radarEdition:'S&R News · '+edition;
  const stamp=opts.preview?'Preview · not yet published':pub&&key==='crisis'?'Published '+stampText(pub.at)+(pub.by?' by '+pub.by:''):'Printed '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Madrid'}).format(new Date())+' Madrid';
  const lead=key==='crisis'?'<section class="rs-summary"><div class="rs-kicker">Executive summary</div><p>'+esc(opts.summary||(brief?reportSummary():executiveBrief)||'')+'</p><p class="rs-threat">Threat level · <b>'+esc(crisisThreat)+'</b></p></section>':'';
- const sev=x=>(brief&&typeof reportLevel==='function'?reportLevel(x):x.level)||'';
+ const sev=x=>x._sec?'':(brief&&typeof reportLevel==='function'?reportLevel(x):x.level)||'';
  const groups=['Critical','High','Watch','Low',''];let n=0;
  const item=x=>{n++;const meta=[x.authority||x.source,x.place,isoDay(String(x.published||''))?displayDate(isoDay(String(x.published))):(x.date||x.stage||'')].filter(Boolean).join(' · ');
   const tags=[x.source||x.authority,...(x.areas?riskTypes(x).slice(0,2):[]),...(x.deskTopics||[])].filter(Boolean);
@@ -373,8 +373,10 @@ function reportSheetHTML(key,items,brief,opts={}){
    '<div class="rs-meta">'+(sev(x)?'<span class="rs-sev rs-'+esc(sev(x).toLowerCase())+'">'+esc(sev(x))+'</span>':'')+esc(meta)+'</div>'+
    (x.text?'<p>'+esc(x.text)+'</p>':'')+(x.assessment||x.reason?'<p class="rs-sowhat"><b>So what</b> '+esc(x.assessment||x.reason)+'</p>':'')+
    (note?'<p class="rs-note"><b>Editor’s note</b> '+esc(note)+'</p>':'')+(srcs.length?'<p class="rs-src">'+srcs.slice(0,4).map(([l,u])=>esc(l)+' · '+esc(u)).join('<br>')+'</p>':'')+'</div></article>';};
- const body=groups.map(g=>{const rows=items.filter(x=>(sev(x)||'')===g||(!g&&!groups.includes(sev(x))));if(!rows.length)return '';
-  return '<section class="rs-group">'+(g?'<h2 class="rs-'+g.toLowerCase()+'">'+esc(g.toUpperCase())+' · '+rows.length+'</h2>':'')+rows.map(item).join('')+'</section>';}).join('');
+ const core=items.filter(x=>!x._sec);
+ const body=groups.map(g=>{const rows=core.filter(x=>(sev(x)||'')===g||(!g&&!groups.includes(sev(x))));if(!rows.length)return '';
+  return '<section class="rs-group">'+(g?'<h2 class="rs-'+g.toLowerCase()+'">'+esc(g.toUpperCase())+' · '+rows.length+'</h2>':'')+rows.map(item).join('')+'</section>';}).join('')+
+  [['news','S&amp;R NEWS'],['radar','REGULATORY RADAR']].map(([k,l])=>{const rows=items.filter(x=>x._sec===k);return rows.length?'<section class="rs-group"><h2 class="rs-sec">'+l+' · '+rows.length+'</h2>'+rows.map(item).join('')+'</section>':'';}).join('');
  return '<div class="rs-sheet"><header class="rs-mast"><div class="rs-kicker">Risk Monitor · '+esc(edition)+'</div><h1>'+esc(brief?reportTitle():key==='crisis'?'Crisis Brief':labels[key])+'</h1><div class="rs-stamp'+(opts.preview?' preview':'')+'">'+esc(stamp)+'</div></header>'+lead+(body||'<p>No items selected for the report.</p>')+
   '<footer class="rs-foot">'+esc(DB.settings.footer||'Risk Monitor')+' · '+items.length+' item'+(items.length===1?'':'s')+'</footer></div>';
 }
@@ -474,3 +476,65 @@ render=function(){renderDeskTopics();
     '<span class="meta'+(high?' red':'')+'">'+high+' High or Critical</span><ul class="desk-topic-list">'+rows.slice(0,3).map(x=>'<li>'+esc(x.shortTitle||x.title)+'</li>').join('')+'</ul><div class="crisis-topic-actions"><a href="#crisis/signals" data-lib-desk="'+esc(t)+'">View in All Signals →</a></div></article>';}).join('')+'</div></section>');
 };
 document.addEventListener('click',e=>{const a=e.target.closest('[data-lib-desk]');if(a){Object.assign(libState,LIB_DEFAULT,{dt:a.dataset.libDesk,mode:'detail'});}});
+
+/* ===== All Signals in S&R News and Regulatory Radar: every published item, newest first, with Read more. Display only:
+   what is published, and what goes in the report, is decided in the Workshop. ===== */
+const SEC_MON={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+function secIso(t){const s=String(t||'');if(/^\d{4}-\d{2}(-\d{2})?/.test(s))return s.slice(0,10);
+ const m=/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(s);if(m&&SEC_MON[m[2].toLowerCase()])return m[3]+'-'+SEC_MON[m[2].toLowerCase()]+'-'+m[1].padStart(2,'0');
+ const y=/\b(20\d{2})\b/.exec(s);return y?y[1]:'';}
+const secState={news:{q:'',year:'',month:'',day:'',kind:'',limit:60},radar:{q:'',year:'',month:'',day:'',kind:'',limit:60}};
+function secRows(key){   // published items, plus archived ones (off the page, still searchable)
+ const arch=key==='news'?(DB.newsAll||[]).filter(x=>x.ws==='Archive'&&!x.live):(DB.radarAll||[]).filter(x=>x.ws==='Archive'&&!x.live);
+ if(key==='news')return [...(DB.news||[]).map(n=>({x:n,kind:'Supervisory'})),...(DB.resolutionNews||[]).map(n=>({x:n,kind:'Resolution'})),...arch.map(n=>({x:n,kind:'Archived'}))].map(({x,kind})=>({id:x.id,x,kind,label:x.type||'Update',date:secIso(x.date),dateText:x.date,head:x.title,src:x.authority,place:x.place,report:!!x.pdfLive}));
+ return (DB.radar||[]).concat(arch.map(x=>({...x,_arch:true}))).map(x=>{if(x._arch)return {id:x.id,x,kind:'Archived',label:'Archived',date:[x.close,x.final,x.apply,x.start].map(secIso).find(Boolean)||'',dateText:x.close||'',head:x.title,src:x.authority,place:x.place,report:false};const d=[x.close,x.final,x.apply,x.start].map(secIso).find(Boolean)||secIso(x.planned);
+  return {id:x.id,x,kind:radarStage(x),label:radarStage(x),date:d,dateText:x.planned||x.close||x.final||'',head:x.title,src:x.authority,place:x.place,report:!!x.pdfLive};});
+}
+function secHits(key,skip){const f=secState[key],q=f.q.trim().toLowerCase();
+ return secRows(key).filter(r=>(skip==='kind'||!f.kind||r.kind===f.kind)&&(!q||[r.head,r.src,r.place,r.label,r.x.text].join(' ').toLowerCase().includes(q))
+  &&(!f.year||r.date.slice(0,4)===f.year)&&(!f.month||r.date.slice(5,7)===f.month)&&(!f.day||r.date.slice(8,10)===f.day))
+  .sort((a,b)=>b.date.localeCompare(a.date));}
+function secSignalsPage(key){
+ const f=secState[key],all=secRows(key),hits=secHits(key),kinds=[...new Set(all.map(r=>r.kind))];
+ const years=[...new Set(all.map(r=>r.date.slice(0,4)).filter(Boolean))].sort().reverse();
+ const months=f.year?[...new Set(all.filter(r=>r.date.startsWith(f.year)).map(r=>r.date.slice(5,7)).filter(Boolean))].sort():[];
+ const days=f.year&&f.month?[...new Set(all.filter(r=>r.date.startsWith(f.year+'-'+f.month)).map(r=>r.date.slice(8,10)).filter(Boolean))].sort():[];
+ const sel=(fld,lbl,opts)=>'<select aria-label="'+lbl+'" data-sec-field="'+fld+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'"'+(f[fld]===v?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
+ const pills='<div class="sig-pills" role="group" aria-label="Type">'+[['','All',secHits(key,'kind').length],...kinds.map(k=>[k,k,secHits(key,'kind').filter(r=>r.kind===k).length])].map(([v,l,n])=>'<button class="sig-pill'+(f.kind===v?' active':'')+'" data-sec-set="kind" data-value="'+esc(v)+'" aria-pressed="'+(f.kind===v)+'">'+esc(l)+' <small>'+n+'</small></button>').join('')+'</div>';
+ const controls='<div class="toolbar">'+sel('year','Year',[['','All years'],...years.map(y=>[y,y])])+sel('month','Month',[['',f.year?'All months':'Month'],...months.map(m=>[m,MONTH_NAMES[+m-1]])])+sel('day','Day',[['',f.month?'All days':'Day'],...days.map(d=>[d,String(+d)])])+
+  '<input type="search" placeholder="Search headline, authority, place…" aria-label="Search all signals" data-sec-q value="'+esc(f.q)+'"></div>';
+ const row=r=>'<article class="sig-row sev-low sec-row" data-sec-open="'+esc(r.id)+'"><div class="sig-sev"><i></i>'+esc(String(r.label).toUpperCase())+'</div><div class="sig-main"><h3>'+esc(r.head)+'</h3><div class="sig-chips"><span class="sig-chip">'+esc(r.kind)+'</span>'+(r.place?'<span class="sig-chip">'+esc(r.place)+'</span>':'')+(r.report?'<span class="sig-mark">In report</span>':'')+'</div></div>'+
+  '<div class="sig-src">'+esc(r.src||'')+'</div><div class="sig-date">'+esc(r.date.length===10?displayDate(r.date).replace(/ \d{4}$/,''):r.dateText||r.date)+'</div><div class="sig-actions"><button class="sig-more" '+(r.kind==='Archived'?'data-sec-detail="'+esc(r.id)+'"':'data-open="'+esc(r.id)+'"')+'>Read more →</button></div></article>';
+ const top='<div class="edition"><span>Monitoring workspace</span><span>'+esc(key==='news'?edition:radarEdition)+' · '+esc(editionState())+'</span></div><div class="titlebar"><div><h1>'+labels[key]+'</h1><p>All Signals: every published '+(key==='news'?'S&R news item':'radar item')+'. What is published, and what goes in the report, is decided in the Workshop.</p></div></div>';
+ return top+(key==='news'?supervisoryReferenceNav():radarNavigation())+'<div class="section">'+stickyFilters('All Signals filters',controls)+
+  '<section class="panel sig-panel">'+pills+'<div class="sectionhead"><h2>All Signals</h2><span class="meta">'+hits.length+' · newest first</span></div>'+
+  (hits.length?'<div class="sig-list">'+hits.slice(0,f.limit).map(row).join('')+'</div>'+(hits.length>f.limit?'<p><button class="action" data-sec-more>Show more</button></p>':''):'<p>Nothing matches these filters.</p>')+'</section></div>';
+}
+const secRoute=()=>({'#news/signals':'news','#radar/signals':'radar'})[activeRoute.split('?')[0]];
+const workspaceSecBase=workspace;
+workspace=function(key){const k=secRoute();return k?secSignalsPage(k):workspaceSecBase(key);};
+const supNavBase=supervisoryReferenceNav;
+supervisoryReferenceNav=function(){return supNavBase().replace('</nav>','<a href="#news/signals"'+(activeRoute==='#news/signals'?' aria-current="page"':'')+'>All Signals</a></nav>');};
+const radarNavBase=radarNavigation;
+radarNavigation=function(){return radarNavBase().replace('</nav>','<a href="#radar/signals"'+(activeRoute==='#radar/signals'?' aria-current="page"':'')+'>All Signals</a></nav>');};
+document.addEventListener('change',e=>{const t=e.target.closest('[data-sec-field]');if(!t)return;const f=secState[secRoute()];if(!f)return;
+ f[t.dataset.secField]=t.value;if(t.dataset.secField==='year'){f.month='';f.day='';}if(t.dataset.secField==='month')f.day='';render();});
+document.addEventListener('input',e=>{const t=e.target.closest('[data-sec-q]');if(!t)return;const f=secState[secRoute()];if(!f)return;f.q=t.value;
+ clearTimeout(secState._t);secState._t=setTimeout(()=>{render();const i=document.querySelector('[data-sec-q]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);});
+document.addEventListener('click',e=>{
+ const p=e.target.closest('[data-sec-set],[data-sec-more]');
+ if(p){const f=secState[secRoute()];if(!f)return;e.preventDefault();if(p.hasAttribute('data-sec-more'))f.limit+=60;else f[p.dataset.secSet]=p.dataset.value;render();return;}
+ const d=e.target.closest('[data-sec-detail]');if(d){e.preventDefault();secDetail(d.dataset.secDetail);return;}
+ const r=e.target.closest('[data-sec-open]');if(r&&!e.target.closest('button,a,input,select')){const k=secRoute(),row=k&&secRows(k).find(x=>String(x.id)===r.dataset.secOpen);if(row&&row.kind==='Archived')secDetail(row.id);else openRecord(r.dataset.secOpen);}
+});
+/* Read more on every row of Crisis All Signals too */
+const sigRowBase=sigRowHTML;
+sigRowHTML=function(x,actions,extra){return sigRowBase(x,actions,extra).replace(/<div class="sig-actions">/,'<div class="sig-actions"><button class="sig-more" data-sig-more>Read more →</button>');};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sig-more]');if(!b)return;e.preventDefault();const r=b.closest('[data-sig-open]');if(!r)return;
+ if(r.dataset.kind==='edition')openRecord(r.dataset.sigOpen);else libLogDetail(r.dataset.sigOpen);});
+
+function secDetail(id){   // an archived S&R or Radar item: off the page, still readable here
+ const k=secRoute(),row=k&&secRows(k).find(x=>String(x.id)===String(id));if(!row)return;const x=row.x,src=(x.sources||[]).concat(x.documents||[]).filter(s=>s&&s[1]);
+ show(esc(x.title),'<div class="meta">'+esc([x.authority,x.place,x.date||x.close||''].filter(Boolean).join(' · '))+' · <b>Archived</b></div>'+(x.text?'<p>'+esc(x.text)+'</p>':'')+(x.deskNote?'<p class="meta">Desk note: '+esc(x.deskNote)+'</p>':'')+
+  (src.length?'<section class="brief-documents"><h3>Sources</h3>'+src.map(documentLink).join('')+'</section>':''));
+}

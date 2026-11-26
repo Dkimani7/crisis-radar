@@ -315,3 +315,21 @@ Open the workspace (double-click **Start Risk Monitor**), then go to Crisis Mana
 - **Build** (developers): `node tools/build.js` puts the seed workbook `data/Risk-Monitor-Data.xlsx` into `dist/Risk Monitor.html` (Python, build time only).
 
 The earlier sections describing the helper, `Start Risk Monitor` and `Update Risk Monitor` describe the previous set-up.
+
+## Workshop (current)
+
+The **Workshop** is the tools icon next to the gear. It is the one place that decides what goes on the page and into the report.
+
+- **Areas:** Front page · Crisis Management · S&R News · Regulatory Radar · All.
+- **New updates:** Add to dashboard, or Bin with a comment.
+- **Existing material:** Keep (stays into the next edition) or Archive (off the page, still searchable in All Signals).
+- **Select and act:** Select all / Clear all, then the bulk actions. **+ Report** puts an item in the report.
+- **Crisis items:** key-topic filter, Tag (desk topics), Edit, and ☆ Front.
+- **Front page area:** the headline, the order of lead stories, and the Coming up / checkpoint dates (add or remove).
+- **Tools:** Topics, Excel (paste in / copy out), Archive, Publications, Current publication.
+- **Bin:** under ⚙ Settings. Bring an item back to the page or into the report, edit its comment, or copy the bin with comments for Excel.
+- **Publish** freezes every area at once. S&R News and Radar rows get Published = TRUE / PDF / FALSE.
+- **All Signals:**
+  - Crisis Management, S&R News and Regulatory Radar each have their own.
+  - Read-only, with Read more on every row and Year / Month / Day filters.
+  - "In report" marks items that are in the report.
