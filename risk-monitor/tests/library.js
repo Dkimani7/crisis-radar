@@ -12,7 +12,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  ok(L.providers.length===104,'Supplier register: 104 providers',L.providers.length);
  ok(L.capital.length===9&&L.capital.some(b=>b.me==='TRUE'&&/Santander/.test(b.name)),'Peer capital: Santander and 8 peers');
  ok(L.p2rHist.length===16,'P2R history: 16 banks',L.p2rHist.length);
- ok(L.cases.length===18&&L.people.length===56&&L.orgs.length===4,'Court cases 18, supervisors 56, organisations 4');
+ ok(L.cases.length===18&&L.people.length===61&&L.orgs.length===5,'Court cases 18, supervisors 61, organisations 5 (incl. SRB)');
  ok(L.regs.length===45&&L.regDates.length===18&&L.log.filter(x=>x.checkUrl).length===3,'Regulatory watchlist 45 + 18 dates; the desk’s 3 source checks kept');
  ok(L.capital.find(b=>b.id==='bbva').sources.split('\n').every(l=>/BBVA/i.test(l)),'capital sources line up with their bank (BBVA lists only BBVA sources)');
  // round trip: workbook written from the data → Update Risk Monitor → page
@@ -22,7 +22,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+path.join(W,'index.html'));
   const r=await p.evaluate(()=>({lib:Object.fromEntries(Object.entries(DB.library).map(([k,v])=>[k,v.length])),fatal:DATA_SOURCE.issues.filter(i=>i.fatal).length}));
   await b.close();return r;})();
- ok(book.fatal===0&&book.lib.log===426&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===56&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
+ ok(book.fatal===0&&book.lib.log===426&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===61&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
  const sheets=RMX.toSheets(db).filter(s=>!RMX.LIBRARY.some(l=>l[0]===s.name));
  const r2=RMX.fromSheets(Object.fromEntries(sheets.map(s=>[s.name,s.aoa])));
  ok(!r2.issues.some(i=>i.fatal)&&r2.issues.filter(i=>/section shows empty/.test(i.msg)).length===RMX.LIBRARY.length,'a workbook without the library sheets still loads (sections listed under Checks)');

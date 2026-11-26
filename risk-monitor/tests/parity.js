@@ -14,7 +14,7 @@ const ROUTES=['#home','#crisis','#crisis/breakdown','#crisis/calendar','#crisis/
   for(const l of links){await go(l);out[l]=await read();}
   await go('#crisis/breakdown');const tabs=await p.$$eval('[data-tab]',x=>x.map(t=>t.dataset.tab));
   for(const t of tabs){await go('#crisis/breakdown');await p.click(`[data-tab="${t}"]`);await p.waitForTimeout(80);out['tab:'+t]=await read();}
-  await go('#news');for(const s of ['supervisory','resolution']){await p.click(`[data-news-stream="${s}"]`);await p.waitForTimeout(80);out['news:'+s]=await read();
+  await go('#news');for(const s of ['supervisory','resolution']){await p.evaluate(s=>navigate(s==="resolution"?"#news/resolution":"#news"),s);await p.waitForTimeout(120);out['news:'+s]=await read();
    const nt=await p.$$eval('[data-tab]',x=>x.map(t=>t.dataset.tab));for(const t of nt){await p.click(`[data-tab="${t}"]`);await p.waitForTimeout(60);out['news:'+s+':'+t]=await read();}}
   await go('#crisis/calendar');const m=await p.$('[data-calendar-mode="month"]');if(m){await m.click();await p.waitForTimeout(100);out['calendar:month']=await read();}
   out.footer=await p.evaluate(()=>document.querySelector('footer').innerText);return out;};

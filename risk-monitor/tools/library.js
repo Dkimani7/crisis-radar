@@ -231,12 +231,13 @@ function libCasesView(){
  const controls='<div class="toolbar"><select aria-label="Result" data-lib-field="caseRes"><option value="">All results</option>'+results.map(r=>'<option'+(f.caseRes===r?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+
   '<select aria-label="Parties" data-lib-field="casePeer"><option value="">All banks</option><option value="1"'+(f.casePeer?' selected':'')+'>Santander and peers only</option></select></div>';
  return (abor.length?'<section class="panel section"><h2>'+esc(abor[0].section)+'</h2><div class="lib-kpis">'+abor.map(r=>'<article class="tile lib-kpi-static"><span class="eyebrow">'+esc(r.metric)+'</span><span class="num">'+esc(r.value)+'</span></article>').join('')+'</div></section>':'')+
-  '<div class="section">'+stickyFilters('Decisions under challenge filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Decisions under challenge in EU courts</h2><span class="meta">'+hits.length+' cases</span></div>'+
+  '<div class="section">'+stickyFilters('ABOR Review filters',controls)+'<section class="panel"><div class="sectionhead"><h2>ABOR Review · supervisory decisions under challenge</h2><span class="meta">'+hits.length+' cases</span></div>'+
   (hits.length?'<div class="tablebox lib-table"><table><thead><tr><th>Date</th><th>Case</th><th>Parties</th><th>Question</th><th>Outcome</th><th>Result</th></tr></thead><tbody>'+
   hits.map(c=>'<tr class="'+(/santander/i.test(c.parties)?'me':'')+'"><td>'+esc(libDate(c.date))+'</td><td><a class="link lib-src" href="https://curia.europa.eu/juris/liste.jsf?num='+encodeURIComponent(c.case)+'" target="_blank" rel="noopener noreferrer"><strong>'+esc(c.case)+'</strong> ↗</a></td><td>'+esc(c.parties)+(/^true$/i.test(c.peer)?' <span class="lib-badge yes">Peer</span>':'')+'</td><td>'+esc(c.question)+'</td><td>'+esc(c.outcome)+'</td><td><span class="status '+(LIB_RES_TONE[c.result]||'')+'"><span class="dot"></span>'+esc(c.result)+'</span></td></tr>').join('')+'</tbody></table></div>':'<p>No cases match these filters.</p>')+'</section></div>';
 }
 function libPeopleView(){
- const orgs=libRows('orgs'),org=orgs.find(o=>o.org===libState.org)||orgs[0];if(!org)return '<p>No supervisor data in the workbook.</p>';
+ const ORG_FIRST=['ECB','SRB'],orgRank=o=>{const i=ORG_FIRST.findIndex(k=>String(o.org).toUpperCase().startsWith(k));return i<0?ORG_FIRST.length:i;};
+ const orgs=libRows('orgs').map((o,i)=>[o,i]).sort((a,b)=>orgRank(a[0])-orgRank(b[0])||a[1]-b[1]).map(x=>x[0]),org=orgs.find(o=>o.org===libState.org)||orgs[0];if(!org)return '<p>No supervisor data in the workbook.</p>';
  const q=libState.orgQ.trim().toLowerCase(),match=p=>!q||Object.values(p).join(' ').toLowerCase().includes(q);
  const people=libRows('people').map((p,i)=>({...p,_i:i})).filter(p=>p.org===org.org);
  const tiers=[...new Set(people.map(p=>p.tier))],top=people.filter(p=>p.tier===tiers[0]&&match(p)),rest=people.filter(p=>p.tier!==tiers[0]);
@@ -512,9 +513,17 @@ function secSignalsPage(key){
 }
 const secRoute=()=>({'#news/signals':'news','#radar/signals':'radar'})[activeRoute.split('?')[0]];
 const workspaceSecBase=workspace;
-workspace=function(key){const k=secRoute();return k?secSignalsPage(k):workspaceSecBase(key);};
+workspace=function(key){const k=secRoute();if(k)return secSignalsPage(k);
+ if(key==='news'&&!researchRoutes[activeRoute]){const r=activeRoute.split('?')[0],want=r==='#news/resolution'?'resolution':'supervisory';if(state.news.stream!==want){state.news.stream=want;state.news.tab=want==='resolution'?'All updates':'SSM priorities';}}
+ return workspaceSecBase(key);};
 const supNavBase=supervisoryReferenceNav;
-supervisoryReferenceNav=function(){return supNavBase().replace('</nav>','<a href="#news/signals"'+(activeRoute==='#news/signals'?' aria-current="page"':'')+'>All Signals</a></nav>');};
+supervisoryReferenceNav=function(){
+ const cur=activeRoute.split('?')[0],items=[['#news','Banking Supervision'],['#news/resolution','Resolution'],['#news/capital','Capital'],['#news/decisions','ABOR Review'],['#news/organisations','Organigrams'],['#news/signals','All Signals']];
+ return '<nav class="radar-navigation crisis-navigation" aria-label="S&amp;R News views">'+items.map(([h,l])=>'<a href="'+h+'"'+(cur===h?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav>';
+};
+// Banking Supervision and Resolution are their own tabs; the Supervisory | Resolution toggle is no longer needed
+newsStreamControls=function(){return '';};
+researchMeta.decisions[0]='ABOR Review';
 const radarNavBase=radarNavigation;
 radarNavigation=function(){return radarNavBase().replace('</nav>','<a href="#radar/signals"'+(activeRoute==='#radar/signals'?' aria-current="page"':'')+'>All Signals</a></nav>');};
 document.addEventListener('change',e=>{const t=e.target.closest('[data-sec-field]');if(!t)return;const f=secState[secRoute()];if(!f)return;
