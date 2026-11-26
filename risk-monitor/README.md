@@ -296,3 +296,22 @@ Open the workspace (double-click **Start Risk Monitor**), then go to Crisis Mana
   - **Tag all shown…** tags the whole filtered list at once.
 - **Linked to the established topic:** tagging an item also links it to the established topic its desk topic sits under, so it shows on that ribbon page.
 - Topics are kept in the **Topics** sheet of Risk-Monitor-Data.xlsx. The helper refuses names that duplicate an established topic or an existing desk topic.
+
+## One file (current)
+
+**Risk Monitor.html** is the whole product: the page, all the data and the workspace. There is no helper, no Python and no workbook to keep next to it.
+
+- **Readers** double-click the file and see the last publication. Drafts and bin items are not shown.
+- **Editors** open the gear menu and choose **Open the workspace**, which opens the same file with `?workspace` added.
+  - Every change is written back into the file.
+  - Use Microsoft Edge or Google Chrome. The first save asks which file to save into: choose the open file. After that, the browser may ask "Allow editing?" once per session.
+  - Until the file is saved, changes are kept in the browser and come back after a reload. A notice and a **Discard** button appear in the top bar.
+- **Publish** saves the file. Share that one file.
+- **Excel** tab:
+  - **Paste from Excel** adds rows (e.g. new news for Signals) or replaces a sheet. Copy the rows with their header row. Columns are matched by name; unknown columns are named and left out. Dates such as 19/11/2026 are read day first.
+  - **Copy to Excel** puts any sheet on the clipboard.
+- **Calendar:** the Outlook calendar is copy/paste (Calendar → Add to Outlook).
+- **Publications** keeps every publication. View or restore rebuilds it from the Publications log (Dashboard, PDF and Front IDs) using the items as they now read.
+- **Build** (developers): `node tools/build.js` puts the seed workbook `data/Risk-Monitor-Data.xlsx` into `dist/Risk Monitor.html` (Python, build time only).
+
+The earlier sections describing the helper, `Start Risk Monitor` and `Update Risk Monitor` describe the previous set-up.

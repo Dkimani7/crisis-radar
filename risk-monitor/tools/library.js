@@ -410,9 +410,7 @@ function calendarText(){
  lines.push('END:VCALENDAR');return lines.join('\r\n')+'\r\n';
 }
 function downloadCalendar(){
- show('Add the crisis schedule to Outlook','<p>The calendar file <b>Risk-Monitor-Calendar.ics</b> is supplied next to this page. Open it to add the dated checkpoints to Outlook or another calendar.</p>'+
-  '<p><a class="link" href="Risk-Monitor-Calendar.ics">Open Risk-Monitor-Calendar.ics</a></p>'+
-  '<p class="meta">If you only have this page, or you uploaded a newer workbook: copy the entries, paste them into a new text file and save it with the .ics ending.</p>'+
+ show('Add the crisis schedule to Outlook','<p>Copy the entries below, paste them into Notepad (or TextEdit), and save the file as <b>Risk Monitor.ics</b>. Opening that file adds the dated checkpoints to Outlook or another calendar.</p>'+
   '<textarea id="ics-text" readonly rows="8" style="width:100%;font:12px/1.4 ui-monospace,monospace">'+esc(calendarText())+'</textarea><p><button data-copy-ics>Copy calendar entries</button></p>');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-copy-ics]'))return;const t=document.getElementById('ics-text');t.select();

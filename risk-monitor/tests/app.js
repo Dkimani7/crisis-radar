@@ -24,7 +24,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.click('#open-settings');await p.waitForSelector('#settings-drawer[open]');await p.waitForTimeout(400);
  const panel=await p.evaluate(()=>{const d=document.getElementById('settings-drawer');const r=d.getBoundingClientRect();return {t:d.innerText,right:Math.round(r.right),vw:innerWidth};});
  log(panel.right===panel.vw,'gear opens the drawer on the right');
- log(/Showing[\s\S]*Update the data[\s\S]*Update Risk Monitor[\s\S]*Checks[\s\S]*What is loaded[\s\S]*How to publish/i.test(panel.t),'drawer: showing, how to update (Update Risk Monitor), checks, what is loaded, how-to');
+ log(/Showing[\s\S]*Workspace[\s\S]*Open the workspace[\s\S]*Checks[\s\S]*What is loaded[\s\S]*How to publish/i.test(panel.t),'drawer: showing, the workspace link, checks, what is loaded, how-to');
  log(panel.t.includes('35 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
  await p.screenshot({path:path.join(OUT,'rm-drawer.png')});
  log(await p.evaluate(()=>!document.querySelector('input[type=file],[data-xlsx-download],[data-save-page]')),'drawer has no upload or download: the page handles no files');
@@ -33,10 +33,10 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const wb=XLSX.readFile(xp);log(['README','Signals','Editions','Events','Bank incidents','Markets','Intelligence','Briefs','News','SSM priorities','Resources','Radar','Radar events','Settings'].every(s=>wb.SheetNames.includes(s)),`workbook sheets: ${wb.SheetNames.join(', ')}`);
  const sig=XLSX.utils.sheet_to_json(wb.Sheets.Signals,{defval:''});
  log(Object.keys(sig[0]).slice(0,19).join('|')==='Signal ID|Headline|First Publication Date|Summary|Why It Matters|Source|Source URL|Severity|Risk Type|Signal Theme|Countries|Santander Countries|Santander Impact|Santander Entity|Santander Direct|Santander Role / Exposure|Peers|Peer Group|Third Parties','Signals sheet starts with the 18-field taxonomy');
- // the desk's update: edit the workbook in Excel, save, double-click "Update Risk Monitor" (runs update_risk_monitor.py)
- const {execFileSync}=require('child_process');const DIST=path.join(ROOT,'dist','Risk Monitor'),W=path.join(OUT,'rm-desk');
- fs.rmSync(W,{recursive:true,force:true});fs.cpSync(DIST,W,{recursive:true});
- log(['index.html','Risk-Monitor-Data.xlsx','Risk-Monitor-Calendar.ics','update_risk_monitor.py','Start Risk Monitor.bat','Update Risk Monitor.bat'].every(f=>fs.existsSync(path.join(W,f)))&&!fs.existsSync(path.join(W,'editor.html')),'the folder has one page (index.html), the workbook, the calendar and the Start / Update files');
+ // one file to share; the seed workbook is brought in at build time by update_risk_monitor.py (same importer as before)
+ const {execFileSync}=require('child_process');const W=path.join(OUT,'rm-desk');
+ log(fs.readdirSync(path.join(ROOT,'dist')).join('|')==='Risk Monitor.html','dist holds one file: Risk Monitor.html',fs.readdirSync(path.join(ROOT,'dist')));
+ fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(W,{recursive:true});fs.copyFileSync(path.join(ROOT,'dist','Risk Monitor.html'),path.join(W,'index.html'));fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),path.join(W,'Risk-Monitor-Data.xlsx'));fs.copyFileSync(path.join(ROOT,'tools','update_risk_monitor.py'),path.join(W,'update_risk_monitor.py'));
  const run=()=>{try{return {ok:true,out:execFileSync('python3',[path.join(W,'update_risk_monitor.py'),W],{encoding:'utf8'})};}catch(e){return {ok:false,out:String(e.stdout||'')};}};
  const t=sig.find(r=>r['Signal ID']==='R50'&&r['Edition Date']==='2026-11-19');t.Severity='Critical';t['Risk Type']='Operational | Countries';
  sig.push({...t,'Signal ID':'R99',Headline:'TEST: flood closes Santander branch network',Severity:'Watch','Risk Type':'Physical & Environmental','Santander Countries':'Portugal',Countries:'Portugal','Board Material':'TRUE','Desk Assessment':'TEST: check branch continuity in Portugal.'});
@@ -66,7 +66,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  let downloads=0;p.on('download',()=>downloads++);
  await p.click('[data-calendar-export]');await p.waitForTimeout(150);
  log(await p.evaluate(()=>dialog.open&&(document.getElementById('ics-text').value.match(/BEGIN:VEVENT/g)||[]).length>5),'Calendar (.ics) opens the supplied file link and copyable entries');
- log((fs.readFileSync(path.join(ROOT,'Risk-Monitor-Calendar.ics'),'utf8').match(/BEGIN:VEVENT/g)||[]).length>5,'Risk-Monitor-Calendar.ics is supplied next to the page with the dated events');
+ log(await p.evaluate(()=>!document.querySelector('#detail a[href$=".ics"]')),'the calendar dialog does not link to a file that is not there');
  await p.keyboard.press('Escape');
  await p.evaluate(()=>{window.__printed=0;window.print=()=>{window.__printed++;};navigate('#crisis');});await p.click('[data-export]');await p.waitForTimeout(200);
  const pdfBtn=p.locator('dialog[open] button:has-text("Export"),dialog[open] button:has-text("Download"),dialog[open] [type=submit]').first();if(await pdfBtn.count())await pdfBtn.click();await p.waitForTimeout(200);

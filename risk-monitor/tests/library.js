@@ -17,7 +17,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  ok(L.capital.find(b=>b.id==='bbva').sources.split('\n').every(l=>/BBVA/i.test(l)),'capital sources line up with their bank (BBVA lists only BBVA sources)');
  // round trip: workbook written from the data → Update Risk Monitor → page
  const book=await (async()=>{const {execFileSync}=require('child_process');const W=path.join(require('os').tmpdir(),'rm-lib-'+process.pid);
-  fs.rmSync(W,{recursive:true,force:true});fs.cpSync(path.join(__dirname,'..','dist','Risk Monitor'),W,{recursive:true});
+  fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(W,{recursive:true});fs.copyFileSync(path.join(__dirname,'..','dist','Risk Monitor.html'),path.join(W,'index.html'));fs.copyFileSync(path.join(__dirname,'..','tools','update_risk_monitor.py'),path.join(W,'update_risk_monitor.py'));
   fs.writeFileSync(path.join(W,'Risk-Monitor-Data.xlsx'),RMX.writeXlsx(RMX.toSheets(db)));execFileSync('python3',[path.join(W,'update_risk_monitor.py'),W]);
   const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+path.join(W,'index.html'));
   const r=await p.evaluate(()=>({lib:Object.fromEntries(Object.entries(DB.library).map(([k,v])=>[k,v.length])),fatal:DATA_SOURCE.issues.filter(i=>i.fatal).length}));

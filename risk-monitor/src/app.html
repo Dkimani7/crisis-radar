@@ -732,21 +732,42 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .ws-tparent{border-top:1px solid var(--line);padding:10px 0}.ws-tparent h3{margin:0 0 6px;font-size:15px}.ws-tparent h3 small{color:var(--muted);font-weight:500}
 .ws-tparent ul{list-style:none;margin:0;padding:0}.ws-tparent li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--line)}
 .ws-tparent li.retired{opacity:.6}.ws-tactions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#ws-bar.unsaved{background:#7a4b00}#ws-bar button,#ws-bar a{margin-left:10px}
+.ws-sheets{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.ws-sheets li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;border-top:1px dashed var(--line);break-inside:avoid}
+.ws-excel textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;width:100%}
+.ws-excel{margin-bottom:16px}@media(max-width:700px){.ws-sheets{columns:1}}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
 <script>
 /* ===== Risk Monitor data layer =====
-   The page carries the Excel workbook's sheets as plain rows (#rm-db) and turns them into the board here.
-   It has no code that opens, builds or downloads files. To change the data: edit Risk-Monitor-Data.xlsx, save it,
-   and double-click "Update Risk Monitor" in the same folder, which rebuilds this page from the workbook. */
-// the published edition comes from risk-monitor-data.js next to this page (written by Publish / Update, no rebuild);
-// the copy built into the page is the fallback; the editor page always uses its own live copy
+   One file. The page carries the desk's data as plain rows (#rm-db): every sheet of the former workbook, drafts included.
+   Readers see the last published edition only. The workspace (open with ?workspace, from the gear menu) edits the rows
+   and saves them back into this same file. It has no code that downloads or builds files. */
+const RM_EDITOR_LIVE=/[?&]workspace(?:[=&]|$)/.test(location.search);
 const RM_BUILT=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
-const RM_EMBED=(RM_BUILT&&RM_BUILT.meta&&RM_BUILT.meta.editor)?RM_BUILT:(window.RM_DATA&&window.RM_DATA.book?window.RM_DATA:RM_BUILT);
-const RM_FROM_FILE=RM_EMBED!==RM_BUILT;
+// changes made in the workspace but not yet written into the file are kept in this browser until they are
+const RM_UNSAVED=(()=>{if(!RM_EDITOR_LIVE)return null;try{const u=JSON.parse(localStorage.getItem('risk-monitor.unsaved')||'null');
+ return u&&u.book&&String(u.at)>String((RM_BUILT&&RM_BUILT.meta&&(RM_BUILT.meta.saved_at||RM_BUILT.meta.updated_at))||'')?u:null;}catch(e){return null;}})();
+const RM_BOOK=RM_UNSAVED?RM_UNSAVED.book:(RM_BUILT?RM_BUILT.book:null);
+const RM_META=(RM_BUILT&&RM_BUILT.meta)||{};
+function rmAsDate(v){if(typeof v==='number'&&isFinite(v)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5);return d.toISOString().slice(0,10);}const s=String(v??'').trim();return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';}
+function rmRecords(book,name){const rows=book[name]||[];if(!rows.length)return [];const h=rows[0].map(x=>String(x).trim());return rows.slice(1).filter(r=>r.some(x=>x!==''&&x!=null)).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));}
+function rmEditionDates(book){return rmRecords(book,'Editions').map(e=>rmAsDate(e['Edition Date'])).filter(Boolean).sort();}
+function rmShownEdition(book){const p=rmRecords(book,'Publications'),last=p.length?rmAsDate(p[p.length-1]['Edition Date']):'',d=rmEditionDates(book);return d.includes(last)?last:(d[d.length-1]||'');}
+// what readers get: the published edition plus history; the workspace's drafts and bin stay out of the reader's view
+function rmReaderBook(book){
+ const out={...book},sig=book.Signals||[];
+ if(sig.length&&rmRecords(book,'Published edition').length){
+  const h=sig[0].map(x=>String(x).trim()),ie=h.indexOf('Edition Date'),iw=h.indexOf('Workspace Status'),shown=rmShownEdition(book);
+  out.Signals=[sig[0],...sig.slice(1).filter(r=>(ie<0?'':rmAsDate(r[ie]))<shown&&!(iw>=0&&String(r[iw]??'').trim()==='Bin'))];
+ }
+ return out;
+}
+const RM_EMBED=RM_BOOK?{book:RM_EDITOR_LIVE?RM_BOOK:rmReaderBook(RM_BOOK),meta:RM_META}:null;
+const RM_FROM_FILE=false;
 const DB_EMBEDDED=(()=>{if(!RM_EMBED)return null;const {db,issues}=RMX.fromSheets(RM_EMBED.book);db._meta={...(RM_EMBED.meta||{}),issues};return db;})();
-let DB=DB_EMBEDDED,DATA_SOURCE={kind:RM_FROM_FILE?'file':'embedded',name:(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.source)||'Risk-Monitor-Data.xlsx',at:RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.updated_at,issues:DB_EMBEDDED?DB_EMBEDDED._meta.issues:[]};
+let DB=DB_EMBEDDED,DATA_SOURCE={kind:RM_FROM_FILE?'file':'embedded',name:'Risk Monitor data',at:RM_META.saved_at||RM_META.updated_at,issues:DB_EMBEDDED?DB_EMBEDDED._meta.issues:[]};
 try{localStorage.removeItem('risk-monitor.data.v2');}catch(e){}   // uploads from earlier versions are no longer used
 function lastPublication(){return (DB.publications||[]).slice(-1)[0]||null;}
 function stampText(at){const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?/.exec(String(at||''));return m?shortDate(m[1])+' '+m[1].slice(0,4)+(m[2]?', '+m[2]:''):String(at||'');}
@@ -834,14 +855,14 @@ function settingsPanel(msg,bad,pending){
  ];
  settingsDialog.innerHTML='<div class="row"><h2 id="settings-title">Settings</h2><form method="dialog"><button aria-label="Close settings">×</button></form></div>'+
   (msg?'<p class="set-msg'+(bad?' bad':'')+'" role="status">'+esc(msg)+'</p>':'')+
-  '<section class="set-sec"><div class="eyebrow">Showing</div><h3>'+esc(DATA_SOURCE.name||'Built-in data')+'</h3><p class="meta">'+(DATA_SOURCE.kind==='upload'?'Uploaded to this browser':'Saved inside this page')+(DATA_SOURCE.at?' · '+esc(stamp(DATA_SOURCE.at)):'')+'</p>'+
+  '<section class="set-sec"><div class="eyebrow">Showing</div><h3>'+esc(DATA_SOURCE.name||'Built-in data')+'</h3><p class="meta">'+'Saved inside this page'+(DATA_SOURCE.at?' · '+esc(stamp(DATA_SOURCE.at)):'')+'</p>'+
   '<p>Crisis edition <b>'+esc(crisisEdition.label)+'</b> · '+esc(crisisEdition.window)+' · <span class="status '+(ap.status==='approved'?'green':'amber')+'"><span class="dot"></span>'+esc(ap.status==='approved'?'Approved'+(ap.approved_by?' by '+ap.approved_by:''):'Draft · pending approval')+'</span></p></section>'+
-  '<section class="set-sec"><h3>Update the data</h3><ol class="set-steps"><li>Open <b>Risk-Monitor-Data.xlsx</b> (in the same folder as this page) in Excel, edit it and save it.</li><li>Double-click <b>Update Risk Monitor</b> in the same folder (Windows: <i>Update Risk Monitor.bat</i>; Mac: <i>Update Risk Monitor.command</i>).</li><li>Reopen this page. The checks below list anything in the workbook to fix.</li></ol></section>'+
-  '<section class="set-sec"><h3>Checks <span class="meta">('+issues.length+')</span></h3>'+
+  '<section class="set-sec"><h3>Workspace</h3><p>News, ticks, topics and publishing are all done in the workspace, inside this file. Use Microsoft Edge or Google Chrome: the first time you save, the browser asks which file to save into. Choose this one.</p>'+
+  '<p><a class="action" href="'+esc(location.pathname)+'?workspace#crisis/signals">Open the workspace</a></p></section>'+  '<section class="set-sec"><h3>Checks <span class="meta">('+issues.length+')</span></h3>'+
   (issues.length?'<ul class="set-checks">'+issues.slice(0,200).map(i=>'<li'+(i.fatal?' class="red"':'')+'><b>'+esc([i.sheet,i.row?'row '+i.row:'',i.col].filter(Boolean).join(' · '))+'</b> '+esc(i.msg)+(i.fatal?' <b>(not loaded)</b>':'')+'</li>').join('')+'</ul>'+(issues.length>200?'<p class="meta">Showing the first 200.</p>':'')
    :'<p class="meta">No problems found. Every row passed the checks.</p>')+'</section>'+
   '<section class="set-sec"><h3>What is loaded</h3><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>'+
-  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Open the workbook supplied with this page (Risk-Monitor-Data.xlsx) in Excel.</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b>, <b>News</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, double-click <b>Update Risk Monitor</b>, reopen the page and fix anything listed under Checks.</li><li>Share the page (index.html). Its data is built in; the workbook and the calendar file can go with it.</li></ol></section>';
+  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Open the workspace (above).</li><li>Add the new news under <b>Excel</b> → <b>Paste from Excel</b>, or review what is already there.</li><li>Tick <b>Dashboard</b> and <b>PDF</b>, tag topics, pick the front-page stories, and check <b>Preview</b>.</li><li>Press <b>Publish</b>. The file saves itself; share this one file.</li></ol></section>';
  if(!settingsDialog.open)settingsDialog.showModal();
  settingsButton.setAttribute('aria-expanded','true');
 }
@@ -2993,9 +3014,7 @@ function calendarText(){
  lines.push('END:VCALENDAR');return lines.join('\r\n')+'\r\n';
 }
 function downloadCalendar(){
- show('Add the crisis schedule to Outlook','<p>The calendar file <b>Risk-Monitor-Calendar.ics</b> is supplied next to this page. Open it to add the dated checkpoints to Outlook or another calendar.</p>'+
-  '<p><a class="link" href="Risk-Monitor-Calendar.ics">Open Risk-Monitor-Calendar.ics</a></p>'+
-  '<p class="meta">If you only have this page, or you uploaded a newer workbook: copy the entries, paste them into a new text file and save it with the .ics ending.</p>'+
+ show('Add the crisis schedule to Outlook','<p>Copy the entries below, paste them into Notepad (or TextEdit), and save the file as <b>Risk Monitor.ics</b>. Opening that file adds the dated checkpoints to Outlook or another calendar.</p>'+
   '<textarea id="ics-text" readonly rows="8" style="width:100%;font:12px/1.4 ui-monospace,monospace">'+esc(calendarText())+'</textarea><p><button data-copy-ics>Copy calendar entries</button></p>');
 }
 document.addEventListener('click',e=>{if(!e.target.closest('[data-copy-ics]'))return;const t=document.getElementById('ics-text');t.select();

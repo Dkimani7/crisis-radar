@@ -182,7 +182,7 @@ def update(folder, quiet=False):
     if problems:
         return False, 'Nothing was updated:\n  - ' + '\n  - '.join(problems)
     meta = {'source': os.path.basename(wb), 'updated_at': dt.datetime.fromtimestamp(os.path.getmtime(wb), dt.timezone.utc).isoformat()}
-    rb = reader_book(book)
+    rb = {k: v for k, v in book.items() if k != 'README'}   # one file: every sheet; the page shows readers the published edition only
     new = embed(open(page, encoding='utf-8').read(), rb, meta)
     if new is None:
         return False, 'index.html does not look like the Risk Monitor page.'

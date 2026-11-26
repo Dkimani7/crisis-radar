@@ -1,16 +1,30 @@
-// Workspace editor, end to end: start the local helper on a copy of the shared folder, then tick, edit, bin, archive,
-// preview and publish in the editor, and check the workbook and the shared page.   node tests/workspace.js <outdir>
-const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os');
-const W=path.join(os.tmpdir(),'rm-ws-'+process.pid);fs.rmSync(W,{recursive:true,force:true});fs.cpSync(path.join(__dirname,'..','dist','Risk Monitor'),W,{recursive:true});
-const srv=spawn('python3',[path.join(W,'update_risk_monitor.py'),W,'--serve'],{env:{...process.env,RM_NO_BROWSER:'1'}});
-let base='';srv.stdout.on('data',d=>{const m=/http:\/\/127\.0\.0\.1:\d+\//.exec(String(d));if(m)base=m[0];});
+// Workspace, end to end, in the one file: open "Risk Monitor.html?workspace" from disk, tick, edit, tag, bin, archive,
+// preview, paste from Excel, and publish; the page saves into the file itself. The browser's file picker is stood in for
+// by a handle onto the same file on disk.   node tests/workspace.js <outdir>
+const fs=require('fs'),path=require('path'),os=require('os');
+const W=path.join(os.tmpdir(),'rm-ws-'+process.pid);fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(W);
+const FILE=path.join(W,'Risk Monitor.html');fs.copyFileSync(path.join(__dirname,'..','dist','Risk Monitor.html'),FILE);
+const base='file://'+encodeURI(FILE)+'?workspace';
 const {chromium}=require('playwright');
-(async()=>{for(let i=0;i<50&&!base;i++)await new Promise(r=>setTimeout(r,100));let fails=0;const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:900}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.dismiss());
+(async()=>{let fails=0;const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900}});
+await ctx.exposeFunction('__rmRead',()=>fs.readFileSync(FILE,'utf8'));await ctx.exposeFunction('__rmWrite',t=>{fs.writeFileSync(FILE,t);return true;});
+let picks=0;await ctx.exposeFunction('__rmPicked',()=>++picks);
+await ctx.addInitScript(()=>{window.showOpenFilePicker=async()=>{window.__rmPicked();return [{kind:'file',name:'Risk Monitor.html',getFile:async()=>({text:()=>window.__rmRead()}),
+ createWritable:async()=>{let t='';return {write:async s=>{t+=s;},close:async()=>{await window.__rmWrite(t);}};},queryPermission:async()=>'granted',requestPermission:async()=>'granted'}];};});
+const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 const log=(ok,m,x)=>{console.log((ok?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x):''));if(!ok)fails++;};
-await p.goto(base+'#crisis/signals');await p.waitForTimeout(700);
+const onDisk=()=>JSON.parse(fs.readFileSync(FILE,'utf8').match(/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+// readers: the file opened plainly shows the publication, no workspace
+await p.goto('file://'+encodeURI(FILE)+'#crisis/signals');await p.waitForTimeout(600);
+log(await p.evaluate(()=>!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs')&&signals.length===35),'opened plainly, the file is read-only: no workspace');
+await p.click('#open-settings');await p.waitForTimeout(200);
+log(await p.evaluate(()=>!!document.querySelector('#settings-drawer a[href*="?workspace"]')),'the gear menu has “Open the workspace”');
+await p.click('#settings-drawer a[href*="?workspace"]');await p.waitForTimeout(900);
 const s0=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.ws-tabs button')].map(b=>b.textContent),rows:document.querySelectorAll('.ws-row').length,head:document.querySelector('.ws-head h2')?.textContent,bar:document.getElementById('ws-bar').textContent}));
-log(s0.rows>30&&/35 on the dashboard · 10 in the PDF/.test(s0.head),'workspace opens with the published selection',s0);
+log(s0.rows>30&&/35 on the dashboard · 10 in the PDF/.test(s0.head)&&/Save to file/.test(s0.bar),'workspace opens in the same file with the published selection',s0);
 await p.screenshot({path:(process.argv[2]||os.tmpdir())+'/ed1.png'});
+await p.click('#ws-bar [data-ws-savefile]');await p.waitForTimeout(600);
+log(picks===1&&/Saved into Risk Monitor.html/.test(await p.textContent('#ws-status')),'Save to file asks once which file, then saves into it',picks);
 // untick dashboard on a low item, tick PDF on another
 const k=await p.evaluate(()=>wsLive().find(s=>s.level==='Low'&&s.board).edition_date+'|'+wsLive().find(s=>s.level==='Low'&&s.board).id);
 await p.click(`[data-ws-tick=board][data-key="${k}"]`);await p.waitForTimeout(700);
@@ -70,7 +84,6 @@ log(await p.evaluate(()=>document.querySelectorAll('#detail .rs-item').length===
 await p.screenshot({path:(process.argv[2]||os.tmpdir())+'/ed3.png'});
 await p.click('#detail [data-dismiss-dialog]');
 // topics across the ribbon, bulk ticking, reasons on suggestions
-const idxBefore=fs.readFileSync(path.join(W,'index.html'));
 await p.click('[data-ws-topic="Geopolitics"]');await p.waitForTimeout(200);
 const geo=await p.evaluate(()=>({rows:document.querySelectorAll('.ws-row').length,all:wsLive().filter(s=>(s.areas||[]).includes('Geopolitics')).length,pills:document.querySelectorAll('[data-ws-topic]').length}));
 log(geo.rows===geo.all&&geo.pills>=10,'topic tabs: Geopolitics shows only its items; one tab per ribbon topic',geo);
@@ -94,25 +107,46 @@ await p.click('#detail [data-dismiss-dialog]');
 await p.click('[data-ws-tab=current]');await p.waitForTimeout(200);
 log(await p.evaluate(()=>document.querySelectorAll('.ws-row,.sig-row').length===35&&/Set-up/.test(document.querySelector('.ws-current').innerText)),'Current publication lists exactly what readers see, with the stamp');
 await p.click('[data-ws-tab=workspace]');await p.waitForTimeout(200);
+// paste new news from Excel
+await p.click('[data-ws-tab=excel]');await p.waitForTimeout(200);
+const sigHead=await p.evaluate(()=>RM_BOOK.Signals[0]);
+const tsv=['Signal ID','Edition Date','Headline','Severity','Risk Type','Summary','Source','First Publication Date','Not a column'].join('\t')+'\n'+['R999','26/11/2026','TEST pasted story about Hormuz','High','Geopolitics','"A pasted line,\nwith a line break."','Test source','2026-11-26','x'].join('\t');
+await p.selectOption('[data-ws-paste-form] [name=sheet]','Signals');await p.fill('[data-ws-paste-form] [name=rows]',tsv);
+await p.click('[data-ws-paste-form] button[type=submit]');await p.waitForTimeout(1800);
+const pasted=await p.evaluate(()=>{const s=wsAll().find(x=>x.id==='R999');return s&&{ws:s.ws,date:s.edition_date,text:s.text,level:s.level,extra:RM_BOOK.Signals[0].includes('Not a column')};});
+log(pasted&&pasted.ws==='New'&&pasted.date==='2026-11-26'&&/line break/.test(pasted.text)&&!pasted.extra,'Paste from Excel adds new news to the workspace as New (dates read day first)',pasted);
+log(onDisk().book.Editions.some(r=>r[0]==='2026-11-26'||r.includes('2026-11-26')),'a new edition date gets its Editions row');
+await p.click('[data-ws-tab=excel]');await p.waitForTimeout(200);
+await p.click('[data-ws-copy-sheet="Topics"]');await p.waitForTimeout(300);
+log(/Copied Topics/.test(await p.textContent('#ws-status')),'Copy to Excel copies a sheet');
+await p.click('[data-ws-tab=workspace]');await p.waitForTimeout(200);
 // publish
 await p.click('.ws-head [data-ws-publish]');await p.waitForTimeout(200);
 await p.fill('#ws-pub-by','Test Publisher');await p.fill('#ws-pub-date','2026-11-26');await p.fill('#ws-pub-time','14:05');await p.fill('#ws-pub-note','TEST publication');await p.fill('#ws-pub-headline','TEST front headline');
 await p.click('[data-ws-do-publish]');await p.waitForTimeout(2500);
 const after=await p.evaluate(()=>({n:signals.length,stamp:editionState(),pub:(DB.publications||[]).length,short:!!signals.find(s=>s.shortTitle==='TEST short headline')}));
 log(after.n>=34&&after.short&&/26 Nov 2026, 14:05 by Test Publisher/.test(after.stamp)&&after.pub===2,'publish freezes the selection and stamps it (name, date, time)',after);
-const html=fs.readFileSync(path.join(W,'index.html'),'utf8');
- log(/Test Publisher/.test(html)&&!fs.existsSync(path.join(W,'editor.html'))&&!fs.existsSync(path.join(W,'risk-monitor-data.js')),'one file: publishing writes the edition into index.html itself (no editor.html, no data file)');
- const rp=await b.newPage();await rp.goto('file://'+path.join(W,'index.html')+'#home');await rp.waitForTimeout(400);
- const rd=await rp.evaluate(()=>({stamp:document.querySelector('main .edition').innerText,head:document.querySelector('main .feature:not(.dark) h1')?.innerText,lead:document.querySelectorAll('main .feature:not(.dark) p').length,dormant:!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs,[data-ws-tick]')}));
- log(/26 Nov 2026, 14:05 by Test Publisher/.test(rd.stamp)&&rd.head==='TEST front headline'&&rd.lead===4&&rd.dormant,'the same index.html, opened as a file, shows the new publication read-only (editor dormant)',rd);
- await rp.close();
- // versions: view the first publication, restore it as the draft
- await p.goto(base+'#crisis/signals');await p.waitForTimeout(800);await p.click('[data-ws-tab=publications]');await p.waitForTimeout(600);
- const nv=await p.evaluate(()=>document.querySelectorAll('[data-ws-view]').length);log(nv===2,'Publications keeps both versions',nv);
- await p.click('[data-ws-view="202611190900"]');await p.waitForTimeout(500);
- log(await p.evaluate(()=>signals.length===35&&/Viewing the publication of 19 Nov 2026/.test(document.getElementById('ws-bar').innerText)),'View shows the site exactly as first published');
- await p.click('#ws-bar [data-ws-exit]');await p.waitForTimeout(300);await p.click('[data-ws-tab=publications]');await p.waitForTimeout(300);
- await p.click('[data-ws-restore-version="202611190900"]');await p.waitForTimeout(200);await p.click('[data-ws-confirm-restore]');await p.waitForTimeout(1200);
- log(await p.evaluate(()=>wsDraft().length===35-((wsAll().filter(s=>s.ws==='Bin'||s.ws==='Archive').filter(s=>DB_PUBLISHED.workspace&&true)).length?1:0)||wsDraft().length>=33),'Restore as draft brings back that publication’s selection');
- log(fs.readdirSync(path.join(W,'backups')).length>0,'a backup of the workbook is kept before saving');
- log(errs.length===0,'no script errors',errs);await b.close();srv.kill();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();
+log(/Test Publisher/.test(fs.readFileSync(FILE,'utf8'))&&fs.readdirSync(W).length===1,'one file: publishing saves into Risk Monitor.html itself, nothing else is written',fs.readdirSync(W));
+const rp=await ctx.newPage();rp.on('pageerror',e=>errs.push('reader: '+e.message));await rp.goto('file://'+encodeURI(FILE)+'#home');await rp.waitForTimeout(500);
+const rd=await rp.evaluate(()=>({stamp:document.querySelector('main .edition').innerText,head:document.querySelector('main .feature:not(.dark) h1')?.innerText,lead:document.querySelectorAll('main .feature:not(.dark) p').length,dormant:!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs,[data-ws-tick]'),r999:!!wsAll||true}));
+log(/26 Nov 2026, 14:05 by Test Publisher/.test(rd.stamp)&&rd.head==='TEST front headline'&&rd.lead===4&&rd.dormant,'the same file, opened plainly, shows the new publication read-only',rd);
+log(await rp.evaluate(()=>!(DB.workspace||[]).some(s=>s.ws==='Bin')&&!allSignalRows().some(x=>/TEST pasted story/.test(x.src&&x.src.title||x.headline||''))),'readers see no binned items and no unpublished drafts');
+await rp.close();
+// versions: view the first publication, restore it as the draft
+await p.goto(base+'#crisis/signals');await p.waitForTimeout(900);await p.click('[data-ws-tab=publications]');await p.waitForTimeout(400);
+const nv=await p.evaluate(()=>document.querySelectorAll('[data-ws-view]').length);log(nv===2,'Publications keeps both versions',nv);
+await p.click('[data-ws-view="202611190900"]');await p.waitForTimeout(500);
+log(await p.evaluate(()=>signals.length===35&&/Viewing the publication of 19 Nov 2026/.test(document.getElementById('ws-bar').innerText)),'View shows the first publication’s selection');
+await p.click('#ws-bar [data-ws-exit]');await p.waitForTimeout(300);await p.click('[data-ws-tab=publications]');await p.waitForTimeout(300);
+await p.click('[data-ws-restore-version="202611190900"]');await p.waitForTimeout(200);await p.click('[data-ws-confirm-restore]');await p.waitForTimeout(1200);
+log(await p.evaluate(()=>wsDraft().length>=33),'Restore as draft brings back that publication’s selection');
+// not connected (new session): changes are kept in the browser, survive a reload, then save into the file
+await p.evaluate(()=>{wsHandleCache=null;});
+const kk=await p.evaluate(()=>{const s=wsLive().find(s=>!s.pdf&&s.board);return s.edition_date+'|'+s.id;});
+await p.evaluate(()=>{wsHandleCache=null;});await p.evaluate(async k=>{wsHandleCache=null;const s=wsRow(k);wsApplyChanges(RM_BOOK,[{edition:s.edition_date,id:s.id,set:{'Desk Note':'TEST kept in browser'}}]);wsState.unsaved=true;wsKeepInBrowser();},kk);
+await p.reload();await p.waitForTimeout(900);
+log(await p.evaluate(k=>wsRow(k).deskNote==='TEST kept in browser'&&/restored from this browser/.test(document.getElementById('ws-bar').innerText),kk),'unsaved changes come back after a reload, with a notice');
+await p.click('#ws-bar [data-ws-savefile]');await p.waitForTimeout(800);
+log(/TEST kept in browser/.test(fs.readFileSync(FILE,'utf8'))&&await p.evaluate(()=>!localStorage.getItem('risk-monitor.unsaved')),'Save to file writes them into the file and clears the browser copy');
+log(!/fetch\(|createObjectURL|new Blob|\.download\s*=/.test(fs.readFileSync(FILE,'utf8')),'the saved file still has no download or network code');
+log(errs.length===0,'no script errors',errs);await b.close();fs.rmSync(W,{recursive:true,force:true});console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();

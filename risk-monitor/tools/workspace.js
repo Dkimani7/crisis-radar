@@ -1,9 +1,8 @@
-/* ===== Risk Monitor workspace: part of index.html, but dormant unless the page is opened through "Start Risk Monitor" =====
-   (served from this computer, 127.0.0.1, with the live workbook). Opened as a file or from email, the page is read-only.
+/* ===== Risk Monitor workspace: part of this same file. Open it with "Open the workspace" in the gear menu (adds ?workspace).
    All Signals becomes the desk's workspace: decide what is relevant, tick Dashboard and PDF, edit headlines, topics and notes,
-   bin with a reason, archive, preview the dashboard and the report, and publish. Every change is saved straight into
-   Risk-Monitor-Data.xlsx by the local helper. The main pages keep showing the last publication until you publish. */
-const RM_EDITOR_LIVE=!!(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.editor)&&/^https?:$/.test(location.protocol)&&['127.0.0.1','localhost'].includes(location.hostname);
+   bin with a reason, archive, preview the dashboard and the report, and publish. Changes are written back into this HTML file
+   (Microsoft Edge or Google Chrome ask once which file to save into). Until then they are kept in this browser.
+   The main pages keep showing the last publication until you publish. */
 const DB_PUBLISHED=DB;
 const wsState={tab:'workspace',open:'',preview:false,status:'',show:'all',topic:'All'};
 const WS_COLS={'Dashboard':['board',v=>v==='TRUE'],'PDF Report':['pdf',v=>v==='TRUE'],'PDF Order':['pdfOrder',v=>v===''?undefined:Number(v)],'Workspace Status':['ws',v=>v||'New'],
@@ -21,23 +20,66 @@ const wsDraft=()=>wsLive().filter(s=>s.board);
 const wsDraftPdf=()=>wsDraft().filter(s=>s.pdf).sort((a,b)=>(a.pdfOrder??999)-(b.pdfOrder??999));
 const wsRow=k=>wsAll().find(s=>wsKey(s)===k);
 
-/* ----- saving: every change goes to the workbook through the local helper ----- */
-async function wsPost(path,body){
- const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Risk-Monitor':'editor'},body:JSON.stringify(body)});
- let j={};try{j=await r.json();}catch(e){}
- if(!r.ok||j.error||j.ok===false)throw Error(j.error||j.message||('The helper answered '+r.status));
- return j;
+/* ----- saving: changes go into the rows this file carries (RM_BOOK), then into the file itself ----- */
+const WS_SIGNAL_COLS=['Dashboard','PDF Report','PDF Order','Workspace Status','Desk Note','Desk Topics','Desk Assessment','Short Headline','Front Page'];
+const wsTruthy=v=>v===true||['true','yes','y','1','x'].includes(String(v??'').trim().toLowerCase());
+function wsHead(rows,needed=[]){const h=rows.length?rows[0].map(x=>String(x).trim()):[];needed.forEach(n=>{if(!h.includes(n))h.push(n);});if(rows.length)rows[0]=h;return h;}
+const wsGet=(r,h,n)=>{const i=h.indexOf(n);return i>=0?(r[i]??''):'';};
+const wsPut=(r,i,v)=>{while(r.length<=i)r.push('');r[i]=v;};
+function wsApplyChanges(book,changes){
+ const rows=book.Signals,h=wsHead(rows,[...WS_SIGNAL_COLS,...changes.flatMap(c=>Object.keys(c.set||{}))]),eds=rmEditionDates(book),latest=eds[eds.length-1]||'';let n=0;
+ changes.forEach(c=>{const r=rows.slice(1).find(r=>String(wsGet(r,h,'Signal ID')).trim()===String(c.id).trim()&&(rmAsDate(wsGet(r,h,'Edition Date'))||latest)===c.edition);
+  if(r){Object.entries(c.set||{}).forEach(([k,v])=>wsPut(r,h.indexOf(k),v));n++;}});
+ return n;
 }
+let wsSaving=Promise.resolve();
 async function wsSave(list){   // list: [[row, {Column: value}], …]
- wsState.status='Saving…';wsPaintStatus();
- try{
-  await wsPost('/api/save',{changes:list.map(([s,set])=>({edition:s.edition_date,id:s.id,set}))});
-  list.forEach(([s,set])=>Object.entries(set).forEach(([col,v])=>{const m=WS_COLS[col];if(m)s[m[0]]=m[1](v);}));
-  wsState.status='Saved to Risk-Monitor-Data.xlsx';
- }catch(err){wsState.status='Not saved: '+err.message;}
+ wsApplyChanges(RM_BOOK,list.map(([s,set])=>({edition:s.edition_date,id:s.id,set})));
+ list.forEach(([s,set])=>Object.entries(set).forEach(([col,v])=>{const m=WS_COLS[col];if(m)s[m[0]]=m[1](v);}));
+ await wsCommit();
  render();
 }
-function wsPaintStatus(){const el=document.getElementById('ws-status');if(el){el.textContent=wsState.status;el.className='ws-status'+(/^Not saved/.test(wsState.status)?' bad':'');}}
+/* ----- the file: this page saves its rows back into itself (File System Access in Edge and Chrome) ----- */
+const WS_FILE=decodeURIComponent(location.pathname.split('/').pop()||'Risk Monitor.html');
+let wsHandleCache=null;
+function wsIdb(mode,fn){return new Promise((res,rej)=>{const o=indexedDB.open('risk-monitor',1);o.onupgradeneeded=()=>o.result.createObjectStore('kv');
+ o.onerror=()=>rej(o.error);o.onsuccess=()=>{try{const t=o.result.transaction('kv',mode),r=fn(t.objectStore('kv'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);}catch(e){rej(e);}};});}
+async function wsStoredHandle(){if(wsHandleCache)return wsHandleCache;try{wsHandleCache=await wsIdb('readonly',st=>st.get('file'))||null;}catch(e){}return wsHandleCache;}
+async function wsConnect(){   // asks which file to save into: the one that is open
+ if(!window.showOpenFilePicker)throw Error('This browser cannot save into the file. Open the file in Microsoft Edge or Google Chrome.');
+ const [h]=await window.showOpenFilePicker({multiple:false,types:[{description:'Risk Monitor page',accept:{'text/html':['.html','.htm']}}]});
+ if(h.name!==WS_FILE&&!confirm('You chose "'+h.name+'", but the page open is "'+WS_FILE+'". Save into "'+h.name+'" anyway?'))throw Error('No file chosen.');
+ wsHandleCache=h;try{await wsIdb('readwrite',st=>st.put(h,'file'));}catch(e){}
+ return h;
+}
+async function wsWritable(h){
+ if(h.queryPermission&&await h.queryPermission({mode:'readwrite'})==='granted')return true;
+ return h.requestPermission?await h.requestPermission({mode:'readwrite'})==='granted':true;
+}
+const WS_DB_TAG=/(<script id="rm-db" type="application\/json">)[\s\S]*?(<\/script>)/;
+async function wsWriteFile(connect){
+ let h=await wsStoredHandle();
+ if(!h){if(!connect)return false;h=await wsConnect();}
+ if(!await wsWritable(h))return false;
+ const text=await(await h.getFile()).text();
+ if(!WS_DB_TAG.test(text))throw Error('"'+h.name+'" is not the Risk Monitor page. Use “Save to file” and choose the Risk Monitor file you have open.');
+ const meta={...RM_META,saved_at:new Date().toISOString()};delete meta.editor;
+ const data=JSON.stringify({book:RM_BOOK,meta}).replace(/</g,'\\u003c');
+ const w=await h.createWritable();await w.write(text.replace(WS_DB_TAG,(m,a,b)=>a+data+b));await w.close();
+ RM_META.saved_at=meta.saved_at;try{localStorage.removeItem('risk-monitor.unsaved');}catch(e){}
+ wsState.unsaved=false;return true;
+}
+function wsKeepInBrowser(){try{localStorage.setItem('risk-monitor.unsaved',JSON.stringify({at:new Date().toISOString(),book:RM_BOOK}));return true;}catch(e){return false;}}
+async function wsCommit(connect=false){   // after every change: keep a copy in the browser, then write the file if it is connected
+ wsState.unsaved=true;const kept=wsKeepInBrowser();
+ wsState.status='Saving…';wsPaintStatus();
+ const run=async()=>{try{
+   if(await wsWriteFile(connect)){wsState.status='Saved into '+WS_FILE;return true;}
+   wsState.status=kept?'Kept in this browser · not yet in the file. Use “Save to file”.':'Not saved: this browser could not keep the change. Use “Save to file”.';return false;
+  }catch(err){wsState.status=(err&&err.name==='AbortError')?'Not saved to the file (no file chosen). The change is kept in this browser.':'Not saved: '+(err.message||err);return false;}};
+ const r=wsSaving.then(run);wsSaving=r.catch(()=>{});return r;
+}
+function wsPaintStatus(){document.querySelectorAll('#ws-status').forEach(el=>{el.textContent=wsState.status;el.className='ws-status'+(/^Not saved/.test(wsState.status)?' bad':'');});const b=document.getElementById('ws-bar');if(b)b.classList.toggle('unsaved',!!wsState.unsaved);}
 
 /* ----- the workspace list ----- */
 function wsActions(x){
@@ -72,7 +114,7 @@ function wsEditor(s){
 }
 function wsTabs(){
  const n=st=>wsLatest(wsAll().filter(s=>s.ws===st)).length;
- return '<nav class="ws-tabs" aria-label="Workspace">'+[['workspace','Workspace',wsLive().length],['current','Current publication',(DB_PUBLISHED.signals||[]).length],['topics','Topics',wsTopics().filter(t=>t.status!=='retired').length],['bin','Bin',n('Bin')],['archive','Archive',n('Archive')],['publications','Publications',(DB_PUBLISHED.publications||[]).length],['research','Research archive',libRows('log').length]]
+ return '<nav class="ws-tabs" aria-label="Workspace">'+[['workspace','Workspace',wsLive().length],['current','Current publication',(DB_PUBLISHED.signals||[]).length],['topics','Topics',wsTopics().filter(t=>t.status!=='retired').length],['excel','Excel',''],['bin','Bin',n('Bin')],['archive','Archive',n('Archive')],['publications','Publications',(DB_PUBLISHED.publications||[]).length],['research','Research archive',libRows('log').length]]
   .map(([id,l,c])=>'<button data-ws-tab="'+id+'" aria-current="'+(wsState.tab===id?'page':'false')+'">'+l+' <small>'+c+'</small></button>').join('')+'</nav>';
 }
 function wsHeader(){
@@ -80,7 +122,7 @@ function wsHeader(){
  const missed=live.filter(s=>!s.board&&['Critical','High'].includes(s.level)).length;
  return '<section class="panel ws-head"><div><div class="eyebrow">Workspace · '+esc(crisisEdition.label)+'</div><h2>'+draft.length+' on the dashboard · '+pdf.length+' in the PDF</h2>'+
   '<p class="meta">'+live.length+' items in the workspace · '+fresh+' new'+(sug?' · <b>'+sug+' suggested</b>':'')+(missed?' · '+missed+' High items not on the dashboard':'')+' · Last published: '+(pub?esc(stampText(pub.at)+' by '+pub.by):'never')+'</p>'+
-  '<p id="ws-status" class="ws-status">'+esc(wsState.status||'Every change is saved to Risk-Monitor-Data.xlsx. The main pages change only when you publish.')+'</p></div>'+
+  '<p id="ws-status" class="ws-status">'+esc(wsState.status||'Every change is saved into this file. The main pages change only when you publish.')+'</p></div>'+
   wsFrontPanel()+'<div class="ws-head-actions">'+'<button class="ws-btn" data-ws-diff>What changes ('+wsDiff().count+')</button>'+(sug?'<button class="ws-btn" data-ws-accept>Tick '+sug+' suggested</button>':'')+'<button class="ws-btn" data-ws-preview="dashboard">Preview dashboard</button><button class="ws-btn" data-ws-preview="pdf">Preview PDF</button><button class="action" data-ws-publish>Publish…</button></div></section>';
 }
 function wsListRows(rows){
@@ -102,6 +144,8 @@ function workspaceView(){
  }else if(tab==='bin'||tab==='archive'){
   const st=tab==='bin'?'Bin':'Archive',all=wsListRows(wsLatest(wsAll().filter(s=>s.ws===st))),rows=all.filter(x=>!libState.sev||x.severity===libState.sev);wsState.count=rows.length;
   body='<section class="panel ws-note"><p>'+(tab==='bin'?'Items judged not relevant, with the reason. They stay in the workbook so the desk can learn from them; Restore brings one back.':'Items kept for the record and taken out of the workspace. Restore brings one back.')+'</p></section><div class="section">'+stickyFilters(st+' filters',search)+wsSigList(rows,st,all)+'</div>';
+ }else if(tab==='excel'){
+  body=wsExcelView();
  }else if(tab==='topics'){
   body=wsTopicsView();
  }else if(tab==='current'){
@@ -185,25 +229,53 @@ function wsPublishDialog(){
   '<label class="wide">Executive summary<textarea id="ws-pub-summary" rows="3">'+esc(executiveBrief||'')+'</textarea></label><label class="wide">Note for the record <small>(optional)</small><textarea id="ws-pub-note" rows="2"></textarea></label></div>'+
   '<div class="toolbar"><button class="ws-btn" data-ws-preview="dashboard">Preview dashboard</button><button class="ws-btn" data-ws-preview="pdf">Preview PDF</button><button class="action" data-ws-do-publish>Publish</button></div><p id="ws-pub-msg" class="ws-status"></p>');
 }
+function wsPublishBook(book,by,at,note,summary,headline){   // freeze the dashboard selection as the published edition, log it, stamp the edition
+ const rows=book.Signals,h=wsHead(rows,WS_SIGNAL_COLS),st=r=>String(wsGet(r,h,'Workspace Status')).trim();
+ const eds=rmEditionDates(book),latest=eds[eds.length-1]||'';
+ const live=rows.slice(1).filter(r=>!['Bin','Archive'].includes(st(r)));
+ // one row per signal: the latest edition of it, as in the workspace
+ const byId=new Map();live.forEach(r=>{const id=String(wsGet(r,h,'Signal ID')),o=byId.get(id),d=rmAsDate(wsGet(r,h,'Edition Date'))||latest;if(!o||d>(rmAsDate(wsGet(o,h,'Edition Date'))||latest))byId.set(id,r);});
+ const chosen=[...byId.values()].filter(r=>wsTruthy(wsGet(r,h,'Dashboard')));
+ if(!chosen.length)throw Error('Nothing is ticked for the dashboard, so there is nothing to publish.');
+ chosen.forEach(r=>{if(['','New'].includes(st(r)))wsPut(r,h.indexOf('Workspace Status'),'Accepted');});
+ const num=(r,c)=>{const v=String(wsGet(r,h,c)).trim();return /^-?\d+(\.\d+)?$/.test(v)?Number(v):9999;};
+ const pdf=chosen.filter(r=>wsTruthy(wsGet(r,h,'PDF Report'))).sort((a,b)=>num(a,'PDF Order')-num(b,'PDF Order'));
+ const front=chosen.filter(r=>num(r,'Front Page')<9999).sort((a,b)=>num(a,'Front Page')-num(b,'Front Page'));
+ book['Published edition']=[h.slice(),...chosen.map(r=>h.map((_,i)=>r[i]??''))];
+ const E=book.Editions,eh=wsHead(E,['Approval Status','Approved By','Approved At (UTC)','Covers IDs','Executive Brief']),ids=list=>list.map(r=>String(wsGet(r,h,'Signal ID'))).join(' | ');
+ E.slice(1).forEach(r=>{if(rmAsDate(wsGet(r,eh,'Edition Date'))!==latest)return;
+  wsPut(r,eh.indexOf('Approval Status'),'approved');wsPut(r,eh.indexOf('Approved By'),by);wsPut(r,eh.indexOf('Approved At (UTC)'),new Date().toISOString().slice(0,19)+'Z');wsPut(r,eh.indexOf('Covers IDs'),ids(chosen));
+  if(String(summary||'').trim())wsPut(r,eh.indexOf('Executive Brief'),String(summary).trim());});
+ const L=(book.Publications&&book.Publications.length)?book.Publications:[['Published At','Published By','Note','Edition Date','Dashboard IDs','PDF IDs']],lh=wsHead(L,['Front IDs']);
+ const row=[];[['Published At',at],['Published By',by],['Note',note||''],['Edition Date',latest],['Dashboard IDs',ids(chosen)],['PDF IDs',ids(pdf)],['Front IDs',ids(front)]].forEach(([c,v])=>wsPut(row,lh.indexOf(c),v));
+ L.push(row);book.Publications=L;
+ if(headline!=null){const S=(book.Settings&&book.Settings.length)?book.Settings:[['Key','Value','What it does']],sh=wsHead(S);
+  let r=S.slice(1).find(r=>String(wsGet(r,sh,'Key'))==='front_headline');if(!r){r=['front_headline'];S.push(r);}wsPut(r,sh.indexOf('Value'),String(headline).trim());book.Settings=S;}
+ return {dashboard:chosen.length,pdf:pdf.length,edition:latest};
+}
 async function wsDoPublish(btn){
  const by=document.getElementById('ws-pub-by').value.trim(),d=document.getElementById('ws-pub-date').value,tm=document.getElementById('ws-pub-time').value,msg=document.getElementById('ws-pub-msg');
  if(!by||!d||!tm){msg.textContent='Enter who is publishing, and the date and time.';msg.className='ws-status bad';return;}
  try{localStorage.setItem('risk-monitor.publisher',by);}catch(e){}
  btn.disabled=true;msg.textContent='Publishing…';msg.className='ws-status';
- try{const j=await wsPost('/api/publish',{by,at:d+' '+tm,note:document.getElementById('ws-pub-note').value.trim(),summary:document.getElementById('ws-pub-summary').value,headline:document.getElementById('ws-pub-headline').value});
-  msg.textContent='Published: '+j.dashboard+' on the dashboard, '+j.pdf+' in the PDF. index.html is rebuilt. Reloading…';setTimeout(()=>location.reload(),900);}
- catch(err){msg.textContent='Not published: '+err.message;msg.className='ws-status bad';btn.disabled=false;}
+ const before=JSON.stringify(RM_BOOK);
+ try{const j=wsPublishBook(RM_BOOK,by,d+' '+tm,document.getElementById('ws-pub-note').value.trim(),document.getElementById('ws-pub-summary').value,document.getElementById('ws-pub-headline').value);
+  wsKeepInBrowser();
+  if(!await wsWriteFile(true)){wsRevert(before);throw Error('the file was not saved, so nothing was published. Allow saving when the browser asks.');}
+  msg.textContent='Published: '+j.dashboard+' on the dashboard, '+j.pdf+' in the PDF, saved into '+WS_FILE+'. Reloading…';setTimeout(()=>location.reload(),900);}
+ catch(err){if(JSON.stringify(RM_BOOK)!==before)wsRevert(before);msg.textContent='Not published: '+((err&&err.name==='AbortError')?'no file was chosen.':err.message);msg.className='ws-status bad';btn.disabled=false;}
 }
+function wsRevert(json){const b=JSON.parse(json);Object.keys(RM_BOOK).forEach(k=>delete RM_BOOK[k]);Object.assign(RM_BOOK,b);wsKeepInBrowser();}
 
 /* ----- frame: editor banner, preview banner ----- */
 const renderEditor=render;
 if(RM_EDITOR_LIVE)render=function(){renderEditor();
  let bar=document.getElementById('ws-bar');if(!bar){bar=document.createElement('div');bar.id='ws-bar';document.body.prepend(bar);}
- bar.innerHTML=!RM_EDITOR_LIVE?'<b>This editor only works through “Start Risk Monitor”.</b> Close this file and double-click Start Risk Monitor in the same folder.'
-  :wsState.preview==='version'?'<b>Viewing the publication of '+esc(stampText((wsState.viewing||{})['Published At']))+'</b> · '+esc((wsState.viewing||{})['Published By']||'')+' <button data-ws-exit>Back to the workspace</button>'
+ bar.innerHTML=wsState.preview==='version'?'<b>Viewing the publication of '+esc(stampText((wsState.viewing||{})['Published At']))+'</b> · '+esc((wsState.viewing||{})['Published By']||'')+' <button data-ws-exit>Back to the workspace</button>'
   :wsState.preview?'<b>Preview of the draft</b> · '+wsDraft().length+' on the dashboard · '+wsDiff().count+' changes · not published <button data-ws-diff>What changes</button><button data-ws-exit>Back to the workspace</button><button data-ws-publish>Publish…</button>'
-  :'<b>Workspace editor</b> · this computer only · changes save to Risk-Monitor-Data.xlsx <a href="#crisis/signals" data-crisis-topic="All signals">Open the workspace</a>';
- bar.className=wsState.preview?'preview':RM_EDITOR_LIVE?'':'bad';
+  :'<b>Workspace</b> · changes save into '+esc(WS_FILE)+(RM_UNSAVED&&wsState.unsaved!==false?' · <b>changes from '+esc(stampText(String(RM_UNSAVED.at).replace('T',' ').slice(0,16)))+' restored from this browser</b>':'')+
+   ' <a href="#crisis/signals" data-crisis-topic="All signals">Open the workspace</a><button data-ws-savefile>Save to file</button>'+(RM_UNSAVED&&wsState.unsaved!==false?'<button data-ws-discard>Discard unsaved changes</button>':'')+'<a href="'+esc(location.pathname)+'#crisis">Close the workspace</a>';
+ bar.className=wsState.preview?'preview':wsState.unsaved?'unsaved':'';
 };
 
 /* the filter bar counts what the workspace shows */
@@ -253,14 +325,26 @@ function wsCurrentView(){
  wsState.count=rows.length;
  const marks=x=>(x.src.pdf?'<span class="sig-mark">In report'+(x.src.pdfOrder?' #'+esc(x.src.pdfOrder):'')+'</span>':'')+(x.src.frontOrder?'<span class="sig-mark front">Front #'+esc(x.src.frontOrder)+'</span>':'');
  return '<section class="panel ws-head ws-current"><div><div class="eyebrow">Current publication</div><h2>'+(pub?esc(stampText(pub.at))+' · '+esc(pub.by||''):'Not published yet')+'</h2><p class="meta">'+rows.length+' on the dashboard · '+pdfItems().length+' in the PDF · edition '+esc(crisisEdition.label)+(pub&&pub.note?' · '+esc(pub.note):'')+'</p></div>'+
-  '<div class="ws-head-actions"><a class="ws-btn" href="/index.html" target="_blank" rel="noopener">Open the published page ↗</a><button class="ws-btn" data-ws-preview="published-pdf">The published PDF</button><button class="action" data-ws-tab="workspace">Edit as draft</button></div></section>'+
+  '<div class="ws-head-actions"><a class="ws-btn" href="'+esc(location.pathname)+'#crisis" target="_blank" rel="noopener">Open the published page ↗</a><button class="ws-btn" data-ws-preview="published-pdf">The published PDF</button><button class="action" data-ws-tab="workspace">Edit as draft</button></div></section>'+
   '<div class="section">'+sigListHTML(rows,'Published · what readers see',marks,null,rows)+'</div>';
 }
 
 /* ===== Versions: view a past publication, or restore its selection as the draft ===== */
 const wsVersionName=at=>String(at||'').replace(/[^0-9]/g,'').slice(0,12);
-async function wsLoadVersions(){try{const r=await fetch('/api/editions');wsState.versions=await r.json();if(wsState.tab==='publications')render();}catch(e){wsState.versions=[];}}
-async function wsFetchVersion(name){const r=await fetch('/api/edition?name='+encodeURIComponent(name));if(!r.ok)throw Error('No saved copy of that publication.');return r.json();}
+function wsLoadVersions(){wsState.versions=(DB_PUBLISHED.publications||[]).map(p=>wsVersionName(p.at));}
+// a past publication, rebuilt from the Publications log: its dashboard, report order and front page, with the items as they now read
+async function wsFetchVersion(name){
+ const L=RM_BOOK.Publications||[],lh=L.length?L[0].map(x=>String(x).trim()):[],row=L.slice(1).find(r=>wsVersionName(wsGet(r,lh,'Published At'))===name);
+ if(!row)throw Error('No record of that publication.');
+ const ids=c=>String(wsGet(row,lh,c)).split('|').map(x=>x.trim()).filter(Boolean),dash=ids('Dashboard IDs'),pdf=ids('PDF IDs'),front=ids('Front IDs'),upTo=rmAsDate(wsGet(row,lh,'Edition Date'));
+ const sig=RM_BOOK.Signals,h=wsHead(sig,WS_SIGNAL_COLS),pick=new Map();
+ sig.slice(1).forEach(r=>{const id=String(wsGet(r,h,'Signal ID')),d=rmAsDate(wsGet(r,h,'Edition Date'));if(!dash.includes(id)||(upTo&&d>upTo))return;const o=pick.get(id);if(!o||d>rmAsDate(wsGet(o,h,'Edition Date')))pick.set(id,r);});
+ const set=(r,c,v)=>{r=r.slice();while(r.length<h.length)r.push('');r[h.indexOf(c)]=v;return r;};
+ const rows=[...pick.values()].map(r=>{let x=set(r,'Dashboard','TRUE');x=set(x,'PDF Report',pdf.includes(String(wsGet(r,h,'Signal ID')))?'TRUE':'FALSE');const id=String(wsGet(r,h,'Signal ID'));
+  x=set(x,'PDF Order',pdf.includes(id)?String(pdf.indexOf(id)+1):'');return set(x,'Front Page',front.includes(id)?String(front.indexOf(id)+1):'');});
+ const book={...RM_BOOK,'Published edition':[h.slice(),...rows],Publications:[L[0],...L.slice(1,L.indexOf(row)+1)]};
+ return {book:rmReaderBook(book),publication:Object.fromEntries(lh.map((k,i)=>[k,row[i]??'']))};
+}
 async function wsViewVersion(name){
  try{const v=await wsFetchVersion(name);const {db}=RMX.fromSheets(v.book);applyDB({...db,library:DB_PUBLISHED.library},{...DATA_SOURCE});
   wsState.preview='version';wsState.viewing=v.publication||{};document.body.classList.add('ws-previewing');navigate('#crisis');render();window.scrollTo(0,0);}
@@ -326,10 +410,27 @@ function wsTopicsView(){
  const groups=WS_PARENTS.map(p=>{const rows=t.filter(x=>x.parent===p);
   return '<section class="ws-tparent"><h3>'+esc(p)+' <small>'+rows.filter(x=>x.status!=='retired').length+'</small></h3>'+(rows.length?'<ul>'+rows.map(x=>'<li class="'+(x.status==='retired'?'retired':'')+'"><div><b>'+esc(x.name)+'</b>'+(x.status==='retired'?' <span class="ws-chip">Retired</span>':'')+' <span class="meta">· '+count(x.name)+' item'+(count(x.name)===1?'':'s')+'</span>'+(x.description?'<div class="meta">'+esc(x.description)+'</div>':'')+'</div>'+
    '<span class="ws-tactions"><button class="ws-btn" data-ws-topic-items="'+esc(x.name)+'">Show items</button><button class="ws-btn" data-ws-topic-edit="'+esc(x.name)+'">Rename / move</button>'+(x.status==='retired'?'<button class="ws-btn" data-ws-topic-act="restore" data-name="'+esc(x.name)+'">Restore</button>':'<button class="ws-btn ghost" data-ws-topic-act="retire" data-name="'+esc(x.name)+'">Retire</button>')+'</span></li>').join('')+'</ul>':'<p class="meta">No desk topics here yet.</p>')+'</section>';}).join('');
- return '<p id="ws-status" class="ws-status'+(/^Not saved/.test(wsState.status||'')?' bad':'')+'">'+esc(wsState.status||'Topics are saved to the Topics sheet of Risk-Monitor-Data.xlsx.')+'</p>'+form+'<section class="panel"><h2>Topics</h2><p class="meta">The established topics stay fixed. Desk topics are listed under the topic they belong to. Retired topics stay on past items but can no longer be picked.</p>'+groups+'</section>';
+ return '<p id="ws-status" class="ws-status'+(/^Not saved/.test(wsState.status||'')?' bad':'')+'">'+esc(wsState.status||'Topics are saved into this file (Topics sheet).')+'</p>'+form+'<section class="panel"><h2>Topics</h2><p class="meta">The established topics stay fixed. Desk topics are listed under the topic they belong to. Retired topics stay on past items but can no longer be picked.</p>'+groups+'</section>';
+}
+function wsEditTopics(book,req){   // create, rename, describe, retire or restore a desk topic; topics always sit under an established topic
+ const H=['Topic','Parent Topic','Description','Status'],rows=(book.Topics&&book.Topics.length)?book.Topics:[H.slice()],h=wsHead(rows,H);
+ const name=String(req.name||'').trim(),find=n=>rows.slice(1).find(r=>String(wsGet(r,h,'Topic')).trim().toLowerCase()===n.toLowerCase());
+ if(req.action==='add'||req.action==='edit'){
+  const parent=String(req.parent||'').trim(),desc=String(req.description||'').trim(),old=req.action==='edit'?String(req.old||'').trim():'';
+  if(!name||name.length>60)throw Error('Give the topic a name (up to 60 characters).');
+  if(WS_PARENTS.some(t=>t.toLowerCase()===name.toLowerCase()))throw Error('"'+name+'" is already an established topic. Pick it directly, or give the desk topic a more specific name.');
+  if(!WS_PARENTS.includes(parent))throw Error('Choose where the topic sits: one of '+WS_PARENTS.join(', ')+'.');
+  if(find(name)&&(req.action==='add'||name.toLowerCase()!==old.toLowerCase()))throw Error('There is already a topic called "'+name+'".');
+  if(req.action==='add')rows.push([name,parent,desc,'active']);
+  else{const r=find(old);if(!r)throw Error('That topic no longer exists.');[['Topic',name],['Parent Topic',parent],['Description',desc]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));
+   if(old!==name){const sig=book.Signals,sh=wsHead(sig,['Desk Topics']),i=sh.indexOf('Desk Topics');
+    sig.slice(1).forEach(r=>{const t=String(wsGet(r,sh,'Desk Topics')).split('|').map(x=>x.trim()).filter(Boolean);if(t.includes(old))wsPut(r,i,t.map(x=>x===old?name:x).join(' | '));});}}
+ }else if(req.action==='retire'||req.action==='restore'){const r=find(name);if(!r)throw Error('That topic no longer exists.');wsPut(r,h.indexOf('Status'),req.action==='retire'?'retired':'active');}
+ else throw Error('Unknown topic action.');
+ book.Topics=rows;
 }
 async function wsTopicCall(req,after){
- try{await wsPost('/api/topics',req);after();wsState.status='Topics saved to Risk-Monitor-Data.xlsx';}catch(err){wsState.status='Not saved: '+err.message;}
+ try{wsEditTopics(RM_BOOK,req);after();await wsCommit();}catch(err){wsState.status='Not saved: '+err.message;}
  if(dialog.open)dialog.close();render();
 }
 document.addEventListener('submit',e=>{
@@ -357,6 +458,66 @@ document.addEventListener('click',e=>{
  if(t.dataset.wsTopicAct){const name=t.dataset.name,act=t.dataset.wsTopicAct;wsTopicCall({action:act,name},()=>{wsTopics().find(x=>x.name===name).status=act==='retire'?'retired':'active';});return;}
  if(t.dataset.wsTopicItems){wsState.tab='workspace';wsState.topic=t.dataset.wsTopicItems;render();return;}
 },true);
+
+
+/* ===== Excel: copy any sheet out to Excel, or paste rows from Excel in. Plain text through the clipboard: no files. ===== */
+const wsCell=v=>{v=v==null?'':String(v);return /[\t\n\r"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+const wsToTSV=rows=>rows.map(r=>r.map(wsCell).join('\t')).join('\r\n');
+function wsParseTSV(text){   // Excel's clipboard text: tabs between cells, quotes around cells with line breaks
+ const rows=[];let row=[],cell='',q=false;text=String(text).replace(/\r\n?/g,'\n');
+ for(let i=0;i<text.length;i++){const c=text[i];
+  if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else q=false;}else cell+=c;continue;}
+  if(c==='"'&&cell==='')q=true;else if(c==='\t'){row.push(cell);cell='';}else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell='';}else cell+=c;}
+ if(cell!==''||row.length){row.push(cell);rows.push(row);}
+ return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+const wsIsoDate=v=>{const s=String(v).trim(),m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):s;};   // 19/11/2026 → 2026-11-19 (day first)
+const wsSheets=()=>Object.keys(RM_BOOK).filter(n=>Array.isArray(RM_BOOK[n]));
+function wsExcelView(){
+ const opts=wsSheets().map(n=>'<option'+(n==='Signals'?' selected':'')+'>'+esc(n)+'</option>').join('');
+ return '<p id="ws-status" class="ws-status'+(/^Not saved/.test(wsState.status||'')?' bad':'')+'">'+esc(wsState.status||'Excel is for bringing rows in and taking them out. The data itself lives in this file.')+'</p>'+
+  '<section class="panel ws-excel"><h2>Paste from Excel</h2><p class="meta">In Excel, select the rows <b>including the header row</b>, copy, and paste below. Columns are matched by their header, so order does not matter. Dates like 19/11/2026 are read day first.</p>'+
+  '<form data-ws-paste-form><div class="ws-grid"><label>Into sheet<select name="sheet">'+opts+'</select></label><label>How<select name="mode"><option value="add">Add these rows (new news)</option><option value="replace">Replace the whole sheet</option></select></label>'+
+  '<label class="wide">Rows<textarea name="rows" rows="8" placeholder="Paste here (Ctrl+V)" spellcheck="false"></textarea></label></div><div class="toolbar"><button class="action" type="submit">Bring in</button></div></form></section>'+
+  '<section class="panel ws-excel"><h2>Copy to Excel</h2><p class="meta">Copies a sheet to the clipboard. In Excel, click cell A1 of an empty sheet and paste.</p><ul class="ws-sheets">'+
+  wsSheets().map(n=>'<li><span><b>'+esc(n)+'</b> <span class="meta">· '+Math.max(0,RM_BOOK[n].length-1)+' rows</span></span><button class="ws-btn" data-ws-copy-sheet="'+esc(n)+'">Copy</button></li>').join('')+'</ul></section>';
+}
+function wsPasteRows(sheet,mode,text){
+ const rows=wsParseTSV(text);if(rows.length<2)throw Error('Paste the header row and at least one row below it.');
+ const head=rows[0].map(x=>String(x).trim()),cur=RM_BOOK[sheet]||[],ch=cur.length?cur[0].map(x=>String(x).trim()):[];
+ const known=head.filter(h=>ch.includes(h));
+ if(ch.length&&known.length<Math.min(2,ch.length))throw Error('The header row does not match the '+sheet+' sheet. Its columns are: '+ch.slice(0,8).join(', ')+(ch.length>8?' …':'')+'.');
+ const clean=(h,v)=>/date/i.test(h)?wsIsoDate(v):(/^(TRUE|FALSE)$/i.test(String(v).trim())?String(v).trim().toUpperCase():v);
+ if(mode==='replace'||!ch.length){RM_BOOK[sheet]=[head,...rows.slice(1).map(r=>head.map((h,i)=>clean(h,r[i]??'')))];return {n:rows.length-1,ignored:[]};}
+ const h=wsHead(cur),ignored=head.filter(k=>k&&!h.includes(k));   // only the sheet's own columns; others are named, not added
+ rows.slice(1).forEach(r=>{const out=h.map(()=>'');head.forEach((k,i)=>{if(k&&h.includes(k))out[h.indexOf(k)]=clean(k,r[i]??'');});cur.push(out);});
+ if(sheet==='Signals'){   // new news: a new edition date gets its Editions row; new items start in the workspace as New
+  const sh=wsHead(cur,['Workspace Status']),eds=new Set(rmEditionDates(RM_BOOK)),E=RM_BOOK.Editions,eh=E&&E.length?wsHead(E):null;
+  cur.slice(cur.length-(rows.length-1)).forEach(r=>{if(!String(wsGet(r,sh,'Workspace Status')).trim())wsPut(r,sh.indexOf('Workspace Status'),'New');
+   const d=rmAsDate(wsGet(r,sh,'Edition Date'));if(d&&eh&&!eds.has(d)){const e=eh.map(()=>'');e[eh.indexOf('Edition Date')]=d;E.push(e);eds.add(d);}});
+ }
+ return {n:rows.length-1,ignored};
+}
+document.addEventListener('submit',async e=>{
+ const f=e.target.closest('[data-ws-paste-form]');if(!f)return;e.preventDefault();
+ const fd=new FormData(f),sheet=fd.get('sheet'),mode=fd.get('mode'),before=JSON.stringify(RM_BOOK);
+ try{const r=wsPasteRows(sheet,mode,fd.get('rows'));
+  const {issues}=RMX.fromSheets(RM_BOOK);const fatal=(issues||[]).filter(i=>i.fatal&&i.sheet===sheet);
+  if(fatal.length){wsRevert(before);throw Error(fatal.slice(0,3).map(i=>(i.row?'row '+i.row+': ':'')+i.msg).join(' · '));}
+  const ok=await wsCommit(true);
+  wsState.status=(mode==='replace'?'Replaced '+sheet+' with ':'Added ')+r.n+' row'+(r.n===1?'':'s')+(mode==='replace'?'':' to '+sheet)+'. '+(r.ignored.length?'Columns not in '+sheet+', left out: '+r.ignored.join(', ')+'. ':'')+(ok?'Saved into '+WS_FILE+'. Reloading…':wsState.status);
+  render();if(ok)setTimeout(()=>location.reload(),700);
+ }catch(err){wsState.status='Not saved: '+err.message;render();}
+},true);
+async function wsCopyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy');}catch(x){}a.remove();return ok;}}
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-ws-copy-sheet],[data-ws-savefile],[data-ws-discard]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.wsCopySheet){const n=t.dataset.wsCopySheet;wsState.status=await wsCopyText(wsToTSV(RM_BOOK[n]))?'Copied '+n+' ('+(RM_BOOK[n].length-1)+' rows). Paste it into Excel at cell A1.':'Not saved: the browser did not allow copying.';render();return;}
+ if(t.hasAttribute('data-ws-savefile')){await wsCommit(true);render();return;}
+ if(t.hasAttribute('data-ws-discard')){if(!confirm('Discard the changes kept in this browser and go back to what is saved in the file?'))return;try{localStorage.removeItem('risk-monitor.unsaved');}catch(x){}location.reload();return;}
+},true);
+window.addEventListener('beforeunload',e=>{if(RM_EDITOR_LIVE&&wsState.unsaved){e.preventDefault();e.returnValue='';}});
+if(RM_UNSAVED)wsState.unsaved=true;
 
 /* the page drew itself before this code loaded: draw again with the workspace */
 if(RM_EDITOR_LIVE)render();
