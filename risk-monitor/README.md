@@ -5,6 +5,8 @@ The desk's own `Risk-Monitor.html` (update of 26 Nov 2026) is rebuilt here with 
 | File | What it is |
 |---|---|
 | `index.html` | The page, with the data built in. Open it in any browser. |
+| `dist/Risk Monitor/` | Everything to share: the page, workbook, calendar and the Update Risk Monitor files (also as `dist/Risk Monitor.zip`). |
+| `tools/update_risk_monitor.py` | The updater behind Update Risk Monitor (standard Python). |
 | `data/Risk-Monitor-Data.xlsx` | The workbook: one sheet per thing, one row per item, frozen header rows. Its README sheet explains every column. |
 | `src/risk-monitor.original.html` | The desk's file as supplied (26 Nov 2026 update): the base the page is built from. |
 | `src/risk-monitor.v2.html` | The desk's 24 Nov version, kept for reference. |
@@ -15,18 +17,13 @@ The desk's own `Risk-Monitor.html` (update of 26 Nov 2026) is rebuilt here with 
 
 ## Updating the data (no code, no AI)
 
-1. Click the **gear icon** (top right). The settings drawer opens on the right.
-2. **Download data as Excel**, or use your saved workbook.
-3. Edit it in Excel and save.
+1. Open **Risk-Monitor-Data.xlsx** in Excel, edit it and save.
    - **New edition:** add a row to **Editions** with the new date, then add **Signals** rows with that Edition Date.
    - **Continuing stories:** keep the same Signal ID, so history and change tracking link up.
-4. **Upload Excel** in the drawer (choose the file, or drop it on the drawer).
-   - The page checks every row and lists problems by sheet, row and column.
-   - Blocking problems (a missing sheet, an invalid edition date, no signals for the latest edition) stop the upload and leave the board unchanged.
-   - Everything else loads at once and stays listed under **Checks**.
-5. **Save page with this data** downloads a copy of the page that opens with the data built in. Share that file.
-
-The drawer also shows which data is in use, the edition and its approval status, and how many rows were loaded from each sheet. The gear shows an amber dot while there are checks to review.
+   - **Board view:** set **Board Material** to TRUE and write a **Desk Assessment** for the signals the board should see.
+2. Double-click **Update Risk Monitor** in the same folder. It rebuilds `index.html` and the Outlook calendar from the workbook.
+   - If a sheet the page needs is missing, or the latest edition has no signals, it says so and leaves the page unchanged.
+3. Reopen the page. The gear icon shows which data is in use and lists any rows to check, by sheet, row and column.
 
 ## Sheets
 
@@ -74,9 +71,9 @@ The drawer also shows which data is in use, the edition and its approval status,
 
 ```bash
 python3 tools/make_app.py src/risk-monitor.original.html src/app.html   # after changing the transformation
-LIBS=<dir with node_modules/xlsx> node tools/build.js                    # workbook -> index.html
+node tools/build.js                                                       # page shell + workbook (via update_risk_monitor.py) -> dist/Risk Monitor/, index.html
 node tests/parity.js $PWD/src/risk-monitor.original.html $PWD/index.html # text of every view vs the desk's file (differs where the data grew)
-LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 39 behaviour checks
+LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 38 behaviour checks, including the updater
 node tests/sticky.js $PWD/index.html <outdir>                             # 51 frozen-bar checks at 1440, 1024 and 390px
 LIBS=<dir with node_modules/xlsx> node tests/library.js <outdir>         # 43 research-section checks
 ```
@@ -149,18 +146,32 @@ The desk's newer `Risk-Monitor.html` is now the base. `tools/make_app.py` applie
 
 ## Desk update of 26 Nov 2026, and a page that passes security filters
 
-**Why the desk's file was blocked.** It carried the patterns email gateways and endpoint tools flag as HTML smuggling:
-- a complete Excel file embedded as base64 text (the upload template);
-- JavaScript that builds files (PDF, calendar, a copy of the page itself) and pushes them as downloads;
-- photos fetched from other websites.
+**Why the files were blocked.** The desk's earlier Crisis Radar file (805 KB) went through. The blocked files differed from it in two ways:
+- **Code that opens Excel files inside the page:** it unpacks a ZIP in the browser and creates in-memory files (Blob, DecompressionStream). The desk's files also embedded an Excel template as base64 and built PDF, calendar and HTML files for download.
+- **Size:** they were over 1 MB.
 
-**What the page does now.**
-- **It never creates or downloads a file.**
-  - Export PDF opens a print view; choose "Save as PDF" in the browser's print dialog.
-  - The Outlook calendar is supplied as `Risk-Monitor-Calendar.ics`, written by the build. The page links to it and can copy the entries.
-  - The Excel workbook is supplied with the page as the master copy. The drawer still uploads it, reading only the file the user picks.
-- **It loads nothing from the internet.** A Content-Security-Policy blocks every network request. Links still open in a new tab when clicked. Photos from other sites are replaced by initials; the embedded photos stay.
-- **What to share:** `index.html`, `Risk-Monitor-Data.xlsx` and `Risk-Monitor-Calendar.ics`, in one folder.
+**What the page is now.**
+- **No file handling at all.** It opens, builds and downloads nothing. The build checks this.
+- **Data as plain rows.** The workbook's sheets are carried as plain rows (`#rm-db`), and the page's own code turns them into the board.
+- **831 KB** (was 1.2 MB):
+  - people show initials (no embedded photos);
+  - the world map is simplified;
+  - the data is stored as rows, not objects.
+- **Export PDF** opens a print view; the browser's "Save as PDF" makes the file.
+- **Nothing is loaded from the internet.**
+
+**Updating the data (the desk's computer).**
+1. Edit `Risk-Monitor-Data.xlsx` and save it.
+2. Double-click **Update Risk Monitor** (`.bat` on Windows, `.command` on Mac). It runs `update_risk_monitor.py` with standard Python, nothing to install. It:
+   - reads the workbook;
+   - checks that the needed sheets and the latest edition's signals are there;
+   - writes the rows into `index.html` and writes `Risk-Monitor-Calendar.ics`.
+   - If a check fails, the page is left unchanged and the reason is printed.
+3. Reopen the page. The gear drawer lists any row-level checks.
+
+**Sharing.** `index.html` carries its data, so colleagues need only that file. `dist/Risk Monitor/` holds the full set: page, workbook, calendar and updater. Keep the updater files on the desk's computer or a shared drive, because email filters block `.bat` files.
+
+`node tools/build.js` builds `dist/Risk Monitor/` using the same updater, so a rebuild on the desk's computer gives the same page.
 
 **Ideas taken from the update.** What it typed into the code is now in the workbook (`tools/seed_update.js`).
 - **Board view:** the Executive view, key topics and front page show the signals marked **Board Material** (10 this edition), each with its **Desk Assessment**. **All Signals** keeps every signal, with a "Board material" tab and a Board tag.

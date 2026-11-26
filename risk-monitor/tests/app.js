@@ -23,34 +23,35 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  await p.click('#open-settings');await p.waitForSelector('#settings-drawer[open]');await p.waitForTimeout(400);
  const panel=await p.evaluate(()=>{const d=document.getElementById('settings-drawer');const r=d.getBoundingClientRect();return {t:d.innerText,right:Math.round(r.right),vw:innerWidth};});
  log(panel.right===panel.vw,'gear opens the drawer on the right');
- log(/Showing[\s\S]*Upload Excel[\s\S]*Checks[\s\S]*What is loaded[\s\S]*Actions[\s\S]*How to publish/i.test(panel.t),'drawer: showing, upload, checks, what is loaded, actions, how-to');
+ log(/Showing[\s\S]*Update the data[\s\S]*Update Risk Monitor[\s\S]*Checks[\s\S]*What is loaded[\s\S]*How to publish/i.test(panel.t),'drawer: showing, how to update (Update Risk Monitor), checks, what is loaded, how-to');
  log(panel.t.includes('35 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
  await p.screenshot({path:path.join(OUT,'rm-drawer.png')});
- log(await p.evaluate(()=>!document.querySelector('[data-xlsx-download],[data-save-page]')),'drawer offers no generated downloads (the workbook is supplied with the page)');
+ log(await p.evaluate(()=>!document.querySelector('input[type=file],[data-xlsx-download],[data-save-page]')),'drawer has no upload or download: the page handles no files');
  const xp=path.join(OUT,'rm-supplied.xlsx');fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),xp);
  const raw=fs.readFileSync(xp,'latin1');log(raw.includes('state="frozen"'),'supplied workbook has frozen header rows');
  const wb=XLSX.readFile(xp);log(['README','Signals','Editions','Events','Bank incidents','Markets','Intelligence','Briefs','News','SSM priorities','Resources','Radar','Radar events','Settings'].every(s=>wb.SheetNames.includes(s)),`workbook sheets: ${wb.SheetNames.join(', ')}`);
  const sig=XLSX.utils.sheet_to_json(wb.Sheets.Signals,{defval:''});
  log(Object.keys(sig[0]).slice(0,19).join('|')==='Signal ID|Headline|First Publication Date|Summary|Why It Matters|Source|Source URL|Severity|Risk Type|Signal Theme|Countries|Santander Countries|Santander Impact|Santander Entity|Santander Direct|Santander Role / Exposure|Peers|Peer Group|Third Parties','Signals sheet starts with the 18-field taxonomy');
- // re-upload the page's own workbook: nothing changes
- await p.setInputFiles('#edition-workbook',xp);await p.waitForFunction(()=>/Loaded/.test((document.querySelector('.set-msg')||{}).innerText||''));
- log(await p.evaluate(()=>signals.length===35&&previousSignals.length===29&&crisisEdition.events.length===14),'the supplied workbook uploads back unchanged (35 + 29 signals, 14 events)');
- // edit in Excel and upload
+ // the desk's update: edit the workbook in Excel, save, double-click "Update Risk Monitor" (runs update_risk_monitor.py)
+ const {execFileSync}=require('child_process');const DIST=path.join(ROOT,'dist','Risk Monitor'),W=path.join(OUT,'rm-desk');
+ fs.rmSync(W,{recursive:true,force:true});fs.cpSync(DIST,W,{recursive:true});
+ log(['index.html','Risk-Monitor-Data.xlsx','Risk-Monitor-Calendar.ics','update_risk_monitor.py','Update Risk Monitor.bat','Update Risk Monitor.command'].every(f=>fs.existsSync(path.join(W,f))),'the shared folder has the page, workbook, calendar and the Update Risk Monitor files');
+ const run=()=>{try{return {ok:true,out:execFileSync('python3',[path.join(W,'update_risk_monitor.py'),W],{encoding:'utf8'})};}catch(e){return {ok:false,out:String(e.stdout||'')};}};
  const t=sig.find(r=>r['Signal ID']==='R50'&&r['Edition Date']==='2026-11-19');t.Severity='Critical';t['Risk Type']='Operational | Countries';
- sig.push({...t,'Signal ID':'R99',Headline:'TEST: flood closes Santander branch network',Severity:'Watch','Risk Type':'Physical & Environmental','Santander Countries':'Portugal',Countries:'Portugal'});
+ sig.push({...t,'Signal ID':'R99',Headline:'TEST: flood closes Santander branch network',Severity:'Watch','Risk Type':'Physical & Environmental','Santander Countries':'Portugal',Countries:'Portugal','Board Material':'TRUE','Desk Assessment':'TEST: check branch continuity in Portugal.'});
  wb.Sheets.Signals=XLSX.utils.json_to_sheet(sig);
  const st=XLSX.utils.sheet_to_json(wb.Sheets.Settings,{defval:''});st.find(r=>r.Key==='front_headline').Value='TEST headline from Excel';wb.Sheets.Settings=XLSX.utils.json_to_sheet(st);
- const ep=path.join(OUT,'rm-edited.xlsx');XLSX.writeFile(wb,ep);
- await p.setInputFiles('#edition-workbook',ep);await p.waitForFunction(()=>/rm-edited/.test((document.querySelector('.set-msg')||{}).innerText||''));
- const after=await p.evaluate(()=>({n:signals.length,threat:crisisThreat,phys:signals.filter(s=>riskTypes(s).includes('Physical & Environmental')).length}));
- log(after.n===36&&after.threat==='Severe'&&after.phys===1,`upload applies at once: ${after.n} signals, threat ${after.threat}, Physical & Environmental ${after.phys}`);
- await p.evaluate(()=>{document.getElementById('settings-drawer').close();navigate('#home');});
- log((await p.evaluate(()=>document.querySelector('main').innerText)).includes('TEST headline from Excel'),'front page headline comes from Settings');
- await p.reload();await p.waitForSelector('#nav a');log(await p.evaluate(()=>DATA_SOURCE.kind==='upload'&&signals.length===36),'reload keeps the uploaded workbook (this browser)');
- const bad=XLSX.readFile(ep);delete bad.Sheets.Editions;bad.SheetNames=bad.SheetNames.filter(s=>s!=='Editions');const bp=path.join(OUT,'rm-bad.xlsx');XLSX.writeFile(bad,bp);
- await p.click('#open-settings');await p.setInputFiles('#edition-workbook',bp);await p.waitForFunction(()=>/was not loaded/.test((document.querySelector('.set-msg')||{}).innerText||''));
- log(await p.evaluate(()=>signals.length===36&&/Editions.*Sheet is missing/.test(document.querySelector('.set-checks').innerText)),'a workbook missing a sheet is refused with the reason; board unchanged');
- await p.click('[data-use-embedded]');log(await p.evaluate(()=>signals.length===35),'"Use the data built into this page" restores the built-in data');
+ XLSX.writeFile(wb,path.join(W,'Risk-Monitor-Data.xlsx'));   // saved the way Excel saves (shared strings)
+ const r1=run();log(r1.ok&&/Updated index.html/.test(r1.out),'Update Risk Monitor rebuilds the page from the saved workbook');
+ const pd=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();pd.on('pageerror',e=>errs.push('updated: '+e.message));
+ await pd.goto('file://'+path.join(W,'index.html')+'#crisis');await pd.waitForSelector('.crisis-topic h3');
+ const after=await pd.evaluate(()=>({n:signals.length,threat:crisisThreat,phys:signals.filter(s=>riskTypes(s).includes('Physical & Environmental')).length,board:executiveSignals().length}));
+ log(after.n===36&&after.threat==='Severe'&&after.phys===1&&after.board===11,`edits show after the update: ${after.n} signals, threat ${after.threat}, Physical & Environmental ${after.phys}, ${after.board} board signals`);
+ await pd.evaluate(()=>navigate('#home'));log((await pd.evaluate(()=>document.querySelector('main').innerText)).includes('TEST headline from Excel'),'front page headline comes from Settings');
+ const before=fs.readFileSync(path.join(W,'index.html'),'utf8');
+ const bad=XLSX.readFile(path.join(W,'Risk-Monitor-Data.xlsx'));delete bad.Sheets.Editions;bad.SheetNames=bad.SheetNames.filter(s=>s!=='Editions');XLSX.writeFile(bad,path.join(W,'Risk-Monitor-Data.xlsx'));
+ const r2=run();log(!r2.ok&&/NOT updated[\s\S]*Editions/.test(r2.out)&&fs.readFileSync(path.join(W,'index.html'),'utf8')===before,'a workbook missing a sheet is refused with the reason; the page is left unchanged');
+ await pd.close();
  await p.evaluate(()=>document.getElementById('settings-drawer').close());
  // 4. calendar (the desk's own Month / Week / Day / Schedule views)
  await p.evaluate(()=>navigate('#crisis/calendar'));await p.waitForTimeout(150);
@@ -71,7 +72,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(await p.evaluate(()=>window.__printed>0&&document.querySelectorAll('#print-sheet article').length>0),'Export PDF opens the print view (Save as PDF)');
  log(downloads===0,'the page created no download files');
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
- log(!/createObjectURL|data:application\/|data:text\/html|\.download\s*=|src="https?:|url\(https?:/.test(html)&&/Content-Security-Policy/.test(html),'no smuggling patterns: no generated files, no embedded documents, no external loads; security policy set');
+ log(!/createObjectURL|new Blob|DecompressionStream|0x04034b50|readXlsx|data:application\/|data:text\/html|\.download\s*=|src="https?:|url\(https?:|data:image/.test(html),'no file handling in the page: nothing opened, built or downloaded; no embedded documents or images; no external loads');
  // 5. map and country
  await p.evaluate(()=>navigate('#crisis/map'));await p.waitForTimeout(200);
  const mk=await p.evaluate(()=>({svg:!!document.querySelector('main svg'),markets:crisisEdition.markets.filter(m=>document.querySelector('main').innerText.includes(m.label.replace('United States','USA').replace('United Kingdom','UK'))).length}));

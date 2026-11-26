@@ -1,16 +1,11 @@
 /* ===== Risk Monitor data layer =====
-   All content comes from the data block embedded in this page (#rm-db), built from the Excel workbook.
-   The gear icon opens the settings drawer: upload a workbook (checked row by row), see what is loaded,
-   download the data as Excel, save a copy of the page with the data built in. No server, no libraries, no AI. */
-const RM_STORE='risk-monitor.data.v2';
-const DB_EMBEDDED=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
-let DB,DATA_SOURCE;
-(function pickData(){
- const meta=(DB_EMBEDDED&&DB_EMBEDDED._meta)||{};
- let s=null;try{s=JSON.parse(localStorage.getItem(RM_STORE)||'null');}catch(e){}
- if(s&&s.db&&s.db.crisisEdition&&(!meta.updated_at||new Date(s.at)>new Date(meta.updated_at))){DB=s.db;DATA_SOURCE={kind:'upload',name:s.name,at:s.at,issues:s.issues||[]};}
- else{DB=DB_EMBEDDED;DATA_SOURCE={kind:'embedded',name:meta.source||'Built-in data',at:meta.updated_at,issues:meta.issues||[]};}
-})();
+   The page carries the Excel workbook's sheets as plain rows (#rm-db) and turns them into the board here.
+   It has no code that opens, builds or downloads files. To change the data: edit Risk-Monitor-Data.xlsx, save it,
+   and double-click "Update Risk Monitor" in the same folder, which rebuilds this page from the workbook. */
+const RM_EMBED=(()=>{try{return JSON.parse(document.getElementById('rm-db').textContent);}catch(e){return null;}})();
+const DB_EMBEDDED=(()=>{if(!RM_EMBED)return null;const {db,issues}=RMX.fromSheets(RM_EMBED.book);db._meta={...(RM_EMBED.meta||{}),issues};return db;})();
+let DB=DB_EMBEDDED,DATA_SOURCE={kind:'embedded',name:(RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.source)||'Risk-Monitor-Data.xlsx',at:RM_EMBED&&RM_EMBED.meta&&RM_EMBED.meta.updated_at,issues:DB_EMBEDDED?DB_EMBEDDED._meta.issues:[]};
+try{localStorage.removeItem('risk-monitor.data.v2');}catch(e){}   // uploads from earlier versions are no longer used
 function editionState(){return (crisisEdition.approval||{}).status==='approved'?'Approved edition':'Draft edition';}
 const MONTHS_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function shortDate(iso){const d=new Date(iso+'T12:00:00Z');return isNaN(d)?String(iso||''):d.getUTCDate()+' '+MONTHS_SHORT[d.getUTCMonth()];}
@@ -88,49 +83,17 @@ function settingsPanel(msg,bad,pending){
   (msg?'<p class="set-msg'+(bad?' bad':'')+'" role="status">'+esc(msg)+'</p>':'')+
   '<section class="set-sec"><div class="eyebrow">Showing</div><h3>'+esc(DATA_SOURCE.name||'Built-in data')+'</h3><p class="meta">'+(DATA_SOURCE.kind==='upload'?'Uploaded to this browser':'Saved inside this page')+(DATA_SOURCE.at?' · '+esc(stamp(DATA_SOURCE.at)):'')+'</p>'+
   '<p>Crisis edition <b>'+esc(crisisEdition.label)+'</b> · '+esc(crisisEdition.window)+' · <span class="status '+(ap.status==='approved'?'green':'amber')+'"><span class="dot"></span>'+esc(ap.status==='approved'?'Approved'+(ap.approved_by?' by '+ap.approved_by:''):'Draft · pending approval')+'</span></p></section>'+
-  '<section class="set-sec"><h3>Upload Excel</h3><div class="drop" data-drop><p>Drop the workbook here, or</p><label class="workbook-upload">Choose Excel file<input type="file" accept=".xlsx" id="edition-workbook"></label><p class="meta">The page reads every sheet, checks every row and lists any problems below. Nothing leaves this computer.</p></div></section>'+
+  '<section class="set-sec"><h3>Update the data</h3><ol class="set-steps"><li>Open <b>Risk-Monitor-Data.xlsx</b> (in the same folder as this page) in Excel, edit it and save it.</li><li>Double-click <b>Update Risk Monitor</b> in the same folder (Windows: <i>Update Risk Monitor.bat</i>; Mac: <i>Update Risk Monitor.command</i>).</li><li>Reopen this page. The checks below list anything in the workbook to fix.</li></ol></section>'+
   '<section class="set-sec"><h3>Checks <span class="meta">('+issues.length+')</span></h3>'+
   (issues.length?'<ul class="set-checks">'+issues.slice(0,200).map(i=>'<li'+(i.fatal?' class="red"':'')+'><b>'+esc([i.sheet,i.row?'row '+i.row:'',i.col].filter(Boolean).join(' · '))+'</b> '+esc(i.msg)+(i.fatal?' <b>(not loaded)</b>':'')+'</li>').join('')+'</ul>'+(issues.length>200?'<p class="meta">Showing the first 200.</p>':'')
    :'<p class="meta">No problems found. Every row passed the checks.</p>')+'</section>'+
   '<section class="set-sec"><h3>What is loaded</h3><table class="set-table"><tbody>'+rows.map(([k,v])=>'<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>').join('')+'</tbody></table></section>'+
-  '<section class="set-sec"><h3>Actions</h3><div class="set-actions">'+
-   '<p class="meta">The master copy of the data is the workbook supplied with this page (<b>Risk-Monitor-Data.xlsx</b>). This page never creates or downloads files, so it passes email and download security filters; edit the workbook in Excel and upload it here.</p>'+
-   (DATA_SOURCE.kind==='upload'?'<button data-use-embedded><b>Use the data built into this page</b><span class="meta">Forget the uploaded workbook in this browser.</span></button>':'')+
-  '</div></section>'+
-  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Open the workbook supplied with this page (Risk-Monitor-Data.xlsx) in Excel.</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b>, <b>News</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, upload here, and fix anything listed under Checks.</li><li>Share the page together with the saved workbook; colleagues upload the workbook in this drawer, or the desk rebuilds the page from it.</li></ol></section>';
+  '<section class="set-sec"><h3>How to publish a new edition</h3><ol class="set-steps"><li>Open the workbook supplied with this page (Risk-Monitor-Data.xlsx) in Excel.</li><li>In <b>Editions</b>, add a row with the new edition date, summaries and approval.</li><li>In <b>Signals</b>, add one row per story with that edition date. Keep the Signal ID when a story continues.</li><li>Update <b>Events</b>, <b>Bank incidents</b>, <b>News</b> and the other sheets; set Record Status to retired for items that are over.</li><li>Save, double-click <b>Update Risk Monitor</b>, reopen the page and fix anything listed under Checks.</li><li>Share the page (index.html). Its data is built in; the workbook and the calendar file can go with it.</li></ol></section>';
  if(!settingsDialog.open)settingsDialog.showModal();
  settingsButton.setAttribute('aria-expanded','true');
 }
-async function loadWorkbookFile(file){
- if(!file)return;
- settingsPanel('Reading '+file.name+' …');
- try{
-  if(!/\.xlsx$/i.test(file.name)||file.size>12*1024*1024)throw Error('choose an .xlsx file under 12 MB');
-  const {db,issues}=RMX.fromSheets(await RMX.readXlsx(await file.arrayBuffer()));
-  if(issues.some(i=>i.fatal)){settingsPanel(file.name+' was not loaded. Fix the problems marked "not loaded", save, and upload again.',true,issues);return;}
-  const at=new Date().toISOString();
-  applyDB(db,{kind:'upload',name:file.name,at,issues});
-  try{localStorage.setItem(RM_STORE,JSON.stringify({db,name:file.name,at,issues}));}catch(e){}
-  render();
-  settingsPanel('Loaded '+file.name+': '+signals.length+' signals in the '+crisisEdition.label+' edition'+(issues.length?', with '+issues.length+' check'+(issues.length===1?'':'s')+' to review below.':'. Every row passed the checks.'));
- }catch(err){settingsPanel('Could not read '+file.name+': '+err.message,true);}
-}
-function useEmbedded(){
- try{localStorage.removeItem(RM_STORE);}catch(e){}
- const meta=DB_EMBEDDED._meta||{};
- applyDB(DB_EMBEDDED,{kind:'embedded',name:meta.source||'Built-in data',at:meta.updated_at,issues:meta.issues||[]});
- render();settingsPanel('Now showing the data built into this page.');
-}
 settingsButton.addEventListener('click',()=>settingsPanel());
 settingsDialog.addEventListener('close',()=>{settingsButton.setAttribute('aria-expanded','false');settingsButton.focus();});
-settingsDialog.addEventListener('click',e=>{
- const t=e.target.closest('[data-use-embedded]');if(!t)return;
- useEmbedded();
-});
-settingsDialog.addEventListener('change',e=>{if(e.target.id==='edition-workbook'){loadWorkbookFile(e.target.files[0]);}});
-settingsDialog.addEventListener('dragover',e=>{const d=e.target.closest('[data-drop]');if(d){e.preventDefault();d.classList.add('over');}});
-settingsDialog.addEventListener('dragleave',e=>{const d=e.target.closest('[data-drop]');if(d)d.classList.remove('over');});
-settingsDialog.addEventListener('drop',e=>{const d=e.target.closest('[data-drop]');if(!d)return;e.preventDefault();d.classList.remove('over');loadWorkbookFile(e.dataTransfer.files[0]);});
 
 /* ----- research library: the workbook's library sheets, in the shape the research pages read ----- */
 function researchFromDB(){

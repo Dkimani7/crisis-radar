@@ -1,31 +1,22 @@
-// Build the page from the workbook (the single source of the data). The page itself needs no libraries.
-//   LIBS=<dir with node_modules/xlsx> node tools/build.js [--seed seed.json]
-//   --seed writes data/Risk-Monitor-Data.xlsx from a data file first (used once, to create the workbook).
-// SheetJS is used here only to read the workbook during the build; the page reads and writes .xlsx itself.
-const fs=require('fs'),path=require('path');
-const ROOT=path.resolve(__dirname,'..'),XLSX=require(path.join(process.env.LIBS,'node_modules','xlsx'));
-const RMX=require(path.join(ROOT,'src','dbxlsx.js'));
-const WB=path.join(ROOT,'data','Risk-Monitor-Data.xlsx');
-const a=process.argv.slice(2),si=a.indexOf('--seed');
-if(si>=0){fs.mkdirSync(path.dirname(WB),{recursive:true});fs.writeFileSync(WB,RMX.writeXlsx(RMX.toSheets(JSON.parse(fs.readFileSync(a[si+1],'utf8')))));console.log('wrote',path.relative(ROOT,WB));}
-const wb=XLSX.readFile(WB);
-const book=Object.fromEntries(wb.SheetNames.map(n=>[n,XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:true})]));
-const {db,issues}=RMX.fromSheets(book);
-if(issues.some(i=>i.fatal)){console.error('Workbook has blocking problems:');issues.filter(i=>i.fatal).forEach(i=>console.error(' ',i.sheet,i.row,i.col,i.msg));process.exit(1);}
-issues.forEach(i=>console.log('  check:',i.sheet,i.row,i.col,i.msg));
-db._meta={updated_at:new Date(fs.statSync(WB).mtime).toISOString(),source:'Risk-Monitor-Data.xlsx (built in)',issues};
+// Build the page shell and the folder the desk shares. The page itself has no code that opens, builds or downloads files.
+//   node tools/build.js
+// 1. src/app.html + the sheet-reading part of src/dbxlsx.js (the file-handling parts are left out) -> page shell.
+// 2. tools/update_risk_monitor.py (standard Python) writes the workbook's sheets into the page and the Outlook calendar.
+//    It is the same updater the desk double-clicks, so a rebuild on the desk's computer gives the same page.
+// 3. dist/Risk Monitor/ holds everything to share: index.html, the workbook, the calendar and the updater.
+const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
+const ROOT=path.resolve(__dirname,'..'),DIST=path.join(ROOT,'dist','Risk Monitor');
 const safe=s=>s.replace(/<\/script/gi,'<\\/script').replace(/<!--/g,'<\\x21--');
+const pageLib=fs.readFileSync(path.join(ROOT,'src','dbxlsx.js'),'utf8').replace(/\/\*PAGE-OMIT-START[\s\S]*?\/\*PAGE-OMIT-END\*\//g,'');
+if(/DecompressionStream|new Blob|createObjectURL|0x04034b50|0x06054b50/.test(pageLib))throw Error('file-handling code left in the page');
 let html=fs.readFileSync(path.join(ROOT,'src','app.html'),'utf8');
-html=html.replace('/*DB*/',()=>JSON.stringify(db).replace(/</g,'\\u003c'))
- .replace('/*DBXLSX*/',()=>safe(fs.readFileSync(path.join(ROOT,'src','dbxlsx.js'),'utf8')))
- .replace('/*WORLDMAP*/null',()=>fs.readFileSync(path.join(ROOT,'src','worldmap.json'),'utf8'));
-fs.writeFileSync(path.join(ROOT,'index.html'),html);
-// the Outlook calendar is supplied as its own file, so the page never has to build one
-const icsEsc=v=>String(v||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
-const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Risk Monitor//Crisis schedule//EN','CALSCALE:GREGORIAN'];
-for(const e of db.crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||''))){
- const next=new Date(Date.parse((e.endDate||e.date)+'T12:00:00Z')+864e5).toISOString().slice(0,10).replace(/-/g,'');
- const [t,b]=db.scheduleLabels[e.id]||[e.title,e.text];
- ics.push('BEGIN:VEVENT','UID:'+e.id+'-'+db.crisisEdition.date+'@risk-monitor','DTSTAMP:'+db.crisisEdition.date.replace(/-/g,'')+'T000000Z','DTSTART;VALUE=DATE:'+e.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+next,'SUMMARY:'+icsEsc(t),'DESCRIPTION:'+icsEsc(b),'END:VEVENT');}
-ics.push('END:VCALENDAR');fs.writeFileSync(path.join(ROOT,'Risk-Monitor-Calendar.ics'),ics.join('\r\n')+'\r\n');
-console.log('wrote index.html',Math.round(html.length/1024),'KB ·',db.signals.length,'signals ·',issues.length,'checks');
+html=html.replace('/*DB*/','{"book":{},"meta":{}}').replace('/*DBXLSX*/',()=>safe(pageLib));
+fs.rmSync(DIST,{recursive:true,force:true});fs.mkdirSync(DIST,{recursive:true});
+fs.writeFileSync(path.join(DIST,'index.html'),html);
+fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),path.join(DIST,'Risk-Monitor-Data.xlsx'));
+fs.copyFileSync(path.join(__dirname,'update_risk_monitor.py'),path.join(DIST,'update_risk_monitor.py'));
+fs.writeFileSync(path.join(DIST,'Update Risk Monitor.bat'),'@echo off\r\ncd /d "%~dp0"\r\npython update_risk_monitor.py\r\nif errorlevel 9009 py update_risk_monitor.py\r\npause\r\n');
+fs.writeFileSync(path.join(DIST,'Update Risk Monitor.command'),'#!/bin/sh\ncd "$(dirname "$0")"\npython3 update_risk_monitor.py\nprintf "Press Enter to close. "; read x\n',{mode:0o755});
+console.log(execFileSync('python3',[path.join(DIST,'update_risk_monitor.py'),DIST],{encoding:'utf8'}).trim());
+for(const f of ['index.html','Risk-Monitor-Calendar.ics'])fs.copyFileSync(path.join(DIST,f),path.join(ROOT,f));
+console.log('wrote dist/Risk Monitor ·',Math.round(fs.statSync(path.join(ROOT,'index.html')).size/1024),'KB page');

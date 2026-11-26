@@ -132,6 +132,7 @@ function sheetRows(book, name){
   return {head, rows};
 }
 
+/*PAGE-OMIT-START: workbook writing lives in the build tools only*/
 /* ---------- page data -> sheets ---------- */
 function toSheets(db){
   const out = [];
@@ -193,6 +194,7 @@ function readme(){
   return out;
 }
 
+/*PAGE-OMIT-END*/
 /* ---------- sheets -> page data (+ checks) ---------- */
 function fromSheets(book){
   const issues = [], flag = (sheet,row,col,msg,fatal) => issues.push({sheet,row,col,msg,fatal:!!fatal});
@@ -288,6 +290,7 @@ function fromSheets(book){
 }
 function clean(o){ Object.keys(o).forEach(k=>{ if(o[k]===undefined || o[k]==='') delete o[k]; }); return o; }
 
+/*PAGE-OMIT-START: no file handling in the page*/
 /* ---------- .xlsx writer (stored ZIP, inline strings, frozen header row, bold headers) ---------- */
 const CRC = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c = n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n] = c>>>0; } return t; })();
 const crc32 = b => { let c = 0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
@@ -356,6 +359,8 @@ async function readXlsx(buffer){
   return book;
 }
 
-const API = {toSheets, fromSheets, writeXlsx, readXlsx, SHEETS, LIBRARY, SEVERITIES, RISKS};
+/*PAGE-OMIT-END*/
+const API = {fromSheets, SHEETS, LIBRARY, SEVERITIES, RISKS};
+/*PAGE-OMIT-START: build tools only*/Object.assign(API, {toSheets, writeXlsx, readXlsx});/*PAGE-OMIT-END*/
 if(typeof module!=='undefined' && module.exports) module.exports = API; else root.RMX = API;
 })(typeof self!=='undefined' ? self : this);

@@ -146,10 +146,22 @@ rep("(full?'':incidentLink({...item,title:'Open report'}))", """(full?'':String(
 a = h.index('function exportPDF('); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]            # replaced by a print view (library.js)
 a = h.index('function downloadCalendar('); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]    # replaced by the supplied .ics file + copy (library.js)
 rep(">Download .ics</button>", ">Calendar (.ics)</button>")
-a, b = stmt('leadershipPhotos'); txt = h[a:b]
-photos = {k: v for k, v in json.loads(txt[txt.index('=') + 1:].rstrip(';')).items() if v.startswith('data:image/')}   # no images fetched from other sites
-h = h[:a] + 'const leadershipPhotos=' + json.dumps(photos, ensure_ascii=False) + ';' + h[b:]
-rep('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'; object-src \'none\'">\n<meta name="referrer" content="no-referrer">')
+a, b = stmt('leadershipPhotos'); h = h[:a] + 'const leadershipPhotos={};' + h[b:]   # people show initials: keeps the page small
+# lighter world map: one decimal place, no points closer than 0.6 degrees, no islands smaller than about 1 degree (the shapes look the same at page size)
+def _thin(path):
+    out = []
+    for ring in re.findall(r'M[^M]*', path):
+        pts = [(float(x), float(y)) for x, y in re.findall(r'(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)', ring)]
+        keep = []
+        for i, (x, y) in enumerate(pts):
+            if not keep or i == len(pts) - 1 or abs(x - keep[-1][0]) + abs(y - keep[-1][1]) >= 0.6: keep.append((x, y))
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        if len(keep) >= 3 and (max(xs) - min(xs)) + (max(ys) - min(ys)) >= 1.0:
+            out.append('M' + 'L'.join('%s,%s' % (('%.1f' % x).rstrip('0').rstrip('.'), ('%.1f' % y).rstrip('0').rstrip('.')) for x, y in keep) + ('Z' if ring.rstrip().endswith('Z') else ''))
+    return ''.join(out)
+a, b = stmt('worldCountries'); txt = h[a:b]
+countries = json.loads(txt[txt.index('=') + 1:].rstrip(';'))
+h = h[:a] + 'const worldCountries=' + json.dumps({k: _thin(v) for k, v in countries.items()}, ensure_ascii=False, separators=(',', ':')) + ';' + h[b:]
 
 # ---------- 7. styles ----------
 rep("</style>", part('app.css') + "\n" + part('library.css') + "\n</style>")

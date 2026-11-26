@@ -1,4 +1,4 @@
-// Research library checks: the pack's datasets reach the page, filter, survive an Excel round trip, and fit a phone.
+// Research library checks: the pack's datasets reach the page, filter, survive the Excel → Update Risk Monitor round trip, and fit a phone.
 //   LIBS=<dir with node_modules/xlsx> node tests/library.js <outdir>
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs');
 const RMX=require(path.join(__dirname,'..','src','dbxlsx.js'));
@@ -6,7 +6,7 @@ const out=process.argv[2]||'.';let fail=0;
 const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x):''));if(!c)fail++;};
 (async()=>{
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
- const db=JSON.parse(html.match(/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+ const db=RMX.fromSheets(JSON.parse(html.match(/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/)[1]).book).db;
  const L=db.library;
  ok(L.log.length===426,'2026 Signals: all 426 baseline items are in the data',L.log.length);
  ok(L.providers.length===104,'Supplier register: 104 providers',L.providers.length);
@@ -15,12 +15,14 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  ok(L.cases.length===18&&L.people.length===56&&L.orgs.length===4,'Court cases 18, supervisors 56, organisations 4');
  ok(L.regs.length===45&&L.regDates.length===18&&L.log.filter(x=>x.checkUrl).length===3,'Regulatory watchlist 45 + 18 dates; the desk’s 3 source checks kept');
  ok(L.capital.find(b=>b.id==='bbva').sources.split('\n').every(l=>/BBVA/i.test(l)),'capital sources line up with their bank (BBVA lists only BBVA sources)');
- // round trip through the page's own Excel writer and reader
- const book=await (async()=>{const bytes=RMX.writeXlsx(RMX.toSheets(db));const b=await chromium.launch();const p=await b.newPage();
-  await p.goto('file://'+path.join(__dirname,'..','index.html'));
-  const r=await p.evaluate(async a=>{const book=await RMX.readXlsx(new Uint8Array(a).buffer);const {db,issues}=RMX.fromSheets(book);return {lib:Object.fromEntries(Object.entries(db.library).map(([k,v])=>[k,v.length])),fatal:issues.filter(i=>i.fatal).length};},[...bytes]);
+ // round trip: workbook written from the data → Update Risk Monitor → page
+ const book=await (async()=>{const {execFileSync}=require('child_process');const W=path.join(require('os').tmpdir(),'rm-lib-'+process.pid);
+  fs.rmSync(W,{recursive:true,force:true});fs.cpSync(path.join(__dirname,'..','dist','Risk Monitor'),W,{recursive:true});
+  fs.writeFileSync(path.join(W,'Risk-Monitor-Data.xlsx'),RMX.writeXlsx(RMX.toSheets(db)));execFileSync('python3',[path.join(W,'update_risk_monitor.py'),W]);
+  const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+path.join(W,'index.html'));
+  const r=await p.evaluate(()=>({lib:Object.fromEntries(Object.entries(DB.library).map(([k,v])=>[k,v.length])),fatal:DATA_SOURCE.issues.filter(i=>i.fatal).length}));
   await b.close();return r;})();
- ok(book.fatal===0&&book.lib.log===426&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===56&&book.lib.regs===45,'Excel download → upload keeps every library sheet',book.lib);
+ ok(book.fatal===0&&book.lib.log===426&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===56&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
  const sheets=RMX.toSheets(db).filter(s=>!RMX.LIBRARY.some(l=>l[0]===s.name));
  const r2=RMX.fromSheets(Object.fromEntries(sheets.map(s=>[s.name,s.aoa])));
  ok(!r2.issues.some(i=>i.fatal)&&r2.issues.filter(i=>/section shows empty/.test(i.msg)).length===RMX.LIBRARY.length,'a workbook without the library sheets still loads (sections listed under Checks)');
