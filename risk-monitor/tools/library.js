@@ -444,8 +444,13 @@ function geopoliticsPage(){
  const main=groups.map(g=>'<section class="geo-group"><h3>'+esc(g)+'</h3>'+briefs.filter(b=>b.group===g).map(b=>String(b.content||'').replace('<details><summary>Sources','<details open><summary>Sources')).join('')+'</section>').join('');
  const events=crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&!calendarPast(e)&&GEO_GROUPS.includes(calendarTopic(e)))
   .sort((a,b)=>(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999'));
- const side='<aside class="geo-side"><h3>Checkpoints</h3>'+(events.length?'<ul>'+events.map(e=>{const [t,brief]=scheduleCopy(e);
-  return '<li><button data-open="'+esc(e.id)+'"><span class="geo-flag" aria-hidden="true">'+(geoFlag(e.place)||'•')+'</span><span><b>'+esc(t)+'</b><small>'+esc(e.dateLabel||displayDate(e.date))+' · '+esc(calendarTopic(e))+'</small><em>'+esc(brief)+'</em></span></button></li>';}).join('')+'</ul>':'<p class="meta">No upcoming checkpoints.</p>')+
+ const GEO_TONE={'Elections':'#2F6FB0','War milestones':'#b42318','Negotiation & agreement deadlines':'#7a4fb5','Budgets & fiscal dates':'#c27c00','Labour & union actions':'#12594e'};
+ const GEO_SHORT={'Elections':'Election','War milestones':'War','Negotiation & agreement deadlines':'Deadline','Budgets & fiscal dates':'Budget','Labour & union actions':'Labour'};
+ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const dayGap=d=>{if(!d)return '';const n=Math.round((Date.parse(d)-Date.parse(crisisEdition.date))/864e5);return n<=0?'Today':n===1?'Tomorrow':'In '+n+' days';};
+ const side='<aside class="geo-side"><div class="gcp-head"><h3>Checkpoints</h3><span>'+events.length+' ahead</span></div>'+(events.length?'<ol class="gcp">'+events.map((e,i)=>{const [t,brief]=scheduleCopy(e),d=calendarDate(e),g=calendarTopic(e),flags=geoFlag(e.place);
+  return '<li class="'+(i===0?'next':'')+'" style="--gt:'+(GEO_TONE[g]||'#5a6270')+'"><div class="gcp-date">'+(d?'<b>'+(+d.slice(8))+'</b><span>'+MON[+d.slice(5,7)-1]+'</span>':'<span>'+esc(e.dateLabel||'')+'</span>')+'</div>'+
+   '<button class="gcp-body" data-open="'+esc(e.id)+'" title="'+esc(g)+'"><span class="gcp-meta"><i class="gcp-chip">'+esc(GEO_SHORT[g]||g)+'</i>'+(d?'<i class="gcp-gap">'+dayGap(d)+'</i>':'')+(flags?'<span class="gcp-flags" aria-hidden="true">'+flags+'</span>':'')+'</span><b>'+esc(t)+'</b>'+(brief?'<em>'+esc(brief)+'</em>':'')+'</button></li>';}).join('')+'</ol>':'<p class="meta">No upcoming checkpoints.</p>')+
   '<p><a class="link" href="'+esc(crisisCalendarRoute(topic))+'">Topic schedule →</a></p></aside>';
  const news=libRows('log').filter(x=>x.category==='Geopolitics').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const newsList='<section class="geo-news"><div class="sectionhead"><h3>News by topic · 2026</h3><a class="link" href="#crisis/signals" data-lib-goto="Geopolitics">All '+news.length+' in All Signals →</a></div>'+
