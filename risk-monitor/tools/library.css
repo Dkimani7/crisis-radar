@@ -403,3 +403,12 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 @media(max-width:900px){.wg-row{grid-template-columns:1fr;row-gap:6px}.wg-th{display:none}.c-src{text-align:left}.wg-more dl div{grid-template-columns:1fr;gap:0}}
 .wg-table .c-inc p.mini{margin:6px 0 6px!important;padding:0!important;text-indent:0}
 .wg-th div:last-child{text-align:right}
+.wg-row{grid-template-columns:150px minmax(0,1fr) 170px 200px 150px!important;column-gap:26px!important}
+.c-imp{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.c-imp small{font-size:12px;color:var(--muted);line-height:1.35}
+.lvl{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px}.lvl-high{background:#fbe5e2;color:#a01414}.lvl-medium{background:#fbf0dc;color:#8a5a00}.lvl-low{background:#eef0f2;color:#5a6270}
+.c-who{font-size:13.5px}
+.wg-filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:6px 0 10px}.wg-filters input[type=search]{flex:1;min-width:200px}
+.wg-f{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}.wg-f select{text-transform:none;letter-spacing:0;font-weight:500}
+.wg-nav .wg-nav-fin{margin-left:auto;color:#a01414!important;font-weight:700}
+.wg-empty{padding:16px 0;color:var(--muted)}
+@media(max-width:900px){.wg-row{grid-template-columns:1fr!important}.wg-nav .wg-nav-fin{margin-left:0}}
