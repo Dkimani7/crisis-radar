@@ -372,3 +372,14 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - The candidates come from Crisis signals, bank incidents and the 2026 archive, sorted by scenario type and exercise value.
   - ☆ Shortlist is kept in this browser.
   - **Exercise brief** gives the scenario, injects, key questions and who plays, with a Copy button.
+
+## Wargames by topic, Cyber / Fraud / AI filters, money figures (current)
+
+- **Crisis tabs:** Executive view · Incidents · Calendar · Map · Wargames · **All Signals** (last).
+- **Wargames:**
+  - Topic tiles on top: **AI as a crisis accelerator** · Cyber · IT outage · Third party · Liquidity run · Fraud · Data leak · Geopolitical.
+  - Under them, the chosen topic: executive summary and headline figures, then its incidents as **incident cards**, newest first. Each card shows Impact · Attention · Fixed, an executive summary, and Read more (who was impacted, what happened, impact, attention, fixed, root cause). Source link and Exercise brief sit on each card.
+  - Only real incidents count: bank incidents, signals flagged as incidents, or headlines describing one. Supervisory reports and surveys are left out.
+  - Researched incidents live in the **Wargame incidents** and **Wargame topics** sheets (`tools/seed_wargames.py`), editable under Reference pages.
+- **All Signals risk dropdown:** adds **Cyber only · Fraud only · AI only** under Cyber, Fraud & AI-related risks.
+- **Financial impact:** a figure is highlighted (red box on Wargames cards, red chip on signal rows) only when its sentence is about a loss, theft, fine or fraud. Revenue, results, deposit cover and similar figures are ignored.

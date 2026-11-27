@@ -768,7 +768,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-wk-r
 /* ===== Reference pages: the tables behind Capital, Decisions, Organigrams, SSM priorities, the Radar watchlist and calendar,
    Crisis events, bank incidents and the supplier register. Edited like a spreadsheet: change a cell, add or remove a row. ===== */
 const WK_REF={front:[['Coming up and checkpoint dates','Front page']],
- crisis:[['Calendar events','Events'],['Bank incidents','Bank incidents'],['Supplier register (third parties)','Third parties']],
+ crisis:[['Calendar events','Events'],['Bank incidents','Bank incidents'],['Supplier register (third parties)','Third parties'],['Wargame incidents','Wargame incidents'],['Wargame topic summaries','Wargame topics']],
  news:[['Capital · SREP 2026','SREP 2026'],['Capital · peer capital stack','Peer capital'],['Capital · P2R history','P2R history'],['ABOR Review (decisions under challenge)','Court cases'],['Organigrams · supervisors','Supervisors'],['Organigrams · notes','Supervisor notes'],['SSM priorities','SSM priorities'],['SRB · resolved banks','Resolved banks']],
  radar:[['Regulatory watchlist','Regulatory watchlist'],['Watchlist dates','Watchlist dates'],['Radar calendar','Radar events']]};
 const wkRefState={sheet:'',q:'',limit:40};

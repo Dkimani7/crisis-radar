@@ -814,7 +814,7 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .oc-note{margin-top:12px}
 @media(max-width:1000px){.org-layout{grid-template-columns:minmax(0,1fr)}.org-changes{position:static}}
 .wg-intro{margin-bottom:14px}.wg-intro h2{margin:4px 0}
-.wg-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.wg-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:14px}
 .wg-type{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#fff;border:0;border-top:4px solid var(--wc);border-radius:14px;padding:14px;font:600 14px/1.25 inherit;color:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px rgba(0,0,0,.05)}
 .wg-type .num{font-size:28px;font-weight:750;color:var(--wc)}.wg-type.active{outline:2px solid var(--wc)}
 .wg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:10px}
@@ -825,6 +825,11 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .wg-sev{font-size:11px;color:var(--muted)}.wg-score{margin-left:auto;color:#c27c00;font-size:11px;letter-spacing:1px}
 .wg-actions{display:flex;gap:6px;margin-top:auto}.wg-brief h3{margin:14px 0 6px}
 .wg-card h3 .link{border:0;background:none;padding:0;border-radius:0;color:inherit;font-size:16px}.wg-card h3 .link:hover{text-decoration:underline}
+.wg-topic-head{margin:4px 0 16px;border-left:6px solid var(--wc)}.wg-topic-head h2{margin:0 0 6px;font-size:26px}
+.wg-feed{display:flex;flex-direction:column;gap:14px;margin-top:10px}.wg-incident h3{font-size:19px}
+.wg-incident .crisis-secondary{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.money-chip{font-weight:800;font-size:12px;color:#fff;background:#a01414;border-radius:6px;padding:2px 8px;letter-spacing:.01em}
+.incident-kpis .money-kpi{background:#a01414!important}.incident-kpis .money-kpi dt{color:#ffd9d4!important}.incident-kpis .money-kpi dd{color:#fff!important;font-size:22px!important;font-weight:800!important}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -3536,7 +3541,8 @@ function wargamesView(){
 const crisisNavigationWG=crisisNavigation;
 crisisNavigation=function(){const on=activeRoute.split('?')[0]==='#crisis/wargames';
  let h=crisisNavigationWG();if(on)h=h.replace(/ aria-current="page"/g,'');
- return h.replace('</nav>','<a href="#crisis/wargames"'+(on?' aria-current="page"':'')+'>Wargames</a></nav>');};
+ const wg='<a href="#crisis/wargames"'+(on?' aria-current="page"':'')+'>Wargames</a>',i=h.indexOf('<a href="#crisis/signals"');   // All Signals stays the last tab
+ return i>=0?h.slice(0,i)+wg+h.slice(i):h.replace('</nav>',wg+'</nav>');};
 const workspaceWG=workspace;
 workspace=function(key){
  if(key==='crisis'&&activeRoute.split('?')[0]==='#crisis/wargames')return '<div class="edition"><span>Monitoring workspace</span><span>'+esc(crisisEdition.label)+' · '+esc(crisisEdition.window)+' · '+esc(editionState())+'</span></div><div class="titlebar"><div><h1>Crisis Management</h1><p>Incident signals, market exposure and escalation checkpoints.</p></div></div>'+crisisNavigation()+wargamesView();
@@ -3575,6 +3581,103 @@ secRows=function(key){
 };
 document.addEventListener('click',e=>{const b=e.target.closest('.sec-row');if(!b||!b.dataset.secOpen||!/^A\d+$/.test(b.dataset.secOpen))return;
  if(e.target.closest('a,input,select'))return;e.preventDefault();e.stopPropagation();libLogDetail(b.dataset.secOpen);},true);
+
+/* ===== Wargames, organised: topic tiles on top; the chosen topic's summary, then its incidents nested below as incident cards
+   (Impact · Attention · Fixed; executive summary; Read more: who was impacted, what happened, root cause, source). Newest first. ===== */
+const WG_AI=['ai','AI as a crisis accelerator',/\bAI\b|artificial intelligence|deep ?fake|synthetic (voice|video|identity)|voice clon|generative|chatbot|LLM/i,'#7A3FB0',
+ ['T+0: a video of our CEO announcing losses spreads on social media','T+1h: customers queue to withdraw; the video is a deepfake','T+3h: a cloned voice of the CFO asks treasury to move funds “urgently”'],
+ ['How fast can we prove a video or call is fake, and say so publicly?','Which payments need call-back verification on a known number, whatever the caller sounds like?','Who can request takedowns, and how quickly?','What do we tell staff and customers about impersonation?'],
+ ['Crisis management team','Communications','CISO and fraud','Treasury and payments','Legal']];
+const WG_ALL=()=>[WG_AI,...WG_TYPES];
+const wgView={topic:'ai',limit:10};
+const wgImpact=s=>/critical|high/i.test(s||'')?'High':/watch|medium/i.test(s||'')?'Medium':/low/i.test(s||'')?'Low':'';
+const wgFirst=(t,re)=>{const m=String(t||'').split(/(?<=[.!?])\s+/).find(x=>re.test(x));return m||'';};
+function wgIncidents(){
+ const curNames=(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame incidents'):[]).map(r=>String(r['Who was impacted']||'').split(/[\s(,]/)[0]).filter(n=>n.length>=5);
+ const INC=/attack|breach|hack|ransom|outage|disrupt|fraud|scam|deep ?fake|voice clon|impersonat|leak|stolen|theft|collaps|bank run|run on|intrusion|malware|ddos|extortion|missile|strike|mine[sd]? |naval mine|seiz|blockade|fined|penalty|down for|failed|failure at|crash/i;
+ const out=[],seen=new Set(),add=o=>{if(!o.title||seen.has(o.key))return;o.date=secIso(o.date)||String(o.date||'');const t=[o.title,o.what,o.cat].join(' ');if(!o.curated&&!o.always&&!INC.test(o.title))return;if(!o.curated&&curNames.some(n=>o.title.includes(n)))return;   // the researched entry already covers it
+ if(!o.curated&&/\b(SREP|priorities|FSR|Financial Stability Review|survey|report finds|work programme|guidance|consultation|speech)\b/i.test(o.title))return;seen.add(o.key);
+  o.topics=WG_ALL().filter(w=>w[2].test(t)||(w[0]==='ai'&&/AI risk/.test(o.cat||''))).map(w=>w[0]);if(o.topics.length||o.topic)out.push(o);};
+ // curated incidents (Workshop → Reference pages → Wargame incidents)
+ (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame incidents'):[]).forEach((r,i)=>{const w=WG_ALL().find(x=>x[1]===r.Topic);add({key:'c:'+i,curated:true,topic:w&&w[0],title:r.Headline,date:rmAsDate(r.Date)||String(r.Date||''),
+  who:r['Who was impacted'],what:r['What happened'],impact:r.Impact,attention:r.Attention,fixed:r.Fixed,root:r['Root cause'],src:r.Source,url:r.URL,level:wgImpact(r.Impact)||'Watch'});});
+ const fixedOf=t=>/restored|resolved|resumed|back to normal|recovered|fixed|reopened/i.test(t)?'Reported fixed: '+wgFirst(t,/restored|resolved|resumed|back to normal|recovered|fixed|reopened/i):/ongoing|continu|still|under investigation|investigat/i.test(t)?'Ongoing or under investigation':'Not reported';
+ const rootOf=t=>wgFirst(t,/root cause|caused by|due to|because|attributed to|traced to|following a|after a/i)||'Not reported';
+ [...signals,...previousSignals].forEach(s=>{const srcs=s.sources||[],t=[s.text,s.reason].join(' ');add({key:'s:'+s.id,open:s.id,always:!!s.incidentNature,title:s.shortTitle||s.title,date:String(s.published||'').slice(0,10),
+  who:(s.entity&&s.entity.join(', '))||(s.peers&&s.peers.join(', '))||(s.geos||[]).join(', ')||'Not named',what:s.text||'',impact:(s.level||'')+(s.incidentFigures?' · '+s.incidentFigures:''),
+  attention:srcs.length>=3?'High · '+srcs.length+' sources':srcs.length===2?'Medium · 2 sources':'Limited · single source',fixed:fixedOf(t),root:rootOf(t),src:(srcs[0]||[])[0]||s.source,url:(srcs[0]||[])[1]||'',level:s.level,place:(s.geos||[])[0]||''});});
+ (crisisEdition.victims||[]).forEach(v=>{const srcs=v.sources||[],t=[v.text,v.reason].join(' ');add({key:'v:'+v.id,open:v.id,always:true,title:v.title+(v.type?': '+v.type:''),date:v.date||'',who:v.title,what:v.text||'',impact:v.type||'Not quantified',
+  attention:srcs.length>=3?'High · '+srcs.length+' sources':srcs.length===2?'Medium · 2 sources':'Limited · single source',fixed:fixedOf(t),root:rootOf(t),src:(srcs[0]||[])[0]||v.source,url:(srcs[0]||[])[1]||'',level:'High',place:v.place||''});});
+ libRows('log').forEach(x=>{const t=[x.headline,x.crisis].join(' ');add({key:'a:'+x.id,arch:x.id,title:x.headline,date:String(x.date||'').slice(0,10),cat:x.category+' '+(x.sub||''),who:x.entity||x.region||'Not named',what:x.crisis||x.headline,
+  impact:x.severity||'',attention:/^yes/i.test(x.verified||'')?'Verified in the pack':'Unverified · check before use',fixed:fixedOf(t),root:rootOf(t),src:x.source,url:x.url,level:x.severity==='Medium'?'Watch':(x.severity||'Low'),place:x.region||''});});
+ return out;
+}
+function wgInTopic(o,k){return o.topic===k||(!o.topic&&o.topics.includes(k))||(o.topic&&o.topic!==k&&false);}
+function wgCard(o,w){
+ const tags=WG_ALL().filter(x=>(o.topic?[o.topic]:o.topics).includes(x[0])).map(x=>'<span>'+esc(x[1])+'</span>').join('');
+ const kpi=[['Impact',o.impact||'Not quantified'],['Attention',o.attention||'Not assessed'],['Fixed',o.fixed||'Not reported']];
+ const facts='<ul class="fact-list"><li><strong>Who was impacted</strong><span>'+esc(o.who||'Not named')+'</span></li><li><strong>What happened</strong><span>'+esc(o.what||'')+'</span></li><li><strong>Level of impact</strong><span>'+esc(o.impact||'Not quantified')+'</span></li><li><strong>Level of attention</strong><span>'+esc(o.attention||'Not assessed')+'</span></li><li><strong>Fixed?</strong><span>'+esc(o.fixed||'Not reported')+'</span></li><li><strong>Root cause highlighted?</strong><span>'+esc(o.root||'Not reported')+'</span></li></ul>'+
+  (o.curated?'':'<p class="meta">Impact, attention, fix and root cause are read from the record; “Not reported” means the record does not say.</p>');
+ return '<article class="tile intel-card fact-brief geopolitics-brief neutral incident-brief wg-incident"><div class="incident-title-row"><h3>'+esc(o.title)+'</h3><div class="incident-risk-tags">'+tags+'</div></div>'+
+  '<div class="incident-byline">'+(o.level?status(o.level):'')+' '+esc([o.date&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date,o.who&&o.who.length<60?o.who:'',o.place].filter(Boolean).join(' · '))+'</div>'+
+  '<dl class="geopolitics-metrics incident-kpis">'+kpi.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+esc(String(v).slice(0,90))+'</dd></div>').join('')+'</dl>'+
+  '<p class="geopolitics-summary"><strong>Executive summary</strong> '+esc(String(o.what||'').slice(0,260))+(String(o.what||'').length>260?'…':'')+'</p>'+inlineIntelligence(facts)+
+  '<div class="crisis-secondary">'+(o.url?'<a class="link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.src||'Source')+' ↗</a>':'')+(o.open?'<button class="link" data-open="'+esc(o.open)+'">Open report →</button>':o.arch!==undefined?'<button class="link" data-wg-arch="'+esc(o.arch)+'">Open record →</button>':'')+'<button class="ws-btn" data-wg-brief2="'+esc(o.key)+'">Exercise brief</button></div></article>';
+}
+function wgTopicSummary(w,rows){
+ const cur=(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame topics'):[]).find(r=>r.Topic===w[1]);
+ const high=rows.filter(o=>/high|critical/i.test(o.level||'')).length,named=rows.filter(o=>/santander/i.test([o.title,o.who,o.what].join(' '))).length,fixed=rows.filter(o=>/^Reported fixed|^Partly|^Yes/i.test(o.fixed||'')).length;
+ const latest=rows[0];
+ return cur&&cur['Executive summary']?cur['Executive summary']:rows.length+' incidents'+(rows.length?', most recently “'+(latest.title)+'” ('+(latest.date||'undated')+')':'')+'. '+high+' are high impact, '+named+' name Santander, and '+fixed+' are reported fixed. Use them to rehearse '+w[1].toLowerCase()+' end to end: detection, decision, communication and recovery.';
+}
+wargamesView=function(){
+ const all=wgIncidents(),today=String(crisisEdition.date||''),q=wgState.q.trim().toLowerCase();
+ const of=k=>all.filter(o=>wgInTopic(o,k)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const tiles='<div class="wg-types">'+WG_ALL().map(([k,l,,col])=>'<button class="wg-type'+(wgView.topic===k?' active':'')+'" style="--wc:'+col+'" data-wg-topic="'+k+'"><span class="num">'+of(k).length+'</span><span>'+esc(l)+'</span></button>').join('')+'</div>';
+ const w=WG_ALL().find(x=>x[0]===wgView.topic)||WG_ALL()[0],rows=of(w[0]).filter(o=>!q||[o.title,o.who,o.what].join(' ').toLowerCase().includes(q));
+ const latest=rows[0],fresh=latest&&/^\d{4}-\d{2}-\d{2}$/.test(latest.date)&&(new Date(today+'T00:00:00Z')-new Date(latest.date+'T00:00:00Z'))/864e5<=7;
+ const kp=[['Incidents',String(rows.length)],['High impact',String(rows.filter(o=>/high|critical/i.test(o.level||'')).length)],['Latest',latest?(/^\d{4}-\d{2}-\d{2}$/.test(latest.date)?displayDate(latest.date):latest.date):'—']];
+ const head='<section class="tile intel-card fact-brief geopolitics-brief neutral wg-topic-head" style="--wc:'+w[3]+'"><h2 style="color:'+w[3]+'">'+esc(w[1])+'</h2><div class="incident-byline">'+(fresh?'<span class="status green"><span class="dot"></span>New development</span> ':'')+(latest?esc(latest.date):'')+'</div>'+
+  '<dl class="geopolitics-metrics incident-kpis">'+kp.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p class="geopolitics-summary"><strong>Executive summary</strong> '+esc(wgTopicSummary(w,rows))+'</p>'+
+  '<div class="crisis-secondary"><button class="ws-btn primary" data-wg-topic-brief="'+w[0]+'">Exercise brief for this topic</button></div></section>';
+ const controls='<div class="toolbar"><input type="search" placeholder="Search incidents in '+esc(w[1])+'…" aria-label="Search incidents" data-wg-q value="'+esc(wgState.q)+'" style="flex:1;min-width:220px"></div>';
+ return '<section class="panel wg-intro"><div class="eyebrow">Wargames</div><h2>Real incidents to rehearse</h2><p>Pick a topic. Its incidents are listed below, newest first, in the same format as the Incidents page. Read more shows who was impacted, what happened, the level of impact and attention, whether it was fixed and whether a root cause was given.</p></section>'+
+  tiles+head+'<div class="section">'+stickyFilters('Wargame filters',controls)+'<div class="wg-feed">'+(rows.length?rows.slice(0,wgView.limit).map(o=>wgCard(o,w)).join(''):'<p class="meta">No incidents for this topic.</p>')+'</div>'+(rows.length>wgView.limit?'<p><button class="action" data-wg-more2>Show '+Math.min(10,rows.length-wgView.limit)+' more of '+(rows.length-wgView.limit)+'</button></p>':'')+'</div>';
+};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-wg-topic],[data-wg-more2],[data-wg-brief2],[data-wg-topic-brief]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.wgTopic){wgView.topic=t.dataset.wgTopic;wgView.limit=10;render();return;}
+ if(t.hasAttribute('data-wg-more2')){wgView.limit+=10;render();return;}
+ const all=wgIncidents(),w=WG_ALL().find(x=>x[0]===(t.dataset.wgTopicBrief||wgView.topic))||WG_AI;
+ const o=t.dataset.wgBrief2?all.find(x=>x.key===t.dataset.wgBrief2):all.filter(x=>wgInTopic(x,w[0])).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];if(!o)return;
+ const text=['WARGAME BRIEF · '+w[1],'','Based on: '+o.title+(o.date?' ('+o.date+')':'')+(o.src?' · '+o.src:''),'Who was impacted: '+(o.who||''),'What happened: '+String(o.what||'').slice(0,600),'Impact: '+(o.impact||'')+' · Attention: '+(o.attention||'')+' · Fixed: '+(o.fixed||'')+' · Root cause: '+(o.root||''),'','Scenario for us: the same thing happens to Santander, or to a critical provider we share.','','Injects:',...w[4].map(x=>'- '+x),'','Key questions:',...w[5].map(x=>'- '+x),'','Who plays: '+w[6].join(', ')].join('\n');
+ dialog._wg=text;
+ show(esc('Wargame: '+w[1]),'<div class="wg-brief"><p class="meta">Based on: '+esc(o.title)+(o.date?' · '+esc(o.date):'')+'</p><p>'+esc(String(o.what||'').slice(0,600))+'</p><p><b>Scenario for us:</b> the same thing happens to Santander, or to a critical provider we share.</p><h3>Injects</h3><ol>'+w[4].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><h3>Key questions</h3><ul>'+w[5].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>Who plays</h3><p>'+esc(w[6].join(' · '))+'</p><div class="toolbar"><button class="action" data-wg-copy>Copy brief</button></div></div>');
+},true);
+
+/* ===== Cyber, Fraud and AI in isolation, and money figures that stand out ===== */
+const SUB_RISK={'Cyber only':[/cyber|ransom|hack|breach|malware|ddos|intrusion|phishing|credential/i,['Cyber']],'Fraud only':[/fraud|scam|money laundering|\bAML\b|mule|impersonat/i,['Fraud']],'AI only':[/\bAI\b|artificial intelligence|deep ?fake|voice clon|generative|agentic|LLM|chatbot/i,['AI risk']]};
+const MONEY_RE=/(?:US\$|HK\$|A\$|C\$|R\$|\$|€|£|¥)\s?\d[\d,]*(?:\.\d+)?\s?(?:bn|billion|m|mn|million|k|thousand)?\b|\b\d[\d,]*(?:\.\d+)?\s?(?:bn|billion|m|mn|million)\s?(?:euros?|dollars?|pounds?|USD|EUR|GBP|reais|pesos)\b|\b(?:USD|EUR|GBP|BRL|MXN)\s?\d[\d,]*(?:\.\d+)?\s?(?:bn|billion|m|mn|million|k)?\b/i;
+const LOSS_RE=/\blos[ts]\b|losses|stolen|stole|theft|fraud|scam|defraud|fine[ds]?\b|penalt|ransom|paid|transferr?ed|transfers|redress|compensat|damage|cost|embezzl|launder|seiz|drain|siphon|extort|victims|unrecovered|recovered/i;
+// a figure counts as financial impact only when its sentence talks about a loss, fine, theft or similar (not revenue or cover)
+const moneyOf=(...t)=>{for(const x of t){for(const sent of String(x||'').split(/(?<=[.;!?])\s+|\s+[—–]\s+/)){if(!LOSS_RE.test(sent)||/revenue|profit|earnings|results|provisions|consensus|dividend|market cap|valuation|shares? (fell|rose)|ADR|guidance|turnover|assets of|deposits of|cover\b/i.test(sent))continue;const m=sent.match(MONEY_RE);if(m&&/\d/.test(m[0]))return m[0].trim();}}return '';};
+// risk filter: sub-options of Cyber, Fraud & AI-related risks
+const sigRisksBase=sigRisks;
+sigRisks=function(x){const r=sigRisksBase(x),t=x.kind==='edition'?[x.src.title,x.src.text].join(' '):[x.src.headline,x.src.crisis,x.category].join(' ');
+ Object.entries(SUB_RISK).forEach(([k,[re,cats]])=>{if(x.kind==='archive'?cats.includes(x.category)||re.test(t):(r.includes(cyberTopic)&&re.test(t)))r.push(k);});return r;};
+const libLogViewSub=libLogView;
+libLogView=function(){let h=libLogViewSub();const f=libState;
+ const opt=r=>'<option value="'+esc(r)+'"'+(f.risk===r?' selected':'')+'>'+esc(r)+'</option>';
+ h=h.replace(/(<select aria-label="Risk type" data-lib-field="risk">[\s\S]*?<option value="Cyber, Fraud &amp; AI-related risks"[^>]*>[^<]*<\/option>)/,'$1<optgroup label="   within Cyber, Fraud &amp; AI">'+Object.keys(SUB_RISK).map(opt).join('')+'</optgroup>');
+ return h;};
+// money chip on signal rows
+const sigRowMoney=sigRowHTML;
+sigRowHTML=function(x,actions,extra){const m=x.kind==='edition'?moneyOf(x.src.incidentFigures,x.src.title,x.src.text):moneyOf(x.src.headline,x.src.crisis);
+ const h=sigRowMoney(x,actions,extra);return m?h.replace('<div class="sig-chips">','<div class="sig-chips"><span class="money-chip" title="Financial impact stated in the record">'+esc(m)+'</span>'):h;};
+// Wargames: a Financial impact box first, when the record states a figure
+const wgCardBase=wgCard;
+wgCard=function(o,w){const m=moneyOf(o.impact,o.title,o.what);const h=wgCardBase(o,w);
+ return m?h.replace('<dl class="geopolitics-metrics incident-kpis">','<dl class="geopolitics-metrics incident-kpis"><div class="money-kpi"><dt>Financial impact</dt><dd>'+esc(m)+'</dd></div>'):h;};
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();
