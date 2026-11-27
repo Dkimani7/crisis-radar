@@ -1465,3 +1465,18 @@ workspace=function(key){const r=activeRoute.split('?')[0];
  if(key==='news'&&r==='#news/frob')return srFrame('Resolution · FROB, the executive resolution authority.',srAuthority('frob'));
  if(key==='news'&&r==='#news/ssm/mrel')return srFrame('Supervision · SSM · MREL and TLAC.',srMrel());
  return workspaceAuth(key);};
+
+/* Steady navigation: a click on a tab in any navigation bar keeps that bar exactly where it was on screen.
+   The page no longer jumps to the top or snaps when the new page is shorter. Other navigation still starts at the top. */
+let navAnchor=null;
+document.addEventListener('click',e=>{const a=e.target.closest('nav a[href^="#"]');navAnchor=a&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey?{href:a.getAttribute('href'),top:a.getBoundingClientRect().top,y:window.scrollY}:null;},true);
+const navigateJump=navigate;
+navigate=function(hash,writeHistory=true,resetScroll=true){
+ const anc=navAnchor;navAnchor=null;
+ if(!anc||anc.href!==hash||!resetScroll){if(resetScroll)document.body.style.minHeight='';return navigateJump(hash,writeHistory,resetScroll);}
+ document.body.style.minHeight=Math.ceil(anc.y+window.innerHeight)+'px';   // room to stay put if the new page is shorter
+ navigateJump(hash,writeHistory,false);
+ const sel='nav a[href="'+CSS.escape(hash)+'"]',a=[...document.querySelectorAll(sel)].find(x=>x.offsetParent);
+ if(!a){document.body.style.minHeight='';window.scrollTo(0,0);return;}
+ const d=a.getBoundingClientRect().top-anc.top;if(Math.abs(d)>0.5)window.scrollBy(0,d);
+};
