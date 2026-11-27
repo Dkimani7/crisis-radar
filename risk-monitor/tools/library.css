@@ -416,3 +416,17 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .hl-grid{align-items:stretch}.hl-grid>.hl-panel{display:flex;flex-direction:column}
 .hl-grid .hl-months{flex:1 1 auto;height:auto;min-height:240px}
 @media(max-width:900px){.hl-grid .hl-months{min-height:180px}}
+#hl-drawer{position:fixed;inset:0;z-index:60;pointer-events:none}
+#hl-drawer .hl-scrim{position:absolute;inset:0;background:rgba(24,25,27,.28);opacity:0;transition:opacity .2s}
+#hl-drawer .hl-side{position:absolute;top:0;right:0;height:100%;width:min(520px,94vw);background:#fff;box-shadow:-12px 0 32px rgba(0,0,0,.14);padding:24px 26px;overflow:auto;transform:translateX(102%);transition:transform .25s ease}
+#hl-drawer.open{pointer-events:auto}#hl-drawer.open .hl-scrim{opacity:1}#hl-drawer.open .hl-side{transform:none}
+.hl-side-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hl-side-top h2{margin:2px 0 10px;font-size:26px}
+.hl-x{border:1px solid var(--line);background:#fff;border-radius:999px;width:36px;height:36px;font-size:20px;cursor:pointer;line-height:1}
+.hl-side-kpis{margin:6px 0 12px}.hl-side-sev .hl-stack{height:12px}.hl-side-sev p{margin:6px 0 0}
+.hl-side h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.hl-side-money,.hl-side-list{list-style:none;margin:0;padding:0}.hl-side-money li{padding:6px 0;display:flex;gap:8px;align-items:baseline}
+.hl-side-list li{display:grid;grid-template-columns:12px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.hl-side-list .link,.hl-side-money .link{text-align:left;font-weight:600;font-size:14px;line-height:1.35;border:0;padding:0;background:none}
+.hl-side-list .meta{display:block;font-size:12px;margin-top:2px}
+.sev-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#9aa1a9}.sev-dot.sev-high,.sev-dot.sev-critical{background:#b42318}.sev-dot.sev-watch{background:#c27c00}
+.hl-side-foot{position:sticky;bottom:-24px;background:#fff;padding:16px 0 4px;margin-top:16px;border-top:1px solid var(--line)}.hl-side-foot .action{width:100%}
+.hl-side-list li{align-items:start}.hl-side-list .sev-dot{margin-top:7px}

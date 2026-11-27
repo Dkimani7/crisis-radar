@@ -603,7 +603,7 @@ libLogView=function(){
  const stats='<div class="hl-stats">'+stat(hits.length,'Signals in scope',scope)+stat(high,'High or Critical',hits.length?Math.round(high/hits.length*100)+'% of signals':'',' data-lib-set="sev" data-value="High"')+
   stat(board,'Board material','Desk-rated, '+crisisEdition.label,' data-lib-set="board" data-value="1"')+stat(unver,'Unverified','Check before use',' data-lib-set="ver" data-value="no"')+'</div>';
  const base=libLogHits('risk'),per=SIG_RISKS().map(r=>[r,base.filter(x=>sigRisks(x).includes(r))]).sort((a,b)=>b[1].length-a[1].length),pmax=Math.max(1,...per.map(p=>p[1].length));
- const byRisk='<section class="panel hl-panel"><div class="sectionhead"><h2>By risk type</h2><span class="meta">Click a risk to see its signals</span></div><div class="hl-risks">'+per.map(([r,rows])=>
+ const byRisk='<section class="panel hl-panel"><div class="sectionhead"><h2>By risk type</h2><span class="meta">Click a risk or a month for a summary</span></div><div class="hl-risks">'+per.map(([r,rows])=>
   '<button class="hl-risk'+(f.risk===r?' active':'')+'" data-hl-risk="'+esc(r)+'"><span class="hl-name"><i style="background:'+(RISK_COL[r]||'#5a6270')+'"></i>'+esc(r)+'</span><span class="hl-bar">'+sevStack(rows,pmax)+'</span><span class="hl-n">'+rows.length+'</span><span class="hl-h">'+rows.filter(x=>sevGroup(x)==='High').length+' high</span></button>').join('')+'</div></section>';
  const yr=f.year||years[years.length-1]||'',inYear=libLogHits('date').filter(x=>isoDay(x.date).startsWith(yr)),mrows=m=>inYear.filter(x=>isoDay(x.date).slice(5,7)===m);
  const ms=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')),mmax=Math.max(1,...ms.map(m=>mrows(m).length));
@@ -1141,3 +1141,35 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wgf-clear]
 wgIncidents=(function(base){return function(){const seen=new Set();return base().filter(o=>{const k=String(o.title).replace(/^[^:]{0,24}:\s*/,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,48);if(seen.has(k))return false;seen.add(k);return true;});};})(wgIncidents);
 wgIncidents=(function(base){return function(){const kept=[],words=t=>new Set(String(t).toLowerCase().match(/[a-zà-ÿ0-9$€£]{4,}/g)||[]);
  return base().filter(o=>{const a=words(o.title);const dup=kept.some(k=>{const b=k._w;let n=0;a.forEach(x=>{if(b.has(x))n++;});return n/Math.max(1,Math.min(a.size,b.size))>=0.75&&n>=4;});if(dup)return false;o._w=a;kept.push(o);return true;});};})(wgIncidents);
+
+/* ===== High-level view: clicking a risk row or a month opens a slide-in panel on the right (click outside / Esc to close);
+   its button applies the filter and opens the Detailed view ===== */
+function hlDrawer(){let d=document.getElementById('hl-drawer');if(!d){d=document.createElement('div');d.id='hl-drawer';d.innerHTML='<div class="hl-scrim" data-hl-close></div><aside class="hl-side" role="dialog" aria-modal="true" aria-labelledby="hl-side-title"></aside>';document.body.append(d);}return d;}
+function hlOpen(kind,value){
+ const f=libState,[y,m]=kind==='month'?value.split('-'):[];
+ const rows=kind==='risk'?libLogHits('risk').filter(x=>sigRisks(x).includes(value)):libLogHits('date').filter(x=>isoDay(x.date).slice(0,7)===y+'-'+m);
+ const g=k=>rows.filter(x=>sevGroup(x)===k).length,n=rows.length;
+ const money=rows.map(x=>[x.kind==='edition'?moneyOf(x.src.incidentFigures,x.src.title,x.src.text):moneyOf(x.src.headline,x.src.crisis),x]).filter(z=>z[0]).sort((a,b)=>wgAmt(b[0])-wgAmt(a[0])).slice(0,4);
+ const head=x=>x.kind==='edition'?(x.src.shortTitle||x.src.title):x.src.headline;
+ const latest=rows.slice().sort((a,b)=>isoDay(b.date).localeCompare(isoDay(a.date))).slice(0,8);
+ const title=kind==='risk'?value:MONTH_NAMES[+m-1]+' '+y,col=kind==='risk'?(RISK_COL[value]||'#5a6270'):'#18191b';
+ const side=hlDrawer().querySelector('.hl-side');
+ side.innerHTML='<div class="hl-side-top"><div><div class="eyebrow">'+(kind==='risk'?'Risk type':'Month')+'</div><h2 id="hl-side-title" style="color:'+col+'">'+esc(title)+'</h2></div><button class="hl-x" data-hl-close aria-label="Close">×</button></div>'+
+  '<dl class="geopolitics-metrics incident-kpis hl-side-kpis"><div><dt>Signals</dt><dd>'+n+'</dd></div><div><dt>High or Critical</dt><dd>'+g('High')+'</dd></div><div><dt>Board material</dt><dd>'+rows.filter(isBoard).length+'</dd></div><div><dt>Unverified</dt><dd>'+rows.filter(x=>!libVerified(x.verified)).length+'</dd></div></dl>'+
+  '<div class="hl-side-sev">'+sevStack(rows,n||1)+'<p class="meta">'+g('High')+' High or Critical · '+g('Watch')+' Medium / Watch · '+g('Low')+' Low</p></div>'+
+  (money.length?'<h3>Largest stated losses</h3><ul class="hl-side-money">'+money.map(([v,x])=>'<li><b class="money-chip">'+esc(v)+'</b> <button class="link" data-hl-open="'+esc(x.kind==='edition'?x.src.id:x.id)+'" data-kind="'+x.kind+'">'+esc(head(x))+'</button></li>').join('')+'</ul>':'')+
+  '<h3>Latest signals</h3>'+(latest.length?'<ul class="hl-side-list">'+latest.map(x=>'<li><span class="sev-dot sev-'+esc(String(sevLabel(x)||'low').toLowerCase())+'"></span><div><button class="link" data-hl-open="'+esc(x.kind==='edition'?x.src.id:x.id)+'" data-kind="'+x.kind+'">'+esc(head(x))+'</button><span class="meta">'+esc([isoDay(x.date)?displayDate(isoDay(x.date)):x.date,x.kind==='edition'?x.src.source:x.src.source].filter(Boolean).join(' · '))+'</span></div></li>').join('')+'</ul>':'<p class="meta">No signals in this selection.</p>')+
+  '<div class="hl-side-foot"><button class="action" data-hl-detail="'+esc(kind+'|'+value)+'">Show these '+n+' signals in Detailed view →</button></div>';
+ const d=hlDrawer();d.classList.add('open');document.body.classList.add('hl-open');side.querySelector('.hl-x').focus();
+}
+function hlClose(){const d=document.getElementById('hl-drawer');if(d)d.classList.remove('open');document.body.classList.remove('hl-open');}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-hl-risk],[data-hl-month]');
+ if(t){e.preventDefault();e.stopImmediatePropagation();if(t.dataset.hlRisk)hlOpen('risk',t.dataset.hlRisk);else hlOpen('month',t.dataset.hlMonth);return;}
+ if(e.target.closest('[data-hl-close]')){e.preventDefault();hlClose();return;}
+ const o=e.target.closest('[data-hl-open]');if(o){e.preventDefault();if(o.dataset.kind==='edition')openRecord(o.dataset.hlOpen);else libLogDetail(o.dataset.hlOpen);return;}
+ const dt=e.target.closest('[data-hl-detail]');if(dt){e.preventDefault();const [k,v]=dt.dataset.hlDetail.split('|');hlClose();
+  if(k==='risk')libState.risk=v;else{const [y,m]=v.split('-');libState.year=y;libState.month=m;libState.day='';}
+  libState.mode='detail';libState.limit=60;render();window.scrollTo({top:0});}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('hl-open')&&!dialog.open){hlClose();}});

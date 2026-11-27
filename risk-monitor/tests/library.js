@@ -37,8 +37,11 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
    ok((await p.locator('.hl-risk').count())===9,'High-level: one row per risk type (9)');
    ok(/293 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 293 crisis signals (35 edition + 258 archive items in crisis categories)');
    ok(await p.evaluate(()=>!allSignalRows().some(x=>['Supervisory','Policy','Rating action','Macro/markets','Bank disclosure'].includes(x.category))),'Crisis All Signals holds no supervisory, policy, rating, market or disclosure items');
-   await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(150);
-   ok(await p.evaluate(()=>libState.mode==='detail'&&libState.risk==='Third parties'&&libLogHits().length===19)&&(await p.locator('.sfb-chip').count())===1,'clicking a risk row opens its signals in detail (19) with a chip');
+   await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(350);
+   ok(await p.evaluate(()=>document.getElementById('hl-drawer').classList.contains('open')&&libState.mode==='overview'&&/Third parties/.test(document.getElementById('hl-side-title').textContent)),'clicking a risk row slides in its summary on the right and stays on the high-level view');
+   await p.keyboard.press('Escape');await p.waitForTimeout(300);ok(await p.evaluate(()=>!document.getElementById('hl-drawer').classList.contains('open')),'Escape closes the panel');
+   await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(350);await p.click('[data-hl-detail]');await p.waitForTimeout(200);
+   ok(await p.evaluate(()=>libState.mode==='detail'&&libState.risk==='Third parties'&&libLogHits().length===19)&&(await p.locator('.sfb-chip').count())===1,'the panel button opens its signals in detail (19) with a chip');
    await p.click('.sfb-chip');await p.waitForTimeout(150);
    await p.fill('[data-lib-q]','Santander');await p.waitForTimeout(450);
    const n=Number((await p.locator('[data-sfb-status] .sfb-count').textContent()).split(' ')[0]);

@@ -871,6 +871,20 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .hl-grid{align-items:stretch}.hl-grid>.hl-panel{display:flex;flex-direction:column}
 .hl-grid .hl-months{flex:1 1 auto;height:auto;min-height:240px}
 @media(max-width:900px){.hl-grid .hl-months{min-height:180px}}
+#hl-drawer{position:fixed;inset:0;z-index:60;pointer-events:none}
+#hl-drawer .hl-scrim{position:absolute;inset:0;background:rgba(24,25,27,.28);opacity:0;transition:opacity .2s}
+#hl-drawer .hl-side{position:absolute;top:0;right:0;height:100%;width:min(520px,94vw);background:#fff;box-shadow:-12px 0 32px rgba(0,0,0,.14);padding:24px 26px;overflow:auto;transform:translateX(102%);transition:transform .25s ease}
+#hl-drawer.open{pointer-events:auto}#hl-drawer.open .hl-scrim{opacity:1}#hl-drawer.open .hl-side{transform:none}
+.hl-side-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hl-side-top h2{margin:2px 0 10px;font-size:26px}
+.hl-x{border:1px solid var(--line);background:#fff;border-radius:999px;width:36px;height:36px;font-size:20px;cursor:pointer;line-height:1}
+.hl-side-kpis{margin:6px 0 12px}.hl-side-sev .hl-stack{height:12px}.hl-side-sev p{margin:6px 0 0}
+.hl-side h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 8px}
+.hl-side-money,.hl-side-list{list-style:none;margin:0;padding:0}.hl-side-money li{padding:6px 0;display:flex;gap:8px;align-items:baseline}
+.hl-side-list li{display:grid;grid-template-columns:12px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.hl-side-list .link,.hl-side-money .link{text-align:left;font-weight:600;font-size:14px;line-height:1.35;border:0;padding:0;background:none}
+.hl-side-list .meta{display:block;font-size:12px;margin-top:2px}
+.sev-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#9aa1a9}.sev-dot.sev-high,.sev-dot.sev-critical{background:#b42318}.sev-dot.sev-watch{background:#c27c00}
+.hl-side-foot{position:sticky;bottom:-24px;background:#fff;padding:16px 0 4px;margin-top:16px;border-top:1px solid var(--line)}.hl-side-foot .action{width:100%}
+.hl-side-list li{align-items:start}.hl-side-list .sev-dot{margin-top:7px}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -3346,7 +3360,7 @@ libLogView=function(){
  const stats='<div class="hl-stats">'+stat(hits.length,'Signals in scope',scope)+stat(high,'High or Critical',hits.length?Math.round(high/hits.length*100)+'% of signals':'',' data-lib-set="sev" data-value="High"')+
   stat(board,'Board material','Desk-rated, '+crisisEdition.label,' data-lib-set="board" data-value="1"')+stat(unver,'Unverified','Check before use',' data-lib-set="ver" data-value="no"')+'</div>';
  const base=libLogHits('risk'),per=SIG_RISKS().map(r=>[r,base.filter(x=>sigRisks(x).includes(r))]).sort((a,b)=>b[1].length-a[1].length),pmax=Math.max(1,...per.map(p=>p[1].length));
- const byRisk='<section class="panel hl-panel"><div class="sectionhead"><h2>By risk type</h2><span class="meta">Click a risk to see its signals</span></div><div class="hl-risks">'+per.map(([r,rows])=>
+ const byRisk='<section class="panel hl-panel"><div class="sectionhead"><h2>By risk type</h2><span class="meta">Click a risk or a month for a summary</span></div><div class="hl-risks">'+per.map(([r,rows])=>
   '<button class="hl-risk'+(f.risk===r?' active':'')+'" data-hl-risk="'+esc(r)+'"><span class="hl-name"><i style="background:'+(RISK_COL[r]||'#5a6270')+'"></i>'+esc(r)+'</span><span class="hl-bar">'+sevStack(rows,pmax)+'</span><span class="hl-n">'+rows.length+'</span><span class="hl-h">'+rows.filter(x=>sevGroup(x)==='High').length+' high</span></button>').join('')+'</div></section>';
  const yr=f.year||years[years.length-1]||'',inYear=libLogHits('date').filter(x=>isoDay(x.date).startsWith(yr)),mrows=m=>inYear.filter(x=>isoDay(x.date).slice(5,7)===m);
  const ms=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')),mmax=Math.max(1,...ms.map(m=>mrows(m).length));
@@ -3884,6 +3898,38 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wgf-clear]
 wgIncidents=(function(base){return function(){const seen=new Set();return base().filter(o=>{const k=String(o.title).replace(/^[^:]{0,24}:\s*/,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,48);if(seen.has(k))return false;seen.add(k);return true;});};})(wgIncidents);
 wgIncidents=(function(base){return function(){const kept=[],words=t=>new Set(String(t).toLowerCase().match(/[a-zà-ÿ0-9$€£]{4,}/g)||[]);
  return base().filter(o=>{const a=words(o.title);const dup=kept.some(k=>{const b=k._w;let n=0;a.forEach(x=>{if(b.has(x))n++;});return n/Math.max(1,Math.min(a.size,b.size))>=0.75&&n>=4;});if(dup)return false;o._w=a;kept.push(o);return true;});};})(wgIncidents);
+
+/* ===== High-level view: clicking a risk row or a month opens a slide-in panel on the right (click outside / Esc to close);
+   its button applies the filter and opens the Detailed view ===== */
+function hlDrawer(){let d=document.getElementById('hl-drawer');if(!d){d=document.createElement('div');d.id='hl-drawer';d.innerHTML='<div class="hl-scrim" data-hl-close></div><aside class="hl-side" role="dialog" aria-modal="true" aria-labelledby="hl-side-title"></aside>';document.body.append(d);}return d;}
+function hlOpen(kind,value){
+ const f=libState,[y,m]=kind==='month'?value.split('-'):[];
+ const rows=kind==='risk'?libLogHits('risk').filter(x=>sigRisks(x).includes(value)):libLogHits('date').filter(x=>isoDay(x.date).slice(0,7)===y+'-'+m);
+ const g=k=>rows.filter(x=>sevGroup(x)===k).length,n=rows.length;
+ const money=rows.map(x=>[x.kind==='edition'?moneyOf(x.src.incidentFigures,x.src.title,x.src.text):moneyOf(x.src.headline,x.src.crisis),x]).filter(z=>z[0]).sort((a,b)=>wgAmt(b[0])-wgAmt(a[0])).slice(0,4);
+ const head=x=>x.kind==='edition'?(x.src.shortTitle||x.src.title):x.src.headline;
+ const latest=rows.slice().sort((a,b)=>isoDay(b.date).localeCompare(isoDay(a.date))).slice(0,8);
+ const title=kind==='risk'?value:MONTH_NAMES[+m-1]+' '+y,col=kind==='risk'?(RISK_COL[value]||'#5a6270'):'#18191b';
+ const side=hlDrawer().querySelector('.hl-side');
+ side.innerHTML='<div class="hl-side-top"><div><div class="eyebrow">'+(kind==='risk'?'Risk type':'Month')+'</div><h2 id="hl-side-title" style="color:'+col+'">'+esc(title)+'</h2></div><button class="hl-x" data-hl-close aria-label="Close">×</button></div>'+
+  '<dl class="geopolitics-metrics incident-kpis hl-side-kpis"><div><dt>Signals</dt><dd>'+n+'</dd></div><div><dt>High or Critical</dt><dd>'+g('High')+'</dd></div><div><dt>Board material</dt><dd>'+rows.filter(isBoard).length+'</dd></div><div><dt>Unverified</dt><dd>'+rows.filter(x=>!libVerified(x.verified)).length+'</dd></div></dl>'+
+  '<div class="hl-side-sev">'+sevStack(rows,n||1)+'<p class="meta">'+g('High')+' High or Critical · '+g('Watch')+' Medium / Watch · '+g('Low')+' Low</p></div>'+
+  (money.length?'<h3>Largest stated losses</h3><ul class="hl-side-money">'+money.map(([v,x])=>'<li><b class="money-chip">'+esc(v)+'</b> <button class="link" data-hl-open="'+esc(x.kind==='edition'?x.src.id:x.id)+'" data-kind="'+x.kind+'">'+esc(head(x))+'</button></li>').join('')+'</ul>':'')+
+  '<h3>Latest signals</h3>'+(latest.length?'<ul class="hl-side-list">'+latest.map(x=>'<li><span class="sev-dot sev-'+esc(String(sevLabel(x)||'low').toLowerCase())+'"></span><div><button class="link" data-hl-open="'+esc(x.kind==='edition'?x.src.id:x.id)+'" data-kind="'+x.kind+'">'+esc(head(x))+'</button><span class="meta">'+esc([isoDay(x.date)?displayDate(isoDay(x.date)):x.date,x.kind==='edition'?x.src.source:x.src.source].filter(Boolean).join(' · '))+'</span></div></li>').join('')+'</ul>':'<p class="meta">No signals in this selection.</p>')+
+  '<div class="hl-side-foot"><button class="action" data-hl-detail="'+esc(kind+'|'+value)+'">Show these '+n+' signals in Detailed view →</button></div>';
+ const d=hlDrawer();d.classList.add('open');document.body.classList.add('hl-open');side.querySelector('.hl-x').focus();
+}
+function hlClose(){const d=document.getElementById('hl-drawer');if(d)d.classList.remove('open');document.body.classList.remove('hl-open');}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-hl-risk],[data-hl-month]');
+ if(t){e.preventDefault();e.stopImmediatePropagation();if(t.dataset.hlRisk)hlOpen('risk',t.dataset.hlRisk);else hlOpen('month',t.dataset.hlMonth);return;}
+ if(e.target.closest('[data-hl-close]')){e.preventDefault();hlClose();return;}
+ const o=e.target.closest('[data-hl-open]');if(o){e.preventDefault();if(o.dataset.kind==='edition')openRecord(o.dataset.hlOpen);else libLogDetail(o.dataset.hlOpen);return;}
+ const dt=e.target.closest('[data-hl-detail]');if(dt){e.preventDefault();const [k,v]=dt.dataset.hlDetail.split('|');hlClose();
+  if(k==='risk')libState.risk=v;else{const [y,m]=v.split('-');libState.year=y;libState.month=m;libState.day='';}
+  libState.mode='detail';libState.limit=60;render();window.scrollTo({top:0});}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('hl-open')&&!dialog.open){hlClose();}});
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();
