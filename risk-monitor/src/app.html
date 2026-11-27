@@ -900,6 +900,39 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .abor-body h3{margin:6px 0 4px;font-size:16px;line-height:1.3}.abor-body p{margin:4px 0;font-size:13.5px;line-height:1.45;color:#3d4248}.abor-out b{color:var(--ink)}
 @media(max-width:700px){.abor-bars li{grid-template-columns:14px 1fr 30px 40px}.abor-bars .abor-bar{display:none}}
 .oc-av{overflow:hidden;padding:0}.oc-av img{width:100%;height:100%;object-fit:cover;display:block}
+.edis-stand h2{margin:4px 0 8px;font-size:24px}
+.edis-track{list-style:none;margin:18px 0 12px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;position:relative}
+.edis-track::before{content:'';position:absolute;left:4%;right:4%;top:15px;height:3px;background:#e6e4de}
+.edis-step{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:0 4px}
+.edis-node{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:#d6d3cc;position:relative;z-index:1;box-shadow:0 0 0 4px #fff}
+.edis-step.done .edis-node{background:#12594e}.edis-step.next .edis-node{background:#c27c00}.edis-step.stalled .edis-node{background:#b42318}
+.edis-step b{font-size:13px;line-height:1.25}.edis-step small{font-size:11.5px;color:var(--muted)}.edis-step.next small{color:#8a5a00;font-weight:700}.edis-step.stalled small{color:#b42318;font-weight:700}
+.edis-table .wg-row{grid-template-columns:150px minmax(0,1fr) 120px 0 170px!important}.edis-m{font-size:15px}
+@media(max-width:800px){.edis-track{grid-template-columns:1fr 1fr;row-gap:16px}.edis-track::before{display:none}.edis-table .wg-row{grid-template-columns:1fr!important}}
+.sr-exec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.sr-exec-card{border-top:4px solid var(--wc)}.sr-exec-card h3{margin:4px 0}.sr-exec-card h3 a{color:var(--wc);text-decoration:none}.sr-exec-n{margin:2px 0 8px;color:var(--muted)}.sr-exec-n b{font-size:24px;color:var(--ink)}
+.sr-exec-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sr-exec-row h3{margin:4px 0 8px}.sr-exec-row h3 a{text-decoration:none;color:inherit}
+.sr-cal-list{list-style:none;margin:0;padding:0}.sr-cal-list li{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+@media(max-width:900px){.sr-exec,.sr-exec-row{grid-template-columns:1fr}}
+.bu{margin-bottom:14px}.bu-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bu-temple{max-width:980px;margin:6px auto 4px}
+.bu-roof{height:86px;background:#18191b;clip-path:polygon(50% 0,100% 100%,0 100%);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;margin:0 -10px}
+.bu-roof span{color:#fff;font-weight:750;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+.bu-pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;padding:0 34px;background:linear-gradient(#efeee9,#efeee9) top/100% 10px no-repeat}
+.bu-pillar{display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.bu-cap{height:14px;background:var(--pc);border-radius:3px 3px 0 0;margin:10px -8px 0}
+.bu-shaft{flex:1;display:flex;flex-direction:column;gap:6px;padding:16px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--pc) 8%,#fff),#fff 50%,color-mix(in srgb,var(--pc) 8%,#fff));border-left:3px solid color-mix(in srgb,var(--pc) 35%,#fff);border-right:3px solid color-mix(in srgb,var(--pc) 35%,#fff);text-align:center;min-height:210px}
+.bu-shaft b{font-size:26px;color:var(--pc);letter-spacing:.02em}.bu-shaft small{font-size:12px;color:var(--muted)}
+.bu-status{align-self:center;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--pc) 13%,#fff);color:var(--pc)}
+.bu-fact{font-size:13px;line-height:1.4;color:#3d4248}.bu-n{margin-top:auto;font-size:12.5px;font-weight:700;color:var(--pc)}
+.bu-plinth{height:12px;background:var(--pc);margin:0 -8px;border-radius:0 0 3px 3px}
+.bu-pillar.unfinished .bu-shaft{border-style:dashed;background:repeating-linear-gradient(135deg,#fff 0 10px,color-mix(in srgb,var(--pc) 6%,#fff) 10px 20px)}.bu-pillar.unfinished .bu-cap{opacity:.35}
+.bu-pillar:hover .bu-shaft{box-shadow:0 8px 20px rgba(0,0,0,.08)}
+.bu-base{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 14px;margin:0 -10px;padding:14px 18px;background:#5a6270;color:#fff;text-decoration:none;border-radius:0 0 8px 8px;text-align:center}
+.bu-base b{font-size:17px;letter-spacing:.04em}.bu-base span{font-size:13px;opacity:.92}.bu-base .bu-n{color:#fff;opacity:1}
+@media(max-width:800px){.bu-pillars{grid-template-columns:1fr;gap:12px;padding:0 10px}.bu-shaft{min-height:0}.bu-roof{height:60px}}
+.sr-exec-card .sr-list li,.sr-exec .sr-list li{margin:6px 0}.sr-exec .wg-title{font-size:14px;font-weight:600}
+.sr-tile .sr-list .link,.sr-list .link{border:0;padding:0;background:none;text-align:left;font-weight:600;text-decoration:underline;text-decoration-color:#c9ccd1;text-underline-offset:3px;line-height:1.35}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -3985,6 +4018,163 @@ libCasesView=function(){
  return aborChart()+courts+'<div class="section">'+stickyFilters('ABOR Review filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Cases</h2><span class="meta">'+hits.length+' of '+all.length+' · newest first</span></div>'+
   (hits.length?'<div class="abor-grid">'+hits.map(card).join('')+'</div>':'<p>No cases match these filters.</p>')+'</section></div>';
 };
+
+/* ===================== S&R News: Banking Union (SSM · SRM · EDIS) · Other jurisdictions · All Signals ===================== */
+const SR_EDIS=[['#news/edis','Progress'],['#news/edis/news','News']];
+srWhere=function(){const r=activeRoute.split('?')[0];
+ if(SR_SSM.some(([h])=>h===r))return ['bu','ssm'];if(SR_SRB.some(([h])=>h===r))return ['bu','srm'];if(SR_EDIS.some(([h])=>h===r))return ['bu','edis'];
+ if(r==='#news/jurisdictions')return ['oj','sup'];if(r==='#news/nra')return ['oj','res'];if(r==='#news/signals')return ['all',''];return ['bu','ssm'];};
+supervisoryReferenceNav=function(){
+ const [g,sub]=srWhere();
+ let html=srNav([['#news','Banking Union',g==='bu'],['#news/jurisdictions','Other jurisdictions',g==='oj'],['#news/signals','All Signals',g==='all']],'S&amp;R News');
+ if(g==='bu')html+=srNav([['#news','SSM',sub==='ssm'],['#news/resolution','SRM',sub==='srm'],['#news/edis','EDIS',sub==='edis']],'Banking Union pillars','sr-l2').replace(/>(SSM|SRM|EDIS)</g,(m,k)=>' title="'+({SSM:'Single Supervisory Mechanism',SRM:'Single Resolution Mechanism (SRB and the Single Resolution Fund)',EDIS:'European Deposit Insurance Scheme'})[k]+'">'+k+'<')+
+  (sub==='ssm'?srNav(SR_SSM,'SSM','sr-l3'):sub==='srm'?srNav(SR_SRB,'SRM','sr-l3'):srNav(SR_EDIS,'EDIS','sr-l3'));
+ if(g==='oj')html+=srNav([['#news/jurisdictions','Supervision',sub==='sup'],['#news/nra','Resolution',sub==='res']],'Other jurisdictions','sr-l2');
+ return '<div class="sr-nav">'+html+'</div>';
+};
+const EDIS_STAGES=['Proposal','Negotiation','Interim step (CMDI)','Policy push','New proposal','Agreement','In force'];
+function edisRows(){return (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'EDIS milestones'):[]).map(r=>({...r,date:rmAsDate(r.Date)||String(r.Date||'')})).sort((a,b)=>b.date.localeCompare(a.date));}
+function edisProgress(){
+ const rows=edisRows(),done=new Set(rows.filter(r=>/done|support/i.test(r.Status)).map(r=>r.Stage)),cur=rows.find(r=>/expected/i.test(r.Status));
+ const stalled=rows.some(r=>r.Stage==='Negotiation'&&/stalled/i.test(r.Status));
+ const step=s=>{const st=done.has(s)?'done':(cur&&cur.Stage===s)?'next':(s==='Negotiation'&&stalled)?'stalled':'todo';
+  return '<li class="edis-step '+st+'"><span class="edis-node">'+(st==='done'?'✓':st==='next'?'…':st==='stalled'?'!':'')+'</span><b>'+esc(s)+'</b><small>'+({done:'Done',next:'Expected · Q1 2027',stalled:'Stalled',todo:'Not yet'})[st]+'</small></li>';};
+ const stand='<section class="panel section edis-stand"><div class="eyebrow">Banking Union · third pillar</div><h2>European Deposit Insurance Scheme</h2>'+
+  '<p class="geopolitics-summary"><strong>Where it stands</strong> Not agreed. The Commission’s 2015 proposal (a three-stage scheme over eight years) has been blocked by member states and the 2026 competitiveness Communication shelved it. The CMDI reform, adopted in 2026, lets deposit guarantee schemes and the Single Resolution Fund help in resolution but does not create a common scheme. The Commission will present new deposit-insurance proposals with the banking package expected in Q1 2027; the ECB, the SRB and the EBA are pressing for a common scheme with a clear timetable.</p>'+
+  '<ol class="edis-track">'+EDIS_STAGES.map(step).join('')+'</ol>'+
+  '<p class="meta">What to watch for Santander: the scope of the Q1 2027 proposal (all EU banks or only banks under the SSM), how contributions are set, and how the CMDI bridge-the-gap rules interact with national schemes in Spain and Portugal.</p></section>';
+ const col=s=>/done/i.test(s)?'#12594e':/support/i.test(s)?'#2F6FB0':/expected/i.test(s)?'#c27c00':/stalled/i.test(s)?'#b42318':'#5a6270';
+ const timeline='<section class="panel section"><div class="sectionhead"><h2>Milestones</h2><span class="meta">'+rows.length+' · newest first</span></div><ul class="wg-table edis-table"><li class="wg-row wg-th" aria-hidden="true"><div>Date · stage</div><div>Milestone</div><div>Status</div><div></div><div>Source</div></li>'+
+  rows.map(r=>'<li class="wg-row"><div class="c-date"><strong style="color:'+col(r.Status)+'">'+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.date)?displayDate(r.date):r.date)+'</strong><span>'+esc(r.Stage||'')+'</span></div><div class="c-inc"><b class="edis-m">'+esc(r.Milestone)+'</b><p class="mini">'+esc(r.Detail||'')+'</p></div>'+
+   '<div class="c-imp"><span class="lvl" style="background:color-mix(in srgb,'+col(r.Status)+' 13%,#fff);color:'+col(r.Status)+'">'+esc(r.Status||'')+'</span></div><div></div><div class="c-src">'+(r.URL?'<a class="wg-link" href="'+esc(r.URL)+'" target="_blank" rel="noopener noreferrer">'+esc(r.Source||'Source')+' ↗</a>':'')+'</div></li>').join('')+'</ul>'+
+  '<p class="meta">Edit or add milestones in the Workshop → Reference pages → EDIS milestones.</p></section>';
+ return stand+timeline;
+}
+function edisNews(){
+ const re=/deposit insurance|deposit guarantee|\bEDIS\b|\bDGS\b|CMDI|bridge the gap|banking union/i;
+ const news=[...srSup(),...srRes()].filter(x=>re.test([x.title,x.text].join(' '))).map(srNewsRow);
+ const rad=(DB.radar||[]).filter(x=>re.test([x.title,x.text,x.change].join(' '))).map(srRadarRow);
+ const arch=libRows('log').filter(x=>re.test([x.headline,x.crisis].join(' '))).map(x=>({id:'A'+x.id,label:x.category,kind:'2026 archive',head:x.headline,src:x.source,date:String(x.date||'').slice(0,10),dateText:String(x.date||''),report:false}));
+ return '<div class="section">'+stickyFilters('Search',srSearch())+srRows([...news,...rad,...arch],'EDIS and deposit-insurance news','No deposit-insurance news in this edition.')+'</div>';
+}
+const workspaceBU=workspace;
+workspace=function(key){
+ const r=activeRoute.split('?')[0];
+ if(key==='news'&&r==='#news/edis')return srFrame('Banking Union · EDIS: progress towards a European Deposit Insurance Scheme.','<div class="section">'+edisProgress()+'</div>');
+ if(key==='news'&&r==='#news/edis/news')return srFrame('Banking Union · EDIS: deposit-insurance news.',edisNews());
+ return workspaceBU(key);
+};
+
+/* ===================== S&R News: Executive View · Supervision · Recovery · Resolution · Calendar · All Signals ===================== */
+SR_SSM.splice(0,SR_SSM.length,['#news/ssm','News'],['#news/ssm/priorities','Priorities'],['#news/capital','Capital Requirements'],['#news/decisions','ABOR Review'],['#news/organisations','Organigram']);
+srWhere=function(){const r=activeRoute.split('?')[0];
+ if(r==='#news'||r==='#news/exec')return ['exec',''];if(SR_SSM.some(([h])=>h===r))return ['sup','ssm'];if(r==='#news/jurisdictions')return ['sup','oj'];
+ if(r==='#news/recovery')return ['rec',''];if(SR_SRB.some(([h])=>h===r))return ['res','srm'];if(SR_EDIS.some(([h])=>h===r))return ['res','edis'];if(r==='#news/nra')return ['res','nra'];
+ if(r==='#news/calendar'||r==='#news/ssm/calendar')return ['cal',''];if(r==='#news/signals')return ['all',''];return ['exec',''];};
+supervisoryReferenceNav=function(){
+ const [g,sub]=srWhere();
+ let html=srNav([['#news','Executive View',g==='exec'],['#news/ssm','Supervision',g==='sup'],['#news/recovery','Recovery',g==='rec'],['#news/resolution','Resolution',g==='res'],['#news/calendar','Calendar',g==='cal'],['#news/signals','All Signals',g==='all']],'S&amp;R News');
+ if(g==='sup')html+=srNav([['#news/ssm','SSM',sub==='ssm'],['#news/jurisdictions','Other jurisdictions',sub==='oj']],'Supervision','sr-l2')+(sub==='ssm'?srNav(SR_SSM,'SSM','sr-l3'):'');
+ if(g==='res')html+=srNav([['#news/resolution','SRM',sub==='srm'],['#news/edis','EDIS',sub==='edis'],['#news/nra','Other resolution authorities',sub==='nra']],'Resolution','sr-l2')+(sub==='srm'?srNav(SR_SRB,'SRM','sr-l3'):sub==='edis'?srNav(SR_EDIS,'EDIS','sr-l3'):'');
+ return '<div class="sr-nav">'+html+'</div>';
+};
+// Recovery: recovery planning, early intervention and failing-or-likely-to-fail
+const REC_RE=/recovery plan|recovery planning|recovery option|recovery indicator|group recovery|early intervention|failing or likely|\bFOLTF\b|going[- ]concern|restructuring plan|recovery and resolution|BRRD/i;
+const REC_TOPICS=[['Recovery plans','What banks must plan for, how supervisors assess plans and recovery options.',/recovery plan|recovery option|group recovery|recovery planning/i],
+ ['Recovery indicators and stress','Indicator frameworks, thresholds and scenario testing of the recovery plan.',/recovery indicator|threshold|scenario|stress test/i],
+ ['Early intervention','Supervisory powers before failure: measures, temporary administrators.',/early intervention|temporary administrator/i],
+ ['Failing or likely to fail','FOLTF assessments and the hand-over from supervisor to resolution authority.',/failing or likely|\bFOLTF\b/i]];
+function srRecovery(){
+ const news=[...srSup(),...srRes()].filter(x=>REC_RE.test([x.title,x.text].join(' '))).map(srNewsRow);
+ const rad=(DB.radar||[]).filter(x=>REC_RE.test([x.title,x.text,x.change].join(' '))).map(srRadarRow);
+ const arch=libRows('log').filter(x=>REC_RE.test([x.headline,x.crisis,x.sub].join(' '))).map(x=>({id:'A'+x.id,label:x.category,kind:'2026 archive',head:x.headline,src:x.source,date:String(x.date||'').slice(0,10),dateText:String(x.date||''),report:false}));
+ const cases=libRows('cases').filter(c=>REC_RE.test([c.question,c.outcome,c.parties].join(' ')));
+ const pool=[...news,...rad,...arch].map(r=>({t:r.head,row:r}));
+ const tiles='<div class="sr-tiles">'+REC_TOPICS.map(([n,d,re])=>{const it=pool.filter(p=>re.test(p.t));return '<article class="tile sr-tile"><div class="eyebrow">'+it.length+' item'+(it.length===1?'':'s')+'</div><h3>'+esc(n)+'</h3><p>'+esc(d)+'</p>'+(it.length?'<ul class="sr-list">'+it.slice(0,4).map(p=>'<li><button class="link" data-open="'+esc(p.row.id)+'">'+esc(p.row.head)+'</button></li>').join('')+'</ul>':'<p class="meta">No items in this edition.</p>')+'</article>';}).join('')+'</div>';
+ return '<div class="section"><p class="meta sr-intro">Recovery covers what happens before resolution: recovery plans and indicators, supervisors’ early-intervention powers, and the failing-or-likely-to-fail assessment that hands a bank to the resolution authority.</p>'+tiles+
+  stickyFilters('Search',srSearch())+srRows([...news,...arch],'Recovery news','No recovery news in this edition.')+srRows(rad,'Recovery rules and consultations','No recovery rules or consultations recorded.')+
+  (cases.length?'<section class="panel"><div class="sectionhead"><h2>Related cases</h2><span class="meta">'+cases.length+'</span></div><div class="abor-grid">'+cases.map(c=>'<article class="abor-card"><span class="abor-av">'+initials(caseBank(c.parties))+'</span><div class="abor-body"><div class="abor-meta">'+esc(c.result||'')+' · '+esc(libDate(c.date))+'</div><h3>'+esc(c.parties)+'</h3><p>'+esc(c.question||'')+'</p><p class="abor-out"><b>Outcome</b> '+esc(c.outcome||'')+'</p></div></article>').join('')+'</div></section>':'')+'</div>';
+}
+// Calendar: supervisory and resolution dates together (the Crisis calendar component)
+function srCalendarAll(){
+ const keep=crisisScheduleEvents,base=srCalendarEvents;
+ crisisScheduleEvents=function(){const ev=base();let n=ev.length;(radarEvents||[]).filter(e=>e.topic==='resolution').forEach(e=>{const id='srcal-r'+(++n),o={title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:'Resolution · '+(e.kind||''),source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]};SR_CAL.set(id,o);ev.push({id,recordKind:'event',recordStatus:'active',...o});});
+  return ev.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));};
+ try{return crisisCalendar().replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,'<h2>Supervision and resolution calendar</h2>');}finally{crisisScheduleEvents=keep;}
+}
+// Executive View: S&R at a glance
+function srExecutive(){
+ const sup=srSup(),res=srRes(),recN=[...sup,...res].filter(x=>REC_RE.test([x.title,x.text].join(' ')));
+ const latest=(arr)=>arr.map(srNewsRow).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
+ const card=(title,href,col,rows,count,sub)=>'<article class="tile sr-exec-card" style="--wc:'+col+'"><div class="eyebrow">'+esc(sub)+'</div><h3><a href="'+href+'">'+esc(title)+' →</a></h3><p class="sr-exec-n"><b>'+count+'</b> items this edition</p>'+
+  (rows.length?'<ul class="sr-list">'+rows.map(r=>'<li><button class="link" data-open="'+esc(r.id)+'">'+esc(r.head)+'</button><span class="meta"> · '+esc(String(r.date).length===10?displayDate(r.date):r.dateText||'')+'</span></li>').join('')+'</ul>':'<p class="meta">Nothing new.</p>')+'</article>';
+ const ed=edisRows(),edNext=ed.find(r=>/expected/i.test(r.Status)),edLast=ed[0];
+ const today=String(edition||'');const cal=srCalendarEvents().filter(e=>e.date&&e.date>=(DB.settings.radar_edition||'')).slice(0,6);
+ return '<div class="section"><div class="sr-exec">'+
+  card('Supervision','#news/ssm','#12594e',latest(sup),sup.length,'SSM and other supervisors')+
+  card('Recovery','#news/recovery','#c27c00',latest(recN),recN.length,'Recovery plans · early intervention · FOLTF')+
+  card('Resolution','#news/resolution','#2F6FB0',latest(res),res.length,'SRM · EDIS · other authorities')+'</div>'+
+  '<div class="sr-exec-row"><section class="panel sr-exec-edis"><div class="eyebrow">Banking Union · EDIS</div><h3><a href="#news/edis">Deposit insurance: not agreed →</a></h3><p>'+(edLast?'<b>Latest:</b> '+esc(edLast.Milestone)+' ('+esc(displayDate(edLast.date))+'). ':'')+(edNext?'<b>Next:</b> '+esc(edNext.Milestone.split(':')[0])+'.':'')+'</p></section>'+
+  '<section class="panel sr-exec-cal"><div class="eyebrow">Coming up</div><h3><a href="#news/calendar">Calendar →</a></h3><ul class="sr-cal-list">'+(cal.length?cal.map(e=>'<li><b>'+esc(displayDate(e.date))+'</b><span>'+esc(e.title)+'</span></li>').join(''):'<li class="meta">No dated items ahead.</li>')+'</ul></section></div></div>';
+}
+const workspaceSR2=workspace;
+workspace=function(key){
+ if(key!=='news')return workspaceSR2(key);
+ const r=activeRoute.split('?')[0];
+ if(r==='#news'||r==='#news/exec')return srFrame('Executive View: supervision, recovery and resolution at a glance.',srExecutive());
+ if(r==='#news/ssm')return srFrame('Supervision · SSM news: ECB Banking Supervision and EU-level supervisory updates.','<div class="section">'+stickyFilters('Search',srSearch())+srRows(srSup().filter(srIsSSM).map(srNewsRow),'SSM news')+'</div>');
+ if(r==='#news/recovery')return srFrame('Recovery: recovery plans, early intervention and failing-or-likely-to-fail assessments.',srRecovery());
+ if(r==='#news/calendar'||r==='#news/ssm/calendar')return srFrame('Calendar: supervisory and resolution dates.',srCalendarAll());
+ return workspaceSR2(key);
+};
+
+/* Executive View: the Banking Union temple: three pillars (SSM · SRM · EDIS) on the Single Rulebook */
+function srTemple(){
+ const ssmN=srSup().filter(srIsSSM).length,srmN=[...srRes(),...srSup()].filter(srIsSRB).length,ed=edisRows(),edN=ed.length,rbN=(DB.radar||[]).filter(x=>(radarClassification[x.id]||{}).topic!=='resolution').length;
+ const edLast=ed[0];
+ const pillar=(k,full,status,tone,fact,n,href,unfinished)=>'<a class="bu-pillar'+(unfinished?' unfinished':'')+'" href="'+href+'" style="--pc:'+tone+'"><span class="bu-cap"></span><span class="bu-shaft"><b>'+k+'</b><small>'+esc(full)+'</small><span class="bu-status">'+esc(status)+'</span><span class="bu-fact">'+esc(fact)+'</span><span class="bu-n">'+n+' this edition →</span></span><span class="bu-plinth"></span></a>';
+ return '<section class="panel bu"><div class="bu-head"><div class="eyebrow">Banking Union</div><p class="meta">Three pillars on one rulebook. Click an element for its page.</p></div>'+
+  '<div class="bu-temple"><div class="bu-roof"><span>Banking Union</span></div><div class="bu-pillars">'+
+  pillar('SSM','Single Supervisory Mechanism','In place since 2014','#12594e','The ECB supervises significant banks directly, with national supervisors for the rest.',ssmN,'#news/ssm')+
+  pillar('SRM','Single Resolution Mechanism','In place since 2016','#2F6FB0','The SRB plans and decides resolution; the Single Resolution Fund backs it.',srmN,'#news/resolution')+
+  pillar('EDIS','European Deposit Insurance Scheme','Not agreed','#c27c00',edLast?'Latest: '+edLast.Milestone.split(':')[0]+'.':'Proposed in 2015; still not agreed.',edN,'#news/edis',true)+
+  '</div><a class="bu-base" href="#radar/monitoring"><b>Single Rulebook</b><span>CRR/CRD, BRRD and DGSD, set by EU law with EBA standards · in place, being updated (CRR3/CRD6, CMDI reform)</span><span class="bu-n">'+rbN+' rules on the Radar →</span></a></div></section>';
+}
+srExecutive=(function(base){return function(){return srTemple()+base();};})(srExecutive);
+
+/* Executive View fixes: recovery counts archive and Radar items too; plain-link headlines; EDIS next step in words; calendar without duplicates */
+srCalendarEvents=(function(base){return function(){const seen=new Set();return base().filter(e=>{const k=(e.date||e.dateLabel||'')+'|'+String(e.title).toLowerCase().replace(/^(applies|consultation closes|consultation deadline):\s*/,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\b(applies|closes|the|on|of)\b/g,'').replace(/\s+/g,' ').slice(0,40);if(seen.has(k))return false;seen.add(k);return true;});};})(srCalendarEvents);
+srExecutive=(function(base){return function(){
+ let h=base();
+ const rec=[...[...srSup(),...srRes()].filter(x=>REC_RE.test([x.title,x.text].join(' '))).map(srNewsRow),...(DB.radar||[]).filter(x=>REC_RE.test([x.title,x.text,x.change].join(' '))).map(srRadarRow),
+  ...libRows('log').filter(x=>REC_RE.test([x.headline,x.crisis,x.sub].join(' '))).map(x=>({id:'A'+x.id,head:x.headline,date:String(x.date||'').slice(0,10),dateText:String(x.date||'')}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const recList=rec.length?'<ul class="sr-list">'+rec.slice(0,3).map(r=>'<li><button class="wg-title" data-open="'+esc(r.id)+'">'+esc(r.head)+'</button><span class="meta"> · '+esc(String(r.date).length===10?displayDate(r.date):r.dateText||'')+'</span></li>').join('')+'</ul>':'<p class="meta">Nothing new.</p>';
+ h=h.replace(/(<a href="#news\/recovery">Recovery →<\/a><\/h3><p class="sr-exec-n"><b>)\d+(<\/b> items this edition<\/p>)(<p class="meta">Nothing new\.<\/p>|<ul class="sr-list">[\s\S]*?<\/ul>)/,'$1'+rec.length+'$2'+recList);
+ const ed=edisRows(),nx=ed.find(r=>/expected/i.test(r.Status));
+ if(nx)h=h.replace(/<b>Next:<\/b> [^<]*/,'<b>Next:</b> new deposit-insurance proposals expected with the Commission’s banking package (Q1 2027).');
+ return h.replace(/<button class="link" data-open=/g,'<button class="wg-title" data-open=');};})(srExecutive);
+
+/* Recovery: the desk's researched recovery items (Recovery items sheet) join the topics, the list and the Executive View count */
+function recItems(){return (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Recovery items'):[]).map((r,i)=>({id:'rec-'+i,label:r.Topic||'Recovery',kind:r.Authority||'',head:r.Title,src:r.Source||r.Authority,date:rmAsDate(r.Date)||String(r.Date||''),dateText:String(r.Date||''),detail:r.Detail,url:r.URL,topic:r.Topic,report:false}));}
+const REC_MAP=new Map();
+const openRecordRec=openRecord;
+openRecord=function(id){const r=REC_MAP.get(id);if(!r)return openRecordRec(id);
+ show(esc(r.head),'<div class="meta">'+esc([r.kind,r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?displayDate(r.date):r.dateText,r.topic].filter(Boolean).join(' · '))+'</div><p>'+esc(r.detail||'')+'</p>'+(r.url?'<section class="brief-documents"><h3>Sources</h3>'+documentLink([r.src||'Source',r.url])+'</section>':''));};
+srRecovery=(function(base){return function(){
+ const items=recItems();items.forEach(r=>REC_MAP.set(r.id,r));
+ let h=base();
+ // topic tiles: add the researched items under their topic
+ REC_TOPICS.forEach(([n])=>{const it=items.filter(r=>r.topic===n);if(!it.length)return;
+  const re=new RegExp('(<h3>'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</h3><p>[^<]*</p>)(<p class="meta">No items in this edition\\.</p>|<ul class="sr-list">)');
+  h=h.replace(re,(m,a,b)=>a+'<ul class="sr-list">'+it.map(r=>'<li><button class="link" data-open="'+r.id+'">'+esc(r.head)+'</button></li>').join('')+(b.startsWith('<ul')?'':'</ul>'));
+  h=h.replace(new RegExp('<div class="eyebrow">\\d+ items?</div>(<h3>'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'</h3>)'),(m,a)=>(()=>{const k=it.length+(m.match(/\d+/)?+m.match(/\d+/)[0]:0);return '<div class="eyebrow">'+k+' item'+(k===1?'':'s')+'</div>'+a;})());});
+ const table=srRows(items,'Recovery: what supervisors and the EBA have published','No recovery items recorded.').replace(/data-open="(rec-\d+)">Read more →<\/button>/g,'data-open="$1">Read more →</button>');
+ return h.replace('<section class="panel sig-panel"><div class="sectionhead"><h2>Recovery news</h2>',table+'<section class="panel sig-panel"><div class="sectionhead"><h2>Recovery news</h2>');
+};})(srRecovery);
+srExecutive=(function(base){return function(){const items=recItems();items.forEach(r=>REC_MAP.set(r.id,r));let h=base();
+ const m=h.match(/<a href="#news\/recovery">Recovery →<\/a><\/h3><p class="sr-exec-n"><b>(\d+)<\/b>/);const n=(m?+m[1]:0)+items.length;
+ const list='<ul class="sr-list">'+items.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3).map(r=>'<li><button class="wg-title" data-open="'+r.id+'">'+esc(r.head)+'</button><span class="meta"> · '+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.date)?displayDate(r.date):r.dateText)+'</span></li>').join('')+'</ul>';
+ return h.replace(/(<a href="#news\/recovery">Recovery →<\/a><\/h3><p class="sr-exec-n"><b>)\d+(<\/b> items this edition<\/p>)(<p class="meta">Nothing new\.<\/p>|<ul class="sr-list">[\s\S]*?<\/ul>)/,'$1'+n+'$2'+(items.length?list:'$3'));};})(srExecutive);
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

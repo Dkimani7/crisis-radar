@@ -397,3 +397,13 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - sources and an Exercise brief.
 - **AI topic:** an item counts only when its headline, or its archive category, is about AI (deepfakes, voice clones, AI-enabled attacks, agentic tooling…).
 - **No duplicates:** researched cases replace duplicate register or archive entries about the same organisation.
+
+## S&R News: Executive View · Supervision · Recovery · Resolution · Calendar · All Signals (current)
+
+- **Executive View** (the S&R landing page):
+  - The **Banking Union temple**: three pillars (SSM in place since 2014 · SRM in place since 2016 · EDIS not agreed, drawn dashed as unfinished) on the **Single Rulebook** foundation. Each element links to its page.
+  - Below it: Supervision / Recovery / Resolution cards with the latest items, the EDIS status, and the next dates.
+- **Supervision:** SSM (News · Priorities · Capital Requirements · ABOR Review · Organigram) | Other jurisdictions.
+- **Recovery:** four topic tiles (Recovery plans · Recovery indicators and stress · Early intervention · Failing or likely to fail), what the EBA and ECB have published (the Recovery items sheet, `tools/seed_recovery.py`, with sources), recovery news and rules, and related cases.
+- **Resolution:** SRM (the SRB pages) | **EDIS** (Progress: where it stands, a stage tracker and the sourced milestones from the EDIS milestones sheet, `tools/seed_edis.py` · News) | Other resolution authorities.
+- **Calendar:** supervisory and resolution dates in the Crisis calendar component, with duplicates removed.

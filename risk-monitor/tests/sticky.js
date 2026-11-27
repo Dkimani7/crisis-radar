@@ -3,7 +3,7 @@
 //   node tests/sticky.js <page.html> <outdir>
 const {chromium}=require('playwright');const path=require('path');
 const [F,OUT]=process.argv.slice(2);
-const VIEWS=['#crisis','#crisis/signals','#crisis/research','#crisis/providers','#crisis/intelligence/peers','#news','#news/decisions','#radar','#radar/calendar'];
+const VIEWS=['#crisis','#crisis/signals','#crisis/research','#crisis/providers','#crisis/intelligence/peers','#news/ssm','#news/decisions','#radar','#radar/calendar'];
 let ok=true;const log=(g,m)=>{console.log((g?'PASS ':'FAIL ')+m);if(!g)ok=false;};
 (async()=>{const b=await chromium.launch();
  for(const [w,h,budget] of [[1440,900,160],[1024,768,200],[390,844,70]]){
