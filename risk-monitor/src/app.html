@@ -867,6 +867,10 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .wg-nav .wg-nav-fin{margin-left:auto;color:#a01414!important;font-weight:700}
 .wg-empty{padding:16px 0;color:var(--muted)}
 @media(max-width:900px){.wg-row{grid-template-columns:1fr!important}.wg-nav .wg-nav-fin{margin-left:0}}
+/* the month chart fills its panel, matching the height of the risk-type panel beside it */
+.hl-grid{align-items:stretch}.hl-grid>.hl-panel{display:flex;flex-direction:column}
+.hl-grid .hl-months{flex:1 1 auto;height:auto;min-height:240px}
+@media(max-width:900px){.hl-grid .hl-months{min-height:180px}}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
