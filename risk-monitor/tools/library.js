@@ -1370,3 +1370,98 @@ srExecutive=(function(base){return function(){const items=recItems();items.forEa
  const m=h.match(/<a href="#news\/recovery">Recovery →<\/a><\/h3><p class="sr-exec-n"><b>(\d+)<\/b>/);const n=(m?+m[1]:0)+items.length;
  const list='<ul class="sr-list">'+items.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3).map(r=>'<li><button class="wg-title" data-open="'+r.id+'">'+esc(r.head)+'</button><span class="meta"> · '+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.date)?displayDate(r.date):r.dateText)+'</span></li>').join('')+'</ul>';
  return h.replace(/(<a href="#news\/recovery">Recovery →<\/a><\/h3><p class="sr-exec-n"><b>)\d+(<\/b> items this edition<\/p>)(<p class="meta">Nothing new\.<\/p>|<ul class="sr-list">[\s\S]*?<\/ul>)/,'$1'+n+'$2'+(items.length?list:'$3'));};})(srExecutive);
+
+/* ===== Resolution → SRM → Resolution tools: the four BRRD tools and the cases where they were applied ===== */
+SR_SRB.splice(SR_SRB.findIndex(([h])=>h==='#news/srb/resolved')+1,0,['#news/srb/tools','Resolution tools']);
+const RES_TOOLS=[
+ ['Sale of business','#12594e','Sell the bank, or its shares, assets and liabilities, to a private buyer without shareholders’ consent.','Fast continuity for customers; needs a willing buyer over a weekend.'],
+ ['Bridge institution','#2F6FB0','Move critical functions to a temporary bank owned by the authority, to keep them running until a sale.','Buys time; the authority runs a bank meanwhile.'],
+ ['Asset separation','#c27c00','Move impaired assets to an asset-management vehicle to be wound down. Only used alongside another tool.','Cleans the balance sheet sold or bridged.'],
+ ['Bail-in','#b42318','Write down or convert liabilities into equity to absorb losses and recapitalise the bank.','Shareholders and creditors bear losses instead of taxpayers.']];
+const resToolRows=()=>(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Resolution tools applied'):[]).map(r=>({...r,date:rmAsDate(r.Date)||String(r.Date||''),tools:String(r.Tools||'').split('|').map(x=>x.trim()).filter(Boolean)})).sort((a,b)=>b.date.localeCompare(a.date));
+const toolState={tool:''};
+function srTools(){
+ const rows=resToolRows(),shown=toolState.tool?rows.filter(r=>r.tools.includes(toolState.tool)):rows;
+ const cards='<div class="rt-cards">'+RES_TOOLS.map(([n,c,what,why])=>{const used=rows.filter(r=>r.tools.includes(n));
+  return '<button class="rt-card'+(toolState.tool===n?' active':'')+'" style="--tc:'+c+'" data-rt-tool="'+esc(n)+'"><span class="rt-n">'+used.length+'</span><b>'+esc(n)+'</b><span class="rt-what">'+esc(what)+'</span><small>'+esc(why)+'</small>'+
+   '<span class="rt-cases">'+(used.length?used.map(r=>esc(r.Bank)).join(' · '):'Not yet applied in these cases')+'</span></button>';}).join('')+'</div>';
+ const tick=(r,t)=>r.tools.includes(t)?'<span class="rt-tick" style="background:'+(RES_TOOLS.find(x=>x[0]===t)||[,'#5a6270'])[1]+'">✓</span>':'<span class="rt-no">–</span>';
+ const table='<section class="panel"><div class="sectionhead"><h2>Where the tools were applied</h2><span class="meta">'+shown.length+' of '+rows.length+' cases'+(toolState.tool?' · '+esc(toolState.tool)+' <button class="link" data-rt-tool="">Show all</button>':'')+'</span></div>'+
+  '<div class="tablebox"><table class="rt-table"><thead><tr><th>Date</th><th>Bank</th><th>Authority</th>'+RES_TOOLS.map(([n])=>'<th class="rt-c">'+esc(n)+'</th>').join('')+'<th class="rt-c">Write-down and conversion</th><th>Outcome</th><th>Source</th></tr></thead><tbody>'+
+  shown.map(r=>'<tr class="'+(/santander/i.test(r.Outcome+r.Detail)?'me':'')+'"><td>'+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.date)?displayDate(r.date):r.date)+'</td><td><b>'+esc(r.Bank)+'</b><br><span class="meta">'+esc(r.Country)+'</span></td><td>'+esc(r.Authority)+'</td>'+
+   RES_TOOLS.map(([n])=>'<td class="rt-c">'+tick(r,n)+'</td>').join('')+'<td class="rt-c">'+tick(r,'Write-down and conversion')+'</td><td><b>'+esc(r.Outcome)+'</b><details class="wg-more"><summary>Read more</summary><p class="mini">'+esc(r.Detail)+'</p></details></td><td>'+(r.URL?'<a class="wg-link" href="'+esc(r.URL)+'" target="_blank" rel="noopener noreferrer">'+esc(r.Source||'Source')+' ↗</a>':'')+'</td></tr>').join('')+'</tbody></table></div>'+
+  '<p class="meta">SRB cases and well-known national and UK cases; the authority column shows who acted. Banco Popular used the power to write down and convert capital instruments, not the bail-in tool. Edit in the Workshop → Reference pages → Resolution tools applied.</p></section>';
+ return '<div class="section"><p class="meta sr-intro">The four resolution tools under the BRRD and the SRM Regulation. Click a tool to see where it was used.</p>'+cards+table+'</div>';
+}
+const workspaceTools=workspace;
+workspace=function(key){if(key==='news'&&activeRoute.split('?')[0]==='#news/srb/tools')return srFrame('Resolution · SRM: the resolution tools and where they were applied.',srTools());return workspaceTools(key);};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-rt-tool]');if(!t)return;e.preventDefault();toolState.tool=toolState.tool===t.dataset.rtTool?'':t.dataset.rtTool;render();});
+
+/* ===================== Resolution: SRB · Banco de España · FROB · EDIS; Supervision → SSM → MREL & TLAC ===================== */
+SR_SSM.splice(3,0,['#news/ssm/mrel','MREL & TLAC']);
+const srWhereAuth=srWhere;
+srWhere=function(){const r=activeRoute.split('?')[0];if(r==='#news/bde')return ['res','bde'];if(r==='#news/frob')return ['res','frob'];return srWhereAuth();};
+supervisoryReferenceNav=function(){
+ const [g,sub]=srWhere();
+ let html=srNav([['#news','Executive View',g==='exec'],['#news/ssm','Supervision',g==='sup'],['#news/recovery','Recovery',g==='rec'],['#news/resolution','Resolution',g==='res'],['#news/calendar','Calendar',g==='cal'],['#news/signals','All Signals',g==='all']],'S&amp;R News');
+ if(g==='sup')html+=srNav([['#news/ssm','SSM',sub==='ssm'],['#news/jurisdictions','Other jurisdictions',sub==='oj']],'Supervision','sr-l2')+(sub==='ssm'?srNav(SR_SSM,'SSM','sr-l3'):'');
+ if(g==='res')html+=srNav([['#news/resolution','SRB',sub==='srm'],['#news/bde','Banco de España',sub==='bde'],['#news/frob','FROB',sub==='frob'],['#news/edis','EDIS',sub==='edis']],'Resolution','sr-l2')+(sub==='srm'?srNav(SR_SRB,'SRB','sr-l3'):sub==='edis'?srNav(SR_EDIS,'EDIS','sr-l3'):'');
+ return '<div class="sr-nav">'+html+'</div>';
+};
+const RES_AUTH={
+ bde:{name:'Banco de España',short:'BdE',tone:'#2F6FB0',re:/Banco de España|Bank of Spain|\bBdE\b/i,
+  role:'National preventive resolution authority',
+  what:'Plans resolution before a crisis: drafts resolution plans, assesses resolvability, sets MREL and removes impediments for the banks under its remit. For significant banks such as Santander it works with the SRB inside the SRM.',
+  facts:[['Resolution plans','35 entities','Banco de España institutional report 2025','https://www.bde.es/f/webbe/INF/MenuHorizontal/Publicaciones/PublicacionesAnuales/InformeInstitucional/2025/INI2025_ResumenEjecutivo.pdf'],
+   ['Where it sits','DG Financial Stability, Regulation and Resolution','Banco de España','https://www.bde.es/wbe/es/areas-actuacion/resolucion/'],
+   ['Current focus','From simplifying plans to testing them','Banco de España (next steps)','https://www.bde.es/wbe/es/areas-actuacion/resolucion/proximos-pasos/']],
+  people:p=>p.org==='Banco de España'&&/Governor|Estabilidad Financiera|Supervisión/i.test([p.role,p.unit].join(' '))},
+ frob:{name:'FROB',short:'FROB',tone:'#12594e',re:/\bFROB\b|Fondo de Reestructuración|Sareb/i,
+  role:'National executive resolution authority',
+  what:'The Fondo de Reestructuración Ordenada Bancaria carries out resolution: once the SRB (or Banco de España for smaller banks) adopts a resolution scheme, the FROB applies the tools. It also controls Sareb, the asset-management company from the 2012 bank restructuring.',
+  facts:[['Chair','Carla María Díaz Álvarez de Toledo, since July 2026','BOE, 30 July 2026','https://boe.es/boe/dias/2026/07/30/pdfs/BOE-A-2026-16567.pdf'],
+   ['Previous chair','Álvaro López Barceló','BOE, 30 July 2026','https://boe.es/boe/dias/2026/07/30/pdfs/BOE-A-2026-16565.pdf'],
+   ['Sareb','Controlled by the FROB; liquidation planned for 2027','Sareb','https://www.sareb.es/en/?p=36480'],
+   ['Precedent','Executed the resolution of Banco Popular (2017)','EBA','https://www.eba.europa.eu/publications-and-media/press-releases/eba-acknowledges-notification-resolution-action-taken-srb-and']],
+  people:()=>false}};
+const authItems=n=>(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Resolution authority items'):[]).filter(r=>r.Authority===n).map(r=>({...r,date:rmAsDate(r.Date)||String(r.Date||'')})).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const fmtD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):d;
+function srAuthority(k){
+ const a=RES_AUTH[k],items=authItems(a.name);
+ const people=libRows('people').map((p,i)=>({...p,_i:i})).filter(a.people);
+ const news=[...srRes(),...srSup()].filter(x=>a.re.test([x.authority,x.title,x.text].join(' '))).map(srNewsRow);
+ const rad=(DB.radar||[]).filter(x=>a.re.test([x.authority,x.title,x.text].join(' '))).map(srRadarRow);
+ const hero='<section class="panel ra-hero" style="--tc:'+a.tone+'"><div class="ra-badge">'+esc(a.short)+'</div><div class="ra-main"><div class="eyebrow">'+esc(a.role)+'</div><h2>'+esc(a.name)+'</h2><p>'+esc(a.what)+'</p></div>'+
+  '<dl class="ra-facts">'+a.facts.map(([t,v,s,u])=>'<div><dt>'+esc(t)+'</dt><dd>'+esc(v)+'</dd><a class="wg-link" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(s)+' ↗</a></div>').join('')+'</dl></section>';
+ const chain='<div class="ra-chain">'+[['SRB','Adopts the resolution scheme for significant banks',k==='srb'],['Banco de España','Plans resolution and sets MREL (preventive)',k==='bde'],['FROB','Executes the scheme in Spain (executive)',k==='frob']].map(([n,d,on],i)=>(i?'<span class="ra-arrow">→</span>':'')+'<div class="ra-step'+(on?' on':'')+'"><b>'+esc(n)+'</b><span>'+esc(d)+'</span></div>').join('')+'</div>';
+ const ppl=people.length?'<section class="panel"><div class="sectionhead"><h2>People</h2><span class="meta">from the Organigram</span></div><div class="lib-people">'+people.map(p=>'<button class="lib-person" data-person="'+p._i+'">'+libAvatar(p)+'<strong>'+esc(p.role)+'</strong><span>'+esc(p.name)+'</span><small>'+esc(p.unit||'')+'</small></button>').join('')+'</div></section>':'';
+ const tl='<section class="panel"><div class="sectionhead"><h2>Milestones and decisions</h2><span class="meta">'+items.length+' · newest first</span></div>'+(items.length?'<ol class="ra-tl">'+items.map(r=>'<li><span class="ra-date">'+esc(fmtD(r.date))+'</span><div><h3>'+esc(r.Title)+'</h3><p>'+esc(r.Detail)+'</p>'+(r.URL?'<a class="wg-link" href="'+esc(r.URL)+'" target="_blank" rel="noopener noreferrer">'+esc(r.Source||'Source')+' ↗</a>':'')+'</div></li>').join('')+'</ol>':'<p class="meta">None recorded.</p>')+'<p class="meta">Edit in the Workshop → Reference pages → Resolution authority items.</p></section>';
+ return '<div class="section">'+hero+chain+ppl+tl+stickyFilters('Search',srSearch())+srRows([...news,...rad],'News mentioning '+a.name,'No news mentioning '+a.name+' in this edition.')+'</div>';
+}
+// MREL & TLAC: Santander's requirement against what it holds
+const mrelRows=()=>(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'MREL and TLAC'):[]).map(r=>({...r,date:rmAsDate(r.Date)||String(r.Date||''),v:parseFloat(r.Value),req:parseFloat(r.Requirement)}));
+function srMrel(){
+ const rows=mrelRows(),san=rows.filter(r=>/^(MREL|TLAC)$/.test(r.Metric));
+ const TLAC_MIN={'% of RWAs':18,'% of leverage exposure':6.75};
+ const series=[['MREL','% of RWAs'],['MREL','% of leverage exposure'],['TLAC','% of RWAs'],['TLAC','% of leverage exposure']].map(([m,b])=>{const s=san.filter(r=>r.Metric===m&&r.Basis===b).sort((x,y)=>x.date.localeCompare(y.date));
+  const last=s[s.length-1];if(!last)return '';const req=m==='TLAC'?TLAC_MIN[b]:([...s].reverse().find(r=>!isNaN(r.req))||{}).req;
+  const max=Math.max(last.v,req||0)*1.15,pct=v=>(v/max*100).toFixed(1)+'%',head=req?(last.v-req):null;
+  return '<article class="mt-card"><div class="eyebrow">'+esc(m)+' · '+esc(b)+'</div><div class="mt-big">'+last.v.toFixed(1)+'%<small>'+esc(fmtD(last.date))+'</small></div>'+
+   '<div class="mt-bar"><span class="mt-fill" style="width:'+pct(last.v)+'"></span>'+(req?'<span class="mt-req" style="left:'+pct(req)+'"><i>'+(m==='TLAC'?'Min ':'Req ')+req+'%</i></span>':'')+'</div>'+
+   (head!==null?'<p class="mt-head'+(head<0?' short':'')+'">'+(head>=0?'+':'')+head.toFixed(1)+' pp headroom</p>':'<p class="meta">No requirement recorded.</p>')+
+   '<div class="mt-trend">'+s.map(r=>'<span><b>'+r.v.toFixed(1)+'%</b>'+esc(fmtD(r.date).replace(/^\d+ /,''))+'</span>').join('')+'</div></article>';}).join('');
+ const sector=rows.filter(r=>!/^(MREL|TLAC)$/.test(r.Metric));
+ const table='<section class="panel"><div class="sectionhead"><h2>All figures and sources</h2><span class="meta">'+rows.length+'</span></div><div class="tablebox"><table class="rt-table"><thead><tr><th>Metric</th><th>Basis</th><th>Date</th><th>Value</th><th>Requirement</th><th>Note</th><th>Source</th></tr></thead><tbody>'+
+  rows.slice().sort((a,b)=>a.Metric.localeCompare(b.Metric)||b.date.localeCompare(a.date)).map(r=>'<tr><td><b>'+esc(r.Metric)+'</b></td><td>'+esc(r.Basis)+'</td><td>'+esc(fmtD(r.date))+'</td><td><b>'+esc(r.Value)+'%</b></td><td>'+(r.Requirement?esc(r.Requirement)+'%':'–')+'</td><td class="mini">'+esc(r.Note||'')+'</td><td>'+(r.URL?'<a class="wg-link" href="'+esc(r.URL)+'" target="_blank" rel="noopener noreferrer">'+esc(r.Source||'Source')+' ↗</a>':'')+'</td></tr>').join('')+'</tbody></table></div>'+
+  '<p class="meta">Sources differ slightly on the April 2026 MREL requirement: the Q1 2026 results deck implies about 36.4% of RWAs against 35.6% here. TLAC minimum shown is the FSB standard (18% of RWAs, 6.75% of leverage exposure), applied in the EU through CRR Article 92a. Edit in the Workshop → Reference pages → MREL and TLAC.</p></section>';
+ const ctx='<section class="panel mt-ctx"><div><h2>What they are</h2><p><b>MREL</b> (EU, set bank by bank by the SRB and communicated by Banco de España) is the minimum own funds and eligible liabilities a bank must hold so it can be bailed in. <b>TLAC</b> (FSB standard for global systemically important banks such as Santander) is a common minimum of loss-absorbing capacity. For Santander’s resolution group the TLAC subordination requirement is the binding one.</p></div>'+
+  (sector.length?'<div class="mt-sector">'+sector.map(r=>'<div><span class="eyebrow">'+esc(r.Metric)+'</span><b>'+esc(r.Value)+'%</b><span>'+esc(r.Basis)+' · '+esc(fmtD(r.date))+'</span><small>'+esc(r.Note||'')+'</small><a class="wg-link" href="'+esc(r.URL)+'" target="_blank" rel="noopener noreferrer">'+esc(r.Source)+' ↗</a></div>').join('')+'</div>':'')+'</section>';
+ const news=[...srRes(),...srSup()].filter(x=>/MREL|TLAC|eligible liabilit|loss[- ]absorb/i.test([x.title,x.text].join(' '))).map(srNewsRow);
+ return '<div class="section"><p class="meta sr-intro">Santander’s loss-absorbing capacity against its requirements, separate from the capital stack.</p><div class="mt-cards">'+series+'</div>'+ctx+table+stickyFilters('Search',srSearch())+srRows(news,'MREL and TLAC news','No MREL or TLAC news in this edition.')+'</div>';
+}
+const workspaceAuth=workspace;
+workspace=function(key){const r=activeRoute.split('?')[0];
+ if(key==='news'&&r==='#news/bde')return srFrame('Resolution · Banco de España, the preventive resolution authority.',srAuthority('bde'));
+ if(key==='news'&&r==='#news/frob')return srFrame('Resolution · FROB, the executive resolution authority.',srAuthority('frob'));
+ if(key==='news'&&r==='#news/ssm/mrel')return srFrame('Supervision · SSM · MREL and TLAC.',srMrel());
+ return workspaceAuth(key);};
