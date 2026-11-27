@@ -830,6 +830,19 @@ main:not(.topic-page) .intel-card:has(.intel-topic-list)+.intel-card:has(.intel-
 .wg-incident .crisis-secondary{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .money-chip{font-weight:800;font-size:12px;color:#fff;background:#a01414;border-radius:6px;padding:2px 8px;letter-spacing:.01em}
 .incident-kpis .money-kpi{background:#a01414!important}.incident-kpis .money-kpi dt{color:#ffd9d4!important}.incident-kpis .money-kpi dd{color:#fff!important;font-size:22px!important;font-weight:800!important}
+.wg-nav{flex-wrap:wrap;margin:4px 0 14px}.wg-nav a small{color:var(--muted);font-weight:500;margin-left:3px}.wg-nav a[aria-current=page]{color:var(--wc)!important;border-bottom-color:var(--wc)!important}.wg-nav a[aria-current=page] small{color:var(--wc)}
+.wg-lines-head{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;border-top:1px solid var(--line);padding-top:12px}.wg-lines-head h3{margin:0;font-size:16px}
+.wg-lines li{display:grid!important;grid-template-columns:230px minmax(0,1fr) auto;gap:16px;align-items:baseline}
+.wg-lines .wg-link{white-space:nowrap;font-weight:650;font-size:13px;text-decoration:none;color:var(--ink)}.wg-lines a.wg-link:hover{text-decoration:underline}
+.wg-lines .money-chip{margin-right:4px}
+@media(max-width:800px){.wg-lines li{grid-template-columns:1fr}.wg-lines .wg-link{justify-self:start}}
+.wg-detail li{display:grid!important;grid-template-columns:230px minmax(0,1fr);gap:16px}.wg-detail strong{font-weight:700}
+.wg-sources{margin:6px 0 4px}.wg-sources summary{font-weight:700;cursor:pointer}.wg-sources p{margin:6px 0}
+@media(max-width:800px){.wg-detail li{grid-template-columns:1fr;gap:2px}}
+.wg-title{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#c9ccd1;text-underline-offset:3px}.wg-title:hover{text-decoration-color:currentColor}
+.wg-search{margin:14px 0 0}.wg-search input{flex:1;min-width:220px}
+.wg-pop .wg-incident{box-shadow:none;border:0;padding:0;margin:0}.wg-pop .incident-title-row{justify-content:flex-end}
+dialog.wg-dialog{max-width:min(980px,96vw)}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -3584,7 +3597,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.sec-row');if(!b
 
 /* ===== Wargames, organised: topic tiles on top; the chosen topic's summary, then its incidents nested below as incident cards
    (Impact · Attention · Fixed; executive summary; Read more: who was impacted, what happened, root cause, source). Newest first. ===== */
-const WG_AI=['ai','AI as a crisis accelerator',/\bAI\b|artificial intelligence|deep ?fake|synthetic (voice|video|identity)|voice clon|generative|chatbot|LLM/i,'#7A3FB0',
+const WG_AI=['ai','AI as a crisis accelerator',/deep ?fake|voice clon|synthetic (voice|video|identity|media)|\bAI[- ](enabled|driven|powered|generated|assisted|cyber|attack|suite|agent|fraud|scam|voice|video)|AI cyberattack|agentic|generative AI|\bLLM|chatbot|frontier[- ]AI|Claude agents|AI-related|AI deepfake|Mythos/i,'#7A3FB0',
  ['T+0: a video of our CEO announcing losses spreads on social media','T+1h: customers queue to withdraw; the video is a deepfake','T+3h: a cloned voice of the CFO asks treasury to move funds “urgently”'],
  ['How fast can we prove a video or call is fake, and say so publicly?','Which payments need call-back verification on a known number, whatever the caller sounds like?','Who can request takedowns, and how quickly?','What do we tell staff and customers about impersonation?'],
  ['Crisis management team','Communications','CISO and fraud','Treasury and payments','Legal']];
@@ -3594,10 +3607,10 @@ const wgImpact=s=>/critical|high/i.test(s||'')?'High':/watch|medium/i.test(s||''
 const wgFirst=(t,re)=>{const m=String(t||'').split(/(?<=[.!?])\s+/).find(x=>re.test(x));return m||'';};
 function wgIncidents(){
  const curNames=(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame incidents'):[]).map(r=>String(r['Who was impacted']||'').split(/[\s(,]/)[0]).filter(n=>n.length>=5);
- const INC=/attack|breach|hack|ransom|outage|disrupt|fraud|scam|deep ?fake|voice clon|impersonat|leak|stolen|theft|collaps|bank run|run on|intrusion|malware|ddos|extortion|missile|strike|mine[sd]? |naval mine|seiz|blockade|fined|penalty|down for|failed|failure at|crash/i;
- const out=[],seen=new Set(),add=o=>{if(!o.title||seen.has(o.key))return;o.date=secIso(o.date)||String(o.date||'');const t=[o.title,o.what,o.cat].join(' ');if(!o.curated&&!o.always&&!INC.test(o.title))return;if(!o.curated&&curNames.some(n=>o.title.includes(n)))return;   // the researched entry already covers it
+ const INC=/attack|breach|hack|ransom|outage|disrupt|fraud|scam|deep ?fake|voice clon|impersonat|leak|stolen|theft|collaps|bank run|run on|intrusion|malware|ddos|extortion|missile|air ?strike|strikes on|mine[sd]? |naval mine|seiz|blockade|fined|penalty|down for|failed|failure at|crash/i;
+ const out=[],seen=new Set(),add=o=>{if(!o.title||seen.has(o.key))return;o.date=secIso(o.date)||String(o.date||'');const t=[o.title,o.what,o.cat].join(' ');if(!o.curated&&!o.always&&!INC.test(o.title))return;if(!o.curated&&curNames.some(n=>o.title.includes(n)||String(o.who||'').includes(n)))return;   // the researched entry already covers it
  if(!o.curated&&/\b(SREP|priorities|FSR|Financial Stability Review|survey|report finds|work programme|guidance|consultation|speech)\b/i.test(o.title))return;seen.add(o.key);
-  o.topics=WG_ALL().filter(w=>w[2].test(t)||(w[0]==='ai'&&/AI risk/.test(o.cat||''))).map(w=>w[0]);if(o.topics.length||o.topic)out.push(o);};
+  o.topics=WG_ALL().filter(w=>w[0]==='ai'?(w[2].test(o.title)||/AI risk/.test(o.cat||'')):w[2].test(t)).map(w=>w[0]);/* AI only when the headline (or the archive category) is about AI */if(o.topics.length||o.topic)out.push(o);};
  // curated incidents (Workshop → Reference pages → Wargame incidents)
  (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame incidents'):[]).forEach((r,i)=>{const w=WG_ALL().find(x=>x[1]===r.Topic);add({key:'c:'+i,curated:true,topic:w&&w[0],title:r.Headline,date:rmAsDate(r.Date)||String(r.Date||''),
   who:r['Who was impacted'],what:r['What happened'],impact:r.Impact,attention:r.Attention,fixed:r.Fixed,root:r['Root cause'],src:r.Source,url:r.URL,level:wgImpact(r.Impact)||'Watch'});});
@@ -3620,7 +3633,7 @@ function wgCard(o,w){
   (o.curated?'':'<p class="meta">Impact, attention, fix and root cause are read from the record; “Not reported” means the record does not say.</p>');
  return '<article class="tile intel-card fact-brief geopolitics-brief neutral incident-brief wg-incident"><div class="incident-title-row"><h3>'+esc(o.title)+'</h3><div class="incident-risk-tags">'+tags+'</div></div>'+
   '<div class="incident-byline">'+(o.level?status(o.level):'')+' '+esc([o.date&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date,o.who&&o.who.length<60?o.who:'',o.place].filter(Boolean).join(' · '))+'</div>'+
-  '<dl class="geopolitics-metrics incident-kpis">'+kpi.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+esc(String(v).slice(0,90))+'</dd></div>').join('')+'</dl>'+
+  '<dl class="geopolitics-metrics incident-kpis">'+kpi.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+esc(String(v).split(/ · |: /)[0].slice(0,40))+'</dd></div>').join('')+'</dl>'+
   '<p class="geopolitics-summary"><strong>Executive summary</strong> '+esc(String(o.what||'').slice(0,260))+(String(o.what||'').length>260?'…':'')+'</p>'+inlineIntelligence(facts)+
   '<div class="crisis-secondary">'+(o.url?'<a class="link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.src||'Source')+' ↗</a>':'')+(o.open?'<button class="link" data-open="'+esc(o.open)+'">Open report →</button>':o.arch!==undefined?'<button class="link" data-wg-arch="'+esc(o.arch)+'">Open record →</button>':'')+'<button class="ws-btn" data-wg-brief2="'+esc(o.key)+'">Exercise brief</button></div></article>';
 }
@@ -3633,20 +3646,20 @@ function wgTopicSummary(w,rows){
 wargamesView=function(){
  const all=wgIncidents(),today=String(crisisEdition.date||''),q=wgState.q.trim().toLowerCase();
  const of=k=>all.filter(o=>wgInTopic(o,k)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
- const tiles='<div class="wg-types">'+WG_ALL().map(([k,l,,col])=>'<button class="wg-type'+(wgView.topic===k?' active':'')+'" style="--wc:'+col+'" data-wg-topic="'+k+'"><span class="num">'+of(k).length+'</span><span>'+esc(l)+'</span></button>').join('')+'</div>';
+ const tiles='<nav class="incident-subnav wg-nav" aria-label="Wargame topics">'+WG_ALL().map(([k,l,,col])=>'<a href="#crisis/wargames" data-wg-topic="'+k+'" style="--wc:'+col+'"'+(wgView.topic===k?' aria-current="page"':'')+' title="'+esc(l)+'">'+esc(WG_SHORT[k]||l)+' <small>'+of(k).length+'</small></a>').join('')+'</nav>';
  const w=WG_ALL().find(x=>x[0]===wgView.topic)||WG_ALL()[0],rows=of(w[0]).filter(o=>!q||[o.title,o.who,o.what].join(' ').toLowerCase().includes(q));
  const latest=rows[0],fresh=latest&&/^\d{4}-\d{2}-\d{2}$/.test(latest.date)&&(new Date(today+'T00:00:00Z')-new Date(latest.date+'T00:00:00Z'))/864e5<=7;
  const kp=[['Incidents',String(rows.length)],['High impact',String(rows.filter(o=>/high|critical/i.test(o.level||'')).length)],['Latest',latest?(/^\d{4}-\d{2}-\d{2}$/.test(latest.date)?displayDate(latest.date):latest.date):'—']];
  const head='<section class="tile intel-card fact-brief geopolitics-brief neutral wg-topic-head" style="--wc:'+w[3]+'"><h2 style="color:'+w[3]+'">'+esc(w[1])+'</h2><div class="incident-byline">'+(fresh?'<span class="status green"><span class="dot"></span>New development</span> ':'')+(latest?esc(latest.date):'')+'</div>'+
   '<dl class="geopolitics-metrics incident-kpis">'+kp.map(([l,v])=>'<div><dt>'+l+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl><p class="geopolitics-summary"><strong>Executive summary</strong> '+esc(wgTopicSummary(w,rows))+'</p>'+
-  '<div class="crisis-secondary"><button class="ws-btn primary" data-wg-topic-brief="'+w[0]+'">Exercise brief for this topic</button></div></section>';
+  wgLines(rows,w)+'<div class="crisis-secondary"><button class="ws-btn primary" data-wg-topic-brief="'+w[0]+'">Exercise brief for this topic</button></div></section>';
  const controls='<div class="toolbar"><input type="search" placeholder="Search incidents in '+esc(w[1])+'…" aria-label="Search incidents" data-wg-q value="'+esc(wgState.q)+'" style="flex:1;min-width:220px"></div>';
- return '<section class="panel wg-intro"><div class="eyebrow">Wargames</div><h2>Real incidents to rehearse</h2><p>Pick a topic. Its incidents are listed below, newest first, in the same format as the Incidents page. Read more shows who was impacted, what happened, the level of impact and attention, whether it was fixed and whether a root cause was given.</p></section>'+
+ return '<section class="panel wg-intro"><div class="eyebrow">Wargames</div><h2>Real incidents to rehearse</h2><p>Pick a topic. Its incidents are listed inside, newest first. Click a title for the full detail (who was impacted, what happened, impact, attention, whether it was fixed and the root cause); the link on the right opens the news.</p></section>'+
   tiles+head+'<div class="section">'+stickyFilters('Wargame filters',controls)+'<div class="wg-feed">'+(rows.length?rows.slice(0,wgView.limit).map(o=>wgCard(o,w)).join(''):'<p class="meta">No incidents for this topic.</p>')+'</div>'+(rows.length>wgView.limit?'<p><button class="action" data-wg-more2>Show '+Math.min(10,rows.length-wgView.limit)+' more of '+(rows.length-wgView.limit)+'</button></p>':'')+'</div>';
 };
 document.addEventListener('click',async e=>{
  const t=e.target.closest('[data-wg-topic],[data-wg-more2],[data-wg-brief2],[data-wg-topic-brief]');if(!t)return;e.preventDefault();e.stopPropagation();
- if(t.dataset.wgTopic){wgView.topic=t.dataset.wgTopic;wgView.limit=10;render();return;}
+ if(t.dataset.wgTopic){wgView.topic=t.dataset.wgTopic;wgView.limit=10;wgView.lines=12;wgState.q='';render();return;}
  if(t.hasAttribute('data-wg-more2')){wgView.limit+=10;render();return;}
  const all=wgIncidents(),w=WG_ALL().find(x=>x[0]===(t.dataset.wgTopicBrief||wgView.topic))||WG_AI;
  const o=t.dataset.wgBrief2?all.find(x=>x.key===t.dataset.wgBrief2):all.filter(x=>wgInTopic(x,w[0])).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];if(!o)return;
@@ -3678,6 +3691,52 @@ sigRowHTML=function(x,actions,extra){const m=x.kind==='edition'?moneyOf(x.src.in
 const wgCardBase=wgCard;
 wgCard=function(o,w){const m=moneyOf(o.impact,o.title,o.what);const h=wgCardBase(o,w);
  return m?h.replace('<dl class="geopolitics-metrics incident-kpis">','<dl class="geopolitics-metrics incident-kpis"><div class="money-kpi"><dt>Financial impact</dt><dd>'+esc(m)+'</dd></div>'):h;};
+
+/* the topic's events, line by line (newest first): date · kind, one-line headline, link at the right end */
+function wgLines(rows,w){
+ const n=wgView.lines||12,kind=o=>o.curated?'Researched case':o.open&&String(o.key).startsWith('v:')?'Bank incident':o.arch!==undefined?'Archive':'Crisis signal';
+ const d=o=>/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.date||'Undated');
+ return '<div class="wg-lines-head"><h3>Key events</h3><span class="meta">'+rows.length+' · newest first</span></div><ul class="fact-list wg-lines">'+rows.slice(0,n).map(o=>{const m=moneyOf(o.impact,o.title,o.what);
+  return '<li><strong style="color:'+w[3]+'">'+esc(d(o))+' · '+esc(kind(o))+'</strong><span>'+(m?'<b class="money-chip">'+esc(m)+'</b> ':'')+esc(o.title)+(o.who&&o.who.length<50&&!o.title.includes(o.who)?' <span class="meta">· '+esc(o.who)+'</span>':'')+'</span>'+
+   (o.url?'<a class="wg-link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(o.src||'Source')+'">'+esc(String(o.src||'Source').slice(0,28))+' ↗</a>':'<span class="wg-link meta">No link</span>')+'</li>';}).join('')+'</ul>'+
+  (rows.length>n?'<p><button class="link" data-wg-lines>Show all '+rows.length+' events</button></p>':(n>12?'<p><button class="link" data-wg-lines-less>Show fewer</button></p>':''));
+}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wg-lines],[data-wg-lines-less]');if(!t)return;e.preventDefault();wgView.lines=t.hasAttribute('data-wg-lines')?1e4:12;render();});
+
+const WG_SHORT={ai:'AI',cyber:'Cyber',outage:'IT outage',third:'Third party',liquidity:'Liquidity run',fraud:'Fraud',leak:'Data leak',geo:'Geopolitical'};
+
+/* incident detail shown as a listing: labelled lines (topic colour) and the sources underneath, like the briefing cards */
+wgCard=(function(base){return function(o,w){
+ let h=base(o,w);const col=(w&&w[3])||'#12594e',d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.date||'Undated');
+ const kind=o.curated?'Researched case':String(o.key).startsWith('v:')?'Bank incident':o.arch!==undefined?'Archive':'Crisis signal';
+ const rows=[[d+' · '+kind,o.what],['Who was impacted',o.who],['Level of impact',o.impact||'Not quantified'],['Level of attention',o.attention||'Not assessed'],['Fixed?',o.fixed||'Not reported'],['Root cause',o.root||'Not reported']].filter(r=>r[1]);
+ const list='<ul class="fact-list wg-detail">'+rows.map(([l,v])=>'<li><strong style="color:'+col+'">'+esc(l)+'</strong><span>'+esc(v)+'</span></li>').join('')+'</ul>'+
+  (o.url?'<details class="wg-sources" open><summary>Sources</summary><p><a class="link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.src||'Source')+' ↗</a></p></details>':'')+
+  (o.curated?'':'<p class="meta">Impact, attention, fix and root cause are read from the record; “Not reported” means the record does not say.</p>');
+ // replace the summary paragraph and the collapsed Read more with the listing
+ h=h.replace(/<p class="geopolitics-summary">[\s\S]*?<\/p>/,'').replace(/<details class="intel-disclosure">[\s\S]*?<\/details>/,list);
+ return h.replace(/<a class="link" href="[^"]*" target="_blank" rel="noopener noreferrer">[^<]*↗<\/a>(?=<button class="link" data-open|<button class="link" data-wg-arch|<button class="ws-btn" data-wg-brief2)/,'');
+};})(wgCard);
+
+/* Wargames: the topic container holds the listing; a title opens the incident in a pop-up (no separate cards below) */
+const wgByKey=k=>wgIncidents().find(o=>o.key===k);
+wgLines=(function(base){return function(rows,w){
+ let h=base(rows,w);
+ // make each headline clickable
+ rows.slice(0,wgView.lines||12).forEach(o=>{h=h.replace('<span>'+(moneyOf(o.impact,o.title,o.what)?'<b class="money-chip">'+esc(moneyOf(o.impact,o.title,o.what))+'</b> ':'')+esc(o.title),
+  '<span>'+(moneyOf(o.impact,o.title,o.what)?'<b class="money-chip">'+esc(moneyOf(o.impact,o.title,o.what))+'</b> ':'')+'<button class="wg-title" data-wg-pop="'+esc(o.key)+'">'+esc(o.title)+'</button>');});
+ return h;};})(wgLines);
+wargamesView=(function(base){return function(){
+ const h=base();
+ // keep the nav and the topic container; drop the cards underneath, and bring the search into the container
+ const cut=h.indexOf('<div class="section">');
+ const head=cut>=0?h.slice(0,cut):h,q='<div class="toolbar wg-search"><input type="search" placeholder="Search incidents in this topic…" aria-label="Search incidents" data-wg-q value="'+esc(wgState.q)+'"></div>';
+ return head.replace('<div class="wg-lines-head">',q+'<div class="wg-lines-head">');
+};})(wargamesView);
+document.addEventListener('click',e=>{const t=e.target.closest('[data-wg-pop]');if(!t)return;e.preventDefault();e.stopPropagation();
+ const o=wgByKey(t.dataset.wgPop);if(!o)return;const w=WG_ALL().find(x=>x[0]===wgView.topic)||WG_AI;
+ const card=wgCard(o,w).replace(/<h3>[\s\S]*?<\/h3>/,'');   // the pop-up title carries the headline
+ show(esc(o.title),'<div class="wg-pop">'+card+'</div>');dialog.classList.add('wg-dialog');},true);
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

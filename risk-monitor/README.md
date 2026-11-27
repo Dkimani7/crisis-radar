@@ -383,3 +383,17 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - Researched incidents live in the **Wargame incidents** and **Wargame topics** sheets (`tools/seed_wargames.py`), editable under Reference pages.
 - **All Signals risk dropdown:** adds **Cyber only · Fraud only · AI only** under Cyber, Fraud & AI-related risks.
 - **Financial impact:** a figure is highlighted (red box on Wargames cards, red chip on signal rows) only when its sentence is about a loss, theft, fine or fraud. Revenue, results, deposit cover and similar figures are ignored.
+
+## Wargames as topic containers (current)
+
+- **Topic nav:** a slim tab bar with counts: AI · Cyber · IT outage · Third party · Liquidity run · Fraud · Data leak · Geopolitical.
+- **Topic container:**
+  - title, "New development", headline figures and the executive summary;
+  - search, then **Key events**: one line per incident, newest first, with date · kind on the left, the headline (with a red money chip when there's a loss figure), and the **news link on the right**;
+  - Exercise brief for the topic.
+- **Click a headline** to open a pop-up with the full detail:
+  - financial impact, impact, attention, fixed;
+  - a labelled listing: what happened, who was impacted, level of impact, level of attention, fixed, root cause;
+  - sources and an Exercise brief.
+- **AI topic:** an item counts only when its headline, or its archive category, is about AI (deepfakes, voice clones, AI-enabled attacks, agentic tooling…).
+- **No duplicates:** researched cases replace duplicate register or archive entries about the same organisation.

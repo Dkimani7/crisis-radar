@@ -375,3 +375,16 @@
 .wg-incident .crisis-secondary{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .money-chip{font-weight:800;font-size:12px;color:#fff;background:#a01414;border-radius:6px;padding:2px 8px;letter-spacing:.01em}
 .incident-kpis .money-kpi{background:#a01414!important}.incident-kpis .money-kpi dt{color:#ffd9d4!important}.incident-kpis .money-kpi dd{color:#fff!important;font-size:22px!important;font-weight:800!important}
+.wg-nav{flex-wrap:wrap;margin:4px 0 14px}.wg-nav a small{color:var(--muted);font-weight:500;margin-left:3px}.wg-nav a[aria-current=page]{color:var(--wc)!important;border-bottom-color:var(--wc)!important}.wg-nav a[aria-current=page] small{color:var(--wc)}
+.wg-lines-head{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;border-top:1px solid var(--line);padding-top:12px}.wg-lines-head h3{margin:0;font-size:16px}
+.wg-lines li{display:grid!important;grid-template-columns:230px minmax(0,1fr) auto;gap:16px;align-items:baseline}
+.wg-lines .wg-link{white-space:nowrap;font-weight:650;font-size:13px;text-decoration:none;color:var(--ink)}.wg-lines a.wg-link:hover{text-decoration:underline}
+.wg-lines .money-chip{margin-right:4px}
+@media(max-width:800px){.wg-lines li{grid-template-columns:1fr}.wg-lines .wg-link{justify-self:start}}
+.wg-detail li{display:grid!important;grid-template-columns:230px minmax(0,1fr);gap:16px}.wg-detail strong{font-weight:700}
+.wg-sources{margin:6px 0 4px}.wg-sources summary{font-weight:700;cursor:pointer}.wg-sources p{margin:6px 0}
+@media(max-width:800px){.wg-detail li{grid-template-columns:1fr;gap:2px}}
+.wg-title{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#c9ccd1;text-underline-offset:3px}.wg-title:hover{text-decoration-color:currentColor}
+.wg-search{margin:14px 0 0}.wg-search input{flex:1;min-width:220px}
+.wg-pop .wg-incident{box-shadow:none;border:0;padding:0;margin:0}.wg-pop .incident-title-row{justify-content:flex-end}
+dialog.wg-dialog{max-width:min(980px,96vw)}
