@@ -1173,3 +1173,7 @@ document.addEventListener('click',e=>{
   libState.mode='detail';libState.limit=60;render();window.scrollTo({top:0});}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('hl-open')&&!dialog.open){hlClose();}});
+
+/* Geopolitics briefing cards: the dated milestones and sources sit behind "Read more", after the executive summary */
+const factBriefOpen=factBrief;
+factBrief=function(title,summary,facts,freshness){return factBriefOpen(title,summary,facts?inlineIntelligence(facts):'',freshness);};
