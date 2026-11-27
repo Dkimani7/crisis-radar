@@ -895,9 +895,9 @@ function wgIncidents(){
  const INC=/attack|breach|hack|ransom|outage|disrupt|fraud|scam|deep ?fake|voice clon|impersonat|leak|stolen|theft|collaps|bank run|run on|intrusion|malware|ddos|extortion|missile|air ?strike|strikes on|mine[sd]? |naval mine|seiz|blockade|fined|penalty|down for|failed|failure at|crash/i;
  const out=[],seen=new Set(),add=o=>{if(!o.title||seen.has(o.key))return;o.date=secIso(o.date)||String(o.date||'');const t=[o.title,o.what,o.cat].join(' ');if(!o.curated&&!o.always&&!INC.test(o.title))return;if(!o.curated&&curNames.some(n=>o.title.includes(n)||String(o.who||'').includes(n)))return;   // the researched entry already covers it
  if(!o.curated&&/\b(SREP|priorities|FSR|Financial Stability Review|survey|report finds|work programme|guidance|consultation|speech)\b/i.test(o.title))return;seen.add(o.key);
-  o.topics=WG_ALL().filter(w=>w[0]==='ai'?(w[2].test(o.title)||/AI risk/.test(o.cat||'')):w[2].test(t)).map(w=>w[0]);/* AI only when the headline (or the archive category) is about AI */if(o.topics.length||o.topic)out.push(o);};
+  o.topics=o.topicList&&o.topicList.length?o.topicList:WG_ALL().filter(w=>w[0]==='ai'?(w[2].test(o.title)||/AI risk/.test(o.cat||'')):w[2].test(t)).map(w=>w[0]);/* AI only when the headline (or the archive category) is about AI */if(o.topics.length||o.topic)out.push(o);};
  // curated incidents (Workshop → Reference pages → Wargame incidents)
- (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame incidents'):[]).forEach((r,i)=>{const w=WG_ALL().find(x=>x[1]===r.Topic);add({key:'c:'+i,curated:true,topic:w&&w[0],title:r.Headline,date:rmAsDate(r.Date)||String(r.Date||''),
+ (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame incidents'):[]).forEach((r,i)=>{const ks=String(r.Topic||'').split('|').map(x=>x.trim()).map(n=>(WG_ALL().find(x=>x[1]===n)||[])[0]).filter(Boolean);add({key:'c:'+i,curated:true,topicList:ks,topic:ks[0],next:r['What happened next']||'',title:r.Headline,date:rmAsDate(r.Date)||String(r.Date||''),
   who:r['Who was impacted'],what:r['What happened'],impact:r.Impact,attention:r.Attention,fixed:r.Fixed,root:r['Root cause'],src:r.Source,url:r.URL,level:wgImpact(r.Impact)||'Watch'});});
  const fixedOf=t=>/restored|resolved|resumed|back to normal|recovered|fixed|reopened/i.test(t)?'Reported fixed: '+wgFirst(t,/restored|resolved|resumed|back to normal|recovered|fixed|reopened/i):/ongoing|continu|still|under investigation|investigat/i.test(t)?'Ongoing or under investigation':'Not reported';
  const rootOf=t=>wgFirst(t,/root cause|caused by|due to|because|attributed to|traced to|following a|after a/i)||'Not reported';
@@ -910,7 +910,7 @@ function wgIncidents(){
   impact:x.severity||'',attention:/^yes/i.test(x.verified||'')?'Verified in the pack':'Unverified · check before use',fixed:fixedOf(t),root:rootOf(t),src:x.source,url:x.url,level:x.severity==='Medium'?'Watch':(x.severity||'Low'),place:x.region||''});});
  return out;
 }
-function wgInTopic(o,k){return o.topic===k||(!o.topic&&o.topics.includes(k))||(o.topic&&o.topic!==k&&false);}
+function wgInTopic(o,k){return o.topics.includes(k)||o.topic===k;}
 function wgCard(o,w){
  const tags=WG_ALL().filter(x=>(o.topic?[o.topic]:o.topics).includes(x[0])).map(x=>'<span>'+esc(x[1])+'</span>').join('');
  const kpi=[['Impact',o.impact||'Not quantified'],['Attention',o.attention||'Not assessed'],['Fixed',o.fixed||'Not reported']];
@@ -1022,3 +1022,55 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wg-pop]');
  const o=wgByKey(t.dataset.wgPop);if(!o)return;const w=WG_ALL().find(x=>x[0]===wgView.topic)||WG_AI;
  const card=wgCard(o,w).replace(/<h3>[\s\S]*?<\/h3>/,'');   // the pop-up title carries the headline
  show(esc(o.title),'<div class="wg-pop">'+card+'</div>');dialog.classList.add('wg-dialog');},true);
+
+/* Each event line carries its brief: what happened, then who · impact · what happened next · root cause (readable without opening) */
+const wgNS=v=>!v||/^Not (reported|stated|quantified|assessed|named)/i.test(v);
+const wgClip=(v,n)=>{v=String(v||'');return v.length>n?v.slice(0,n).replace(/\s+\S*$/,'')+'…':v;};
+wgLines=(function(base){return function(rows,w){
+ let h=base(rows,w);
+ rows.slice(0,wgView.lines||12).forEach(o=>{
+  const next=o.next||o.fixed,facts=[['Who',o.who],['Impact',o.impact],['What happened next',next],['Root cause',o.root]];
+  const brief='<div class="wg-brief-line">'+(o.what&&o.what!==o.title?'<p>'+esc(wgClip(o.what,240))+'</p>':'')+'<p class="wg-facts">'+facts.map(([l,v])=>'<span'+(wgNS(v)?' class="ns"':'')+'><b>'+l+'</b> '+esc(wgNS(v)?'not stated':wgClip(String(v).replace(/^(Yes|Partly|Not yet|Not applicable) · /,'$1: '),110))+'</span>').join('')+'</p></div>';
+  const marker='data-wg-pop="'+esc(o.key)+'">'+esc(o.title)+'</button>';
+  const i=h.indexOf(marker);if(i<0)return;const end=h.indexOf('</span>',i+marker.length);
+  // put the brief after the headline span (before the link column)
+  let j=end+7;h=h.slice(0,j)+brief+h.slice(j);});
+ return h;};})(wgLines);
+wgTopicSummary=(function(base){return function(w,rows){
+ const cur=(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame topics'):[]).find(r=>r.Topic===w[1]);
+ const money=rows.map(o=>[moneyOf(o.impact,o.title,o.what),o]).filter(x=>x[0]);
+ const big=money.sort((a,b)=>wgAmt(b[0])-wgAmt(a[0])).slice(0,3).map(([m,o])=>m+' ('+wgClip(String(o.who||o.title).split(/[,(·]/)[0].trim(),40)+')');
+ const res=rows.filter(o=>o.curated).length,open=rows.filter(o=>/^Not yet|ongoing|under investigation/i.test(o.next||o.fixed||'')).length,fixed=rows.filter(o=>/^(Yes|Reported fixed|Partly)/i.test(o.fixed||'')).length,roots=rows.filter(o=>!wgNS(o.root)).length;
+ const latest=rows[0];
+ const facts=rows.length+' incidents'+(res?' ('+res+' researched in depth)':'')+'. '+(big.length?'Largest stated losses: '+big.join(', ')+'. ':'')+(latest?'Latest: '+wgClip(latest.title,120)+' ('+latest.date+'). ':'')+
+  fixed+' reported fixed or partly fixed, '+open+' still open; '+roots+' give a root cause. Rehearse: '+w[5].slice(0,2).map(x=>x.replace(/\?$/,'')).join('; ')+'.';
+ return (cur&&cur['Executive summary']?cur['Executive summary']+' ':'')+facts;};})(wgTopicSummary);
+function wgAmt(m){const s=String(m),n=parseFloat(s.replace(/[^\d.]/g,''))||0,mul=/bn|billion/i.test(s)?1e9:/\bm\b|mn|million|m$/i.test(s)?1e6:/k\b|thousand/i.test(s)?1e3:1,fx=/R\$|BRL/.test(s)?0.18:/€|EUR/.test(s)?1.08:/£|GBP/.test(s)?1.27:/A\$/.test(s)?0.65:1;return n*mul*fx;}
+
+/* Key events as four columns: Date · type | Incident (headline, mini paragraph, Read more) | Who was impacted | Source */
+wgLines=function(rows,w){
+ const n=wgView.lines||12,col=w[3];
+ const kind=o=>o.curated?'Researched case':String(o.key).startsWith('v:')?'Bank incident':o.arch!==undefined?'Archive':'Crisis signal';
+ const d=o=>/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.date||'Undated');
+ const val=v=>wgNS(v)?'<span class="ns">Not stated</span>':esc(v);
+ const row=o=>{const m=moneyOf(o.impact,o.title,o.what),next=o.next||o.fixed,lvl=String(o.impact||'').split(/ · |: /)[0];
+  const para=o.what&&o.what!==o.title?wgClip(o.what,260):'';
+  const more=[...(para&&para.endsWith('…')?[['What happened',o.what]]:[]),['Level of impact',o.impact],['What happened next',next],['Fixed?',o.next?o.fixed:''],['Root cause',o.root],['Level of attention',o.attention]].filter(([,v])=>v!==undefined&&v!=='');
+  return '<li class="wg-row"><div class="c-date"><strong style="color:'+col+'">'+esc(d(o))+'</strong><span>'+esc(kind(o))+'</span></div>'+
+   '<div class="c-inc"><button class="wg-title" data-wg-pop="'+esc(o.key)+'">'+esc(o.title)+'</button>'+(para?'<p class="mini">'+esc(para)+'</p>':'')+
+   '<details class="wg-more"><summary>Read more</summary><dl>'+more.map(([l,v])=>'<div><dt style="color:'+col+'">'+l+'</dt><dd>'+val(v)+'</dd></div>').join('')+'</dl></details></div>'+
+   '<div class="c-who">'+(m?'<b class="money-chip">'+esc(m)+'</b>':'')+'<span>'+val(o.who)+'</span>'+(lvl&&!wgNS(lvl)?'<small>Impact: '+esc(lvl)+'</small>':'')+'</div>'+
+   '<div class="c-src">'+(o.url?'<a class="wg-link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">'+esc(String(o.src||'Source'))+' ↗</a>':'<span class="ns">No link</span>')+'</div></li>';};
+ return '<div class="wg-lines-head"><h3>Key events</h3><span class="meta">'+rows.length+' · newest first</span></div>'+
+  '<ul class="wg-table"><li class="wg-row wg-th" aria-hidden="true"><div>Date · type</div><div>Incident</div><div>Who was impacted</div><div>Source</div></li>'+rows.slice(0,n).map(row).join('')+'</ul>'+
+  (rows.length>n?'<p><button class="link" data-wg-lines>Show all '+rows.length+' events</button></p>':(n>12?'<p><button class="link" data-wg-lines-less>Show fewer</button></p>':''));
+};
+
+/* a researched case replaces desk items about the same event (same topic, within two weeks, same named places or organisations) */
+const wgIncidentsRaw=wgIncidents;
+wgIncidents=function(){
+ const all=wgIncidentsRaw(),cur=all.filter(o=>o.curated),names=t=>new Set((String(t).match(/\b[A-Z][A-Za-z]{3,}\b/g)||[]).filter(x=>!/^(Bank|Banks|Group|Global|Reported|Record|About|Archive|Crisis)$/.test(x)));
+ const day=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?Date.parse(d)/864e5:NaN;
+ return all.filter(o=>o.curated||!cur.some(c=>{if(!c.topics.some(k=>o.topics.includes(k)))return false;const dd=Math.abs(day(c.date)-day(o.date));if(!(dd<=14))return false;
+  const a=names(c.title+' '+c.who),b=names(o.title+' '+o.who);let n=0;b.forEach(x=>{if(a.has(x))n++;});return n>=2;}));
+};

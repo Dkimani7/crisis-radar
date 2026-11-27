@@ -388,3 +388,18 @@
 .wg-search{margin:14px 0 0}.wg-search input{flex:1;min-width:220px}
 .wg-pop .wg-incident{box-shadow:none;border:0;padding:0;margin:0}.wg-pop .incident-title-row{justify-content:flex-end}
 dialog.wg-dialog{max-width:min(980px,96vw)}
+.wg-lines li>span{display:block}.wg-brief-line{grid-column:2/3;margin-top:4px}.wg-brief-line p{margin:2px 0;font-size:13.5px;color:#3d4248;line-height:1.45}
+.wg-facts{display:flex;flex-wrap:wrap;gap:4px 14px}.wg-facts span{font-size:12.5px}.wg-facts b{color:var(--ink);font-weight:700;margin-right:2px}.wg-facts .ns{color:#9aa1a9}.wg-facts .ns b{color:#9aa1a9}
+.wg-table{list-style:none;margin:0;padding:0}
+.wg-row{display:grid;grid-template-columns:170px minmax(0,1fr) 230px 170px;column-gap:32px;padding:14px 0;border-top:1px solid var(--line)}
+.wg-th{border-top:0;padding:4px 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.c-date strong{display:block;font-size:14px}.c-date span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.c-inc .wg-title{font-weight:650;font-size:15px;line-height:1.35}.c-inc .mini{margin:6px 0 4px;font-size:13.5px;line-height:1.5;color:#3d4248}
+.wg-more summary{font-size:12.5px;font-weight:700;color:#12594e;cursor:pointer;list-style:none;display:inline-block;border:1px solid #cfe0da;border-radius:999px;padding:1px 10px;margin-top:2px}.wg-more summary::-webkit-details-marker{display:none}
+.wg-more[open] summary{margin-bottom:8px}.wg-more dl{margin:0;display:grid;gap:6px}.wg-more dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px}.wg-more dt{font-weight:700;font-size:12.5px}.wg-more dd{margin:0;font-size:13px;line-height:1.45}
+.c-who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:13.5px}.c-who small{color:var(--muted);font-size:12px}
+.c-src{text-align:right}.c-src .wg-link{font-weight:650;font-size:13px;color:var(--ink);text-decoration:none;word-break:break-word}.c-src .wg-link:hover{text-decoration:underline}
+.wg-table .ns{color:#9aa1a9}
+@media(max-width:900px){.wg-row{grid-template-columns:1fr;row-gap:6px}.wg-th{display:none}.c-src{text-align:left}.wg-more dl div{grid-template-columns:1fr;gap:0}}
+.wg-table .c-inc p.mini{margin:6px 0 6px!important;padding:0!important;text-indent:0}
+.wg-th div:last-child{text-align:right}
