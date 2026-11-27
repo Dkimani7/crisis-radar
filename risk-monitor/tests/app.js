@@ -74,7 +74,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(downloads===0,'the page created no download files');
  const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
  const readerHtml=html.replace(/<script id="rm-workshop">[\s\S]*?<\/script>/,'');
- log(readerHtml!==html&&!/createObjectURL|new Blob|DecompressionStream|0x04034b50|readXlsx|data:application\/|data:text\/html|\.download\s*=|src="https?:|url\(https?:|data:image/.test(readerHtml),'no file handling in the reader page (everything outside the Workshop): nothing opened, built or downloaded; no embedded documents or images; no external loads');
+ log(readerHtml!==html&&!/createObjectURL|new Blob|DecompressionStream|0x04034b50|readXlsx|data:application\/|data:text\/html|\.download\s*=|src="https?:|url\(https?:|data:image\/(?!jpeg;base64,)/.test(readerHtml.replace(/const leadershipPhotos=\{[\s\S]*?\};/,'')),'no file handling in the reader page (everything outside the Workshop): nothing opened, built or downloaded; no embedded documents; only the organigram portraits as images; no external loads');
  log(!/DecompressionStream|FileReader|readXlsx|0x04034b50|fetch\(/.test(html),'nothing in the file reads or unzips files, or calls the network (the Workshop only saves)');
  // 5. map and country
  await p.evaluate(()=>navigate('#crisis/map'));await p.waitForTimeout(200);

@@ -430,3 +430,18 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .sev-dot{width:9px;height:9px;border-radius:50%;margin-top:6px;background:#9aa1a9}.sev-dot.sev-high,.sev-dot.sev-critical{background:#b42318}.sev-dot.sev-watch{background:#c27c00}
 .hl-side-foot{position:sticky;bottom:-24px;background:#fff;padding:16px 0 4px;margin-top:16px;border-top:1px solid var(--line)}.hl-side-foot .action{width:100%}
 .hl-side-list li{align-items:start}.hl-side-list .sev-dot{margin-top:7px}
+.abor-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px}.abor-head h2{margin:2px 0 0;font-size:24px}
+.abor-take{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.abor-take b{display:block;font-size:22px;color:var(--ink)}
+.abor-stack{display:flex;height:22px;border-radius:999px;overflow:hidden;gap:2px;background:#efeee9}.abor-stack i{display:block;height:100%}
+.abor-bars{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}.abor-bars li{display:grid;grid-template-columns:14px 200px minmax(0,1fr) 34px 44px;gap:12px;align-items:center;font-size:14px}
+.abor-dot{width:10px;height:10px;border-radius:50%;display:inline-block}.abor-bar{height:10px;background:#f3f2ee;border-radius:6px;overflow:hidden}.abor-bar i{display:block;height:100%;border-radius:6px}
+.abor-bars b{text-align:right}.abor-bars small{color:var(--muted);text-align:right}
+.abor-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.abor-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font:500 13px/1.2 inherit;cursor:pointer;color:inherit}.abor-pill.active{border-color:#18191b;box-shadow:inset 0 0 0 1px #18191b}
+.abor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:10px}
+.abor-card{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px}
+.abor-card.me{border-color:#c8102e;box-shadow:inset 3px 0 0 #c8102e}
+.abor-av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 17px/1 inherit;letter-spacing:.02em}
+.abor-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.abor-res{font-weight:700;border-radius:999px;padding:2px 9px}
+.abor-body h3{margin:6px 0 4px;font-size:16px;line-height:1.3}.abor-body p{margin:4px 0;font-size:13.5px;line-height:1.45;color:#3d4248}.abor-out b{color:var(--ink)}
+@media(max-width:700px){.abor-bars li{grid-template-columns:14px 1fr 30px 40px}.abor-bars .abor-bar{display:none}}
+.oc-av{overflow:hidden;padding:0}.oc-av img{width:100%;height:100%;object-fit:cover;display:block}

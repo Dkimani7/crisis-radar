@@ -761,8 +761,8 @@ function orgChanges(orgName){
  const past=ev.filter(e=>e.d<=today&&!e.future).sort((a,b)=>b.d-a.d),next=ev.filter(e=>e.d>today||e.future).sort((a,b)=>a.d-b.d);
  const item=e=>{const m=mo(e.d),soon=e.kind==='end'&&m<=12;
   if(e.kind==='out')return '<li class="oc-out"><span class="oc-av">'+ini(e.name)+'</span><div><b>'+esc(e.name)+'</b><span>left · '+esc(e.role||'')+'</span><small>'+fmt(e.d)+'</small></div><i class="oc-tag">Out</i></li>';
-  if(e.kind==='in')return '<li class="oc-in"><button class="oc-av" data-person="'+e.p._i+'">'+ini(e.p.name)+'</button><div><b>'+esc(e.p.name)+'</b><span>'+esc(e.p.role||e.p.unit||'')+(e.succ?' · replaces '+esc(e.succ):'')+'</span><small>'+fmt(e.d)+(e.future?' · in '+m+' month'+(m===1?'':'s'):'')+'</small></div><i class="oc-tag">In</i></li>';
-  return '<li class="oc-end'+(soon?' soon':'')+'"><button class="oc-av" data-person="'+e.p._i+'">'+ini(e.p.name)+'</button><div><b>'+esc(e.p.name)+'</b><span>'+esc(e.p.role||e.p.unit||'')+' · term ends</span><small>'+fmt(e.d)+'</small></div><i class="oc-count"><b>'+m+'</b>mo</i></li>';};
+  if(e.kind==='in')return '<li class="oc-in"><button class="oc-av" data-person="'+e.p._i+'">'+(typeof leadershipPhotos!=='undefined'&&leadershipPhotos[e.p.name]?'<img src="'+esc(leadershipPhotos[e.p.name])+'" alt="">':ini(e.p.name))+'</button><div><b>'+esc(e.p.name)+'</b><span>'+esc(e.p.role||e.p.unit||'')+(e.succ?' · replaces '+esc(e.succ):'')+'</span><small>'+fmt(e.d)+(e.future?' · in '+m+' month'+(m===1?'':'s'):'')+'</small></div><i class="oc-tag">In</i></li>';
+  return '<li class="oc-end'+(soon?' soon':'')+'"><button class="oc-av" data-person="'+e.p._i+'">'+(typeof leadershipPhotos!=='undefined'&&leadershipPhotos[e.p.name]?'<img src="'+esc(leadershipPhotos[e.p.name])+'" alt="">':ini(e.p.name))+'</button><div><b>'+esc(e.p.name)+'</b><span>'+esc(e.p.role||e.p.unit||'')+' · term ends</span><small>'+fmt(e.d)+'</small></div><i class="oc-count"><b>'+m+'</b>mo</i></li>';};
  const nIn=past.filter(e=>e.kind==='in').length,nOut=past.filter(e=>e.kind==='out').length,nSoon=next.filter(e=>e.kind==='end'&&mo(e.d)<=12).length;
  return '<aside class="panel org-changes"><div class="eyebrow">Coming and going</div><h2>'+esc(orgName||'All organisations')+'</h2>'+
   '<div class="oc-stats"><span class="in"><b>'+nIn+'</b>joined</span><span class="out"><b>'+nOut+'</b>left</span><span class="soon"><b>'+nSoon+'</b>within a year</span></div>'+
@@ -1177,3 +1177,39 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 /* Geopolitics briefing cards: the dated milestones and sources sit behind "Read more", after the executive summary */
 const factBriefOpen=factBrief;
 factBrief=function(title,summary,facts,freshness){return factBriefOpen(title,summary,facts?inlineIntelligence(facts):'',freshness);};
+
+/* ===== ABOR Review: a simple chart of how the Board's opinions ended, a small chart of court results,
+   and the cases as simple cards (bank initials, case, status, date) in the organigram's style ===== */
+const ABOR_COL={'Decision upheld unchanged':'#12594e','Decision amended':'#c27c00','Abrogated and replaced':'#b42318','Abrogated':'#7a1010','Inadmissible':'#9aa1a9'};
+const ABOR_LABEL={'Decision upheld unchanged':'Upheld unchanged','Decision amended':'Amended','Abrogated and replaced':'Abrogated and replaced','Abrogated':'Abrogated','Inadmissible':'Inadmissible'};
+function aborChart(){
+ const rows=libRows('srep').filter(r=>/Board of Review/.test(r.section));if(!rows.length)return '';
+ const get=m=>{const r=rows.find(x=>x.metric===m);return r?libNum(r.value)||0:0;},total=get('Opinions issued'),withdrawn=get('Withdrawn');
+ const parts=Object.keys(ABOR_COL).map(k=>[k,get(k)]).filter(([,n])=>n>0),sum=parts.reduce((a,[,n])=>a+n,0)||1;
+ const period=(/\(([^)]+)\)/.exec(rows[0].section)||[])[1]||'';
+ const upheld=get('Decision upheld unchanged'),changed=get('Decision amended')+get('Abrogated and replaced')+get('Abrogated');
+ return '<section class="panel section abor-chart"><div class="abor-head"><div><div class="eyebrow">ECB Administrative Board of Review'+(period?' · '+esc(period):'')+'</div><h2>'+total+' opinions</h2></div>'+
+  '<div class="abor-take"><span><b>'+Math.round(upheld/sum*100)+'%</b> upheld unchanged</span><span><b>'+Math.round(changed/sum*100)+'%</b> changed in the bank’s favour</span><span><b>'+get('Inadmissible')+'</b> inadmissible</span></div></div>'+
+  '<div class="abor-stack" role="img" aria-label="Outcomes of '+total+' opinions">'+parts.map(([k,n])=>'<i style="flex:'+n+';background:'+ABOR_COL[k]+'" title="'+esc(ABOR_LABEL[k])+': '+n+'"></i>').join('')+'</div>'+
+  '<ul class="abor-bars">'+parts.map(([k,n])=>'<li><span class="abor-dot" style="background:'+ABOR_COL[k]+'"></span><span class="abor-name">'+esc(ABOR_LABEL[k])+'</span><span class="abor-bar"><i style="width:'+(n/Math.max(...parts.map(p=>p[1]))*100)+'%;background:'+ABOR_COL[k]+'"></i></span><b>'+n+'</b><small>'+Math.round(n/sum*100)+'%</small></li>').join('')+'</ul>'+
+  (withdrawn?'<p class="meta">'+withdrawn+' further requests were withdrawn before an opinion.</p>':'')+'</section>';
+}
+const CASE_TONE={'Supervisor won':'#12594e','Bank won':'#b42318','Mixed':'#c27c00','Pending':'#9aa1a9','Withdrawn':'#5a6270','Not stated':'#9aa1a9'};
+function caseBank(p){const parts=String(p||'').split(/\s+v\.?\s+/i).map(s=>s.trim());return parts.find(x=>!/^(ECB|SRB|European Central Bank|Single Resolution Board|Commission|European Commission)$/i.test(x))||parts[0]||'';}
+const initials=n=>esc(String(n).replace(/\([^)]*\)/g,'').split(/\s+/).filter(w=>/^[A-ZÁÉÍÓÚÑÜ]/.test(w)&&!/^(SA|AG|SE|SpA|S\.A\.|plc|Bank|Banca|Banco|Banque)$/.test(w)).slice(0,2).map(w=>w[0]).join('')||String(n).slice(0,2).toUpperCase());
+libCasesView=function(){
+ const all=libRows('cases'),hits=libCaseHits(),f=libState,results=[...new Set(all.map(c=>c.result))];
+ const tally=results.map(r=>[r,all.filter(c=>c.result===r).length]).sort((a,b)=>b[1]-a[1]);
+ const courts='<section class="panel section abor-court"><div class="abor-head"><div><div class="eyebrow">EU courts</div><h2>'+all.length+' supervisory decisions challenged</h2></div></div>'+
+  '<div class="abor-stack">'+tally.map(([r,n])=>'<i style="flex:'+n+';background:'+(CASE_TONE[r]||'#9aa1a9')+'" title="'+esc(r)+': '+n+'"></i>').join('')+'</div>'+
+  '<div class="abor-legend">'+tally.map(([r,n])=>'<button class="abor-pill'+(f.caseRes===r?' active':'')+'" data-lib-set="caseRes" data-value="'+(f.caseRes===r?'':esc(r))+'"><span class="abor-dot" style="background:'+(CASE_TONE[r]||'#9aa1a9')+'"></span>'+esc(r)+' <b>'+n+'</b></button>').join('')+'</div></section>';
+ const controls='<div class="toolbar"><select aria-label="Result" data-lib-field="caseRes"><option value="">All results</option>'+results.map(r=>'<option'+(f.caseRes===r?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+
+  '<select aria-label="Parties" data-lib-field="casePeer"><option value="">All banks</option><option value="1"'+(f.casePeer?' selected':'')+'>Santander and peers only</option></select></div>';
+ const card=c=>{const bank=caseBank(c.parties),me=/santander/i.test(c.parties),tone=CASE_TONE[c.result]||'#9aa1a9';
+  return '<article class="abor-card'+(me?' me':'')+'"><span class="abor-av" style="background:'+(me?'#c8102e':'#18191b')+'">'+initials(bank)+'</span>'+
+   '<div class="abor-body"><div class="abor-meta"><span class="abor-res" style="color:'+tone+';background:color-mix(in srgb,'+tone+' 12%,#fff)">'+esc(c.result||'')+'</span>'+esc(libDate(c.date))+(/^true$/i.test(c.peer)?' · <b>Peer</b>':'')+'</div>'+
+   '<h3>'+esc(c.parties||c.case)+'</h3>'+(c.question?'<p>'+esc(c.question)+'</p>':'')+(c.outcome?'<p class="abor-out"><b>Outcome</b> '+esc(c.outcome)+'</p>':'')+
+   '<a class="link lib-src" href="https://curia.europa.eu/juris/liste.jsf?num='+encodeURIComponent(c.case)+'" target="_blank" rel="noopener noreferrer">'+esc(c.case)+' ↗</a></div></article>';};
+ return aborChart()+courts+'<div class="section">'+stickyFilters('ABOR Review filters',controls)+'<section class="panel"><div class="sectionhead"><h2>Cases</h2><span class="meta">'+hits.length+' of '+all.length+' · newest first</span></div>'+
+  (hits.length?'<div class="abor-grid">'+hits.map(card).join('')+'</div>':'<p>No cases match these filters.</p>')+'</section></div>';
+};

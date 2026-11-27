@@ -8,7 +8,7 @@
 - a map on the Santander Markets view;
 - dates and copy that were typed into the code moved into Settings.
 Each change is an exact, asserted replacement. Usage: python3 tools/make_app.py src/risk-monitor.original.html src/app.html"""
-import re, sys, os, json
+import os, re, sys, os, json
 src, out = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 h = open(src, encoding='utf-8').read()
@@ -158,7 +158,7 @@ rep("(full?'':incidentLink({...item,title:'Open report'}))", """(full?'':String(
 a = h.index('function exportPDF('); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]            # replaced by a print view (library.js)
 a = h.index('function downloadCalendar('); b = h.index('\n}\n', a) + 3; h = h[:a] + h[b:]    # replaced by the supplied .ics file + copy (library.js)
 rep(">Download .ics</button>", ">Calendar (.ics)</button>")
-a, b = stmt('leadershipPhotos'); h = h[:a] + 'const leadershipPhotos={};' + h[b:]   # people show initials: keeps the page small
+a, b = stmt('leadershipPhotos'); h = h[:a] + 'const leadershipPhotos=' + open(os.path.join(os.path.dirname(__file__), 'photos.json'), encoding='utf-8').read().strip() + ';' + h[b:]   # portraits embedded in the page (no outside loads); others show initials
 # lighter world map: one decimal place, no points closer than 0.6 degrees, no islands smaller than about 1 degree (the shapes look the same at page size)
 def _thin(path):
     out = []
