@@ -78,10 +78,18 @@ L(await p.evaluate(k=>wsRow(k).ws==='Accepted'&&wsRow(k).board,ED+'|T02'),'Bin â
 await p.keyboard.press('Escape');
 // Publish â†’ reader copy downloaded
 await p.click('.wk-head [data-ws-publish]');await p.waitForTimeout(300);await p.fill('#ws-pub-by','Test');await p.fill('#ws-pub-date','2026-11-26');await p.fill('#ws-pub-time','16:30');
+const dls=[];p.on('download',d=>dls.push(d));
 const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-ws-do-publish]')]);
 const RC=path.join(W,dl.suggestedFilename());await dl.saveAs(RC);await p.waitForTimeout(3200);
 L(dl.suggestedFilename()==='Risk Monitor 2026-11-26 16h30.html','Publish downloads the reader copy',dl.suggestedFilename());
 const rcText=fs.readFileSync(RC,'utf8');
+// the second dashboard: Crisis Management only
+const cdl=dls.find(d=>/^Crisis Management /.test(d.suggestedFilename()));L(cdl&&cdl.suggestedFilename()==='Crisis Management 2026-11-26 16h30.html','Publish also downloads the Crisis Management dashboard',dls.map(d=>d.suggestedFilename()));
+if(cdl){const CC=path.join(W,cdl.suggestedFilename());await cdl.saveAs(CC);const cText=fs.readFileSync(CC,'utf8');
+ L(!/rm-workshop|createObjectURL|new Blob|\.download\s*=|showOpenFilePicker|fetch\(/.test(cText),'Crisis Management copy has no Workshop and no file or network code');
+ const cp=await ctx.newPage();cp.on('pageerror',e=>errs.push('crisis copy '+e.message));await cp.goto('file://'+encodeURI(CC)+'#news');await cp.waitForTimeout(600);
+ const cv=await cp.evaluate(()=>({route:activeRoute,nav:Object.keys(labels).join(),brand:document.querySelector('header .brand').textContent,out:[...document.querySelectorAll('#main a[href^="#"]')].filter(a=>!/^#crisis/.test(a.getAttribute('href'))).length,t:signals.map(s=>s.id).filter(i=>/^T0/.test(i)).sort().join()}));
+ L(cv.route==='#crisis'&&cv.nav==='crisis'&&/^Crisis Management/.test(cv.brand)&&cv.out===0&&cv.t==='T01,T02,T03','Crisis Management copy: only Crisis pages, S&R links redirect, published items shown',cv);await cp.close();}
 L(!/rm-workshop|createObjectURL|new Blob|\.download\s*=|showOpenFilePicker|fetch\(/.test(rcText),'reader copy has no Workshop and no file or network code');
 L(/Test/.test(fs.readFileSync(FILE,'utf8'))&&/16:30/.test(fs.readFileSync(FILE,'utf8')),'the working file is saved with the publication');
 const r=await ctx.newPage();r.on('pageerror',e=>errs.push('reader '+e.message));

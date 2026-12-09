@@ -1485,3 +1485,19 @@ navigate=function(hash,writeHistory=true,resetScroll=true){
  if(!a){document.body.style.minHeight='';window.scrollTo(0,0);return;}
  const d=a.getBoundingClientRect().top-anc.top;if(Math.abs(d)>0.5)window.scrollBy(0,d);
 };
+
+/* ===================== Two dashboards: the consolidated Risk Monitor, and a Crisis Management carve-out =====================
+   The carve-out is the same page with meta.scope='crisis': only Crisis Management pages, no Front Page, S&R News or Regulatory Radar. */
+const RM_SCOPE=(typeof RM_BUILT!=='undefined'&&RM_BUILT&&RM_BUILT.meta&&RM_BUILT.meta.scope)||'';
+if(RM_SCOPE==='crisis'){
+ const inScope=h=>/^#crisis(?:[\/?]|$)/.test(String(h||''));
+ Object.keys(labels).forEach(k=>{if(k!=='crisis')delete labels[k];});
+ if(!inScope(activeRoute)){activeRoute='#crisis';try{history.replaceState(null,'','#crisis');}catch{}}
+ const navigateScoped=navigate;
+ navigate=function(hash,...rest){return navigateScoped(inScope(hash)?hash:'#crisis',...rest);};
+ document.body.classList.add('scope-crisis');document.title='Crisis Management';
+ const brand=document.querySelector('header .brand');if(brand){brand.setAttribute('href','#crisis');brand.innerHTML='<i></i>Crisis Management<small>Risk Monitor</small>';}
+ // links that lead out of Crisis Management (to S&R News, Radar or the Front Page) are shown as plain text
+ const renderScoped=render;
+ render=function(){renderScoped();document.querySelectorAll('#main a[href^="#"]').forEach(a=>{if(!inScope(a.getAttribute('href'))){const s=document.createElement('span');s.className='scope-out';s.innerHTML=a.innerHTML;a.replaceWith(s);}});};
+}

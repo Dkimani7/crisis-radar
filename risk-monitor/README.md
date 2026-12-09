@@ -398,6 +398,13 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - **AI topic:** an item counts only when its headline, or its archive category, is about AI (deepfakes, voice clones, AI-enabled attacks, agentic tooling…).
 - **No duplicates:** researched cases replace duplicate register or archive entries about the same organisation.
 
+## Two dashboards: consolidated and Crisis Management
+
+- **Risk Monitor** (`dist/Risk Monitor.html`): the consolidated dashboard (Front Page · Crisis Management · S&R News · Regulatory Radar) and the working file with the Workshop.
+- **Crisis Management** (`dist/Crisis Management.html`): a carve-out with only the Crisis Management pages (Executive view · Incidents · Calendar · Map · Wargames · All Signals). It is a read-only copy: no Workshop, no Front Page, S&R News or Regulatory Radar. Routes outside `#crisis` open the Crisis Executive view, and links to other areas are shown as plain text.
+- Both come from the same data. The carve-out is the same page with `meta.scope='crisis'` in the data block.
+- **Publish** in the Workshop downloads both: `Risk Monitor <date>.html` and `Crisis Management <date>.html`. The Workshop header also has a download button for each.
+
 ## S&R News: Executive View · Supervision · Recovery · Resolution · Calendar · All Signals (current)
 
 - **Executive View** (the S&R landing page):

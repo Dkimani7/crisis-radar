@@ -975,6 +975,10 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .geo-side .gcp-body b{font-size:14.5px;line-height:1.3}
 .geo-side .gcp-body em{font-size:12.5px;line-height:1.45;color:#4a4f57;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gcp-meta{width:100%}.gcp-flags{margin-left:auto;font-size:14px;letter-spacing:1px;line-height:1}
+/* Crisis Management carve-out */
+body.scope-crisis #nav{display:none}
+body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:10px}
+.scope-out{color:inherit}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -4332,6 +4336,22 @@ navigate=function(hash,writeHistory=true,resetScroll=true){
  if(!a){document.body.style.minHeight='';window.scrollTo(0,0);return;}
  const d=a.getBoundingClientRect().top-anc.top;if(Math.abs(d)>0.5)window.scrollBy(0,d);
 };
+
+/* ===================== Two dashboards: the consolidated Risk Monitor, and a Crisis Management carve-out =====================
+   The carve-out is the same page with meta.scope='crisis': only Crisis Management pages, no Front Page, S&R News or Regulatory Radar. */
+const RM_SCOPE=(typeof RM_BUILT!=='undefined'&&RM_BUILT&&RM_BUILT.meta&&RM_BUILT.meta.scope)||'';
+if(RM_SCOPE==='crisis'){
+ const inScope=h=>/^#crisis(?:[\/?]|$)/.test(String(h||''));
+ Object.keys(labels).forEach(k=>{if(k!=='crisis')delete labels[k];});
+ if(!inScope(activeRoute)){activeRoute='#crisis';try{history.replaceState(null,'','#crisis');}catch{}}
+ const navigateScoped=navigate;
+ navigate=function(hash,...rest){return navigateScoped(inScope(hash)?hash:'#crisis',...rest);};
+ document.body.classList.add('scope-crisis');document.title='Crisis Management';
+ const brand=document.querySelector('header .brand');if(brand){brand.setAttribute('href','#crisis');brand.innerHTML='<i></i>Crisis Management<small>Risk Monitor</small>';}
+ // links that lead out of Crisis Management (to S&R News, Radar or the Front Page) are shown as plain text
+ const renderScoped=render;
+ render=function(){renderScoped();document.querySelectorAll('#main a[href^="#"]').forEach(a=>{if(!inScope(a.getAttribute('href'))){const s=document.createElement('span');s.className='scope-out';s.innerHTML=a.innerHTML;a.replaceWith(s);}});};
+}
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

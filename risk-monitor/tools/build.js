@@ -24,6 +24,12 @@ console.log(execFileSync('python3',[path.join(__dirname,'update_risk_monitor.py'
 fs.rmSync(DIST,{recursive:true,force:true});fs.mkdirSync(DIST,{recursive:true});
 fs.copyFileSync(path.join(TMP,'index.html'),path.join(DIST,'Risk Monitor.html'));
 fs.copyFileSync(path.join(TMP,'index.html'),path.join(ROOT,'index.html'));
+// the second dashboard: Crisis Management only, a reader copy (no Workshop) with meta.scope='crisis'
+{const full=fs.readFileSync(path.join(TMP,'index.html'),'utf8'),tag=/(<script id="rm-db" type="application\/json">)([\s\S]*?)(<\/script>)/;
+ const m=tag.exec(full);if(!m)throw Error('data block missing');const db=JSON.parse(m[2]);db.meta={...(db.meta||{}),reader:true,scope:'crisis'};delete db.meta.editor;
+ const crisis=full.replace(tag,(x,a,b,c)=>a+JSON.stringify(db).replace(/</g,'\\u003c')+c).replace(/<script id="rm-workshop">[\s\S]*?<\/script>/,'');
+ if(/createObjectURL|new Blob|\.download\s*=|fetch\(/.test(crisis))throw Error('file-handling code in the Crisis Management page');
+ fs.writeFileSync(path.join(DIST,'Crisis Management.html'),crisis);}
 fs.rmSync(TMP,{recursive:true,force:true});
 for(const f of ['Risk-Monitor-Calendar.ics'])fs.rmSync(path.join(ROOT,f),{force:true});
-console.log('wrote dist/Risk Monitor.html ·',Math.round(fs.statSync(path.join(DIST,'Risk Monitor.html')).size/1024),'KB');
+console.log('wrote dist/Risk Monitor.html ·',Math.round(fs.statSync(path.join(DIST,'Risk Monitor.html')).size/1024),'KB · dist/Crisis Management.html ·',Math.round(fs.statSync(path.join(DIST,'Crisis Management.html')).size/1024),'KB');

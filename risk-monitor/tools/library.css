@@ -520,3 +520,7 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .geo-side .gcp-body b{font-size:14.5px;line-height:1.3}
 .geo-side .gcp-body em{font-size:12.5px;line-height:1.45;color:#4a4f57;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gcp-meta{width:100%}.gcp-flags{margin-left:auto;font-size:14px;letter-spacing:1px;line-height:1}
+/* Crisis Management carve-out */
+body.scope-crisis #nav{display:none}
+body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:10px}
+.scope-out{color:inherit}

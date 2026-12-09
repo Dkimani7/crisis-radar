@@ -268,8 +268,8 @@ async function wsDoPublish(btn){
  try{const j=wsPublishBook(RM_BOOK,by,d+' '+tm,document.getElementById('ws-pub-note').value.trim(),document.getElementById('ws-pub-summary').value,document.getElementById('ws-pub-headline').value);
   wsKeepInBrowser();
   if(!await wsWriteFile(true)){wsRevert(before);throw Error('the file was not saved, so nothing was published. Allow saving when the browser asks.');}
-  const dl=wkDownloadReader(wsLastText);
-  msg.textContent='Published: '+j.dashboard+' on the dashboard, '+j.pdf+' in the PDF, saved into '+WS_FILE+'.'+(dl?' The reader copy “'+dl+'” is in your downloads: share that one.':'')+' Reloading…';setTimeout(()=>location.reload(),dl?2600:900);}
+  const dl=wkDownloadReader(wsLastText),dl2=dl?wkDownloadReader(wsLastText,'crisis'):'';
+  msg.textContent='Published: '+j.dashboard+' on the dashboard, '+j.pdf+' in the PDF, saved into '+WS_FILE+'.'+(dl?' Two dashboards are in your downloads to share: “'+dl+'” (consolidated)'+(dl2?' and “'+dl2+'” (Crisis Management only)':'')+'.':'')+' Reloading…';setTimeout(()=>location.reload(),dl?2600:900);}
  catch(err){if(JSON.stringify(RM_BOOK)!==before)wsRevert(before);msg.textContent='Not published: '+((err&&err.name==='AbortError')?'no file was chosen.':err.message);msg.className='ws-status bad';btn.disabled=false;}
 }
 function wsRevert(json){const b=JSON.parse(json);Object.keys(RM_BOOK).forEach(k=>delete RM_BOOK[k]);Object.assign(RM_BOOK,b);wsKeepInBrowser();}
@@ -608,7 +608,7 @@ function wkHead(){
  return '<section class="panel ws-head wk-head"><div><div class="eyebrow">Workshop · next publication</div><h2>'+d+' Crisis · '+nb+' S&amp;R News · '+rb+' Radar on the page · '+rep+' in the report</h2>'+
   '<p class="meta">'+fresh+' new update'+(fresh===1?'':'s')+' to review · Last published: '+(pub?esc(stampText(pub.at)+' by '+pub.by):'never')+'</p>'+
   '<p id="ws-status" class="ws-status">'+esc(wsState.status||'Every change is saved into this file. The page and the report change only when you publish.')+'</p></div>'+
-  '<div class="ws-head-actions"><button class="ws-btn" data-ws-diff>What changes ('+wsDiff().count+')</button><button class="ws-btn" data-ws-preview="dashboard">Preview the page</button><button class="ws-btn" data-ws-preview="pdf">Preview the report</button><button class="action" data-ws-publish>Publish…</button><button class="ws-btn" data-wk-reader title="The published page to share: no Workshop, no drafts">Download reader copy</button></div></section>';
+  '<div class="ws-head-actions"><button class="ws-btn" data-ws-diff>What changes ('+wsDiff().count+')</button><button class="ws-btn" data-ws-preview="dashboard">Preview the page</button><button class="ws-btn" data-ws-preview="pdf">Preview the report</button><button class="action" data-ws-publish>Publish…</button><button class="ws-btn" data-wk-reader title="The consolidated published page to share: no Workshop, no drafts">Download Risk Monitor</button><button class="ws-btn" data-wk-reader="crisis" title="The Crisis Management pages only, to share: no Workshop, no drafts">Download Crisis Management</button></div></section>';
 }
 function wkFrontView(){
  const S=(RM_BOOK['Front page']||[]),h=S.length?S[0].map(x=>String(x).trim()):[],rows=S.slice(1).map((r,i)=>({i:i+1,date:rmAsDate(wsGet(r,h,'Date'))||String(wsGet(r,h,'Date')),kind:wsGet(r,h,'Kind'),title:wsGet(r,h,'Title'),area:wsGet(r,h,'Opens'),record:wsGet(r,h,'Record ID')})).filter(r=>r.title);
@@ -737,9 +737,9 @@ function wkReaderBook(){
  delete book.Topics;   // desk topics stay on the items; the list itself is the Workshop's
  return book;
 }
-function wkReaderHTML(text){
+function wkReaderHTML(text,scope){
  if(!text||!WS_DB_TAG.test(text)||!WK_SCRIPT.test(text))return '';
- const pub=(RM_BOOK.Publications||[]).slice(-1)[0]||[],meta={...RM_META,reader:true,copy_made:new Date().toISOString()};delete meta.editor;
+ const pub=(RM_BOOK.Publications||[]).slice(-1)[0]||[],meta={...RM_META,reader:true,copy_made:new Date().toISOString()};delete meta.editor;if(scope)meta.scope=scope;else delete meta.scope;
  const data=JSON.stringify({book:wkReaderBook(),meta}).replace(/</g,'\\u003c');
  return text.replace(WS_DB_TAG,(m,a,b)=>a+data+b).replace(WK_SCRIPT,'');
 }
@@ -749,10 +749,10 @@ function wkSaveAs(name,content,type){
 }
 function wkReaderName(){const p=lastPublication(),m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(String((p&&p.at)||''));
  return 'Risk Monitor '+(m?m[1]+(m[2]?' '+m[2].padStart(2,'0')+'h'+m[3]:''):new Date().toISOString().slice(0,10))+'.html';}
-function wkDownloadReader(text){const html=wkReaderHTML(text);if(!html)return '';
+function wkDownloadReader(text,scope){const html=wkReaderHTML(text,scope);if(!html)return '';
  const pub=(RM_BOOK.Publications||[]),h=pub.length?pub[0].map(String):[],last=pub.length>1?pub[pub.length-1]:null,at=last?String(last[h.indexOf('Published At')]||''):'';
  const m=/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}):(\d{2}))?/.exec(at);
- return wkSaveAs('Risk Monitor '+(m?m[1]+(m[2]?' '+m[2].padStart(2,'0')+'h'+m[3]:''):new Date().toISOString().slice(0,10))+'.html',html,'text/html;charset=utf-8');}
+ return wkSaveAs((scope==='crisis'?'Crisis Management ':'Risk Monitor ')+(m?m[1]+(m[2]?' '+m[2].padStart(2,'0')+'h'+m[3]:''):new Date().toISOString().slice(0,10))+'.html',html,'text/html;charset=utf-8');}
 // download the reader copy of the current publication again at any time (from the saved file)
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-wk-reader],[data-wk-bin-csv]');if(!t)return;e.preventDefault();e.stopPropagation();
  if(t.hasAttribute('data-wk-bin-csv')){const cell=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
@@ -760,7 +760,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-wk-r
   wkSaveAs('Risk Monitor - Bin.csv','﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8');return;}
  try{let text=wsLastText;if(!text){const h=await wsStoredHandle()||await wsConnect();if(await wsWritable(h))text=await(await h.getFile()).text();}
   if(wsState.unsaved)wsState.status='Note: the reader copy shows the last publication; unsaved and unpublished changes are not in it. ';
-  const name=wkDownloadReader(text);wsState.status=(wsState.status&&/^Note/.test(wsState.status)?wsState.status:'')+(name?'Downloaded “'+name+'”: the published page to share, without the Workshop.':'Not saved: could not read the file to make the reader copy.');}
+  const scope=t.getAttribute('data-wk-reader')||'',name=wkDownloadReader(text,scope);wsState.status=(wsState.status&&/^Note/.test(wsState.status)?wsState.status:'')+(name?'Downloaded “'+name+'”: the published page to share, without the Workshop.':'Not saved: could not read the file to make the reader copy.');}
  catch(err){wsState.status='Not saved: '+((err&&err.name==='AbortError')?'no file was chosen.':err.message);}
  render();},true);
 
