@@ -624,3 +624,8 @@ The Financial impact tab stays as before.
   - It follows the Radar filters.
   - It shows the same date and subject only once.
 - **Front Page Radar tile** shows the next consultation close on or after today's edition date.
+
+### Key topics: compact briefs
+- The executive summary box has no side rule and uses the full width.
+- Each brief opens compact: three key figures and three lines of text. **View more** opens the remaining figures, the full text, the dated facts and the sources in place (CSS `:has()` on `details.intel-disclosure[open]`; label set in `tools/library.js`).
+- The front-page crisis checkpoint follows POLICY.md §6b.

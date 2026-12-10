@@ -651,3 +651,13 @@ body:has(.kt-strip) .crisis-back{display:none}
 
 /* Crisis carve-out front page: four view tiles in one row on wide screens */
 @media (min-width:1100px){body.scope-crisis[data-page="home"] .section .grid:not(.dates){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Key topics: executive summary fills the box, no side rule */
+.topic-exec{border-left:0;border-radius:8px}
+.topic-exec p{max-width:none}
+/* Key topics briefs: compact until "View more" — three key figures and three lines; the rest opens in place */
+.geopolitics-brief:has(> details.intel-disclosure):not(:has(> details.intel-disclosure[open])) .geopolitics-metrics>div:nth-child(n+4){display:none}
+.geopolitics-brief:has(> details.intel-disclosure):not(:has(> details.intel-disclosure[open])) > .geopolitics-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.geopolitics-brief .geopolitics-metrics{gap:.4rem}
+.geopolitics-brief .geopolitics-metrics>div{padding:.35rem .6rem}
+.geopolitics-brief .geopolitics-metrics dd{font-size:.95rem}

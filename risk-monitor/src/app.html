@@ -1106,6 +1106,16 @@ body:has(.kt-strip) .crisis-back{display:none}
 
 /* Crisis carve-out front page: four view tiles in one row on wide screens */
 @media (min-width:1100px){body.scope-crisis[data-page="home"] .section .grid:not(.dates){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Key topics: executive summary fills the box, no side rule */
+.topic-exec{border-left:0;border-radius:8px}
+.topic-exec p{max-width:none}
+/* Key topics briefs: compact until "View more" — three key figures and three lines; the rest opens in place */
+.geopolitics-brief:has(> details.intel-disclosure):not(:has(> details.intel-disclosure[open])) .geopolitics-metrics>div:nth-child(n+4){display:none}
+.geopolitics-brief:has(> details.intel-disclosure):not(:has(> details.intel-disclosure[open])) > .geopolitics-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
+.geopolitics-brief .geopolitics-metrics{gap:.4rem}
+.geopolitics-brief .geopolitics-metrics>div{padding:.35rem .6rem}
+.geopolitics-brief .geopolitics-metrics dd{font-size:.95rem}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -5081,6 +5091,9 @@ if(RM_SCOPE!=='crisis'){
   const nx=(DB.radar||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.close||'')&&x.close>=today).sort((a,b)=>a.close.localeCompare(b.close))[0];
   return nx?h.replace('25 Nov · Investment firm reclassification',esc(displayDate(nx.close)+' · '+(nx.short||nx.title))):h;};
 }
+
+/* Key topics briefs: the disclosure reads "View more / View less" (it also reveals the remaining key figures and the full text) */
+{const inlineIntelBase=inlineIntelligence;inlineIntelligence=function(){return String(inlineIntelBase.apply(this,arguments)).replace('>Read more</span>','>View more</span>').replace('>Read less</span>','>View less</span>');};}
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

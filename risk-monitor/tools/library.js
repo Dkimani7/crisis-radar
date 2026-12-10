@@ -2103,3 +2103,6 @@ if(RM_SCOPE!=='crisis'){
   const nx=(DB.radar||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.close||'')&&x.close>=today).sort((a,b)=>a.close.localeCompare(b.close))[0];
   return nx?h.replace('25 Nov · Investment firm reclassification',esc(displayDate(nx.close)+' · '+(nx.short||nx.title))):h;};
 }
+
+/* Key topics briefs: the disclosure reads "View more / View less" (it also reveals the remaining key figures and the full text) */
+{const inlineIntelBase=inlineIntelligence;inlineIntelligence=function(){return String(inlineIntelBase.apply(this,arguments)).replace('>Read more</span>','>View more</span>').replace('>Read less</span>','>View less</span>');};}
