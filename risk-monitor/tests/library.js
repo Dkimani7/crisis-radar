@@ -60,7 +60,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
    ok(await p.locator('.lib-dossier .lib-record').count()>0,'Peers view has the results dossier');
    await p.selectOption('[data-exposure-entity]','BBVA');await p.waitForTimeout(250);
    ok((await p.locator('.lib-stack-row').count())===1&&/BBVA/.test(await p.locator('.lib-stack-row').textContent()),'selecting BBVA shows BBVA’s capital row');
-   for(const [h,sel,label] of [['#news/capital','.lib-kpi-static','Capital: SREP 2026 tiles'],['#news/capital','.lib-stack-row','Capital: peer capital stack'],['#news/decisions','.abor-card','Decisions (ABOR Review): 18 court cases as cards'],['#news/organisations','.lib-person','Organigrams: people']]){
+   for(const [h,sel,label] of [['#news/capital','.srep-out .srep-bar','Capital: SREP 2026 outcomes'],['#news/capital','.lib-stack-row','Capital: peer capital stack'],['#news/decisions','.abor-card','Decisions (ABOR Review): 18 court cases as cards'],['#news/organisations','.lib-person','Organigrams: people']]){
     await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(200);const c=await p.locator(sel).count();ok(c>0,'S&R News · '+label,c);}
    await p.evaluate(()=>location.hash='#radar/monitoring');await p.waitForTimeout(200);
    ok(/63 records/.test(await p.locator('main').innerText()),'Regulatory watchlist reads 45 items + 18 dates from the workbook');
