@@ -14,12 +14,28 @@ L(!/Capital Requirements|MREL & TLAC/.test(ssm),'SSM no longer lists Capital Req
 await p.goto(base+'#news/capital');await p.waitForTimeout(1000);
 L(await p.evaluate(()=>!!document.querySelector('.srep-out .srep-avg [data-part="p2r"]')&&document.querySelectorAll('.srep-col').length>=5),'SREP outcomes: average stack and P2R by bank');
 L(await p.evaluate(()=>document.querySelectorAll('.srep-out .srep-src a').length>=2),'SREP outcomes cite sources');
+const tabs=await p.evaluate(()=>[...document.querySelectorAll('.sr-nav .sr-l3 a, .sr-nav nav.sr-l3 a')].map(a=>a.textContent.trim()));
+L(tabs.join('|')==='SREP outcome|CET1|P2R','Prudential requirements has SREP outcome, CET1 and P2R tabs',tabs);
+L(await p.evaluate(()=>{const h=[...document.querySelectorAll('.srep-out h3')].map(x=>x.textContent);return h.findIndex(x=>/Pillar 2/.test(x))<h.findIndex(x=>/Supervisory measures/.test(x));}),'SREP outcome: P2R by bank comes before supervisory measures');
+await p.goto(base+'#news/capital/cet1');await p.waitForTimeout(1000);
+const stale=await p.evaluate(()=>[...document.querySelectorAll('.cap-cet1 .lib-stack-row')].filter(r=>r.querySelector('.cap-tag')).map(r=>r.querySelector('strong').textContent+':'+r.querySelector('.cap-old em').textContent));
+L(stale.length===3&&stale.some(x=>/Crédit Agricole:10.4%/.test(x)),'CET1: banks without a 2027 requirement show their latest published one, tagged',stale);
+await p.click('[data-capf="es"]');await p.waitForTimeout(150);
+const es=await p.evaluate(()=>[...document.querySelectorAll('.cap-cet1 .lib-stack-row')].filter(r=>!r.hidden).length);L(es===2,'CET1: Spain filter leaves Santander and BBVA',es);
+await p.click('[data-capf="all"]');await p.waitForTimeout(150);
 await p.click('.lib-capital [data-iso="p2r"]');await p.waitForTimeout(200);
 const iso=await p.evaluate(()=>{const box=document.querySelector('.lib-capital');const seg=box.querySelector('[data-part="p2r"]'),oth=box.querySelector('[data-part="p1"]');return {iso:box.dataset.iso,p2r:getComputedStyle(seg).opacity,p1:getComputedStyle(oth).opacity,san:[...box.querySelectorAll('.lib-stack-row.me .lib-iso-v')].map(x=>x.textContent)};});
 L(iso.iso==='p2r'&&+iso.p2r===1&&+iso.p1<.5&&/0\.93%/.test(iso.san[0]||''),'isolating P2R fades the other elements and labels each bank',iso);
 await p.screenshot({path:out+'/capital.png'});
 await p.click('.lib-capital [data-iso="p2r"]');await p.waitForTimeout(200);
 L(await p.evaluate(()=>!document.querySelector('.lib-capital').dataset.iso),'selecting it again restores the full stack');
+await p.goto(base+'#news/capital/p2r');await p.waitForTimeout(1000);
+L(await p.evaluate(()=>getComputedStyle(document.querySelector('.cap-v-latest')).display!=='none'&&getComputedStyle(document.querySelector('.cap-v-history')).display==='none'),'P2R opens on the latest view');
+await p.click('[data-p2rv="history"]');await p.waitForTimeout(150);
+L(await p.evaluate(()=>getComputedStyle(document.querySelector('.cap-v-history')).display!=='none'&&document.querySelectorAll('.cap-hist .cap-ln').length===20),'P2R history view draws 20 bank lines');
+await p.click('[data-capf="ib"]');await p.waitForTimeout(150);
+L(await p.evaluate(()=>[...document.querySelectorAll('.cap-hist .cap-ln')].filter(g=>!g.hidden).length===5),'P2R group filter: Spain & Portugal plus Santander');
+await p.goto(base+'#news/capital');await p.waitForTimeout(800);
 await p.click('.srep-avg [data-iso="p2g"]');await p.waitForTimeout(200);
 L(await p.evaluate(()=>document.querySelector('.srep-avg').dataset.iso==='p2g'),'average stack elements isolate too');
 for(const r of ['#news/mrel','#news/ssm/mrel']){await p.goto(base+r);await p.waitForTimeout(800);L(await p.evaluate(()=>!!document.querySelector('.mt-cards')&&/MREL and TLAC/.test(document.body.innerText)),r+' opens MREL and TLAC');}

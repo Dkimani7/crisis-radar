@@ -118,7 +118,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(await p.evaluate(()=>!/illustrative|Prototype/i.test(document.getElementById('footer').innerText)),'footer has no prototype disclaimer');
  // 6. phone width
  const pm=await (await b.newContext({viewport:{width:390,height:844}})).newPage();await pm.goto('file://'+path.join(ROOT,'index.html'));await pm.waitForSelector('#nav a');
- const wide=[];for(const v of ['#home','#crisis','#crisis/incidents','#crisis/signals','#crisis/calendar','#crisis/map','#crisis/research','#crisis/providers','#news','#news/capital','#news/decisions','#news/organisations','#radar','#radar/monitoring']){await pm.evaluate(x=>navigate(x),v);if(await pm.evaluate(()=>document.documentElement.scrollWidth>390))wide.push(v);}
+ const wide=[];for(const v of ['#home','#crisis','#crisis/incidents','#crisis/signals','#crisis/calendar','#crisis/map','#crisis/research','#crisis/providers','#news','#news/capital','#news/capital/cet1','#news/capital/p2r','#news/decisions','#news/organisations','#radar','#radar/monitoring']){await pm.evaluate(x=>navigate(x),v);if(await pm.evaluate(()=>document.documentElement.scrollWidth>390))wide.push(v);}
  log(!wide.length,'phone width: no sideways scroll '+JSON.stringify(wide));
  log(errs.length===0,'no script errors '+JSON.stringify(errs));
  await b.close();process.exit(ok?0:1);})();

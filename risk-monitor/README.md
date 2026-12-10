@@ -632,12 +632,29 @@ The Financial impact tab stays as before.
 
 ### S&R News → Capital
 - **Capital** is a top-level tab after Resolution, with **Prudential requirements** (`#news/capital`) and **MREL** (`#news/mrel`; `#news/ssm/mrel` still opens it). Both left Supervision → SSM.
-- Prudential requirements opens with **SREP 2026 outcomes**:
-  - the average CET1 requirement and guidance as a stack (Pillar 1, P2R, combined buffers derived as the residual, P2G);
-  - the average score on a 1–4 scale and the share of unchanged scores;
-  - supervisory measures as bars against the 107 decisions;
-  - P2R in CET1 by bank against the SSM average;
-  - sources (ECB press release, P2R table, Annual Report).
-- Every stack (the average and the peer chart) is interactive. A legend chip isolates one element: it moves to the left edge, the others fade, and each bank's value is labelled. Selecting the chip again restores the stack.
+- Prudential requirements has three tabs:
+  - **SREP outcome** (`#news/capital`):
+    - the average CET1 requirement stack, with Santander alongside;
+    - scores;
+    - P2R by bank;
+    - supervisory measures;
+    - sector resilience.
+
+    P2R by bank sits above the measures. It shows the latest value on each column, the change in bp, and the previous year as a point.
+  - **CET1** (`#news/capital/cet1`):
+    - peer CET1 requirement stacks, horizontal, against the latest CET1 ratio;
+    - filters: All, G-SIBs, Spain, France, Italy/Germany/Netherlands, Latest published only.
+    
+    Banks that have not published a 2027 requirement show their latest published one, hatched and tagged with its year (for example "2026 · latest published"); headroom is then measured against that year. A note under the chart gives the basis for each. Data: "Peer capital" sheet, column CET1 requirement 2026 % and Confidence; set by `tools/seed_srep2026.py`.
+    - Crédit Agricole: 10.4% (2026, bank).
+    - Deutsche Bank: about 11.2% (2026, derived from its 270 bp MDA buffer at Q2 2026).
+    - BPCE: 10.59% (2026).
+  - **P2R** (`#news/capital/p2r`):
+    - a toggle between **Latest** (columns) and **History 2024–2027** (one line per bank, with Santander in red; a peer name highlights its line);
+    - group filters;
+    - the history table.
+
+    Santander always stays in view.
+- Every stack is interactive. A legend chip isolates one element: it moves to the left edge, the others fade, and each bank's value is labelled. Selecting the chip again restores the stack.
 - Test: `node tests/capital.js <project dir> <out dir>`.
 - Key topics: the **Checkpoints** column is hidden for now (it will be redesigned). The dated items remain in the Calendar. To bring it back, add class `kt-show-checkpoints` to `<body>` (CSS at the end of `tools/library.css`).

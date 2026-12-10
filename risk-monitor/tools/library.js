@@ -188,9 +188,9 @@ function libCapitalPanel(only){
 function libP2RTable(only){
  const rows=libRows('p2rHist').filter(r=>!only||libNorm(r.name)===libNorm(only));if(!rows.length)return '';
  const yrs=['2024','2025','2026','2027'];
- return '<h3 class="lib-h3">P2R history, '+yrs[0]+'–'+yrs[3]+'</h3><div class="tablebox lib-table"><table><thead><tr><th>Bank</th><th>Group</th>'+yrs.map(y=>'<th>P2R '+y+'</th>').join('')+'<th>'+yrs[0]+' → latest</th></tr></thead><tbody>'+
-  rows.map(r=>{const v=yrs.map(y=>libNum(r['y'+y])),last=[...v].reverse().find(x=>x!=null),d=v[0]!=null&&last!=null?(last-v[0])*100:null;
-   return '<tr class="'+(r.group==='Santander'?'me':'')+'"><td><strong>'+esc(r.name)+'</strong></td><td>'+esc(r.group||'')+'</td>'+v.map((x,i)=>'<td>'+(x==null?'<span class="meta">'+(i===3?'not yet published':'—')+'</span>':libPct(x))+'</td>').join('')+'<td class="'+(d>0?'lib-up':d<0?'lib-down':'')+'">'+(d==null?'—':d===0?'unchanged':libBp(d))+'</td></tr>';}).join('')+'</tbody></table></div>';
+ return '<h3 class="lib-h3">P2R history, '+yrs[0]+'–'+yrs[3]+'</h3><div class="tablebox lib-table"><table><thead><tr><th>Bank</th><th>Group</th>'+yrs.map(y=>'<th>P2R '+y+'</th>').join('')+'<th>Change to latest</th></tr></thead><tbody>'+
+  rows.map(r=>{const v=yrs.map(y=>libNum(r['y'+y])),last=[...v].reverse().find(x=>x!=null),first=v.find(x=>x!=null),fy=yrs[v.findIndex(x=>x!=null)],d=first!=null&&last!=null?(last-first)*100:null;
+   return '<tr class="'+(r.group==='Santander'?'me':'')+'"><td><strong>'+esc(r.name)+'</strong></td><td>'+esc(r.group||'')+'</td>'+v.map((x,i)=>'<td>'+(x==null?'<span class="meta">'+(i===3?'not yet published':'—')+'</span>':libPct(x))+'</td>').join('')+'<td class="'+(d>0?'lib-up':d<0?'lib-down':'')+'">'+(d==null?'—':d===0?'unchanged':libBp(d))+(fy!==yrs[0]&&d!=null?' <span class="meta">since '+fy+'</span>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
 const libPeerMatch=(name,x)=>{const n=libNorm(name);return !!n&&(libNorm(x.entity).includes(n)||libNorm(x.headline).includes(n));};
 function libDossier(name){
@@ -2227,17 +2227,6 @@ srepOutcomes=function(){
   '<ul class="srep-list"><li><i style="background:#1f3a5f"></i><div><b>Credit risk '+qc+'%</b>'+esc(K('agg.qmCredit').note)+'; NPL strategies and credit monitoring</div></li><li><i style="background:#3d7f8a"></i><div><b>Governance '+qg+'%</b>'+esc(K('agg.qmGov').note)+'</div></li><li><i style="background:#C8102E"></i><div><b>Operational '+qo+'%</b>'+esc(K('agg.qmOp').note)+'</div></li></ul></article>';
  const addon=(n,l,sub)=>'<div class="srep-addon"><b>'+esc(String(n))+'</b><span>'+esc(l)+'<small>'+esc(sub)+'</small></span></div>';
  const cardAdd='<article class="srep-card"><h4>Capital add-ons</h4>'+addon(lr.v,'banks with a P2R for leverage',K('agg.lrAddon').raw+' bp each')+addon(lg.v,'banks with a P2G for leverage','non-binding')+addon(K('agg.npeBanks').v,'banks with an NPE add-on',K('agg.npeBanks').note)+addon(K('agg.p2rChanged').v+'%','of banks saw their P2R change','new methodology; about ±20 bp on average')+'</article>';
- // P2R 2027 by bank, vertical columns
- const hist=libRows('p2rHist').map(r=>({name:r.name,group:r.group,v27:libNum(r.y2027),v26:libNum(r.y2026)})).filter(r=>r.v27!=null).sort((a,b)=>a.v27-b.v27);
- const med=K('agg.p2rTabMedian').v,q1=K('agg.p2rTabQ1').v,q3=K('agg.p2rTabQ3').v,top=Math.max(3,...hist.map(r=>r.v27))+.45,y=v=>(v/top*100).toFixed(2)+'%';
- const short=n=>n.replace('Groupe ','').replace('Caixa Geral de Depósitos','CGD').replace('Société Générale','SocGen').replace('Banco Santander','Santander').replace('Deutsche Bank','Deutsche').replace('Crédit Agricole','Créd. Agricole').replace('Intesa Sanpaolo','Intesa').replace('Banco Sabadell','Sabadell').replace(' Groep','').replace(' Group','');
- const cols=hist.length?'<div class="srep-block"><div class="srep-sechead"><h3>Pillar 2 requirement by bank, 2027</h3><span class="meta">Total capital P2R · ECB table, 19 Nov 2026 · '+(K('agg.p2rN').v||'')+' banks</span></div>'+
-  '<div class="srep-cols"><div class="srep-cols-plot">'+(q1!=null?'<div class="srep-band" style="bottom:'+y(q1)+';height:'+y(q3-q1)+'"></div>':'')+
-  (med!=null?'<div class="srep-med" style="bottom:'+y(med)+'"></div>':'')+
-  hist.map(r=>{const d=r.v26!=null?Math.round((r.v27-r.v26)*100):null;return '<div class="srep-col'+(r.group==='Santander'?' me':'')+'" title="'+esc(r.name)+': '+libPct(r.v27)+' in 2027'+(r.v26!=null?', '+libPct(r.v26)+' in 2026':'')+'"><b>'+libPct(r.v27)+'</b>'+(d?'<small class="'+(d>0?'lib-up':'lib-down')+'">'+(d>0?'+':'−')+Math.abs(d)+'</small>':'<small class="meta">=</small>')+'<i style="height:'+y(r.v27)+'"></i>'+(r.v26!=null?'<u style="bottom:'+y(r.v26)+'"></u>':'')+'</div>';}).join('')+
-  '</div><div class="srep-cols-x">'+hist.map(r=>'<span class="'+(r.group==='Santander'?'me':'')+'">'+esc(short(r.name))+'</span>').join('')+'</div></div>'+
-  '<div class="srep-legend2"><span><i class="c"></i>P2R 2027</span><span><i class="m"></i>P2R 2026</span><span><i class="b"></i>Middle half of all '+(K('agg.p2rN').v||'')+' banks ('+libPct(q1)+'–'+libPct(q3)+')</span><span><i class="l"></i>Median of all banks ('+libPct(Math.round(med*100)/100)+')</span><span>Change in bp above each column</span></div>'+
-  (K('agg.p2rSanRank').v?'<p class="srep-read"><b>Santander</b>: '+libPct(hist.find(r=>r.group==='Santander')?.v27)+' P2R for 2027, down from '+libPct(hist.find(r=>r.group==='Santander')?.v26)+', the '+K('agg.p2rSanRank').v+'th lowest of '+K('agg.p2rN').v+' banks in the ECB table. Its CET1 part, '+libPct(san&&san.p2r)+', is below the SSM average of '+p2r.v+'% and the interquartile range of '+K('agg.p2rCet1Q1').raw+'–'+K('agg.p2rCet1Q3').raw+'%.</p>':'')+'</div>':'';
  // Sector resilience
  const res=[['Total capital ratio','agg.tcr','%',tot.v,'requirement and guidance'],['Leverage ratio','agg.lr','%',3.3,'requirement and guidance (approx.)'],['Liquidity coverage','agg.lcr','%',100,'minimum'],['Net stable funding','agg.nsfr','%',100,'minimum'],['Return on equity','agg.roe','%',null,''],['Cost-to-income','agg.ci','%',null,''],['NPL ratio','agg.npl','%',null,'']];
  const resTiles='<div class="srep-block"><div class="srep-sechead"><h3>Sector resilience, Q2 2026</h3><span class="meta">ECB-supervised banks, weighted</span></div><div class="srep-res">'+res.map(([l,k,u,ref,refl])=>{const o=K(k);if(o.v==null)return '';const mx=ref?Math.max(o.v,ref)*1.15:null;
@@ -2245,6 +2234,104 @@ srepOutcomes=function(){
  const src=rows.filter(r=>r.section==='Sources'&&/SREP 2026|Aggregated results|Annual Report on supervisory|Pillar 2 requirement table/i.test(r.value)).map(r=>libLink(r.value,r.note)).join(' · ');
  return '<section class="panel section srep-out"><div class="sectionhead"><div><h2>SREP 2026 outcomes</h2><p class="meta">ECB, 19 Nov 2026 · '+(nb.v||'')+' banks scored · '+(nd.v||'')+' decisions · requirements apply from 1 January 2027</p></div></div>'+
   stack+'<div class="srep-sechead"><h3>Scores</h3></div><div class="srep-cards">'+cardScore+cardEl+cardIct+'</div>'+
-  '<div class="srep-sechead"><h3>Supervisory measures</h3></div><div class="srep-cards">'+cardQm+cardArea+cardAdd+'</div>'+cols+resTiles+
+  capP2RBlock('latest')+'<div class="srep-sechead"><h3>Supervisory measures</h3></div><div class="srep-cards">'+cardQm+cardArea+cardAdd+'</div>'+resTiles+
   (src?'<p class="meta srep-src">Sources: '+src+'</p>':'')+'</section>';
 };
+
+/* ===== Capital › Prudential requirements in three tabs: SREP outcome · CET1 · P2R (10 Dec 2026)
+   SREP outcome: requirement stack, scores, P2R by bank (latest), supervisory measures, sector resilience.
+   CET1: peer CET1 requirement stacks, horizontal, with group filters and element isolation. Where a bank has not published
+   its 2027 requirement, its latest published requirement is drawn hatched and tagged with its year.
+   P2R: latest columns or 2024–2027 history lines, with group filters. ===== */
+const CAP_TABS=[['#news/capital','SREP outcome'],['#news/capital/cet1','CET1'],['#news/capital/p2r','P2R']];
+const capRoute=()=>activeRoute.split('?')[0];
+const srWhereTabs=srWhere;
+srWhere=function(){return CAP_TABS.some(([h])=>h===capRoute())?['cap','pru']:srWhereTabs();};
+const srNavTabs=supervisoryReferenceNav;
+supervisoryReferenceNav=function(){const h=srNavTabs(),r=capRoute();
+ return CAP_TABS.some(([x])=>x===r)?h.replace(/<\/div>$/,srNav(CAP_TABS.map(([x,l])=>[x,l,x===r]),'Prudential requirements','sr-l3')+'</div>'):h;};
+const capShort=n=>String(n).replace('Groupe ','').replace('Caixa Geral de Depósitos','CGD').replace('Société Générale','SocGen').replace('Banco Santander','Santander').replace('Deutsche Bank','Deutsche').replace('Crédit Agricole','Créd. Agricole').replace('Intesa Sanpaolo','Intesa').replace('Banco Sabadell','Sabadell').replace(' Groep','').replace(' Group','');
+const capChips=(attr,items)=>'<div class="cap-chips" role="group">'+items.map(([k,l],i)=>'<button type="button" class="cap-chip'+(i?'':' on')+'" data-'+attr+'="'+k+'">'+esc(l)+'</button>').join('')+'</div>';
+const CAP_YEARS=['2024','2025','2026','2027'];
+function capP2RRows(){
+ return libRows('p2rHist').map(r=>{const v=CAP_YEARS.map(y=>libNum(r['y'+y]));let li=-1;v.forEach((x,i)=>{if(x!=null)li=i;});
+  return {name:r.name,group:r.group||'',v,last:li<0?null:v[li],lastYear:li<0?'':CAP_YEARS[li],prev:li>0?v[li-1]:null,me:r.group==='Santander'};}).filter(r=>r.last!=null);
+}
+const capGrp=r=>r.me?'all san':'all '+(/Spain/i.test(r.group)?'ib':/Core/i.test(r.group)?'core':'other');
+function capP2RLatest(rows,K){
+ rows=[...rows].sort((a,b)=>a.last-b.last);
+ const med=K('agg.p2rTabMedian').v,q1=K('agg.p2rTabQ1').v,q3=K('agg.p2rTabQ3').v,top=Math.max(3,...rows.map(r=>r.last))+.5,y=v=>(v/top*100).toFixed(2)+'%';
+ const stale=rows.some(r=>r.lastYear!=='2027');
+ return '<div class="srep-cols cap-cols"><div class="srep-cols-plot">'+(q1!=null?'<div class="srep-band" style="bottom:'+y(q1)+';height:'+y(q3-q1)+'"></div>':'')+(med!=null?'<div class="srep-med" style="bottom:'+y(med)+'"></div>':'')+
+  rows.map(r=>{const d=r.prev!=null?Math.round((r.last-r.prev)*100):null,old=r.lastYear!=='2027';
+   return '<div class="srep-col'+(r.me?' me':'')+(old?' old':'')+'" data-grp="'+capGrp(r)+'" title="'+esc(r.name)+': '+libPct(r.last)+' ('+r.lastYear+')'+(r.prev!=null?', '+libPct(r.prev)+' the year before':'')+'">'+
+    '<i style="height:'+y(r.last)+'"></i><span class="cap-lbl" style="bottom:calc('+y(Math.max(r.last,r.prev??0))+' + '+(r.prev!=null&&r.prev>r.last?9:4)+'px)"><b>'+libPct(r.last)+'</b>'+(d?'<small class="'+(d>0?'lib-up':'lib-down')+'">'+(d>0?'+':'−')+Math.abs(d)+'</small>':'')+(old?'<em>'+r.lastYear+'</em>':'')+'</span>'+
+    (r.prev!=null&&r.prev!==r.last?'<u class="cap-dot" style="bottom:'+y(r.prev)+'"></u>':'')+'</div>';}).join('')+
+  '</div><div class="srep-cols-x">'+rows.map(r=>'<span class="'+(r.me?'me':'')+'" data-grp="'+capGrp(r)+'">'+esc(capShort(r.name))+'</span>').join('')+'</div></div>'+
+  '<div class="srep-legend2"><span><i class="c"></i>P2R, latest year</span><span><i class="dot"></i>Previous year (where different)</span><span><i class="b"></i>Middle half of all '+(K('agg.p2rN').v||'')+' banks ('+libPct(q1)+'–'+libPct(q3)+')</span><span><i class="l"></i>Median of all banks ('+libPct(Math.round(med*100)/100)+')</span><span>Change in bp under each value</span>'+(stale?'<span><i class="old"></i>Hatched: 2027 not yet published, latest year shown</span>':'')+'</div>';
+}
+function capP2RHistory(rows){
+ const W=760,H=300,L=46,R=150,T=16,B=30,vals=rows.flatMap(r=>r.v).filter(x=>x!=null),lo=Math.floor((Math.min(...vals)-.1)*10)/10,hi=Math.ceil((Math.max(...vals)+.1)*10)/10;
+ const X=i=>L+i*(W-L-R)/(CAP_YEARS.length-1),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+ const ticks=[];for(let t=Math.ceil(lo*4)/4;t<=hi+1e-9;t+=.25)ticks.push(Math.round(t*100)/100);
+ const med=CAP_YEARS.map((_,i)=>{const s=rows.map(r=>r.v[i]).filter(x=>x!=null).sort((a,b)=>a-b);return s.length?(s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2):null;});
+ const line=v=>v.map((x,i)=>x==null?null:X(i).toFixed(1)+','+Y(x).toFixed(1)).filter(Boolean).join(' ');
+ const g=[...rows].sort((a,b)=>a.me-b.me).map(r=>{const li=r.v.map((x,i)=>x==null?-1:i).filter(i=>i>=0).pop();
+  return '<g class="cap-ln'+(r.me?' me hl':'')+'" data-grp="'+capGrp(r)+'" data-n="'+esc(r.name)+'"><title>'+esc(r.name)+': '+CAP_YEARS.map((y,i)=>r.v[i]==null?'':y+' '+libPct(r.v[i])).filter(Boolean).join(' · ')+'</title><polyline points="'+line(r.v)+'"/>'+
+   r.v.map((x,i)=>x==null?'':'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(x).toFixed(1)+'" r="3"/>').join('')+'<text x="'+(X(li)+8).toFixed(1)+'" y="'+(Y(r.v[li])+4).toFixed(1)+'">'+esc(capShort(r.name))+' '+libPct(r.v[li])+'</text></g>';}).join('');
+ return '<svg class="cap-hist" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="P2R by bank, 2024 to 2027">'+
+  ticks.map(t=>'<g class="ax"><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'"/><text x="'+(L-8)+'" y="'+(Y(t)+4).toFixed(1)+'">'+t.toFixed(2)+'%</text></g>').join('')+
+  CAP_YEARS.map((y,i)=>'<text class="ax-x" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'">'+y+'</text>').join('')+
+  '<polyline class="cap-med" points="'+line(med)+'"/>'+g+'</svg>'+
+  '<div class="srep-legend2"><span><i class="san"></i>Santander</span><span><i class="peer"></i>Peers (select a name to highlight)</span><span><i class="l"></i>Median of the banks shown</span></div>'+
+  '<div class="cap-names">'+rows.filter(r=>!r.me).map(r=>'<button type="button" class="cap-name" data-grp="'+capGrp(r)+'" data-hl="'+esc(r.name)+'">'+esc(capShort(r.name))+'</button>').join('')+'</div>';
+}
+function capP2RBlock(mode){
+ const srep=libRows('srep'),K=k=>{const r=srep.find(x=>x.key===k);return r?{v:libNum(r.value),raw:r.value}:{v:null,raw:''};};
+ const rows=capP2RRows();if(!rows.length)return '';
+ const san=rows.find(r=>r.me),cap=libCapital().find(b=>b.me);
+ const read=san&&K('agg.p2rSanRank').v?'<p class="srep-read"><b>Santander</b>: '+libPct(san.last)+' P2R for '+san.lastYear+(san.prev!=null?', down from '+libPct(san.prev):'')+', the '+K('agg.p2rSanRank').v+'th lowest of '+K('agg.p2rN').v+' banks in the ECB table. Its CET1 part, '+libPct(cap&&cap.p2r)+', is below the SSM average and the interquartile range of '+K('agg.p2rCet1Q1').raw+'–'+K('agg.p2rCet1Q3').raw+'%.</p>':'';
+ const head='<div class="srep-sechead"><h3>Pillar 2 requirement by bank</h3><span class="meta">Total capital P2R · ECB table, 19 Nov 2026 · '+(K('agg.p2rN').v||'')+' banks</span></div>';
+ if(mode==='latest')return '<div class="srep-block">'+head+capP2RLatest(rows,K)+read+'<p class="meta"><a href="#news/capital/p2r">P2R tab</a>: history 2024–2027 and filters by group.</p></div>';
+ const groups=[['all','All banks'],['core','Core peers'],['other','Other peers'],['ib','Spain & Portugal']];
+ return '<section class="panel section cap-p2r cap-filterable" data-view="latest"><div class="sectionhead"><div><h2>Pillar 2 requirement (P2R) by bank</h2><p class="meta">Total capital P2R, 2024–2027 · ECB Pillar 2 requirement table, updated 19 Nov 2026 · Santander always shown</p></div></div>'+
+  '<div class="cap-bar">'+capChips('p2rv',[['latest','Latest'],['history','History 2024–2027']])+capChips('capf',groups)+'</div>'+
+  '<div class="cap-view cap-v-latest">'+capP2RLatest(rows,K)+'</div><div class="cap-view cap-v-history">'+capP2RHistory(rows)+'</div>'+read+libP2RTable()+'</section>';
+}
+function capCet1(){
+ const banks=libCapital().map(b=>{const yr=b.req27!=null?'2027':b.req26!=null?'2026':'';return {...b,req:b.req27??b.req26,yr,hd:b.cet1!=null&&(b.req27??b.req26)!=null?(b.cet1-(b.req27??b.req26))*100:null};}).sort((a,b)=>(b.hd??-1e9)-(a.hd??-1e9));
+ if(!banks.length)return '';
+ const scale=Math.max(16,...banks.map(b=>b.cet1||0))+1,w=v=>(v/scale*100).toFixed(2)+'%';
+ const grp=b=>'all'+(b.me?' san':'')+(/G-SIB/.test(b.sub)?' gsib':'')+(/· ES/.test(b.sub)?' es':'')+(/· FR/.test(b.sub)?' fr':'')+(/· (IT|DE|NL)/.test(b.sub)?' oth':'')+(b.yr!=='2027'?' stale':'');
+ const rows=banks.map(b=>{let bar;
+  if(b.req27!=null)bar=LIB_PARTS.filter(([k])=>b[k]).map(([k,l,c])=>'<i style="width:'+w(b[k])+';background:'+c+'" data-part="'+k+'" data-v="'+esc(l)+' '+libPct(b[k])+'" title="'+esc(l)+' '+libPct(b[k])+'"></i>').join('');
+  else if(b.req26!=null)bar='<i class="cap-old" style="width:'+w(b.req26)+'" title="CET1 requirement '+libPct(b.req26)+' ('+b.yr+'); split not published"><em>'+libPct(b.req26)+' · '+b.yr+'</em></i>';
+  else bar='<span class="lib-stack-na">Requirement not public</span>';
+  return '<div class="lib-stack-row'+(b.me?' me':'')+'" data-grp="'+grp(b)+'"><div><strong>'+esc(b.name)+'</strong>'+(b.yr&&b.yr!=='2027'?' <span class="cap-tag" title="'+esc(b.conf||'')+'">'+b.yr+' · latest published</span>':'')+'<div class="meta">'+esc(b.sub)+' · CET1 '+esc(b.cet1Src||'')+'</div><span class="lib-iso-v"></span></div><div class="lib-stack-bar">'+bar+
+   (b.req!=null&&b.cet1!=null?'<span class="lib-head-line" style="left:'+w(b.req)+';width:'+w(b.cet1-b.req)+'"></span>':'')+(b.cet1!=null?'<span class="lib-tick" style="left:'+w(b.cet1)+'"><b>'+libPct(b.cet1)+'</b></span>':'')+'</div>'+
+   '<div class="lib-head"><strong>'+(b.hd!=null?Math.round(b.hd)+' bp':'—')+'</strong><small>'+(b.hd==null?'':b.yr==='2027'?'headroom':'vs '+b.yr+' req.')+'</small></div></div>';}).join('');
+ const stale=banks.filter(b=>b.yr!=='2027');
+ const groups=[['all','All'],['gsib','G-SIBs'],['es','Spain'],['fr','France'],['oth','Italy, Germany, Netherlands'],['stale','Latest published only']];
+ const table=(libCapitalPanelIso().match(/<div class="tablebox lib-table">[\s\S]*?<\/table><\/div>/)||[''])[0];
+ return '<section class="panel lib-capital lib-isoable cap-filterable cap-cet1"><div class="sectionhead"><div><h2>CET1 requirement vs latest CET1 ratio</h2><p class="meta">2027 requirement where published · bank disclosures and wire reports</p></div></div>'+
+  '<p>Each bar is the CET1 requirement from 1 January 2027, built from its parts. The black tick is the latest reported CET1 ratio; the dotted line between them is headroom to the MDA trigger, before Pillar 2 guidance.'+(stale.length?' <b>'+stale.map(b=>esc(capShort(b.name))).join(', ')+'</b> have not published a 2027 requirement: their latest published requirement is drawn hatched and tagged with its year.':'')+'</p>'+
+  '<div class="cap-bar"><span class="meta">Show</span>'+capChips('capf',groups)+'</div>'+
+  '<p class="meta lib-iso-hint">Select an element to compare it across banks; it moves to the left edge.</p><div class="lib-legend">'+LIB_PARTS.map(([k,l,c])=>isoChip(k,l,c)).join('')+'<span><i class="tick"></i>CET1 ratio, latest</span><span><i class="dash"></i>Headroom</span><span><i class="cap-old-key"></i>Latest published, split not public</span></div>'+
+  '<div class="lib-stack">'+rows+'</div>'+
+  (stale.length?'<ul class="cap-notes">'+stale.map(b=>'<li><b>'+esc(b.name)+'</b>: '+esc(b.conf||'')+'</li>').join('')+'</ul>':'')+table+'</section>';
+}
+document.addEventListener('click',e=>{
+ const f=e.target.closest('[data-capf]');if(f){const box=f.closest('.cap-filterable'),k=f.dataset.capf;
+  f.parentNode.querySelectorAll('[data-capf]').forEach(b=>b.classList.toggle('on',b===f));
+  box.querySelectorAll('[data-grp]').forEach(el=>{el.hidden=!(k==='all'||el.dataset.grp.split(' ').includes(k)||el.dataset.grp.includes('san'));});return;}
+ const v=e.target.closest('[data-p2rv]');if(v){const box=v.closest('.cap-p2r');box.dataset.view=v.dataset.p2rv;v.parentNode.querySelectorAll('[data-p2rv]').forEach(b=>b.classList.toggle('on',b===v));return;}
+ const h=e.target.closest('[data-hl]');if(h){const box=h.closest('.cap-p2r'),on=!h.classList.contains('on');h.classList.toggle('on',on);
+  box.querySelectorAll('.cap-ln').forEach(g=>{if(g.dataset.n===h.dataset.hl)g.classList.toggle('hl',on);});}
+});
+const capSources=()=>{const srcs=libRows('srep').filter(r=>r.section==='Sources');return srcs.length?'<details class="panel section"><summary><strong>Sources ('+srcs.length+')</strong></summary><ol class="lib-sources">'+srcs.map(r=>'<li>'+libLink(r.value,r.note)+'</li>').join('')+'</ol></details>':'';};
+const workspaceTabs=workspace;
+workspace=function(key){const r=capRoute();
+ if(key==='news'&&r==='#news/capital')return srFrame('Capital · Prudential requirements · SREP outcome: the ECB’s 2026 SREP results, P2R by bank and supervisory measures.',srepOutcomes()+capSources());
+ if(key==='news'&&r==='#news/capital/cet1')return srFrame('Capital · Prudential requirements · CET1: each bank’s CET1 requirement, its parts and headroom to the latest ratio.',capCet1()+capSources());
+ if(key==='news'&&r==='#news/capital/p2r')return srFrame('Capital · Prudential requirements · P2R: latest Pillar 2 requirement by bank and its movement since 2024.',capP2RBlock('tabs')+capSources());
+ return workspaceTabs(key);};

@@ -799,3 +799,50 @@ body:not(.kt-show-checkpoints) .geo-layout{grid-template-columns:minmax(0,1fr)!i
 .srep-cols{overflow-x:auto}
 .srep-cols-plot,.srep-cols-x{min-width:560px}
 @media(max-width:640px){.srep-avg .lib-stack-row{grid-template-columns:1fr auto}.srep-big{font-size:38px}}
+
+/* Capital › Prudential requirements tabs (SREP outcome · CET1 · P2R) */
+.cap-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 12px}
+.cap-chips{display:inline-flex;flex-wrap:wrap;gap:6px}
+.cap-chip,.cap-name{font:inherit;font-size:12.5px;padding:5px 11px;border:1px solid var(--line,#d9d4cc);border-radius:999px;background:transparent;color:inherit;cursor:pointer}
+.cap-chip.on{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
+.cap-name.on{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+.cap-p2r[data-view="latest"] .cap-v-history,.cap-p2r[data-view="history"] .cap-v-latest{display:none}
+.cap-names{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+/* columns: value label sits on the column top, previous year as a point */
+.cap-cols .srep-col>i{position:relative;overflow:visible}
+.cap-cols .srep-col>b,.cap-cols .srep-col>small{display:none}
+.cap-lbl{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1.05;white-space:nowrap;background:rgba(255,255,255,.88);border-radius:4px;padding:1px 3px;z-index:2}
+.cap-lbl b{font-size:12px;font-style:normal}
+.cap-lbl small{font-size:10.5px;font-style:normal}
+.cap-lbl em{font-size:10px;font-style:normal;color:#8b6b00;font-weight:600}
+.cap-cols .srep-col>u{display:none}
+.cap-cols .srep-col>u.cap-dot{display:block;position:absolute;left:50%;width:9px;height:9px;margin:0 0 -4.5px -4.5px;border:2px solid #1f3a5f;background:#fff;border-radius:50%;border-top:2px solid #1f3a5f;z-index:3}
+.cap-cols .srep-col.me>u.cap-dot{border-color:#C8102E}
+.cap-cols .srep-col.old>i{background:repeating-linear-gradient(135deg,#1f3a5f 0 5px,#8796ab 5px 9px)}
+.srep-legend2 i.dot{width:9px;height:9px;border:2px solid #1f3a5f;border-radius:50%;background:#fff;box-sizing:border-box}
+.srep-legend2 i.old{background:repeating-linear-gradient(135deg,#1f3a5f 0 3px,#8796ab 3px 6px)}
+.srep-legend2 i.san{background:#C8102E;height:3px}
+.srep-legend2 i.peer{background:#9aa7b8;height:2px}
+[data-grp][hidden]{display:none!important}
+/* history lines */
+.cap-hist{width:100%;height:auto;max-height:380px;display:block;margin:4px 0}
+.cap-hist .ax line{stroke:#e7e2da}
+.cap-hist text{font-size:11px;fill:#6d675f}
+.cap-hist .ax text{text-anchor:end}
+.cap-hist .ax-x{text-anchor:middle;font-weight:600}
+.cap-hist .cap-med{fill:none;stroke:#3d7f8a;stroke-width:1.5;stroke-dasharray:5 4}
+.cap-ln polyline{fill:none;stroke:#b8c1cd;stroke-width:1.5}
+.cap-ln circle{fill:#b8c1cd}
+.cap-ln text{display:none;font-weight:600;fill:#1f3a5f}
+.cap-ln:hover polyline,.cap-ln.hl polyline{stroke:#1f3a5f;stroke-width:2.5}
+.cap-ln:hover circle,.cap-ln.hl circle{fill:#1f3a5f}
+.cap-ln:hover text,.cap-ln.hl text{display:block}
+.cap-ln.me polyline{stroke:#C8102E;stroke-width:3}.cap-ln.me circle{fill:#C8102E}.cap-ln.me text{fill:#C8102E}
+/* CET1: latest-published rows */
+.cap-old{background:repeating-linear-gradient(135deg,#8b8378 0 6px,#cfc8bd 6px 11px)!important}
+.cap-old em{color:#fff;font-style:normal;font-size:11px;font-weight:700;padding-left:6px;text-shadow:0 0 3px #4a453f}
+.cap-tag{display:inline-block;font-size:10.5px;font-weight:700;color:#8b6b00;background:#fdf3d6;border:1px solid #ecd9a0;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.lib-legend .cap-old-key{background:repeating-linear-gradient(135deg,#8b8378 0 3px,#cfc8bd 3px 6px)}
+.cap-notes{margin:10px 0;padding-left:18px;font-size:13px;color:#5f5a52}
+.cap-notes li{margin:3px 0}
+.cap-cet1 .lib-stack-row>div:first-child{min-width:0}
