@@ -231,6 +231,16 @@ for(const [name,file] of [['Crisis Management','dist/Crisis Management.html'],['
  L(net.length===0,name+': Physical page makes no network requests',net);
  L(errs.length===0,name+': no script errors on the Physical page',errs);await ctx.close();}
 
+/* ---------- G. Crisis Management frozen bar ---------- */
+S('G. Crisis Management frozen tab bar');
+for(const [name,file,want] of [['Crisis Management','dist/Crisis Management.html',true],['Risk Monitor (shared file)','dist/Risk Monitor.html',false]]){
+ const {p,ctx,errs}=await open(file,'#crisis/signals',{width:1024,height:768});await p.evaluate(()=>scrollTo(0,1500));await p.waitForTimeout(200);
+ const g=await p.evaluate(()=>{const d=document.querySelector('.dock-gear'),h=document.getElementById('open-settings');return {dock:document.querySelector('.crisis-nav-dock').getBoundingClientRect().top,dg:!!d&&d.getBoundingClientRect().top<70,hg:!!h.offsetParent};});
+ if(want){L(g.dock===0&&g.dg&&!g.hg,name+': tab bar stays frozen at the top with the settings button in it; header button hidden',g);
+  await p.click('.dock-gear');await p.waitForTimeout(300);L(await p.evaluate(()=>!!document.querySelector('dialog[open]')),name+': the settings button in the bar opens Settings');}
+ else L(!g.dg&&g.hg,name+': unchanged, settings button stays in the header',g);
+ L(errs.length===0,name+': no script errors',errs);await ctx.close();}
+
 await b.close();
 const fails=res.filter(r=>!r.ok);
 const md=['# Quality check','',new Date().toISOString().slice(0,16).replace('T',' ')+' UTC · '+res.length+' checks · '+(fails.length?fails.length+' failed':'all passed'),''];

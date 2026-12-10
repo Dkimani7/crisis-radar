@@ -1820,3 +1820,13 @@ const crisisIntelPhys=crisisIntel;
 crisisIntel=function(topic){return topic===physicalTopic?physicalPage():crisisIntelPhys(topic);};
 const topicExecutiveSummaryPhys=topicExecutiveSummary;
 topicExecutiveSummary=function(topic,briefs){const s=topic===physicalTopic&&phBriefs().get('summary');return s?'<section class="topic-exec"><h3>Executive summary</h3><p>'+esc(s.text)+'</p></section>':topicExecutiveSummaryPhys(topic,briefs);};
+
+/* ===== Crisis Management copy only: the settings button sits at the right of the frozen tab bar (the Risk Monitor is
+   unchanged). The button in the bar opens the same settings as the header one, which is hidden while the bar is shown. ===== */
+if(RM_SCOPE==='crisis'){
+ const crisisNavigationScoped=crisisNavigation;
+ crisisNavigation=function(){const h=crisisNavigationScoped();const i=h.lastIndexOf('</div>');
+  return i<0?h:h.slice(0,i)+'<button type="button" class="settings-gear dock-gear" data-dock-settings aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer">'+
+   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"></circle></svg></button>'+h.slice(i);};
+ document.addEventListener('click',e=>{if(e.target.closest('[data-dock-settings]')){e.preventDefault();const g=document.getElementById('open-settings');if(g)g.click();}});
+}

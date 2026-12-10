@@ -531,3 +531,10 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - The page focuses on Santander markets, and the Brazil deep dive is present.
   - The country filter works.
   - The page makes no network requests.
+
+## Crisis Management: settings button in the frozen tab bar (current)
+
+- This applies to the Crisis Management copy only. The tab bar (Executive view … All Signals) stays frozen at the top while scrolling, and the settings button now sits at its right end.
+- The header settings button is hidden in that copy. The bar button opens the same Settings.
+- The consolidated Risk Monitor is unchanged.
+- `tests/quality.js` section G checks both copies.
