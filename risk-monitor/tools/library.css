@@ -521,7 +521,6 @@ dialog.wg-dialog{max-width:min(980px,96vw)}
 .geo-side .gcp-body em{font-size:12.5px;line-height:1.45;color:#4a4f57;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .gcp-meta{width:100%}.gcp-flags{margin-left:auto;font-size:14px;letter-spacing:1px;line-height:1}
 /* Crisis Management carve-out */
-body.scope-crisis #nav{display:none}
 body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-left:10px}
 .scope-out{color:inherit}
 
@@ -649,3 +648,6 @@ body:has(.kt-strip) .crisis-back{display:none}
 @media (max-width:600px){.wg-imp{grid-template-columns:1fr}.wg-imp dd{margin-bottom:6px}}
 /* Wargames rows: keep the kind · sub-area label on one line on phones */
 @media (max-width:600px){.wg-compact .wg-line .c-date{flex-wrap:nowrap;min-width:0;align-items:baseline}.wg-compact .wg-line .c-date strong{flex:none}.wg-compact .wg-line .c-date span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* Crisis carve-out front page: four view tiles in one row on wide screens */
+@media (min-width:1100px){body.scope-crisis[data-page="home"] .section .grid:not(.dates){grid-template-columns:repeat(4,minmax(0,1fr))}}

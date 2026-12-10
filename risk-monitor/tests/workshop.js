@@ -89,7 +89,7 @@ if(cdl){const CC=path.join(W,cdl.suggestedFilename());await cdl.saveAs(CC);const
  L(!/rm-workshop|createObjectURL|new Blob|\.download\s*=|showOpenFilePicker|fetch\(/.test(cText),'Crisis Management copy has no Workshop and no file or network code');
  const cp=await ctx.newPage();cp.on('pageerror',e=>errs.push('crisis copy '+e.message));await cp.goto('file://'+encodeURI(CC)+'#news');await cp.waitForTimeout(600);
  const cv=await cp.evaluate(()=>({route:activeRoute,nav:Object.keys(labels).join(),brand:document.querySelector('header .brand').textContent,out:[...document.querySelectorAll('#main a[href^="#"]')].filter(a=>!/^#crisis/.test(a.getAttribute('href'))).length,t:signals.map(s=>s.id).filter(i=>/^T0/.test(i)).sort().join()}));
- L(cv.route==='#crisis'&&cv.nav==='crisis'&&/^Crisis Management/.test(cv.brand)&&cv.out===0&&cv.t==='T01,T02,T03','Crisis Management copy: only Crisis pages, S&R links redirect, published items shown',cv);await cp.close();}
+ L(cv.route==='#crisis'&&cv.nav==='home,crisis'&&/^Crisis Management/.test(cv.brand)&&cv.out===0&&cv.t==='T01,T02,T03','Crisis Management copy: only Crisis pages and the Crisis front page, S&R links redirect, published items shown',cv);await cp.close();}
 L(!/rm-workshop|createObjectURL|new Blob|\.download\s*=|showOpenFilePicker|fetch\(/.test(rcText),'reader copy has no Workshop and no file or network code');
 L(/Test/.test(fs.readFileSync(FILE,'utf8'))&&/16:30/.test(fs.readFileSync(FILE,'utf8')),'the working file is saved with the publication');
 const r=await ctx.newPage();r.on('pageerror',e=>errs.push('reader '+e.message));

@@ -1489,16 +1489,16 @@ navigate=function(hash,writeHistory=true,resetScroll=true){
 };
 
 /* ===================== Two dashboards: the consolidated Risk Monitor, and a Crisis Management carve-out =====================
-   The carve-out is the same page with meta.scope='crisis': only Crisis Management pages, no Front Page, S&R News or Regulatory Radar. */
+   The carve-out is the same page with meta.scope='crisis': only Crisis Management pages and a Crisis front page; no S&R News or Regulatory Radar. */
 const RM_SCOPE=(typeof RM_BUILT!=='undefined'&&RM_BUILT&&RM_BUILT.meta&&RM_BUILT.meta.scope)||'';
 if(RM_SCOPE==='crisis'){
- const inScope=h=>/^#crisis(?:[\/?]|$)/.test(String(h||''));
- Object.keys(labels).forEach(k=>{if(k!=='crisis')delete labels[k];});
+ const inScope=h=>/^#(?:crisis(?:[\/?]|$)|home$)/.test(String(h||''));
+ Object.keys(labels).forEach(k=>{if(k!=='crisis'&&k!=='home')delete labels[k];});
  if(!inScope(activeRoute)){activeRoute='#crisis';try{history.replaceState(null,'','#crisis');}catch{}}
  const navigateScoped=navigate;
  navigate=function(hash,...rest){return navigateScoped(inScope(hash)?hash:'#crisis',...rest);};
  document.body.classList.add('scope-crisis');document.title='Crisis Management';
- const brand=document.querySelector('header .brand');if(brand){brand.setAttribute('href','#crisis');brand.innerHTML='<i></i>Crisis Management<small>Risk Monitor</small>';}
+ const brand=document.querySelector('header .brand');if(brand){brand.setAttribute('href','#home');brand.innerHTML='<i></i>Crisis Management<small>Risk Monitor</small>';}
  // links that lead out of Crisis Management (to S&R News, Radar or the Front Page) are shown as plain text
  const renderScoped=render;
  render=function(){renderScoped();document.querySelectorAll('#main a[href^="#"]').forEach(a=>{if(!inScope(a.getAttribute('href'))){const s=document.createElement('span');s.className='scope-out';s.innerHTML=a.innerHTML;a.replaceWith(s);}});};
@@ -2044,3 +2044,62 @@ wgTopicSummary=function(w,rows){
  const span=yrs.length?(Math.min(...yrs)===Math.max(...yrs)?' in '+Math.max(...yrs):' from '+Math.min(...yrs)+' to '+Math.max(...yrs)):'';
  return (WG2_TAKE[w[0]]?WG2_TAKE[w[0]]+' ':'')+rows.length+' events'+span+(refs?' ('+refs+' reference cases researched in depth)':'')+'. '+
   (big.length?'Largest stated losses: '+big.join(', ')+'. ':'')+(latest?'Most recent: '+wgClip(latest.title,120)+' ('+wg2Date(latest)+').':'');};
+
+/* ===== Crisis Management carve-out: its own Front Page, with Crisis items only (10 Dec 2026).
+   Same layout as the Risk Monitor Front Page: next crisis checkpoint, the edition headline and leads, then crisis dates
+   coming up and a tile for each Crisis Management view. ===== */
+if(RM_SCOPE==='crisis'){
+ const homeFull=home;
+ home=function(){
+  const h=homeFull(),cut=h.indexOf('<section class="section"><div class="sectionhead"><h2>Coming up');
+  const top=cut>0?h.slice(0,cut):h;
+  const disp=new Map((typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Events'):[]).map(r=>[String(r['Event ID']),r['Display Title']]));
+  const today=crisisEdition.date,day=864e5;
+  const ev=crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')&&e.date>=today).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+  const coming='<section class="section"><div class="sectionhead"><h2>Coming up</h2><span class="meta">Crisis checkpoints</span></div><div class="grid dates">'+
+   (ev.length?ev.map((e,i)=>{const d=Math.round((Date.parse(e.date)-Date.parse(today))/day),kind=String(e.text||'').split(' · ')[0];
+    return '<a class="tile'+(i===0?' mint':'')+'" href="#crisis/calendar" data-open="'+esc(e.id)+'"><div class="num">'+(d===0?'Today':d+' <small>days</small>')+'</div><span class="meta">'+esc(displayDate(e.date))+(kind?' · '+esc(kind):'')+'</span><h3>'+esc(disp.get(String(e.id))||e.title)+'</h3></a>';}).join(''):'<p>No dated crisis checkpoint ahead in this edition.</p>')+'</div></section>';
+  const high=signals.filter(x=>/High|Critical/.test(x.level)).length,direct=signals.filter(x=>x.direct===true||x.direct==='TRUE'||x.relevance==='direct').length;
+  const counts=executiveRiskTypes.map(t=>[t,signals.filter(x=>(x.areas||[]).includes(t)||x.type===t).length]).sort((a,b)=>b[1]-a[1]);
+  const peerInc=signals.filter(x=>(x.peers||[]).length&&/Cyber|Operational|Third/.test([x.type,...(x.areas||[])].join(' '))).sort((a,b)=>String(b.published||b.date).localeCompare(String(a.published||a.date)))[0];
+  const wg=(typeof wgIncidents==='function'?wgIncidents():[]),wgRef=wg.filter(o=>o.ref).length;
+  const tiles=[
+   ['#crisis','Executive view','Threat level '+crisisThreat,signals.length+' signals · '+high+' High or Critical'+(direct?' · '+direct+' Santander-specific':'')],
+   [ktHref(),'Key topics',counts[0]?counts[0][0]+' leads':'Key topics',counts.slice(0,3).filter(c=>c[1]).map(c=>c[0]+' '+c[1]).join(' · ')],
+   ['#crisis/incidents','Incidents',peerInc?(peerInc.shortTitle||peerInc.title):'No new peer incident',peerInc?'Latest peer cyber or operational incident':''],
+   ['#crisis/wargames','Wargames',wg.length+' real incidents to rehearse',wgRef+' reference cases researched in depth, across 7 topics']];
+  const across='<section class="section"><div class="sectionhead"><h2>Across Crisis Management</h2></div><div class="grid">'+tiles.map(([href,tag,title,sub])=>
+   '<a class="tile" href="'+esc(href)+'"><div class="meta">'+esc(tag)+'</div><h3>'+esc(title)+'</h3>'+(sub?'<p class="meta">'+esc(sub)+'</p>':'')+'<span class="link">Open '+esc(tag)+' →</span></a>').join('')+'</div></section>';
+  return top+coming+across;};
+}
+
+/* ===== Regulatory Radar calendar on the same component as the Crisis and S&R News calendars (10 Dec 2026):
+   Month · Week · Day · Schedule, dated as of the current edition. It shows the Radar items in the current Geography /
+   Topic / Institution view (consultation closes, application dates, planned consultations) plus Radar events.
+   The same date and subject is shown once (e.g. "Draft RTS…" and "EBA consultation… closes" on the same day). ===== */
+radarCalendar=function(items){
+ const stem=t=>new Set(String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=5&&!/^(consultation|closes|deadline|applies|application|paper|draft|final|planned)$/.test(w)).map(w=>w.slice(0,6)));
+ const raw=[];
+ const add=o=>raw.push(o);
+ const ev=(radarEvents||[]).filter(e=>state.radar.institution!=='small'&&(state.radar.topic==='all'||state.radar.topic===e.topic));
+ items.forEach(x=>{
+  [['close','Consultation closes'],['apply','Applies']].forEach(([f,k])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(x[f]||''))add({title:k+': '+x.title,text:x.text||'',date:x[f],dateLabel:displayDate(x[f]),place:[x.authority,k].filter(Boolean).join(' · '),source:x.authority,sources:x.documents||[]});});
+  if(x.planned)add({title:'Planned consultation: '+x.title,text:x.text||'',date:'',dateLabel:x.planned,place:[x.authority,'Planned consultation'].filter(Boolean).join(' · '),source:x.authority,sources:x.documents||[]});});
+ ev.forEach(e=>add({title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:e.kind||'',source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]}));
+ // one entry per date and subject: same date and two shared distinctive words → keep the fuller one
+ const out=[];
+ raw.forEach(o=>{const s=stem(o.title.replace(/^[^:]+:\s*/,''));const dup=out.find(p=>p.date&&p.date===o.date&&[...stem(p.title.replace(/^[^:]+:\s*/,''))].filter(w=>s.has(w)).length>=2);
+  if(!dup)out.push(o);else if(String(o.text).length>String(dup.text).length){dup.text=o.text;dup.sources=[...(dup.sources||[]),...(o.sources||[])].filter((d,i,a)=>a.findIndex(z=>(z||[])[1]===(d||[])[1])===i);}});
+ let n=0;const list=out.map(o=>{const id='rcal-'+(++n);SR_CAL.set(id,o);return {id,recordKind:'event',recordStatus:'active',...o};}).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+ const keep=crisisScheduleEvents;crisisScheduleEvents=()=>list;
+ try{return crisisCalendar().replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,'<h2>Regulatory calendar</h2>');}finally{crisisScheduleEvents=keep;}
+};
+
+/* Front Page "Across the desk": the Regulatory Radar tile shows the next consultation close on or after today's edition,
+   not a fixed past date. */
+if(RM_SCOPE!=='crisis'){
+ const homeDesk=home;
+ home=function(){const h=homeDesk(),today=crisisEdition.date;
+  const nx=(DB.radar||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.close||'')&&x.close>=today).sort((a,b)=>a.close.localeCompare(b.close))[0];
+  return nx?h.replace('25 Nov · Investment firm reclassification',esc(displayDate(nx.close)+' · '+(nx.short||nx.title))):h;};
+}

@@ -612,3 +612,15 @@ The Financial impact tab stays as before.
 - **18 missing events were added** in our existing format: France 2024 snap election, EU duties on Chinese EVs, Great East Japan earthquake, Ahr floods, Kahramanmaraş earthquakes, 2003 Northeast blackout, 2021 European grid split, 2021 PHP source compromise, Fastly, AWS December 2021, FAA NOTAM, Microsoft WAN January 2023, Azure Central US July 2024, Change Healthcare, Synapse, Iceland 2008, SVB UK, Metropolitan Capital Bank & Trust.
 - **The paper's official sources were added to 24 existing cases.** A link already listed was not repeated.
 - **Two archive items are kept out of the list** because a reference case now covers the same event: a:422 (Cloudflare) and a:397 (Metropolitan Capital).
+
+## Crisis front page and aligned calendars (10 Dec 2026)
+- **Crisis Management copy has its own Front Page.** It uses the same layout as the Risk Monitor Front Page, with Crisis content only:
+  - the next crisis checkpoint;
+  - the edition headline and leads;
+  - the next four crisis dates;
+  - tiles for the Executive view, Key topics, Incidents and Wargames.
+- **Regulatory Radar calendar** now uses the same Month, Week, Day and Schedule component as the Crisis and S&R News calendars.
+  - It is dated from the current edition.
+  - It follows the Radar filters.
+  - It shows the same date and subject only once.
+- **Front Page Radar tile** shows the next consultation close on or after today's edition date.
