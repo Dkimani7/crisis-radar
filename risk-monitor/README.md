@@ -565,3 +565,39 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - The "Back to executive view" link is hidden there, because the tab bar covers it.
 - **Topic summaries:** the executive summaries at the top of the topic pages now come from `Settings.topic_summary_<topic>` (`tools/seed_topic_summaries.py`), written from this edition's signals. The built-in copy was from an older edition: it described MUFG and Sawyer on the Cyber page.
 - Quality section H checks the tab, the switcher and that every topic summary comes from the workbook.
+
+## Wargames: seven compact topics with sub-areas (current, 10 Dec 2026)
+
+**Purpose.** Wargames make exercises realistic. They use real incidents from any year, newest first. Older incidents are marked **Reference case**.
+
+**Topics and sub-areas.** Each topic is a tab. Each sub-area is a chip, with **All** first.
+
+| Topic | Sub-areas |
+|---|---|
+| Cyber | Ransomware & extortion · Data leak & breach · Intrusion, theft & DDoS · AI-enabled attacks |
+| Operational & third party | IT outage · Third-party outage & failure (CrowdStrike, AWS, Azure, Cloudflare, Google Cloud, PHP2Shell, CDK…) |
+| Physical events | Floods & storms · Wildfires, heat & drought · Earthquakes · **Power outages** (Iberian blackout 2025, European grid 2006, Chile 2025, Heathrow…) |
+| Fraud & conduct | Fraud & scams · Financial crime & AML · Conduct & enforcement |
+| Liquidity | **Deposit runs** (actual fast outflows only) · Funding & market stress · Supervisory action & fines · Emergency support |
+| Resolution | Global financial crisis 2007–09 · 2023 banking turmoil · Europe: resolutions & bail-ins · US small-bank failures · Other failures & licence revocations |
+| Geopolitics | Elections (where something big happened) · Trade wars & tariffs · War, conflict & sanctions. **No macroeconomics.** |
+
+The Financial impact tab stays as before.
+
+**Where the cases come from**
+- Reference cases are in the **Wargame cases** sheet (`tools/seed_wargame_cases.py`).
+- Columns: Topics ("Topic › Sub-area | …"), Date, Headline, Who, Executive summary, What happened, Business service / Customer / Financial impact, Fines and regulatory, Other impact, Time to resolution, Root cause, Sources (at least two), Verification.
+- Current news items and archive items are placed into sub-areas by rules in `wg2Map` (`tools/library.js`).
+- Physical-event incidents come from the **Physical events** sheet.
+
+**Detail view.** Click a headline to open it. The detail view shows:
+- the executive summary;
+- what happened, and who;
+- impact on business service, customers, financial, fines & regulatory, and other;
+- time to resolution;
+- root cause;
+- every source.
+
+**Sourcing.** Rules for sourcing:
+- A figure that only one source gives, or that we could not confirm, is marked as such in the text.
+- A field that the sources don't cover says "Not stated in the sources reviewed".

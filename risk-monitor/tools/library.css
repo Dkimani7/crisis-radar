@@ -631,3 +631,21 @@ body.scope-crisis:has(.dock-gear) header #open-settings{display:none}
 body:has(.kt-strip) .crisis-back{display:none}
 @media (max-width:1100px){.kt-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.kt-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.kt-strip a{flex:0 0 62%;scroll-snap-align:start}}
+
+/* Wargames: sub-area chips and the case detail view */
+.wg-subs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.wg-sub{border:1px solid var(--line,#d9d9d9);background:var(--paper,#fff);color:inherit;border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+.wg-sub small{color:var(--muted,#6b6b6b);margin-left:2px}
+.wg-sub.on{background:var(--wc,#12594e);border-color:var(--wc,#12594e);color:#fff}.wg-sub.on small{color:#fff;opacity:.85}
+.wg-sub:disabled{opacity:.45;cursor:default}
+.wg-sub-title{font-weight:500;opacity:.8}
+.wg-line.wg-ref .c-date span{font-weight:600}
+.wg-case .wg-sec{margin:12px 0}.wg-case .wg-sec h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.wg-case .wg-sec p{margin:0}
+.wg-case .wg-detail-view>summary{cursor:pointer;font-weight:600;margin:8px 0}
+.wg-imp{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:4px 12px;margin:0}
+.wg-imp>div{display:contents}.wg-imp dt{font-weight:600}.wg-imp dd{margin:0}
+.wg-srcs{margin:0;padding-left:20px}.wg-srcs li{margin:2px 0}
+@media (max-width:600px){.wg-imp{grid-template-columns:1fr}.wg-imp dd{margin-bottom:6px}}
+/* Wargames rows: keep the kind · sub-area label on one line on phones */
+@media (max-width:600px){.wg-compact .wg-line .c-date{flex-wrap:nowrap;min-width:0;align-items:baseline}.wg-compact .wg-line .c-date strong{flex:none}.wg-compact .wg-line .c-date span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
