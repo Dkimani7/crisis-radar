@@ -266,7 +266,7 @@ function fromSheets(book){
     const k = t.name.toLowerCase(); if(seenTopic[k]) flag('Topics',t._n,'Topic',t.name+' appears twice.'); seenTopic[k] = 1; delete t._n; });
   const topicNames = new Set(topics.map(t=>t.name));
   allSig.forEach(s=>(s.deskTopics||[]).forEach(t=>{ if(!topicNames.has(t)) flag('Signals','','Desk Topics',s.id+': desk topic "'+t+'" is not in the Topics sheet.'); }));
-  const sigIds = new Set(allSig.map(s=>s.id));
+  const sigIds = new Set([...allSig, ...(published||[])].map(s=>s.id));   // the published edition counts too (in the reader copy, Signals holds only earlier editions)
   const scheduleLabels = {}, additionalScheduleTopics = {};
   const ev = S.Events.rows.map(r=>({...obj(EVENTS,r), _n:r.n})).filter(e=>e.id).map(e=>{
     if(e.displayTitle||e.brief) scheduleLabels[e.id] = [e.displayTitle||e.title, e.brief||e.text];

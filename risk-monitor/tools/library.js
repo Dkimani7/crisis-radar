@@ -1501,3 +1501,9 @@ if(RM_SCOPE==='crisis'){
  const renderScoped=render;
  render=function(){renderScoped();document.querySelectorAll('#main a[href^="#"]').forEach(a=>{if(!inScope(a.getAttribute('href'))){const s=document.createElement('span');s.className='scope-out';s.innerHTML=a.innerHTML;a.replaceWith(s);}});};
 }
+
+/* An archive row that copies a signal of the current edition (same source link) is shown once: as the edition signal.
+   After the next edition the archive row is what keeps the item in All Signals. */
+const allSignalRowsDedup=allSignalRows;
+allSignalRows=function(){const urls=new Set(signals.map(s=>((s.sources||[])[0]||[])[1]).filter(Boolean));
+ return allSignalRowsDedup().filter(x=>x.kind!=='archive'||!x.src.url||!urls.has(x.src.url));};

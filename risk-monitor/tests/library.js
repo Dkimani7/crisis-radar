@@ -8,7 +8,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
  const db=RMX.fromSheets(JSON.parse(html.match(/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/)[1]).book).db;
  const L=db.library;
- ok(L.log.length===426,'2026 Signals: all 426 baseline items are in the data',L.log.length);
+ ok(L.log.length===446,'2026 Signals: the 426 baseline items plus 20 from the 10 Dec refresh are in the data',L.log.length);
  ok(L.providers.length===104,'Supplier register: 104 providers',L.providers.length);
  ok(L.capital.length===9&&L.capital.some(b=>b.me==='TRUE'&&/Santander/.test(b.name)),'Peer capital: Santander and 8 peers');
  ok(L.p2rHist.length===16,'P2R history: 16 banks',L.p2rHist.length);
@@ -22,7 +22,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+path.join(W,'index.html'));
   const r=await p.evaluate(()=>({lib:Object.fromEntries(Object.entries(DB.library).map(([k,v])=>[k,v.length])),fatal:DATA_SOURCE.issues.filter(i=>i.fatal).length}));
   await b.close();return r;})();
- ok(book.fatal===0&&book.lib.log===426&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===61&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
+ ok(book.fatal===0&&book.lib.log===446&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===61&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
  const sheets=RMX.toSheets(db).filter(s=>!RMX.LIBRARY.some(l=>l[0]===s.name));
  const r2=RMX.fromSheets(Object.fromEntries(sheets.map(s=>[s.name,s.aoa])));
  ok(!r2.issues.some(i=>i.fatal)&&r2.issues.filter(i=>/section shows empty/.test(i.msg)).length===RMX.LIBRARY.length,'a workbook without the library sheets still loads (sections listed under Checks)');
@@ -35,13 +35,13 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   if(w===1440){
    ok(await p.locator('.crisis-navigation a[aria-current="page"]').first().textContent()==='All Signals','the 2026 archive opens under the All Signals tab');
    ok((await p.locator('.hl-risk').count())===9,'High-level: one row per risk type (9)');
-   ok(/293 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 293 crisis signals (35 edition + 258 archive items in crisis categories)');
+   ok(/278 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 278 crisis signals (20 edition + 258 archive items in crisis categories; archive copies of this edition shown once)');
    ok(await p.evaluate(()=>!allSignalRows().some(x=>['Supervisory','Policy','Rating action','Macro/markets','Bank disclosure'].includes(x.category))),'Crisis All Signals holds no supervisory, policy, rating, market or disclosure items');
    await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(350);
    ok(await p.evaluate(()=>document.getElementById('hl-drawer').classList.contains('open')&&libState.mode==='overview'&&/Third parties/.test(document.getElementById('hl-side-title').textContent)),'clicking a risk row slides in its summary on the right and stays on the high-level view');
    await p.keyboard.press('Escape');await p.waitForTimeout(300);ok(await p.evaluate(()=>!document.getElementById('hl-drawer').classList.contains('open')),'Escape closes the panel');
    await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(350);await p.click('[data-hl-detail]');await p.waitForTimeout(200);
-   ok(await p.evaluate(()=>libState.mode==='detail'&&libState.risk==='Third parties'&&libLogHits().length===19)&&(await p.locator('.sfb-chip').count())===1,'the panel button opens its signals in detail (19) with a chip');
+   ok(await p.evaluate(()=>libState.mode==='detail'&&libState.risk==='Third parties'&&libLogHits().length===16)&&(await p.locator('.sfb-chip').count())===1,'the panel button opens its signals in detail (16) with a chip');
    await p.click('.sfb-chip');await p.waitForTimeout(150);
    await p.fill('[data-lib-q]','Santander');await p.waitForTimeout(450);
    const n=Number((await p.locator('[data-sfb-status] .sfb-count').textContent()).split(' ')[0]);

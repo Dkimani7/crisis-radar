@@ -1,0 +1,35 @@
+// node tests/crisis_refresh.js <project dir> <out dir>
+// Check the 10 Dec crisis refresh in both dashboards: data checks, edition, signals, every crisis page, phone width, no script errors
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];const out=process.argv[3];let fails=0;
+const L=(ok,msg,x)=>{if(!ok)fails++;console.log((ok?'PASS ':'FAIL ')+msg+(x!==undefined?' '+JSON.stringify(x).slice(0,400):''));};
+for(const f of ['index.html','dist/Crisis Management.html']){
+ const p=await b.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>errs.push(f+': '+e.message));
+ await p.goto('file://'+process.argv[2]+'/'+encodeURI(f)+'#crisis');await p.waitForTimeout(700);
+ const d=await p.evaluate(()=>({issues:(DATA_SOURCE.issues||[]).map(i=>[i.sheet,i.row,i.col,i.msg].join(' · ')),label:crisisEdition.label,window:crisisEdition.window,date:crisisEdition.date,n:signals.length,
+  ids:signals.map(s=>s.id),high:signals.filter(s=>s.level==='High').map(s=>s.id),pdf:pdfItems().map(x=>x.id),events:crisisEdition.events.filter(e=>e.recordStatus!=='retired').map(e=>e.id),
+  summary:document.querySelector('#main').innerText}));
+ L(d.issues.length===0,f+': no data-check warnings',d.issues);
+ L(d.date==='2026-12-10'&&d.label==='10 December 2026','edition shown is 10 December 2026',[d.label,d.window]);
+ L(d.n===20&&d.ids.every(i=>/^R(8[2-9]|9\d|10[01])$/.test(i)),'20 new signals on the page (R82–R101)',d.n);
+ L(d.high.join()==='R82','one High signal: the Iran war (R82)',d.high);
+ L(d.pdf.slice(0,7).join()==='R82,R85,R86,R87,R89,R90,R91','PDF report holds the 7 chosen items in order',d.pdf);
+ L(['E16','E21','E22','E23','E24','E25'].every(e=>d.events.includes(e))&&!d.events.includes('E13'),'calendar: new checkpoints in, past ones retired',d.events);
+ L(/proposed 2,308 job cuts/.test(d.summary)&&!/Deutsche Bank document leak/.test(d.summary),'executive summary is the new one');
+ const routes=await p.$$eval('#main nav a[href^="#crisis"]',as=>[...new Set(as.map(a=>a.getAttribute('href')))]);
+ const extra=['#crisis/intelligence/geopolitics','#crisis/intelligence/cyber-fraud-ai-related-risks','#crisis/intelligence/reputational-conduct','#crisis/signals?topic=Countries'];
+ for(const r of [...routes,...extra]){await p.evaluate(h=>{location.hash=h},r);await p.waitForTimeout(350);
+  const t=await p.evaluate(()=>document.querySelector('#main').innerText.length);if(t<300)L(false,f+' '+r+' renders content',t);}
+ console.log('  visited',routes.length+extra.length,'crisis routes in',f);
+ await p.evaluate(()=>{location.hash='#crisis/intelligence/geopolitics'});await p.waitForTimeout(400);
+ const g=await p.evaluate(()=>[...document.querySelectorAll('.gcp li b')].map(x=>x.textContent).join(' | '));L(/Paris|Cortes|Santander/.test(g),'Geopolitics checkpoints show the new dates',g);
+ await p.evaluate(()=>{location.hash='#crisis/wargames'});await p.waitForTimeout(500);
+ const w=await p.evaluate(()=>wgIncidents().filter(x=>/Standard Chartered|BRED|deepfake/i.test(JSON.stringify(x))).length);L(w>=2,'Wargames picks up the new peer incidents',w);
+ await p.evaluate(()=>{location.hash='#crisis'});await p.waitForTimeout(400);await p.screenshot({path:out+'/refresh-'+(f==='index.html'?'rm':'cm')+'.png'});
+ // open a signal pop-up
+ await p.evaluate(()=>{location.hash='#crisis/signals'});await p.waitForTimeout(400);await p.evaluate(()=>{libState.mode='detail';libState.q='2,308';render();});await p.waitForTimeout(300);
+ const opened=await p.evaluate(()=>{const b=document.querySelector('#main [data-sig-open="R87"] .sig-more');if(!b)return 'no R87 row';b.click();return dialog.open&&/2,308/.test(dialog.innerText);});L(opened===true,f+': a new signal opens its detail',opened);
+ await p.close();
+ const q=await b.newPage({viewport:{width:390,height:800}});q.on('pageerror',e=>errs.push(f+' 390: '+e.message));await q.goto('file://'+process.argv[2]+'/'+encodeURI(f)+'#crisis');await q.waitForTimeout(500);
+ L(await q.evaluate(()=>document.documentElement.scrollWidth)<=390,f+': phone width, no sideways scroll');await q.close();
+}
+L(errs.length===0,'no script errors',errs);await b.close();console.log(fails?fails+' failed':'all passed');process.exit(fails?1:0);})();
