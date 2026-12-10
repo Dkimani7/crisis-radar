@@ -74,9 +74,10 @@ TOPICS = [['Topic', 'Executive summary'],
 book = u.read_xlsx(WB); added = 0
 S = book.get('Wargame incidents') or [H]
 if S and 'What happened next' not in [str(x) for x in S[0]]: S[0] = list(S[0]) + ['What happened next']
-have = {(str(r[0]), str(r[2])) for r in S[1:]}
+key = lambda h: str(h).split(':')[0].strip().lower()   # the case is known by its institution; topics and wording may be corrected later
+have = {key(r[2]) for r in S[1:]}
 for r in ROWS:
-    if (r[0], r[2]) not in have: S.append(r); added += 1
+    if key(r[2]) not in have: S.append(r); added += 1
 book['Wargame incidents'] = S
 T = book.get('Wargame topics') or [TOPICS[0]]
 if not any(str(r[0]) == AI for r in T[1:]): T.append(TOPICS[1]); added += 1

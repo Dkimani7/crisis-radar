@@ -580,3 +580,8 @@ body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spac
 .inc-period-note{margin:4px 0 0}
 @media (max-width:600px){.inc-period{width:100%}.inc-period select{flex:1}}
 .inc-updated{font-weight:600;color:var(--accent,#1f5c55)}
+
+/* All Signals summary drawer: fully hidden while closed. Hidden with pointer-events alone, a full-screen fixed layer can still
+   take the scroll gesture on iPad (WebKit), which froze the All Signals page. Visibility waits for the slide-out to finish. */
+#hl-drawer:not(.open){visibility:hidden;transition:visibility 0s linear .26s}
+#hl-drawer.open{visibility:visible;transition:visibility 0s}

@@ -26,11 +26,19 @@ for r in S[1:]:
     for g in groups.values():
         if g and g[0] is not r and (str(g[0][iu]).strip(), str(g[0][idt]).strip()) == k and str(g[0][ih]).strip() != str(r[ih]).strip() and similar(g[0], r) and r not in g:
             g.append(r); break
+# 3. the same event from different outlets or categories, reviewed by hand (tools/find_duplicates.py lists new candidates)
+from find_duplicates import SAME_EVENT
+byid = {str(r[0]): r for r in S[1:]}
+for d_, k_ in SAME_EVENT.items():
+    if d_ in byid and k_ in byid:
+        g = groups.setdefault(('same-event', k_), [])
+        if byid[k_] not in g: g.insert(0, byid[k_])
+        if byid[d_] not in g: g.append(byid[d_])
 drop, seen = [], set()
 for rows in groups.values():
     rows = [r for r in rows if id(r) not in seen]
     if len(rows) > 1:
-        keep = sorted(rows, key=lambda r: 0 if str(r[iv]).startswith('Yes') else 1)[0]
+        keep = rows[0] if any(str(rows[0][0]) == SAME_EVENT.get(str(r[0])) for r in rows) else sorted(rows, key=lambda r: 0 if str(r[iv]).startswith('Yes') else 1)[0]
         for r in rows:
             if r is not keep:
                 drop.append(r); seen.add(id(r))

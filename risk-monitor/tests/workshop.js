@@ -101,7 +101,7 @@ L(await r.evaluate(()=>!document.querySelector('.wk-binbox,[href*="workspace"]')
 await r.keyboard.press('Escape');
 await r.goto('file://'+encodeURI(RC)+'#news/signals');await r.waitForTimeout(500);
 const ns=await r.evaluate(()=>({rows:secRows('news').length,ids:secRows('news').map(x=>x.id),inrep:document.querySelectorAll('.sec-row .sig-mark').length,arch:secRows('news').filter(x=>x.kind==='Archived').length}));
-L(ns.rows===84&&ns.ids.includes('t-srb-wp2027')&&ns.inrep===1&&ns.arch===1,'S&R All Signals: the 5 new items, 1 in report, the archived one still searchable (one repeated SREP item removed from the archive)',{rows:ns.rows,inrep:ns.inrep,arch:ns.arch});
+L(ns.rows===83&&ns.ids.includes('t-srb-wp2027')&&ns.inrep===1&&ns.arch===1,'S&R All Signals: the 5 new items, 1 in report, the archived one still searchable (repeated SREP and Fed items removed from the archive)',{rows:ns.rows,inrep:ns.inrep,arch:ns.arch});
 await r.click('.sec-row .sig-more');await r.waitForTimeout(300);L(await r.evaluate(()=>dialog.open),'Read more opens the item');await r.keyboard.press('Escape');
 await r.goto('file://'+encodeURI(RC)+'#radar/signals');await r.waitForTimeout(500);
 const rs=await r.evaluate(()=>secRows('radar').map(x=>x.id));L(rs.includes('t-bcbs-irrbb')&&!rs.includes('t-bcbs-consequential'),'Radar All Signals: included item shown, binned one not');

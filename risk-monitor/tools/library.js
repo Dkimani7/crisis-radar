@@ -1752,3 +1752,24 @@ crisisIncidents=function(){
 };
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-inc-period]');if(!s)return;
  const sp=crisisCalendarParams();if(s.value==='all')sp.delete('period');else sp.set('period',s.value);const q=sp.toString();location.hash='#crisis/incidents'+(q?'?'+q:'');});
+
+/* Wargames: the desk's reviewed allocation ("Wargame allocation" sheet) decides each item: Include with its topics, Exclude, or
+   Duplicate. It can also bring in an archive item the keyword filter missed (e.g. bank failures) and give it a clearer title.
+   Items not yet reviewed keep the rule-based topics and are marked o.unreviewed (the quality check lists them). */
+function wgAlloc(){const m=new Map(),names=new Map(WG_ALL().map(w=>[w[1],w[0]]));
+ (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Wargame allocation'):[]).forEach(r=>{const k=String(r.Key||'').trim();if(!k)return;
+  m.set(k,{d:String(r.Decision||'').trim(),topics:String(r.Topics||'').split('|').map(x=>names.get(x.trim())).filter(Boolean),reason:String(r.Reason||''),title:String(r.Title||'').trim()});});
+ return m;}
+function wgBuildArchive(id){const x=libRows('log').find(r=>String(r.id)===String(id));if(!x)return null;
+ const t=[x.headline,x.crisis].join(' ');
+ return {key:'a:'+x.id,arch:x.id,title:x.headline,date:(String(x.date||'').match(/^\d{4}(-\d\d)?(-\d\d)?/)||[''])[0],cat:x.category+' '+(x.sub||''),who:x.entity||x.region||'Not named',what:x.crisis||x.headline,
+  impact:x.severity||'',attention:/^yes/i.test(x.verified||'')?'Verified in the pack':'Unverified · check before use',
+  fixed:/restored|resolved|resumed|recovered|reimburs|acquires|paid/i.test(t)?'Reported resolved or depositors paid':'Not reported',root:'Not reported',src:x.source,url:x.url,
+  level:x.severity==='Medium'?'Watch':(x.severity||'Low'),place:x.region||''};}
+const wgIncidentsRules=wgIncidents;
+wgIncidents=function(){const al=wgAlloc(),list=wgIncidentsRules(),have=new Set(list.map(o=>o.key)),out=[];
+ const apply=(o,a)=>{o.topics=a.topics;o.topic=undefined;if(a.title)o.title=a.title;o.allocReason=a.reason;o.reviewed=true;return o;};
+ for(const o of list){const dm=String(o.date||'').match(/^\d{4}(-\d\d)?(-\d\d)?/);if(dm)o.date=dm[0];if(o.curated){out.push(o);continue;}const a=al.get(o.key);
+  if(!a){o.unreviewed=true;out.push(o);continue;}if(a.d==='Include'&&a.topics.length)out.push(apply(o,a));}
+ for(const [k,a] of al){if(a.d!=='Include'||!a.topics.length||have.has(k)||!k.startsWith('a:'))continue;const o=wgBuildArchive(k.slice(2));if(o&&/^\d{4}/.test(o.date))out.push(apply(o,a));}
+ const cur=typeof wgCurAll==='function'?wgCurAll():new Map();return out.filter(o=>!cur.has(wgCurKey(o)));};

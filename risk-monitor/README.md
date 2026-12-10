@@ -495,3 +495,20 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - no incident is dated after the edition.
 
   The total is 102 checks.
+
+## Wargames: reviewed allocation, duplicates and an iPad scroll fix (current)
+- **Every Wargames item now has a reviewed decision** in the new **"Wargame allocation"** sheet. Columns: Key, Decision, Topics, Reason, Title, Reviewed.
+  - Decisions are Include (with topics), Exclude, or Duplicate (naming the item it repeats). `tools/seed_wargame_allocation.py` writes the sheet; running it again gives the same result. The topic rules are in its header.
+  - Keyword rules now only cover items not yet reviewed, and `tests/quality.js` fails until each one is.
+  - Researched cases keep their topics on "Wargame incidents".
+- **Crédit Mutuel Arkéa** is filed under Cyber, Fraud and Third party. It was a cyber intrusion through a provider's platform, followed by instant transfers of about €100m from the bank's own account.
+  - It is dated 4 Nov 2026, the day the bank confirmed it. The earlier date, 18 Nov, was a press article's date.
+  - Sources: BleepingComputer, franceinfo, Silicon.fr, MoneyVox. JPMorgan/Visa/Mastercard is re-dated 19 Nov, the day the companies confirmed.
+- **Liquidity run** grows from 1 to 11 items. Bank failures and interventions that the keyword filter missed are now included: Ueno Bank, Alta Banka, Nano Banc, Banco Master and others.
+- **Excluded:** statements, diplomacy, price commentary, takedowns with no stated losses, unverified headlines with no named victim, and non-financial sectors.
+- **Duplicates removed:** eight Wargames items listed twice across signals, bank incidents and the archive (StanChart, BRED, Sawyer, Lloyds, NAB, CaixaBank, Redsys, Microsoft 365).
+  - Unclear archive titles now name the institution.
+- **Archive duplicates:** `tools/find_duplicates.py` flags pairs of items dated within 3 days that share an institution and either an amount or most headline words.
+  - Each flagged pair is reviewed by hand. Same-event pairs go to `SAME_EVENT`, and `clean_archive_duplicates.py` removes the copy, moving any desk source check onto the kept row. Different-event pairs go to `DISTINCT`.
+  - 18 same-event copies were removed (for example Sepblac/Openbank twice, the Chase software bug three times, the Webster deal twice), leaving 422 archive rows. Quality fails on any new unreviewed pair.
+- **iPad scroll on All Signals:** after a risk or month summary had been opened once, the closed drawer stayed laid over the page. It is now fully hidden when closed.

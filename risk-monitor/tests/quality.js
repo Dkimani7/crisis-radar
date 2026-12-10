@@ -159,14 +159,23 @@ S('E. Scope of information');
   O.claims=rmRecords(RM_BOOK,'Wargame incidents').filter(r=>/\bclaim(s|ed)?\b|offered|advertised|for sale/i.test(r['What happened'])&&!/unverified|not verified|unconfirmed|not confirmed|bank confirm|confirmed|disclosed/i.test(Object.values(r).join(' '))).map(r=>r.Headline);
   const wg=wgIncidents(),T=k=>wg.filter(o=>wgInTopic(o,k));
   O.geoBad=T('geo').filter(o=>!o.curated&&(WGR.cyber.test(o.title)||/\b(app|online banking|IT|cloud|software|outage|Microsoft|ransomware|data)\b/i.test(o.title)||!WGR.geo.test(o.title+' '+(o.what||'')))).map(o=>o.title);
-  O.cyberBad=T('cyber').filter(o=>!o.curated&&!WGR.cyber.test(o.title+' '+(o.what||'')+' '+(o.cat||''))).map(o=>o.title);
-  O.outBad=T('outage').filter(o=>!o.curated&&!WGR.outage.test(o.title+' '+(o.what||'')+' '+(o.cat||''))).map(o=>o.title);
+  O.cyberBad=T('cyber').filter(o=>!o.curated&&!(WGR.cyber.test(o.title+' '+(o.what||'')+' '+(o.cat||'')+' '+(o.allocReason||''))||/\b(theft|stolen|intrusion|attack)\b/i.test(o.allocReason||''))).map(o=>o.title);
+  O.outBad=T('outage').filter(o=>!o.curated&&!(WGR.outage.test(o.title+' '+(o.what||'')+' '+(o.cat||'')+' '+(o.allocReason||''))||/closed branches|suspended .*services|shutdown|down for|took .* down|showed customers/i.test(o.allocReason||''))).map(o=>o.title);
   O.notInc=wg.filter(o=>!o.curated&&(WGR.notIncident.test(o.title)||/^(Supervisory|Policy) /.test(o.cat||'')||(o.cat&&WGR.notIncidentSub.test(o.cat)))).map(o=>o.title);
   O.undated=wg.filter(o=>!/^\d{4}/.test(String(o.date))).map(o=>o.title);
   O.old=wg.filter(o=>!o.curated&&/^\d{4}/.test(o.date)&&String(o.date)<'2025').map(o=>o.title+' ('+o.date+')');
   O.unverifiedArch=wg.filter(o=>o.arch!==undefined&&!/Verified/.test(o.attention||'')&&!/Unverified/.test(o.attention||'')).length;
   O.darkweb=T('cyber').filter(o=>/dark ?web|forum|for sale|offers? .* records/i.test(o.title+' '+(o.what||''))).map(o=>o.title);
   O.topics=Object.fromEntries(WG_NAV().map(w=>[w[1],(w[0]==='fin'?wg.filter(o=>wgMoney(o)):T(w[0])).length]));
+  const al=wgAlloc();O.unrev=wg.filter(o=>!o.curated&&!o.reviewed).map(o=>o.key+' '+o.title);
+  O.allocBad=[...al].filter(([k,a])=>!['Include','Exclude','Duplicate'].includes(a.d)||(a.d==='Include'&&!a.topics.length)||!a.reason).map(([k])=>k);
+  O.excludedShown=wg.filter(o=>al.has(o.key)&&al.get(o.key).d!=='Include').map(o=>o.key);
+  O.dupOf=[...al].filter(([k,a])=>a.d==='Duplicate'&&!/\b(R\d+|BV\d+|a:\d+|signal|bank incident|researched|case)\b/i.test(a.reason)).map(([k])=>k);
+  const first=t=>String(t||'').toLowerCase().split(/[\s(,:–-]/)[0];O.dups=[];
+  for(let i=0;i<wg.length;i++)for(let j=i+1;j<wg.length;j++){const x=wg[i],y=wg[j],d=Math.abs(new Date(x.date)-new Date(y.date))/864e5;if(first(x.title).length>3&&first(x.title)===first(y.title)&&d<=3)O.dups.push(x.key+' ~ '+y.key);}
+  O.arkea=(wg.find(o=>/Arkéa/.test(o.title))||{}).topics||[];O.arkeaDate=(wg.find(o=>/Arkéa/.test(o.title))||{}).date;
+  O.liq=T('liquidity').filter(o=>!/fail|closed|licen[cs]e|interven|liquidat|bankrupt|run\b|resolution|frozen|guarantor/i.test(o.title+' '+(o.what||''))).map(o=>o.title);
+  O.third=T('third').filter(o=>!/provider|vendor|third[- ]party|outsourc|cloud|platform|law firm|Redsys|Cloudflare|Microsoft|Google|EY\b|marketing|tooling/i.test(o.title+' '+(o.what||'')+' '+(o.allocReason||''))).map(o=>o.title);
   return O;});
  L(e.noSrc.length===0,'every edition signal has a source link',e.noSrc);
  L(e.ev.length===0,'every active calendar checkpoint names a source',e.ev);
@@ -181,6 +190,16 @@ S('E. Scope of information');
  L(e.undated.length===0,'every Wargames event has a date',e.undated);
  L(e.unverifiedArch===0,'every archive item carries its verification status');
  L(Object.values(e.topics).every(n=>n>0),'every Wargames topic has events',e.topics);
+ L(e.unrev.length===0,'every Wargames item has a reviewed allocation (Wargame allocation sheet or a researched case)',e.unrev);
+ L(e.allocBad.length===0,'every allocation row has a valid decision, topics when included, and a reason',e.allocBad);
+ L(e.excludedShown.length===0,'excluded and duplicate items stay off Wargames',e.excludedShown);
+ L(e.dupOf.length===0,'every Duplicate row names the item it repeats',e.dupOf);
+ L(e.dups.length===0,'no event listed twice (same institution within 3 days)',e.dups);
+ {const open_=JSON.parse(require('child_process').execFileSync('python3',[require('path').join(ROOT,'tools','find_duplicates.py')]).toString()||'[]');
+  L(open_.length===0,'archive: no unreviewed near-duplicates (same institution within 3 days with the same amount or mostly the same words)',open_);}
+ L(['cyber','fraud','third'].every(k=>e.arkea.includes(k))&&e.arkeaDate==='2026-11-04','Crédit Mutuel Arkéa sits under Cyber, Fraud and Third party, dated 4 Nov 2026 (confirmation)',[e.arkea,e.arkeaDate]);
+ L(e.liq.length===0,'Liquidity holds only failures, interventions, licence losses or runs',e.liq);
+ L(e.third.length===0,'Third party holds only events where a provider failed or was the way in',e.third);
  console.log('  topic sizes:',JSON.stringify(e.topics));
  L(errs.length===0,'no script errors',errs);await ctx.close();}
 
