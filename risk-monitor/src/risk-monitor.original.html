@@ -779,6 +779,109 @@ function radarOverview(){
  }).join('');
  return radarControls()+'<div class="split">'+highlights+'</div>';
 }
+const SSM_ANNUAL='https://www.bankingsupervision.europa.eu/press/other-publications/annual-report/html/ssm.ar2025~6ee989dc7e.en.html';
+const SSM_PLAN='https://www.bankingsupervision.europa.eu/framework/supervisory-policy/html/ssm.supervisory_priorities202611.en.html';
+const SSM_SREP='https://www.bankingsupervision.europa.eu/activities/srep/2026/html/ssm.srep202611_aggregatedresults2026.en.html';
+const SSM_REVERSE='https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.geopolstresstest202608.en.pdf';
+const SSM_CYBER='https://www.bankingsupervision.europa.eu/press/pr/date/2024/html/ssm.pr240726~06d5776a02.en.html';
+const SSM_CCR='https://www.bankingsupervision.europa.eu/ecb/pub/pdf/ssm.Report_2025_CCR-ES_202508.en.pdf';
+const SSM_CLIMATE='https://www.bankingsupervision.europa.eu/press/supervisory-newsletters/newsletter/2026/html/ssm.nl261111_3.en.html';
+const SSM_EXERCISES=[['#news/ssm/exercises','OSIs'],['#news/ssm/exercises/imis','IMIs'],['#news/ssm/exercises/ad-hoc','Ad-hoc exercises']];
+const SSM_PRIORITY_DETAILS={
+ 'Geopolitical stress testing':[
+  '110 directly supervised banks participated in the 2026 reverse stress test. Banks designed their own scenario around a 300 bp CET1 depletion target.',
+  'The ECB found inconsistent translation of shocks into solvency and liquidity impacts, optimistic balance sheet growth and mitigation plans that may be hard to execute if many banks act at once.',
+  'The ECB expects more granular sector analysis, linked solvency and liquidity projections, and credible management actions under systemic stress.',
+  2,[['Final results',SSM_REVERSE]]],
+ 'Credit underwriting':[
+  'The ECB conducted a thematic review of new lending in 2026. Targeted off-site and on-site follow-up will focus on outliers, including borrower creditworthiness in residential real estate and corporate lending. The programme gives no review sample size.',
+  'In the broader 2025 credit-risk inspection category, 40 OSIs covered 35 significant institutions. Inspectors identified weak loan-granting controls, late Stage 2 migration, shortcomings in expected-loss estimates and gaps in collateral valuation and early warning.',
+  'A related 2025 exploratory exercise examined counterparty credit risk at 15 banks. The ECB is following up on fund financing and plans inspections covering private-market and other non-bank exposures.',
+  0,[['2025 inspection findings',SSM_ANNUAL],['Counterparty exercise',SSM_CCR]]],
+ 'CRR III capital calculations':[
+  'The ECB began targeted horizontal and on-site work on standardised credit and operational risk calculations in 2026. In 2027 it plans wider coverage and a targeted review of the operational-risk business indicator component.',
+  'In the broader 2025 capital category, 15 OSIs covered 15 banks. Findings included incorrect risk weights, weaknesses in credit risk mitigation and insufficient controls over capital calculations.',
+  'The 77 IMIs launched in 2025 concerned model investigations across risk categories. The ECB work programme gives no standalone count for the standardised CRR III campaign.',
+  0,[['Inspection and IMI findings',SSM_ANNUAL]]],
+ 'Climate and nature risk':[
+  'More than 90% of supervised banks consider physical risks material, according to the November 2026 newsletter. The 2026 SREP reports targeted climate inspections without a campaign count.',
+  'The ECB found incomplete coverage of material portfolios, weak integration into credit decisions and risk appetite, and limited granular data on assets and collateral. Models can miss compound hazards and overstate insurance protection.',
+  'The 2027 programme includes a transition-planning thematic review and targeted inspections on water risk and climate integration into credit risk and ICAAP.',
+  2,[['Physical-risk findings',SSM_CLIMATE],['2026 SREP',SSM_SREP]]],
+ 'DORA, cyber resilience and incident response':[
+  '2025 volumes across the broader categories were 22 IT-risk OSIs at 22 banks and 8 operational-resilience OSIs at 6 banks. In the 2024 cyber stress test, 109 banks participated and 28 underwent more extensive testing.',
+  'Inspections found weaknesses in data protection, detection and ICT third-party oversight. In the 2026 SREP, 96% of significant institutions scored medium-high for operational and ICT risk.',
+  'The 2027 programme includes separate cybersecurity and third-party inspection campaigns, DORA threat-led penetration testing and targeted follow-up on ICT change management.',
+  0,[['2025 inspection results',SSM_ANNUAL],['Cyber test',SSM_CYBER],['2026 SREP',SSM_SREP]]],
+ 'Risk data aggregation and reporting':[
+  'The 2025 internal-governance category included 31 OSIs at 31 banks. This broader category includes RDARR-related findings. The ECB gave no standalone count for RDARR in the work programme.',
+  'The 2026 SREP found persistent gaps in architecture, data quality and lineage, with excessive manual work and recurring reporting issues despite more management engagement.',
+  'The ECB is tracking severe measures due for remediation in 2026–27 and will use targeted follow-up inspections for complex deficiencies.',
+  0,[['2025 inspection results',SSM_ANNUAL],['2026 SREP',SSM_SREP]]],
+ 'Cloud outsourcing':[
+  'Cloud dependencies are part of the planned targeted review and third-party inspection campaign. The current work programme gives no cloud-only inspection count or sample size.',
+  'The ECB flagged concentration among a few providers, low substitutability and weaknesses in exit and migration capability. It expects banks to assess whether they can respond to and recover from an interruption of critical outsourced services.',
+  'The final July 2025 guide explains how the ECB assesses cloud outsourcing under DORA.',
+  0,[['Final ECB cloud guide','https://www.bankingsupervision.europa.eu/press/pr/date/2025/html/ssm.pr250716~c0401b1b6b.en.html']]],
+ 'AI and digital governance':[
+  'In 2025 the ECB held workshops across 13 significant institutions on AI in credit scoring and fraud detection. A 2026 horizontal initiative examined generative AI applications and preparedness. The work programme gives no 2026 sample size.',
+  'The ECB identifies transparency, explainability and data governance as areas where banks still need to improve.',
+  'The 2027 programme includes industry engagement and pilot off-site and on-site missions to assess how banks govern AI deployment and manage its risks.',
+  2,[['2025 supervisory activities',SSM_ANNUAL]]],
+};
+function ssmPriorityDetails(title,label,url){
+ const evidence=SSM_PRIORITY_DETAILS[title];
+ const points=evidence?['Supervisory work and reach','Main findings','Follow-up'].map((head,i)=>'<li><strong>'+head+'</strong><p>'+esc(evidence[i])+'</p></li>').join(''):'';
+ const links=evidence?[...evidence[4],['2027–29 work programme',SSM_PLAN]]:[[label,url]];
+ return '<details class="ssm-priority-details"><summary aria-label="Read more about '+esc(title)+'">Read more</summary><div class="ssm-evidence">'+
+ (points?'<ul>'+points+'</ul>':'')+
+ (evidence?'<p><a class="link" href="'+SSM_EXERCISES[evidence[3]][0]+'">View related exercises →</a>'+(/^(Credit underwriting|CRR III capital calculations)$/.test(title)?' · <a class="link" href="'+SSM_EXERCISES[1][0]+'">Internal model investigations →</a>':'')+'</p>':'')+
+ '<div class="brief-documents">'+links.filter(pair=>pair[1]).map(documentLink).join('')+'</div></div></details>';
+}
+const SSM_OSI_ROWS=[
+ ['Credit risk','44 / 36','40 / 35','Stage 2 and impairment estimation, weak early warning, collateral valuation and loan-granting controls.'],
+ ['Internal governance','24 / 22','31 / 31','RDARR architecture and governance, internal control resources and outsourcing risk assessment.'],
+ ['IT risk','19 / 18','22 / 22','Data protection and detection, outsourcing risk, and management body oversight.'],
+ ['Capital and ICAAP','13 / 13','15 / 15','Incorrect risk weights and credit protection treatment. ICAAP weaknesses included optimistic assumptions and incomplete stress tests.'],
+ ['Business model and profitability','22 / 20','15 / 15','Weak profitability steering, pricing, cost allocation and financial projections.'],
+ ['Market risk','9 / 9','13 / 13','Valuation adjustments, independent price verification, limits and counterparty modelling.'],
+ ['Liquidity risk','14 / 14','10 / 10','Reporting, LCR/NSFR calculation and inconsistent funding and contingency plans.'],
+ ['IRRBB and CSRBB','18 / 18','9 / 9','Outdated data and weak modelling, risk strategy and management oversight.'],
+ ['Operational resilience','2 / 2','8 / 6','Business continuity and recovery exposure from ICT dependency and third-party control weaknesses.'],
+];
+const SSM_IMI_ROWS=[
+ ['Credit risk','71 / 48','66 / 38','About two in five findings were high severity in each of the IRB procedural, PD and LGD areas. Recurring weaknesses included rating assignment, documentation, IT, risk quantification and rating-system design.'],
+ ['Counterparty credit risk','6 / 6','5 / 5','Prime brokerage model extensions exposed weaknesses in modelling exposure spikes, factor coverage, back-testing and pricing validation.'],
+ ['Market risk','1 / 1','6 / 6','One FRTB-related market risk investigation was finalised. It identified weaknesses in components of the new approach.'],
+];
+const SSM_ADHOC=[
+ ['2026 · Completed','Geopolitical reverse stress test','110 banks · 300 bp CET1 depletion target','The ECB found a sound understanding of transmission channels overall. Banks should better connect capital and liquidity impacts, challenge balance sheet growth and test whether mitigants remain feasible when peers act simultaneously.',SSM_REVERSE],
+ ['2026 · Conducted','New-loan underwriting thematic review','Bank count and average findings not disclosed in the work programme','The review focused on new lending. Follow-up will identify outliers and examine borrower creditworthiness in residential real estate and corporate lending, alongside risk-based pricing and related credit controls.',SSM_PLAN],
+ ['2026 · Conducted','Generative AI horizontal initiative','Bank count and average findings not disclosed in the work programme','The initiative assessed use cases and preparedness. The ECB identifies transparency, explainability and data governance as areas for improvement and plans pilot missions and structured industry dialogue.',SSM_PLAN],
+ ['2025 · Completed','Counterparty credit risk exploratory exercise','15 banks · €96bn gross and €38bn net reported exposures in the sample','The ECB found concentrated exposures to riskier NBFI counterparties. Most participating banks lacked NBFI-specific stress-testing frameworks or limits. The exercise informed supervisory dialogue.',SSM_CCR],
+ ['2025 · Conducted','Digitalisation and AI workshops','13 banks on AI · 12 banks on digital payments and retail','The AI workshops explored credit scoring and fraud detection. Separate digital workshops informed horizontal reviews. The annual report does not provide an average of findings for these exercises.',SSM_ANNUAL],
+ ['2024 · Completed','Cyber resilience stress test','109 banks · 28 underwent more extensive testing','The test assessed response and recovery. The ECB found that banks had response and recovery frameworks and identified scope to improve continuity plans, third-party dependencies and recovery practices. Findings fed into supervisory dialogue.',SSM_CYBER],
+ ['2026 · Launched','CRR III standardised RWA reviews','Campaign-level bank and inspection counts not disclosed in the work programme','Horizontal and on-site work assesses the accuracy of standardised credit and operational risk calculations. In 2027 the ECB plans wider coverage and targeted work on the operational-risk business indicator.',SSM_PLAN],
+ ['2027 · Planned','Climate transition planning thematic review','Sample and findings pending','The review will assess prudential transition planning. Targeted inspections are also planned on water risk and integration of climate and nature risks into credit risk and ICAAP.',SSM_PLAN],
+ ['2027 · Planned','Cloud dependencies review','Sample and findings pending','The targeted review will examine dependencies on critical providers and whether banks can respond to and recover from service disruptions. It complements the third-party inspection campaign.',SSM_PLAN],
+];
+function ssmExercises(route){
+ const mode=SSM_EXERCISES.findIndex(([href])=>href===route);
+ const title=['On-site inspections','Internal model investigations','Ad-hoc supervisory exercises'][mode];
+ const sourceLinks='<div class="brief-documents">'+documentLink(['ECB Annual Report 2025 · section 1.4.2',SSM_ANNUAL])+documentLink(['Supervisory priorities 2027–29',SSM_PLAN])+documentLink(['2026 SREP results',SSM_SREP])+'</div>';
+ const heading='<div class="sectionhead"><h2>'+title+'</h2><span class="meta">Evidence reviewed 10 December 2026</span></div>';
+ if(mode===2)return heading+SSM_ADHOC.map(([status,name,reach,findings,url])=>'<article class="panel section ssm-ex-case"><p class="meta">'+esc(status)+'</p><h3>'+esc(name)+'</h3><p><strong>'+esc(reach)+'</strong></p><p>'+esc(findings)+'</p>'+documentLink(['ECB source',url])+'</article>').join('');
+ const osi=mode===0;
+ const chips=osi?[['163','OSIs launched in 2025'],['40','Credit-risk inspections in 2025'],['35','Banks covered by those credit-risk OSIs']]:[['77','IMIs launched in 2025'],['16','Average findings per 2025 IMI'],['Nearly half','Of findings were high severity']];
+ const rows=osi?SSM_OSI_ROWS:SSM_IMI_ROWS;
+ const follow=osi?'2026 activity and next steps. The ECB confirmed work on new-loan underwriting and standardised capital calculations, and targeted climate and other inspections. The 2027–29 plan includes two distinct ICT campaigns for cybersecurity and third-party risk, plus targeted RDARR, credit and climate work. The plan describes activity and scope. The 2025 report supplies the comparable annual inspection and bank counts.':'Model supervision after 2025. More than 90% of 2025 IMIs were initiated by banks for approvals, extensions or material changes. The ECB’s July 2025 internal models guide addressed CRR III and recurring weaknesses. The 2027–29 programme’s standardised RWA campaign is shown under OSIs and Ad-hoc exercises.';
+ return heading+'<section class="panel section"><div class="ssm-ex-kpis">'+chips.map(([value,label])=>'<div><strong>'+esc(value)+'</strong><span>'+esc(label)+'</span></div>').join('')+'</div>'+
+ '<p class="meta">'+(osi?'Counts show inspections / individual significant institutions within each risk type. Banks can appear in more than one category. The annual report does not give an average finding count per OSI.':'Counts show investigations / individual significant institutions within each risk type. Banks can appear in more than one category. The average finding count is across 2025 IMIs.')+'</p>'+
+ '<div class="tablebox"><table class="ssm-ex-table"><thead><tr><th scope="col">Risk type</th><th scope="col">2024</th><th scope="col">2025</th><th scope="col">Key 2025 findings</th></tr></thead><tbody>'+
+ rows.map(([risk,previous,current,issues])=>'<tr><th scope="row">'+esc(risk)+'</th><td>'+esc(previous)+'</td><td><strong>'+esc(current)+'</strong></td><td>'+esc(issues)+'</td></tr>').join('')+
+ '</tbody></table></div><p>'+esc(follow)+'</p>'+sourceLinks+'</section>';
+}
+
 const ssmWorkplan='https://www.bankingsupervision.europa.eu/framework/priorities/html/ssm.supervisory_priorities202511.en.html';
 const ssmTopics=[
  ['Geopolitical and macro-financial resilience',[
@@ -797,16 +900,16 @@ const ssmTopics=[
 function ssmPriorityView(tabs){
  const views='<div class="toolbar subnav" role="group" aria-label="Supervisory views">'+tabs.map(tab=>'<button class="pill '+(tab===state.news.tab?'active':'')+'" aria-pressed="'+(tab===state.news.tab)+'" data-tab="'+tab+'">'+tab+'</button>').join('')+'</div>';
  return stickyFilters('S&R News filters',newsStreamControls()+views)+
-  '<section class="section"><div class="sectionhead"><h2>ECB Banking Supervision priorities</h2><span class="meta">2026–28 work programme</span></div>'+
-  '<p>Reviewed 19 November 2026. High flags active supervisory reviews, core controls or remediation. Watch flags guidance and developing workstreams. These are Risk Monitor ratings.</p>'+
+  '<section class="section"><div class="sectionhead"><h2>ECB Banking Supervision priorities</h2><span class="meta">2027–29 work programme</span></div>'+
+  '<p class="meta">Evidence reviewed 10 December 2026. High and Watch are Risk Monitor ratings.</p><div class="ssm-evidence ssm-baseline"><strong>Latest published annual baseline · 2025</strong><p>The ECB launched 163 on-site inspections and 77 internal model investigations at significant institutions. See <a class="link" href="#news/ssm/exercises">Exercises</a> for coverage by risk type and the main findings.</p></div>'+
   ssmTopics.map(([topic,bullets],index)=>'<section class="section tile intel-card"><div class="eyebrow">ECB Priority '+(index+1)+'</div><h3>'+esc(topic)+'</h3><ul class="intel-topic-list">'+
-   bullets.map(([priority,title,copy,label,url])=>'<li><span class="ssm-priority '+priority.toLowerCase()+'">'+priority+'</span> <strong>'+esc(title)+'</strong><p>'+esc(copy)+'</p>'+documentLink([label,url])+'</li>').join('')+
-   '</ul></section>').join('')+'<p>'+documentLink(['ECB supervisory priorities and annual updates','https://www.bankingsupervision.europa.eu/framework/priorities/html/index.en.html'])+'</p></section>';
+   bullets.map(([priority,title,copy,label,url])=>'<li><span class="ssm-priority '+priority.toLowerCase()+'">'+priority+'</span> <strong>'+esc(title)+'</strong><p>'+esc(copy)+'</p>'+ssmPriorityDetails(title,label,url)+'</li>').join('')+
+   '</ul></section>').join('')+'<p>'+documentLink(['ECB supervisory priorities 2027–29',SSM_PLAN])+'</p></section>';
 }
 
 const hits=(key)=>{
  const f=state[key];
- if(key==='news'&&f.tab==='SSM priorities')return ssmTopics.flatMap(([place,bullets])=>bullets.map(([type,title,text,label,url])=>({place,type,title,text,sources:[[label,url]],authority:'ECB Banking Supervision',date:'2026–28 work programme'})));
+ if(key==='news'&&f.tab==='SSM priorities')return ssmTopics.flatMap(([place,bullets])=>bullets.map(([type,title,text,label,url])=>({place,type,title,text,sources:[[label,url]],authority:'ECB Banking Supervision',date:'2027–29 work programme'})));
  return (key==='crisis'?(crisisLists[f.tab]||signals):key==='radar'?radarScope():newsItems()).filter(x=>(!f.region||(x.geos?x.geos.includes(f.region):x.place.split(' · ').includes(f.region)))&&(!f.level||(f.level==='priority'?isHighPriority(x):x.level===f.level))&&(!f.query||Object.values(x).join(' ').toLowerCase().includes(f.query.toLowerCase()))&&(
  key==='crisis'?(['Executive','Countries','All signals'].includes(f.tab)||Object.hasOwn(crisisLists,f.tab)||matchesCrisisTopic(x,f.tab)):
  key==='news'?f.tab==='All updates'||x.type===f.tab:
@@ -1131,12 +1234,23 @@ const archiveBriefs={
 const newestSignalFirst=(a,b)=>b.published.localeCompare(a.published);
 const monthNumbers=Object.fromEntries('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map((m,i)=>[m,String(i+1).padStart(2,'0')]));
 function briefingDate(label){
- const match=/^(\d{1,2}) ([A-Za-z]{3})\b/.exec(label);
+ const match=/^(\d{1,2}) ([A-Za-z]{3})\b/.exec(label.split(' :: ').at(-1));
  return match&&monthNumbers[match[2]]?crisisEdition.date.slice(0,4)+'-'+monthNumbers[match[2]]+'-'+match[1].padStart(2,'0'):'';
 }
 function briefingOrder(entry,global){
  if(global)return entry[3].map(([label])=>briefingDate(label)).filter(date=>date<=crisisEdition.date).sort().at(-1)||'';
  return signals.filter(item=>entry[2].includes(item.id)).sort(newestSignalFirst)[0]?.published||'';
+}
+function middleEastFacts(facts,sources){
+ const angles=['United States','Iran','Israel','Regional impacts and diplomacy'];
+ const sections=angles.map(angle=>{
+  const prefix=angle+' :: ';
+  const items=facts.filter(([label])=>label.startsWith(prefix)).map(([label,copy])=>[label.slice(prefix.length),copy]);
+  return items.length?'<section class="conflict-angle"><h4>'+esc(angle)+'</h4>'+geopoliticsFacts(items,[])+'</section>':'';
+ }).join('');
+ const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>Monitor sanctions screening for affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
+ return '<div class="conflict-angles">'+sections+impact+'</div>'+
+  '<details><summary>Sources</summary>'+sources.map(documentLink).join('')+'</details>';
 }
 function geopoliticsFacts(bullets,sources){
  return '<ul class="fact-list">'+bullets.slice().sort((a,b)=>briefingDate(b[0]).localeCompare(briefingDate(a[0]))).map(([label,detail])=>'<li><strong>'+esc(label)+'</strong><span>'+esc(detail)+'</span></li>').join('')+'</ul>'+
@@ -1262,7 +1376,7 @@ function intelligenceBriefs(topic){
   const date=global?(update?.date||briefingOrder(entry,true)):'';
   const recent=editionWindowIncludes(date);
   const freshness=global?(date?{label:recent?'New development':'Background',date,recent}:null):briefSignalFreshness(signals,entry[2],entry[5]);
-  const facts=global?geopoliticsFacts(entry[3],entry[4]):'';
+  const facts=global?(entry[1]==='Middle East conflict'?middleEastFacts(entry[3],entry[4]):geopoliticsFacts(entry[3],entry[4])):'';
   return {group:entry[0],title:entry[1],summary:global?(update?.summary||entry[2]):archiveBriefs[entry[1]],freshness,facts,
    content:global?factBrief(entry[1],entry[2],facts,freshness):archiveIntelBrief(topic,entry)};
  });
@@ -1330,7 +1444,8 @@ function briefingSelection(rows,groupOf){
  const group=params.get('group');
  const withinGroup=rows.filter(row=>groupOf(row)===group);
  const available=withinGroup.length?withinGroup:rows;
- const title=params.get('brief');
+ const selectedTitle=params.get('brief');
+ const title=['Iran war: US political debate','Iran war: Israel'].includes(selectedTitle)?'Middle East conflict':selectedTitle;
  const selected=available.filter(row=>row.title===title);
  return {group:withinGroup.length?group:'',available,visible:selected.length?selected:available,title:selected.length?title:''};
 }

@@ -87,7 +87,7 @@ a = h.index('<h1>Deutsche Bank data leak and Hormuz shipping disruption</h1>'); 
 h = h[:a] + "<h1>'+esc(DB.settings.front_headline||'')+'</h1>'+frontParagraphs(DB.settings.front_text)+'" + h[b:]
 rep("['news','Latest supervisory update','ECB Financial Stability Review'],['radar','Next consultation close','25 Nov · Investment firm reclassification']",
     "['news','Latest supervisory update',esc(DB.settings.news_desk_title||'')],['radar','Next consultation close',nextRadarClose()]")
-rep("<p>Reviewed 19 November 2026. High flags", "<p>Reviewed '+esc(DB.settings.ssm_reviewed||'')+'. High flags")
+rep("Evidence reviewed 10 December 2026.", "Evidence reviewed '+esc(DB.settings.ssm_reviewed||'')+'.")
 rep("(global?'Source check · 19 November 2026':", "(global?'Source check · '+esc(DB.settings.geopolitics_as_of||''):")
 rep("source:'Source check',date:'19 November 2026',", "source:'Source check',date:DB.settings.geopolitics_as_of,")
 rep("(crisisTopic()==='Geopolitics'&&!importedWorkbook?'19 November 2026':esc(crisisEdition.label)", "(crisisTopic()==='Geopolitics'&&!importedWorkbook?esc(DB.settings.geopolitics_as_of||''):esc(crisisEdition.label)")

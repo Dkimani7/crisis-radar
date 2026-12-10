@@ -67,13 +67,7 @@ NEW_BANKS = [  # bank, group, 2024, 2025, 2026, 2027
 ]
 
 # Banks whose 2027 CET1 requirement is not public: keep the latest published (2026) figure, and say so in Confidence
-LATEST = {  # bank id: (CET1 requirement 2026 %, confidence note, source line)
-    'ca': ('10.4', 'Latest published: 2026 requirement (ECB notification, Oct 2025); 2027 not found',
-           'Crédit Agricole Group 2026 Pillar 2 notification: CET1 at least 10.4% from 1 Jan 2026, P2R 1.80% | https://www.credit-agricole.com/en/finance/financial-press-releases/credit-agricole-group-and-credit-agricole-s.a.-disclose-ecb-capital-requirements'),
-    'db': ('11.2', 'Latest published: 2026, derived (CET1 13.9% less the 270 bp MDA buffer the bank gave for Q2 2026); 2027 table published as image only',
-           'Deutsche Bank publishes 2026 SREP requirements (P2R 2.85%), 3 Nov 2025 | https://www.db.com/news/detail/20251103-deutsche-bank-publishes-2026-srep-requirements?language_id=1'),
-    'bpce': (None, 'Latest published: 2026 requirement (bank page); 2027 not found', None),
-}
+LATEST = {}  # primary 2027 requirements for Deutsche Bank, Crédit Agricole and BPCE now in Peer capital (seed_630.py)
 
 
 def main():
