@@ -304,7 +304,7 @@ case(FIRE, '2025-01-07', 'Los Angeles wildfires destroy more than 16,000 structu
  'The Palisades and Eaton fires spread under Santa Ana winds. Insurers had already been pulling back from California, and the state FAIR Plan carried a large share of the losses.',
  'Businesses and branches in the burned areas destroyed or closed for months.', 'At least 29 deaths; tens of thousands displaced; 16,251 structures destroyed (UCLA Anderson).',
  'Insured losses: Verisk US$28–35bn; UCLA Anderson US$45bn within US$76–131bn total losses; later estimates US$25–30bn.', 'Investigations into the fires’ causes and utility equipment.',
- 'Stress on mortgage and insurance markets in fire zones.', 'Fires contained after about three weeks; rebuilding takes years.', 'Wind-driven wildfire in dry conditions; causes under investigation.',
+ 'Mortgage and insurance markets in fire zones under strain.', 'Fires contained after about three weeks; rebuilding takes years.', 'Wind-driven wildfire in dry conditions; causes under investigation.',
  S(('UCLA Anderson: economic impact', 'https://www.anderson.ucla.edu/about/centers/ucla-anderson-forecast/economic-impact-los-angeles-wildfires'),
    ('Verisk: insured losses US$28–35bn', 'https://www.verisk.com/company/newsroom/verisk-estimates-industry-insured-losses-for-the-palisades-and-eaton-fires-will-fall-between-usd-28-billion-and-usd-35-billion/'),
    ('WTW: three questions on wildfire models', 'https://www.wtwco.com/en-be/insights/2025/08/the-los-angeles-fires-three-questions-you-must-ask-about-wildfire-models')))
@@ -348,7 +348,7 @@ case(RUN, '2022-10-01', 'Credit Suisse: CHF 110.5bn of client assets leave in on
  'Amid reports about the bank’s liquidity in early October 2022, clients pulled CHF 110.5bn of assets in the fourth quarter, about two-thirds in October and about 60% of it deposits. The bank survived the quarter but never recovered.',
  'Social-media speculation about Credit Suisse’s health spread in early October 2022 before its restructuring plan. Outflows hit liquidity ratios, which fell to their lowest since 2015.',
  'Liquidity buffers drawn down; the bank kept operating.', 'Clients moved money to other banks.', 'Net asset outflows CHF 110.5bn in Q4 2022 (CHF 123.2bn for 2022); 2022 net loss CHF 7.3bn.',
- 'FINMA monitoring; no action until March 2023.', 'Set up the March 2023 failure.', 'Outflows continued into March 2023.',
+ 'FINMA monitoring; no action until March 2023.', 'Laid the ground for the March 2023 failure.', 'Outflows continued into March 2023.',
  'Loss of confidence after years of scandals and losses; liquidity concerns amplified by online rumours.',
  S(('Credit Suisse Q4 2022 earnings release', 'https://Credit-suisse.com/media/assets/corporate/docs/about-us/investor-relations/financial-disclosures/results/csg-earningsrelease-4q22.pdf'),
    ('CNBC: massive annual loss', 'https://www.cnbc.com/2023/02/09/credit-suisse-posts-massive-annual-loss-as-radical-restructure-gets-underway.html'),
@@ -614,13 +614,248 @@ case(RANS, '2023-11-08', 'ICBC Financial Services: ransomware disrupts US Treasu
    ('CBC: hackers disrupt Treasury trades', 'https://www.cbc.ca/1.7024858'),
    ('Globe and Mail: ICBC paid ransom, hackers say', 'https://www.theglobeandmail.com/business/international-business/asia-pacific-business/article-chinese-lender-icbc-paid-ransom-after-hack-that-disrupted-markets/')))
 
+
+# ============ Added 10 Dec 2026 from the "Crisis events and bank resolution" research paper (used as a news source; facts re-checked by web search) ============
+PAPER = 'Sources from the research paper “Crisis events and bank resolution” (10 Dec 2026), key facts re-checked by web search 10 Dec 2026'
+
+case(ELEC, '2024-06-09', 'France: Macron dissolves the National Assembly; a hung parliament follows and the Barnier government falls in December',
+ 'French government, public-sector counterparties, French banks and markets',
+ 'President Macron dissolved the National Assembly on 9 June 2024 after the European elections. The 30 June and 7 July votes gave no bloc a majority. On 4 December the Barnier government lost a no-confidence vote over the social-security budget, the first French government toppled this way in more than 60 years.',
+ 'Barnier forced the social-security financing bill through with Article 49.3 on 2 December. The left-wing NFP and the far-right RN then voted together to remove him. François Bayrou was named prime minister.',
+ 'No bank service outage reported; legislation and budget decisions stalled.', NS, NS,
+ 'None specific to banks.', 'Political and budget uncertainty; government changes affect public-sector counterparties and policy timelines.',
+ 'Election completed 7 July 2024; government fell 4 December 2024, so the episode ran about six months.', 'Snap dissolution, fragmented result and a budget confrontation.',
+ S(('French official gazette: dissolution decree', 'https://www.info.gouv.fr/upload/media/content/0001/10/8302099d4e4631bf7c5362ed2d7be92c9bd07a03.pdf'),
+   ('IPU Parline: 2024 results and chronology', 'https://data.ipu.org/parliament/fr/FR-LC01/election/FR-LC01-E20240630/'),
+   ('Al Jazeera: Barnier government loses confidence vote', 'https://www.aljazeera.com/news/2024/12/4/french-pm-michel-barniers-government-loses-confidence-vote')), PAPER)
+
+case(TRADE, '2024-10-30', 'EU imposes countervailing duties of 7.8% to 35.3% on Chinese electric cars; China takes it to the WTO',
+ 'Chinese EV makers (BYD, Geely, SAIC, Tesla Shanghai), EU importers and dealers, and lenders financing them',
+ 'After a subsidy investigation, the EU imposed definitive extra duties on battery electric cars from China from 30 October 2024 for five years, on top of the normal 10% car duty. Rates run from 7.8% (Tesla) to 35.3% (SAIC and non-cooperating firms). China opened WTO dispute DS630.',
+ 'Rates: Tesla 7.8%, BYD 17.0%, Geely 18.8%, other cooperating firms 20.7%, SAIC and non-cooperating firms 35.3% (Regulation (EU) 2024/2754). Provisional duties from July 2024 were not collected.',
+ 'No service disruption; import costs and sourcing changed.', 'Car prices and model availability affected for buyers.', NS,
+ 'Trade measure for five years; WTO dispute DS630.', 'Raises inventory-finance and residual-value questions for auto lenders.',
+ 'Definitive from 30 October 2024 for five years, subject to review.', 'EU finding of subsidised imports threatening injury.',
+ S(('European Commission: definitive duties (IP/24/5589)', 'https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_24_5589/IP_24_5589_EN.pdf'),
+   ('EU Access2Markets: duties by producer', 'https://trade.ec.europa.eu/access-to-markets/en/news/eu-commission-imposes-countervailing-duties-imports-battery-electric-vehicles-bevs-china'),
+   ('WTO: DS630', 'https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds630_e.htm')), PAPER)
+
+case(QUAKE, '2011-03-11', 'Great East Japan earthquake and tsunami: branches and ATMs lost; banks let customers withdraw without passbooks',
+ 'Banks, shinkin banks and credit unions in Tohoku and their customers',
+ 'The magnitude 9 earthquake and tsunami destroyed branches, ATMs, transport and telecoms in north-east Japan. On the day, the FSA and the Bank of Japan asked deposit-takers to let people who had lost passbooks or seals withdraw cash on proof of identity. Core payment systems kept running.',
+ 'The Bank of Japan supplied cash and said it stood ready to support the measures. The FSA later said evacuees could withdraw at over 100 banks other than their own (one FSA summary; not checked against underlying data). The nuclear emergency widened the impact.',
+ 'Local branches and ATMs out of action; core settlement continued.', 'Customers without documents could still withdraw cash under the special measures.', 'Regional damage totals are not bank losses; no bank loss figure used.',
+ 'No fine; joint FSA–BoJ request to relax identity and passbook rules.', 'See also the Mizuho IT outage that followed days later.',
+ 'Core settlement continuous; local branch and ATM restoration took different times, no single figure.', 'Natural disaster (earthquake and tsunami).',
+ S(('FSA/BoJ joint request, 11 March 2011', 'https://www.fsa.go.jp/en/news/2011/20110311-1.html'),
+   ('Bank of Japan: payment systems and financial institutions after the earthquake', 'https://www.boj.or.jp/en/research/brp/ron_2011/ron111027a.htm'),
+   ('Japan Reconstruction Agency: disaster record', 'https://www.reconstruction.go.jp/english/topics/GEJE/')), PAPER)
+
+case(FLOOD, '2021-07-14', 'Ahr Valley and western Europe floods: more than 180 dead; Germany sets up a €30bn reconstruction fund',
+ 'Households, businesses and infrastructure in Rhineland-Palatinate, North Rhine-Westphalia and neighbouring countries',
+ 'Extreme rain on 14–15 July 2021 caused flash floods that wiped out roads, rail, bridges and utilities in narrow valleys at the same time. More than 180 people died in Germany (134–136 in the Ahr area alone). Germany created a reconstruction fund of up to €30bn.',
+ 'Death tolls differ by scope: about 134–136 in the Ahr area, almost 50 more in North Rhine-Westphalia. The fund reimburses up to 80% of damage, more in hardship cases. By mid-2025 only about €2bn had been paid out in the Ahr Valley (secondary report).',
+ 'Premises, transport and utilities lost together in the affected valleys.', 'Customers displaced; access to branches and cash disrupted.', 'Up to €30bn public reconstruction fund (a funding envelope, not a loss figure).',
+ 'No bank fine.', 'Reconstruction took years.', 'Emergency in July 2021; rebuilding still under way years later.', 'Extreme rainfall in steep valleys where infrastructure shared the same footprint.',
+ S(('German federal government: Ahr flood remembrance and recovery', 'https://www.bundesregierung.de/breg-de/aktuelles/gedenken-flut-ahrtal-2364150'),
+   ('German law: reconstruction fund allocation', 'https://www.gesetze-im-internet.de/aufbhv_2021/BJNR421400021.html'),
+   ('deutschland.de: rebuilding in the Ahr valley', 'https://www.deutschland.de/en/topic/environment/catastrophic-flooding-in-germany-rebuilding-in-the-ahr-valley')), PAPER)
+
+case(QUAKE, '2023-02-06', 'Kahramanmaraş earthquakes: World Bank puts direct damage in Türkiye at US$34.2bn',
+ 'People, businesses and infrastructure in southern Türkiye and northern Syria',
+ 'Two major earthquakes struck south-east Türkiye on 6 February 2023. Around 46,000 people died. A World Bank rapid assessment put direct physical damage in Türkiye at US$34.2bn, about 4% of 2021 GDP, with reconstruction needs possibly two to three times that. Türkiye introduced emergency relief measures, including for borrowers.',
+ 'More than half the damage was to homes; railways, roads and bridges were also hit. The World Bank said the estimate could rise.',
+ 'Branches and infrastructure damaged; staff displaced as well as customers.', 'Customers displaced; debt-servicing difficulties; relief measures introduced.', 'US$34.2bn direct physical damage in Türkiye (World Bank; not a bank loss).',
+ 'No bank-wide penalty; government relief measures.', 'At least 0.5 percentage points off 2023 growth (World Bank).',
+ 'Immediate response in February 2023; reconstruction over years.', 'Natural disaster (earthquakes).',
+ S(('World Bank: damage estimated to exceed $34 billion', 'https://www.worldbank.org/en/news/press-release/2023/02/27/earthquake-damage-in-turkiye-estimated-to-exceed-34-billion-world-bank-disaster-assessment-report'),
+   ('Invest in Türkiye: emergency regulations', 'https://www.invest.gov.tr/en/news/news-from-turkey/pages/turkiye-announces-new-regulations-following-earthquake.aspx'),
+   ('Fortune: World Bank damage estimate', 'https://fortune.com/2023/02/27/turkey-earthquakes-34-2-billion-damages-world-bank/')), PAPER)
+
+case(PWR, '2003-08-14', 'Northeast blackout: a fault in Ohio cascades and cuts power to about 50 million people in the US and Canada',
+ 'About 50 million people in eight US states and Ontario, including New York City and Toronto',
+ 'On 14 August 2003 a line fault in northern Ohio, combined with an alarm failure and poor tree trimming, set off a cascade that took out 61,800 MW of load. Transport, water and communications failed. Most areas had power back by midnight; New York City and parts of Toronto took until 16 August.',
+ 'The US–Canada task force blamed poor system understanding, lack of situational awareness, vegetation management and reliability coordination. Mandatory US reliability standards followed.',
+ 'Wide failure of power, transport and other services; bank operations depended on backup generators.', 'Customers without power for hours to two days.', 'Cost estimates differ: US$4–6bn (economists), about US$6bn (US Department of Energy), US$7–10bn (ICF).',
+ 'Mandatory reliability standards introduced in the US.', 'Cross-border cascade.', 'Hours in most places; up to about two days in New York City and Toronto.', 'Grid management failures: situational awareness, alarms, vegetation and coordination.',
+ S(('US Department of Energy: August 2003 blackout', 'https://www.energy.gov/oe/august-2003-blackout'),
+   ('US–Canada task force final report (LBNL)', 'https://ets.lbl.gov/publications/final-report-august-14-2003-blackout'),
+   ('NPR: 10 years after the blackout', 'https://www.npr.org/2013/08/14/210620446/10-years-after-the-blackout-how-has-the-power-grid-changed')), PAPER)
+
+case(PWR, '2021-01-08', 'Continental Europe grid splits in two after a fault in Croatia; reserves stop it becoming a blackout (near miss)',
+ 'The Continental Europe power system; interruptible industrial customers in France and Italy',
+ 'At 14:05 CET on 8 January 2021 a busbar coupler tripped at the Ernestinovo substation in Croatia. Power flows shifted, further lines tripped and the system split into a north-west and a south-east area. Automatic reserves and contracted industrial load cuts held frequency, and the two areas were reconnected at 15:08.',
+ 'Transmission operators held a coordination call at 14:09. ENTSO-E and ACER investigated and published a final report in July 2021.',
+ 'Contracted industrial load interrupted; some local outages.', 'Most customers unaffected.', NS,
+ 'ENTSO-E/ACER expert investigation; no fine.', 'A near miss: a useful early-warning drill.', 'About one hour (14:05 to 15:08 CET).', 'Busbar coupler trip and cascading line trips.',
+ S(('ENTSO-E: final report executive summary', 'https://eepublicdownloads.entsoe.eu/clean-documents/SOC%20documents/SOC%20Reports/Continental_Europe_Synchronous_Area_Separation_on_08_January_2021_-_Executive_Summary_updated.pdf'),
+   ('ENTSO-E: final report published', 'https://www.entsoe.eu/news/2021/07/15/entso-e-publishes-final-report-on-the-separation-of-the-continental-europe-power-system-on-8-january-2021/'),
+   ('ENTSO-E: second update (timeline)', 'https://www.entsoe.eu/news/2021/01/26/system-separation-in-the-continental-europe-synchronous-area-on-8-january-2021-2nd-update/')), PAPER)
+
+case(OPS_TP + ' | ' + INTR, '2021-03-28', 'PHP source code compromise: attackers push a backdoor into php-src; PHP moves to GitHub',
+ 'The PHP project and every organisation building PHP from source (PHP runs most of the web, including many bank sites)',
+ 'On 28 March 2021 two malicious commits were pushed to the official php-src repository on git.php.net, posing as typo fixes by core maintainers Rasmus Lerdorf and Nikita Popov. The code would have let attackers run commands through a web request header. Maintainers caught and reverted it; no PHP release contained it. PHP closed its own Git server and made GitHub the official repository.',
+ 'The backdoor ran code from the User-Agent header when it started with "zerodium". Investigators first suspected a server breach, then a leaked user database on the master.php.net login system. All maintainers had to reset access.',
+ 'No production outage; organisations had to check which builds came from affected code.', 'No direct customer impact found.', NS,
+ 'No enforcement action.', 'Changed the trust model for a core open-source project.', 'Reverted within hours; migration to GitHub in the following weeks.', 'Compromised developer credentials or login system on PHP’s self-hosted Git infrastructure.',
+ S(('PHP internals: announcement', 'https://news-web.php.net/php.internals/113838'),
+   ('php.watch: git.php.net hack and move to GitHub', 'https://php.watch/news/2021/03/git-php-net-hack'),
+   ('The Register: PHP repository infected', 'https://www.theregister.com/2021/03/29/php_repository_infected/')), PAPER)
+
+case(OPS_TP, '2021-06-08', 'Fastly: one customer’s settings change triggers a hidden bug and takes down major websites for about an hour',
+ 'Government, news, retail and payment websites using the Fastly content-delivery network',
+ 'A bug introduced in a 12 May software release was set off on 8 June 2021 by a valid customer configuration change. 85% of Fastly’s network returned errors and sites such as gov.uk, Amazon, Reddit and major newspapers failed. 95% of the network was back within 49 minutes.',
+ 'Fastly disabled the configuration, then shipped a permanent fix. It said the customer was not at fault.',
+ 'Public websites and apps behind the CDN unavailable.', 'Customers and staff could not reach affected sites.', NS,
+ 'No penalty identified.', 'Showed how one CDN can sit in front of many unrelated firms.', 'About 49 minutes to 95% recovery.', 'Latent software bug triggered by a valid configuration change.',
+ S(('Fastly: summary of June 8 outage', 'https://www.fastly.com/blog/summary-of-june-8-outage'),
+   ('NPR: one customer’s settings change', 'https://www.npr.org/2021/06/09/1004684932/fastly-tuesday-internet-outage-down-was-caused-by-one-customer-changing-setting'),
+   ('Axios: software bug', 'https://www.axios.com/2021/06/09/internet-outage-fastly-software-bug')), PAPER)
+
+case(OPS_TP, '2021-12-07', 'AWS us-east-1: internal network congestion knocks out apps from Venmo to Disney+ for most of a day',
+ 'Companies running on AWS Northern Virginia, including Venmo, Disney+, Netflix, Instacart and Amazon’s own services',
+ 'On 7 December 2021 an automated capacity-scaling activity caused a surge of connections on AWS’s internal network in Northern Virginia. The congestion also blinded AWS’s monitoring and tools, slowing the fix. Payment, streaming and delivery apps failed.',
+ 'Impact began about 07:30 Pacific. Network devices fully recovered by 14:22 Pacific; some APIs and services took into the evening and early 8 December.',
+ 'Apps and APIs in the region failed or could not provision.', 'Customers could not use payment, streaming, delivery and smart-home apps.', NS,
+ 'No fine identified.', 'AWS’s own recovery tools were affected.', 'About seven hours for the network; service tails into the next day.', 'Automated scaling triggered unexpected client behaviour and internal network congestion.',
+ S(('AWS: post-event summary', 'https://aws.amazon.com/message/12721/'),
+   ('PBS NewsHour: major AWS outage', 'https://www.pbs.org/newshour/world/major-outage-hits-amazon-web-services-impacting-a-wide-variety-of-sites'),
+   ('InfoQ: AWS outage postmortem', 'https://www.infoq.com/news/2021/12/aws-outage-postmortem')), PAPER)
+
+case(OPS_TP, '2023-01-11', 'FAA NOTAM outage: contractors delete files and trigger the first US nationwide ground stop since 9/11',
+ 'US airlines, airports and passengers',
+ 'The FAA’s system for safety notices to pilots failed late on 10 January 2023. On the morning of 11 January the FAA halted all domestic departures for nearly two hours. More than 10,000 flights were delayed. The FAA found contractors had unintentionally deleted files while fixing synchronisation between the live and backup databases.',
+ 'No evidence of a cyberattack. The pause was lifted at about 09:00 Eastern; airline schedules took longer to recover.',
+ 'Nationwide departure pause; airline operations disrupted.', 'More than 10,000 flights delayed (FlightAware estimates differ).', NS,
+ 'FAA corrective measures; no fine found.', 'A shared public dependency failing for a whole sector.', 'Nearly two hours of ground stop; system restored the same day.', 'Contractor error deleting files during database synchronisation.',
+ S(('FAA: NOTAM statement', 'https://www.faa.gov/newsroom/faa-notam-statement'),
+   ('NPR: contractors deleted files', 'https://www.npr.org/2023/01/19/1150196884/faa-notam-flights-deleted-files'),
+   ('ICAO paper: NOTAM outage and improvements', 'https://www.icao.int/APAC/Meetings/2023%20AAITF18/IP06%20NOTAM%20System%20in%20the%20US%20January%2011%202023%20Outage%20and%20Subsequent%20Improvements.pdf')), PAPER)
+
+case(OPS_TP, '2023-01-25', 'Microsoft 365 and Azure: a router command takes down Teams and Outlook worldwide for about five hours',
+ 'Microsoft 365 (Teams, Outlook, SharePoint, OneDrive) and Azure customers worldwide',
+ 'A planned change to a router’s IP address on Microsoft’s wide-area network sent a command that made every router recompute its routes. Connectivity to Azure and Microsoft 365 broke between 07:05 and 12:43 UTC on 25 January 2023. Staff could not use email or Teams.',
+ 'Microsoft rolled the change back. It said the command had not been properly vetted. Its own automated health systems were paused by the problem. A separate issue left some Outlook impact until 03:50 UTC on 26 January.',
+ 'Email, Teams and cloud connections degraded worldwide.', 'Customer-facing teams lost their main tools at the same time as internal coordination.', NS,
+ 'No fine found.', 'Crisis teams that relied on Teams lost their channel.', 'About five and a half hours (07:05–12:43 UTC); residual issues until the next day.', 'Unvetted router command during a planned network change.',
+ S(('Microsoft Azure status history (VSG1-B90)', 'https://azure.status.microsoft/status/history?trackingId=VSG1-B90'),
+   ('The Register: WAN router IP address change', 'https://www.theregister.com/2023/01/30/wan_router_ip_address_change/'),
+   ('NPR: Outlook and Teams down', 'https://www.npr.org/2023/01/25/1151279866/outlook-teams-sharepoint-outage-microsoft-365')), PAPER)
+
+case(OPS_TP, '2024-07-18', 'Microsoft Azure Central US outage: a storage configuration change grounds Frontier Airlines, hours before CrowdStrike',
+ 'Azure customers in the Central US region, Microsoft 365 services and airlines such as Frontier',
+ 'Late on 18 July 2024 a configuration change blocked access between storage and compute in Azure’s Central US region. Azure and Microsoft 365 services failed. Frontier Airlines cancelled 147 flights and delayed 212. Hours later the separate CrowdStrike update crashed Windows machines worldwide.',
+ 'Microsoft dates the start at about 21:56 UTC on 18 July (other analyses say 21:40). Service was restored progressively during 19 July.',
+ 'Azure workloads and Microsoft 365 services down in the region.', 'Airline booking, check-in and boarding passes affected at Frontier.', NS,
+ 'No fine identified.', 'Two unrelated incidents in one day made it hard to tell which caused what.', 'About 14 hours, into 19 July.', 'Faulty configuration change (allow list) cutting storage off from compute.',
+ S(('Microsoft Azure status history (1K80-N_8)', 'https://azure.status.microsoft/en-us/status/history/?trackingId=1K80-N_8'),
+   ('Notebookcheck: Central US Azure outage', 'https://www.notebookcheck.net/Microsoft-Azure-and-Microsoft-365-services-affected-by-Central-US-Azure-outage-resulting-from-bad-configuration-change.865216.0.html'),
+   ('Futurum: what went wrong', 'https://futurumgroup.com/insights/microsofts-central-us-azure-outage-what-went-wrong/')), PAPER)
+
+case(RANS + ' | ' + OPS_TP, '2024-02-21', 'Change Healthcare ransomware: the main US health-payments hub goes offline; UnitedHealth’s cost passes US$3bn',
+ 'US hospitals, doctors and pharmacies, their patients, and UnitedHealth Group',
+ 'UnitedHealth disconnected its Change Healthcare unit after a ransomware attack, cutting off claims, pharmacy and payment processing across the US. Providers lost cash flow for weeks; UnitedHealth advanced interest-free loans. For 2024 it reported US$2.2bn of direct response costs and US$867m of lost revenue, about US$3.1bn in all.',
+ 'The attack was disclosed on 21 February 2024. Pharmacy and payment functions came back in stages from March; patient notifications took much longer.',
+ 'Claims, pharmacy and payment processing stopped nationwide.', 'Patients faced pharmacy and billing interruptions; providers faced a liquidity squeeze.', 'US$2.2bn direct response costs and US$867m business disruption in 2024 (10-K); total about US$3.1bn (secondary reports).',
+ 'Regulatory and congressional scrutiny; no single fine total.', 'A payment intermediary failure that became a liquidity problem for its customers.', 'Weeks to restore core payments; notifications took months.', 'Ransomware attack on a central intermediary.',
+ S(('UnitedHealth Group 2024 Form 10-K', 'https://www.sec.gov/Archives/edgar/data/731766/000073176625000063/unh-20241231.htm'),
+   ('OFR 2024 annual report', 'https://www.financialresearch.gov/annual-reports/files/OFR-AR-2024_web.pdf'),
+   ('Healthcare Dive: costs reach US$3.1bn', 'https://www.healthcaredive.com/news/unitedhealth-unh-2024-record-revenue/737477/')), PAPER)
+
+case(OPS_TP + ' | ' + COND, '2024-05-11', 'Synapse bankruptcy: fintech middleman collapses, freezing customer money at partner banks; US$65–95m shortfall',
+ 'Customers of fintech apps (Yotta, Juno and others) using Synapse, and partner banks including Evolve',
+ 'Banking-as-a-service firm Synapse went bankrupt in April 2024. In May it cut partner banks off from its systems, so they froze customer accounts because nobody could say who owned what. The trustee estimated a shortfall of US$65–95m. The CFPB sued Synapse in 2025 and set aside about US$46m from its penalty fund for victims.',
+ 'Ledgers were split across banks and programmes. Evolve said most funds had been moved to other banks in late 2023 on Synapse’s instructions; customers dispute the payouts.',
+ 'Fintech accounts frozen; partner banks reconciling.', 'Customers lost access to savings for months; some received only part of their money.', 'Shortfall estimated at US$65–95m (trustee); CFPB projects US$60–90m.',
+ 'CFPB complaint (2025); about US$46m allocated from the CFPB civil penalty fund.', 'Showed the risk of not knowing each end customer’s balance.', 'Months, with staged distributions; not fully resolved.', 'Failure of a non-bank intermediary with poor records of who owned the money.',
+ S(('CFPB: Synapse complaint', 'https://files.consumerfinance.gov/f/documents/cfpb_synapse-financial-technologies_complaint_2025-08.pdf'),
+   ('NBC News: savings vanish in Synapse crisis', 'https://www.nbcnews.com/business/consumer/-no-money-thousands-americans-see-savings-vanish-synapse-fintech-crisi-rcna181419'),
+   ('American Banker: CFPB to refund US$46m', 'https://www.americanbanker.com/news/cfpb-to-refund-46-million-to-synapse-victims')), PAPER)
+
+case(GFC + ' | ' + RUN, '2008-10-07', 'Iceland: Glitnir, Landsbanki and Kaupthing collapse within days; domestic banking moved to new banks, Icesave savers abroad left out',
+ 'Iceland’s three largest banks, their domestic customers, and foreign depositors including Icesave savers in the UK and the Netherlands',
+ 'When wholesale funding dried up in 2008, Iceland’s three big banks failed amid deposit runs. The Emergency Act (6–7 October) let the regulator take them over. Domestic deposits and assets went into new banks (Arion, Íslandsbanki, Landsbankinn); the old banks were wound up, with losses for shareholders and foreign creditors.',
+ 'Resolution committees were appointed for Glitnir and Landsbanki on 7 October and Kaupthing on 9 October. Landsbanki’s online Icesave accounts had over 300,000 UK customers, which started a long dispute with the UK and the Netherlands.',
+ 'Domestic payments and deposits kept running through the new banks.', 'Domestic depositors protected; foreign Icesave savers frozen and later paid via their own governments.', 'Fiscal cost and estate recoveries depend on scope and valuation; no single figure used.',
+ 'Emergency Act gave depositors priority over other unsecured creditors.', 'Home and host countries treated depositors differently.', 'Takeovers within days; estates and disputes took years.', 'Rapid growth funded by wholesale markets that froze.',
+ S(('IMF: Iceland country report 2012', 'https://www.elibrary.imf.org/view/journals/002/2012/089/article-A001-en.xml'),
+   ('Yale: Kaupthing emergency liquidity', 'https://newbagehot.yale.edu/docs/iceland-kaupthing-emergency-liquidity-program-2008'),
+   ('Yale: Landsbanki restructuring', 'https://newbagehot.yale.edu/docs/iceland-landsbanki-restructuring-2008')), PAPER)
+
+case(T23 + ' | ' + RUN, '2023-03-13', 'Silicon Valley Bank UK sold to HSBC for £1 over a weekend, after withdrawals follow the US parent’s failure',
+ 'SVB UK’s customers (mostly tech and life-science firms) and HSBC UK',
+ 'After US regulators closed Silicon Valley Bank on Friday 10 March 2023, UK customers pulled money from SVB UK. The Bank of England first said it would put the bank into insolvency, then on Monday 13 March used its resolution powers to sell it to HSBC UK for £1. Deposits stayed safe; no taxpayer money was used.',
+ 'SVB UK had about £5.5bn of loans and £6.7bn of deposits. The US parent’s assets and liabilities were excluded.',
+ 'Banking services continued without interruption.', 'Customers could keep transacting; all deposits protected.', 'Sale for £1 (share consideration); no public money used.',
+ 'Bank of England resolution under the Banking Act 2009; statutory report published 2024.', 'Shows how a local subsidiary can be separated fast if it can run on its own.', 'Over one weekend: Friday closure of parent to Monday sale.', 'Contagion from the US parent’s failure.',
+ S(('Bank of England: section 79A report on the transfer to HSBC UK', 'https://www.bankofengland.co.uk/paper/2024/report-under-section-79a-of-the-banking-act-2009-on-the-transfer-of-svb-uk-to-hsbc-uk'),
+   ('HM Treasury: sale of SVB UK', 'https://www.gov.uk/government/news/government-and-bank-of-england-facilitate-sale-of-silicon-valley-bank-uk'),
+   ('HSBC: acquisition of SVB UK', 'https://www.hsbc.com/news-and-views/news/media-releases/2023/hsbc-acquires-silicon-valley-bank-uk-limited')), PAPER)
+
+case(USS, '2026-01-30', 'Metropolitan Capital Bank & Trust (Chicago) fails: first US bank failure of 2026; deposits go to First Independence Bank',
+ 'Customers of Metropolitan Capital Bank & Trust, Chicago',
+ 'Illinois regulators closed the bank on Friday 30 January 2026 for unsafe and unsound conditions and appointed the FDIC as receiver. First Independence Bank of Detroit took on substantially all deposits and about US$251m of assets; the office reopened as its branch on Monday 2 February. No depositor lost money.',
+ 'The bank had US$261.1m of assets and US$212.1m of deposits at 30 September 2025. The FDIC Inspector General linked the failure to persistent asset-quality problems.',
+ 'Branch reopened under the buyer on the next business day.', 'All deposits protected.', 'Estimated cost to the Deposit Insurance Fund about US$19.7m (FDIC preliminary).',
+ 'State closure; FDIC receivership; FDIC OIG failure review.', NS, 'Over a weekend.', 'Asset-quality problems that wore down capital (FDIC OIG).',
+ S(('FDIC: First Independence Bank assumes all deposits', 'https://fdic.gov/news/press-releases/2026/first-independence-bank-detroit-michigan-assumes-all-deposits-metropolitan'),
+   ('Illinois IDFPR: steps to protect depositors', 'https://idfpr.illinois.gov/news/2026/state-of-illinois-announces-steps-to-protect-consumers-deposits-state-chartered-bank.html'),
+   ('FDIC OIG: failed bank review', 'https://www.fdicoig.gov/news/summary-announcements/failed-bank-review-metropolitan-capital-bank-trust-chicago-il')), PAPER)
+
+# Extra sources from the research paper for cases already above (added only if the URL is not already listed)
+EXTRA = {
+ 'Brexit': [('EUR-Lex: UK withdrawal', 'https://eur-lex.europa.eu/content/news/Brexit-UK-withdrawal-from-the-eu.html'), ('FCA: end of transition', 'https://www.fca.org.uk/firms/eu-withdrawal-transition-period')],
+ '2018-07-06': [('WTO: DS543', 'https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds543_e.htm'), ('CRS: Section 301 and Phase One', 'https://www.everycrsreport.com/reports/IF12125.html')],
+ '2025-04-02': [('US government: Geneva joint statement', 'https://www.govinfo.gov/content/pkg/DCPD-202500592/html/DCPD-202500592.htm'), ('China State Council: Geneva joint statement', 'https://english.www.gov.cn/news/202505/12/content_WS6821a0bbc6d0868f4e8f2792.html')],
+ '2025-07-27': [('European Commission: EU–US joint statement', 'https://policy.trade.ec.europa.eu/news/joint-statement-united-states-european-union-framework-agreement-reciprocal-fair-and-balanced-trade-2025-08-21_en'), ('US Supreme Court: Learning Resources v. Trump', 'https://www.supremecourt.gov/opinions/25pdf/24-1287_4gcj.pdf')],
+ 'Russia invades': [('Council of the EU: banks removed from SWIFT', 'https://www.consilium.europa.eu/en/press/press-releases/2022/03/02/russia-s-military-aggression-against-ukraine-eu-bans-certain-russian-banks-from-swift-system-and-introduces-further-restrictions/'), ('European Commission: third sanctions package', 'https://finance.ec.europa.eu/news/eu-adopts-3rd-package-sanctions-against-russia-its-continued-illegal-war-against-ukraine-2022-03-02_en')],
+ 'Hurricane Sandy': [('SEC: Regulation SHO FAQ on Hurricane Sandy', 'https://www.sec.gov/files/divisions/marketreg/regulation-sho-faq-regarding-hurricane-sandy.htm')],
+ 'Valencia': [('Banco de España: DANA and the financial system', 'https://www.bde.es/f/webbe/GAP/Secciones/Publicaciones/InformesBoletinesRevistas/RevistaEstabilidadFinanciera/25/1_REF48_DANA.pdf'), ('BOE: Real Decreto-ley 6/2024', 'https://www.boe.es/eli/es/rdl/2024/11/05/6/con/20241106')],
+ 'European grid': [('ENTSO-E: final report on 4 November 2006', 'https://www.entsoe.eu/fileadmin/user_upload/_library/publications/ce/otherreports/Final-Report-20070130.pdf'), ('Bundesnetzagentur: report', 'https://www.bundesnetzagentur.de/DE/Fachthemen/ElektrizitaetundGas/Versorgungssicherheit/Netzreserve/DL/Bericht_10.pdf')],
+ 'Heathrow': [('NESO: North Hyde final report', 'https://www.neso.energy/news/final-report-review-north-hyde-substation-outage'), ('Ofgem: investigation into National Grid', 'https://www.ofgem.gov.uk/enforcement-case/investigation-national-grid-electricity-transmission-plc-and-its-compliance-obligations-under-section-92-electricity-act-1989-and-slc-b71-its-electricity-transmission-licence-relation-north-hyde-substation')],
+ 'Iberian': [('ENTSO-E: expert panel final report', 'https://www.entsoe.eu/news/2026/03/20/entso-e-publishes-expert-panel-final-report-on-28-april-2025-blackout-in-spain-and-portugal/'), ('La Moncloa: government report, 17 June 2025', 'https://www.lamoncloa.gob.es/consejodeministros/referencias/Paginas/2025/20250617-referencia-rueda-de-prensa-ministros.aspx')],
+ 'CrowdStrike': [('CrowdStrike: Channel File 291 root cause analysis', 'https://www.crowdstrike.com/en-us/blog/channel-file-291-rca-available/'), ('Microsoft: helping customers through the outage', 'https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/'), ('Delta: September quarter 2024 results', 'https://ir.delta.com/news/news-details/2024/Delta-Air-Lines-Announces-September-Quarter-2024-Financial-Results/default.aspx')],
+ 'TSB': [('FCA: TSB fined £48m', 'https://www.fca.org.uk/news/press-releases/tsb-fined-48m-operational-resilience-failings')],
+ 'AWS us-east-1': [('AWS: post-event summary, October 2025', 'https://aws.amazon.com/message/101925/'), ('Amazon: outage update', 'https://www.aboutamazon.com/news/aws/aws-service-disruptions-outage-update'), ('UK Parliament committee evidence', 'https://committees.parliament.uk/publications/49836/documents/267185/default/')],
+ 'Cloudflare': [('Cloudflare: 18 November 2025 outage', 'https://blog.cloudflare.com/18-november-2025-outage/')],
+ 'Lehman': [('FDIC: crisis and response', 'https://www.fdic.gov/sites/default/files/2024-03/crisis-response.pdf'), ('Federal Reserve History: Lehman Brothers', 'https://www.federalreservehistory.org/essays/lehman-brothers')],
+ 'Washington Mutual': [('FDIC archive: WaMu', 'https://archive.fdic.gov/view/fdic/3396/fdic_3396_DS1.pdf'), ('JPMorgan Chase: acquires WaMu deposits and assets', 'https://jpmorganchaseco.gcs-web.com/news-releases/news-release-details/jpmorgan-chase-acquires-deposits-assets-and-certain-liabilities')],
+ 'Northern Rock': [('NAO: nationalisation of Northern Rock', 'https://www.nao.org.uk/reports/hm-treasury-the-nationalisation-of-northern-rock/'), ('NAO: report (2012)', 'https://www.nao.org.uk/wp-content/uploads/2012/05/121320.pdf')],
+ 'Banco Popular': [('ECB: Popular failing or likely to fail', 'https://www.bankingsupervision.europa.eu/press/pr/date/2017/html/ssm.pr170607.bg.html'), ('SRB: Banco Popular', 'https://www.srb.europa.eu/en/node/315'), ('EU Court of Justice: C-535/22', 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=celex%3A62022CJ0535')],
+ 'Silicon Valley Bank:': [('Federal Reserve: review of SVB supervision', 'https://www.federalreserve.gov/newsevents/pressreleases/bcreg20230428a.htm')],
+ 'Signature': [('FDIC OIG: material loss review, Signature Bank', 'https://fdicoig.gov/news/summary-announcements/material-loss-review-signature-bank-new-york'), ('FSB: 2023 bank failures, lessons for resolution', 'https://www.fsb.org/2023/10/2023-bank-failures-preliminary-lessons-learnt-for-resolution/')],
+ 'Credit Suisse taken': [('FINMA: Credit Suisse and UBS', 'https://www.finma.ch/en/news/2023/03/20230319-mm-cs-ubs/'), ('Swiss Federal Administrative Court: AT1 write-off unlawful', 'https://www.bvger.ch/en/newsroom/media-releases/unlawful-write-off-at1-capital-instruments-2385'), ('FSB: 2023 bank failures, lessons for resolution', 'https://www.fsb.org/2023/10/2023-bank-failures-preliminary-lessons-learnt-for-resolution/')],
+ 'First Republic': [('FDIC: First Republic press release', 'https://www.fdic.gov/news/press-releases/2023/pr23073a.pdf'), ('JPMorgan Chase: acquires First Republic', 'https://www.jpmorganchase.com/ir/news/2023/jpmc-acquires-substantial-majority-of-assets-and-assumes-certain-liabilities-of-first-republic-bank')],
+ 'Heartland': [('Fed OIG: material loss review, Heartland Tri-State', 'https://oig.federalreserve.gov/reports/board-material-loss-review-heartland-tri-state-bank-feb2024.htm'), ('Fed OIG: former CEO sentenced', 'https://oig.federalreserve.gov/releases/news-statement-heartland-ceo-sentence-aug2024.htm')],
+ 'Republic First': [('FDIC OIG: material loss review, Republic First', 'https://fdicoig.gov/news/summary-announcements/material-loss-review-republic-first-bank'), ('Fulton Bank: acquires Republic First from the FDIC', 'https://www.fultonbank.com/about/news/fulton-financial-corporation-acquires-substantially-all-of-the-assets-and-assumes-substantially-all-of-the-deposits-of-republic-first-bank-from-the-fdic')],
+}
+
+def add_extra():
+    used = set()
+    for c in C:
+        for k, srcs in EXTRA.items():
+            if (k[:4].isdigit() and c[1] == k) or (not k[:4].isdigit() and c[2].startswith(k)):
+                used.add(k)
+                have = c[13]
+                for n, url in srcs:
+                    if url.rstrip('/') not in have:
+                        have += '\n' + n + ' | ' + url
+                c[13] = have
+                if 'research paper' not in c[14]:
+                    c[14] += '; extra sources from the research paper “Crisis events and bank resolution”'
+    missing = set(EXTRA) - used
+    assert not missing, missing
+
 def main():
     book = u.read_xlsx(WB)
+    add_extra()
     rows = [H]
     for i, c in enumerate(C, 1):
         assert c[1][:4].isdigit(), c[2]
         assert c[13].count(' | ') >= 1, c[2]
         rows.append(['W%02d' % i] + c)
+    heads = [r[3] for r in rows[1:]]
+    assert len(heads) == len(set(heads)), 'duplicate headline'
     book['Wargame cases'] = rows
     u.write_xlsx(book, WB)
     print('Wargame cases: %d' % (len(rows) - 1))

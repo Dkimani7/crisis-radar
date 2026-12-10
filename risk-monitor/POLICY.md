@@ -143,6 +143,37 @@ The page never edits a workbook row. A lens applies only while that view is draw
 
 ---
 
+## 6a. Writing for senior management (applies to every page)
+
+Everything shown on a page is written as if briefing senior management. It informs: what happened, the scale, the impact and what it means for Santander. It never tells the reader what to do. Instructions belong only here, in this policy, as steps for the agent that refreshes the content.
+
+**Write**
+- Facts with dates, figures and named sources.
+- The implication, stated as a fact: "Exposure for Santander markets runs through energy prices and shipping costs."
+- What is still unknown, stated plainly: "Cause and restoration time are not yet confirmed."
+- Relevance in words: "Relevant because Visa is critical payments infrastructure in Santander markets."
+
+**Do not write**
+- Sentences that start with a verb aimed at the reader: Watch, Monitor, Track, Check, Assess, Review, Confirm, Consider, Prepare, Test, Rehearse, Validate, Ensure, Expect, Use, Keep, Pick, Click and similar.
+- Headings such as "Watch three escalation paths" or "Next steps for the desk".
+- Navigation hints phrased as commands ("Click a tool…"). Describe what is there instead ("…with the cases where each was used").
+
+Rating labels (for example the SSM priorities rating "Watch", or a "Watch" date chip) are labels, not sentences, and are allowed. Exercise briefs produced by the Wargames "Exercise brief" button are facilitation documents and may contain injects and questions.
+
+**Rewrite examples**
+
+| Instead of | Write |
+|---|---|
+| Watch French and Spanish spreads and bank CDS. | French and Spanish spreads and bank CDS are the main transmission channel. |
+| Check call-back and dual-approval rules for executive payment requests. | Call-back and dual-approval controls on executive payment requests are the main defence against this fraud. |
+| Watch: scale not reported. | Scale not reported. |
+| Rehearse: how long do buffers last… | Modern deposit runs are measured in hours: SVB customers withdrew US$42bn in one day… |
+
+**Agent steps on every refresh**
+1. Write new text to the rules above.
+2. Run `python3 tools/tone_fixes.py`. It holds the rewrite map for past wording; add any new case to it so a refresh cannot bring the old wording back.
+3. Run `node tests/tone.js <risk-monitor dir> <scratch dir>`. It opens every page of both published files, every Key topics page, every Wargames topic and sub-area, and every Wargames case, and fails on any instruction-style sentence. Fix and rerun until it passes.
+
 ## 7. Sourcing and verification
 
 - **Desk inputs** (e.g. the 10 December political and banking-risk review) are taken item by item with the primary source they cite. If that source is not re-opened, the archive row says `Unverified (per desk review; primary source cited)`. Where a desk input conflicts with the workbook, the primary source wins. The Chile central-bank date was corrected this way.

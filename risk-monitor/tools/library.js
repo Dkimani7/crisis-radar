@@ -608,9 +608,9 @@ libLogView=function(){
  const high=hits.filter(x=>sevGroup(x)==='High').length,board=hits.filter(isBoard).length,unver=hits.filter(x=>!libVerified(x.verified)).length;
  const stat=(n,l,sub,act)=>'<button class="hl-stat"'+(act||'')+'><span class="num">'+n+'</span><span class="lbl">'+esc(l)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>';
  const stats='<div class="hl-stats">'+stat(hits.length,'Signals in scope',scope)+stat(high,'High or Critical',hits.length?Math.round(high/hits.length*100)+'% of signals':'',' data-lib-set="sev" data-value="High"')+
-  stat(board,'Board material','Desk-rated, '+crisisEdition.label,' data-lib-set="board" data-value="1"')+stat(unver,'Unverified','Check before use',' data-lib-set="ver" data-value="no"')+'</div>';
+  stat(board,'Board material','Desk-rated, '+crisisEdition.label,' data-lib-set="board" data-value="1"')+stat(unver,'Unverified','Not yet confirmed by a second source',' data-lib-set="ver" data-value="no"')+'</div>';
  const base=libLogHits('risk'),per=SIG_RISKS().map(r=>[r,base.filter(x=>sigRisks(x).includes(r))]).sort((a,b)=>b[1].length-a[1].length),pmax=Math.max(1,...per.map(p=>p[1].length));
- const byRisk='<section class="panel hl-panel"><div class="sectionhead"><h2>By risk type</h2><span class="meta">Click a risk or a month for a summary</span></div><div class="hl-risks">'+per.map(([r,rows])=>
+ const byRisk='<section class="panel hl-panel"><div class="sectionhead"><h2>By risk type</h2><span class="meta">Each risk and month opens a summary</span></div><div class="hl-risks">'+per.map(([r,rows])=>
   '<button class="hl-risk'+(f.risk===r?' active':'')+'" data-hl-risk="'+esc(r)+'"><span class="hl-name"><i style="background:'+(RISK_COL[r]||'#5a6270')+'"></i>'+esc(r)+'</span><span class="hl-bar">'+sevStack(rows,pmax)+'</span><span class="hl-n">'+rows.length+'</span><span class="hl-h">'+rows.filter(x=>sevGroup(x)==='High').length+' high</span></button>').join('')+'</div></section>';
  const yr=f.year||years[years.length-1]||'',inYear=libLogHits('date').filter(x=>isoDay(x.date).startsWith(yr)),mrows=m=>inYear.filter(x=>isoDay(x.date).slice(5,7)===m);
  const ms=Array.from({length:12},(_,i)=>String(i+1).padStart(2,'0')),mmax=Math.max(1,...ms.map(m=>mrows(m).length));
@@ -1335,7 +1335,7 @@ function srTemple(){
  const ssmN=srSup().filter(srIsSSM).length,srmN=[...srRes(),...srSup()].filter(srIsSRB).length,ed=edisRows(),edN=ed.length,rbN=(DB.radar||[]).filter(x=>(radarClassification[x.id]||{}).topic!=='resolution').length;
  const edLast=ed[0];
  const pillar=(k,full,status,tone,fact,n,href,unfinished)=>'<a class="bu-pillar'+(unfinished?' unfinished':'')+'" href="'+href+'" style="--pc:'+tone+'"><span class="bu-cap"></span><span class="bu-shaft"><b>'+k+'</b><small>'+esc(full)+'</small><span class="bu-status">'+esc(status)+'</span><span class="bu-fact">'+esc(fact)+'</span><span class="bu-n">'+n+' this edition →</span></span><span class="bu-plinth"></span></a>';
- return '<section class="panel bu"><div class="bu-head"><div class="eyebrow">Banking Union</div><p class="meta">Three pillars on one rulebook. Click an element for its page.</p></div>'+
+ return '<section class="panel bu"><div class="bu-head"><div class="eyebrow">Banking Union</div><p class="meta">Three pillars on one rulebook; each element links to its page.</p></div>'+
   '<div class="bu-temple"><div class="bu-roof"><span>Banking Union</span></div><div class="bu-pillars">'+
   pillar('SSM','Single Supervisory Mechanism','In place since 2014','#12594e','The ECB supervises significant banks directly, with national supervisors for the rest.',ssmN,'#news/ssm')+
   pillar('SRM','Single Resolution Mechanism','In place since 2016','#2F6FB0','The SRB plans and decides resolution; the Single Resolution Fund backs it.',srmN,'#news/resolution')+
@@ -1398,7 +1398,7 @@ function srTools(){
   shown.map(r=>'<tr class="'+(/santander/i.test(r.Outcome+r.Detail)?'me':'')+'"><td>'+esc(/^\d{4}-\d{2}-\d{2}$/.test(r.date)?displayDate(r.date):r.date)+'</td><td><b>'+esc(r.Bank)+'</b><br><span class="meta">'+esc(r.Country)+'</span></td><td>'+esc(r.Authority)+'</td>'+
    RES_TOOLS.map(([n])=>'<td class="rt-c">'+tick(r,n)+'</td>').join('')+'<td class="rt-c">'+tick(r,'Write-down and conversion')+'</td><td><b>'+esc(r.Outcome)+'</b><details class="wg-more"><summary>Read more</summary><p class="mini">'+esc(r.Detail)+'</p></details></td><td>'+(r.URL?'<a class="wg-link" href="'+esc(r.URL)+'" target="_blank" rel="noopener noreferrer">'+esc(r.Source||'Source')+' ↗</a>':'')+'</td></tr>').join('')+'</tbody></table></div>'+
   '<p class="meta">SRB cases and well-known national and UK cases; the authority column shows who acted. Banco Popular used the power to write down and convert capital instruments, not the bail-in tool. Edit in the Workshop → Reference pages → Resolution tools applied.</p></section>';
- return '<div class="section"><p class="meta sr-intro">The four resolution tools under the BRRD and the SRM Regulation. Click a tool to see where it was used.</p>'+cards+table+'</div>';
+ return '<div class="section"><p class="meta sr-intro">The four resolution tools under the BRRD and the SRM Regulation, with the cases where each was used.</p>'+cards+table+'</div>';
 }
 const workspaceTools=workspace;
 workspace=function(key){if(key==='news'&&activeRoute.split('?')[0]==='#news/srb/tools')return srFrame('Resolution · SRM: the resolution tools and where they were applied.',srTools());return workspaceTools(key);};
@@ -1951,7 +1951,9 @@ function wg2Phys(){if(typeof phRows!=='function')return [];return phRows().filte
 const wgIncidentsV1=wgIncidents;
 wgIncidents=function(){const cur=typeof wgCurAll==='function'?wgCurAll():new Map();
  const base=wgIncidentsV1().map(o=>{o.t2=o.ref||o.phys?o.t2:wg2Map(o);return o;});
- return base.concat([...wg2Cases(),...wg2Phys()].filter(o=>!cur.has(wgCurKey(o))));};
+ // archive items that a researched reference case replaces (same event, richer detail): kept out to avoid duplicates
+ const REPL=new Set(['a:422','a:397']);
+ return base.filter(o=>!REPL.has(o.key)).concat([...wg2Cases(),...wg2Phys()].filter(o=>!cur.has(wgCurKey(o))));};
 const wg2Of=(k,all)=>k==='fin'?all.filter(o=>(o.t2||[]).length&&wgMoney(o)):all.filter(o=>(o.t2||[]).some(x=>x.startsWith(k+'›')));
 const wg2Sub=(o,k)=>((o.t2||[]).find(x=>x.startsWith(k+'›'))||'').split('›')[1]||'';
 const wg2Kind=o=>o.ref?'Reference case':o.phys?'Physical event':wgKind(o);
@@ -1988,7 +1990,7 @@ wargamesView=function(){
   wgFilterBar(inSub).replace(/(<select data-wgf="type">[\s\S]*?)(<\/select>)/,(m,a,b)=>a+['Reference case','Physical event'].map(t=>'<option value="'+t+'"'+(wgF.type===t?' selected':'')+'>'+t+'</option>').join('')+b)+wgLines(rows,w)+
   '<div class="crisis-secondary"><button class="ws-btn primary" data-wg2-brief="'+w[0]+'">Exercise brief for '+esc(sub||'this topic')+'</button></div></section>';
  const n=wgCurAll().size,note=n?'<p class="wg-cur-note meta">'+n+' event'+(n===1?'':'s')+' archived, hidden or binned · <button class="link" data-wg-cur-open>Bring back in Settings</button></p>':'';
- return '<section class="panel wg-intro"><div class="eyebrow">Wargames</div><h2>Real incidents to rehearse</h2><p>Wargames make exercises realistic: real incidents from any year, newest first. Older incidents are marked <b>Reference case</b> and carry an executive summary and a full detail view (what happened, impact on services, customers and money, fines, time to resolution and root cause) with their sources. Pick a topic, then a sub-area.</p></section>'+
+ return '<section class="panel wg-intro"><div class="eyebrow">Wargames</div><h2>Real incidents to rehearse</h2><p>Wargames make exercises realistic: real incidents from any year, newest first. Older incidents are marked <b>Reference case</b> and carry an executive summary and a full detail view (what happened, impact on services, customers and money, fines, time to resolution and root cause) with their sources. Each topic is split into sub-areas.</p></section>'+
   nav+head.replace('<div class="wg-filters">',note+'<div class="wg-filters">');
 };
 // the case detail: executive summary first, then what happened, impact, time to resolution, root cause and every source
@@ -2024,3 +2026,21 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wg-sub],[d
  if(!o){const sub=wgSubSel[w[0]]||'';o=wg2Of(w[0],all).filter(x=>!sub||wg2Sub(x,w[0])===sub).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];}if(!o)return;
  const text=wg2BriefText(o,w);dialog._wg=text;
  show(esc('Wargame: '+w[1]),'<div class="wg-brief"><p class="meta">Based on: '+esc(o.title)+(o.date?' · '+esc(o.date):'')+'</p><p>'+esc(String(o.exec||o.what||'').slice(0,700))+'</p><p><b>Scenario for us:</b> the same thing happens to Santander, or to a critical provider or market we share.</p><h3>Injects</h3><ol>'+w[4].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><h3>Key questions</h3><ul>'+w[5].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>Who plays</h3><p>'+esc(w[6].join(' · '))+'</p><div class="toolbar"><button class="action" data-wg-copy>Copy brief</button></div></div>');},true);
+
+/* Executive tone (10 Dec 2026): topic summaries inform senior management; they give the pattern and the facts, not instructions. */
+const WG2_TAKE={
+ cyber:'Attacks on banks increasingly come through suppliers and stolen credentials rather than direct break-ins; the costliest cases combine data theft, extortion and a service shutdown.',
+ ops:'Most large outages here start with a change at a provider (a software update, a configuration change or a network command) and hit many firms at once; recovery time is driven by repairing affected systems, not by the fix itself.',
+ phys:'Physical events disrupt banks mainly through power, telecoms and staff access rather than direct damage; grid failures can now black out whole countries within seconds, as in Iberia in April 2025.',
+ fraud:'Losses concentrate in authorised-payment fraud, increasingly using deepfake voice and video, and in control failures that draw regulatory fines.',
+ liq:'Modern deposit runs are measured in hours: SVB customers withdrew US$42bn in one day, and Credit Suisse lost CHF 110.5bn of client assets in a quarter. Social media and mobile banking compress the time available to respond.',
+ res:'Outcomes depend on whether a buyer or a resolution tool is ready over a weekend: SVB UK, Credit Suisse and First Republic were transferred within days with deposits intact, while Lehman entered bankruptcy without a buyer.',
+ geo:'Political events reach banks mainly through market repricing (spreads, currencies) and sanctions; trade measures hit credit exposures in specific sectors rather than banks directly.',
+ fin:'Events ranked by stated financial loss, across all topics.'};
+wgTopicSummary=function(w,rows){
+ const money=rows.map(o=>[moneyOf(o.finImpact||o.impact,o.title,o.what),o]).filter(x=>x[0]);
+ const big=money.sort((a,b)=>wgAmt(b[0])-wgAmt(a[0])).slice(0,3).map(([m,o])=>m+' ('+wgClip(String(o.ref?o.title.split(':')[0]:(o.who||o.title)).split(/[,(·;]/)[0].trim(),40)+')');
+ const yrs=rows.map(o=>+String(o.date||'').slice(0,4)).filter(Boolean),refs=rows.filter(o=>o.ref).length,latest=rows[0];
+ const span=yrs.length?(Math.min(...yrs)===Math.max(...yrs)?' in '+Math.max(...yrs):' from '+Math.min(...yrs)+' to '+Math.max(...yrs)):'';
+ return (WG2_TAKE[w[0]]?WG2_TAKE[w[0]]+' ':'')+rows.length+' events'+span+(refs?' ('+refs+' reference cases researched in depth)':'')+'. '+
+  (big.length?'Largest stated losses: '+big.join(', ')+'. ':'')+(latest?'Most recent: '+wgClip(latest.title,120)+' ('+wg2Date(latest)+').':'');};

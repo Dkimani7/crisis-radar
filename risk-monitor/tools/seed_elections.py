@@ -57,7 +57,7 @@ RESULTS = [
  ('2026-03-22', 'Germany', 'CDU / SPD / AfD', 'Rhineland-Palatinate: CDU wins (31.0%) in an SPD stronghold; AfD record 19.5% in western Germany',
   'SPD losses deepen strain in the federal coalition', 'Low', 'Euronews', 'https://euronews.com/2026/03/22/election-in-rhineland-palatinate-afd-achieves-record-result-in-western-germany'),
  ('2026-03-22', 'France', 'Emmanuel Grégoire / RN', 'France municipal run-offs: Socialist Grégoire wins Paris; the far right takes Nice',
-  'Test before the 2027 presidential election (no Santander presence)', 'Low', 'PBS (AP)', 'https://www.pbs.org/newshour/world/emmanuel-gregoire-becomes-new-mayor-of-paris-succeeding-fellow-socialist-anne-hidalgo'),
+  'Political test ahead of the 2027 presidential election (no Santander presence)', 'Low', 'PBS (AP)', 'https://www.pbs.org/newshour/world/emmanuel-gregoire-becomes-new-mayor-of-paris-succeeding-fellow-socialist-anne-hidalgo'),
  ('2026-05-07', 'United Kingdom', 'Reform UK / Labour / Plaid Cymru / SNP', 'UK elections: Reform gains over 1,000 English council seats; Plaid Cymru first in Wales; SNP keeps Scotland as a minority',
   'Labour’s worst night in Wales; Starmer says he will stay on', 'Medium', 'The Irish Times', 'https://www.irishtimes.com/world/uk/2026/05/08/uk-election-results-latest-news-labour-party-reform-uk-keir-starmer-nigel-farage/'),
  ('2026-05-17', 'Spain', 'PP / PSOE / Vox', 'Andalusia: PP wins 53 seats but loses its absolute majority; PSOE’s worst result; Vox kingmaker',

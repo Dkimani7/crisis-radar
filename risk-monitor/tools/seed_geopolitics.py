@@ -19,8 +19,9 @@ BRIEFS = [
  ('Wars & trade', 'Middle East conflict', 'energy',
   'The US–Iran war has no settlement track: Qatar and Pakistan are relaying proposals, but direct talks have been stalled for months. '
   'Attacks on Gulf shipping are near-daily and Houthi missiles keep reaching the Riyadh area. Hormuz flows are about half of pre-war, '
-  'yet Brent holds near $91 because supply is growing. Watch three escalation paths: a new Israeli strike while Netanyahu leads a caretaker '
-  'government, wider Saudi–Houthi fighting, and a Hormuz closure if the US rejects Iran’s offer.',
+  'yet Brent holds near $91 because supply is growing. The main escalation risks are a new Israeli strike while Netanyahu leads a caretaker '
+  'government, wider Saudi–Houthi fighting, and a renewed Hormuz closure if the US rejects Iran’s offer; any of them would lift '
+  'energy prices and shipping costs again.',
   lines('Brent | about $91/bbl (9 Dec)',
         'Brent 2026 peak | $126.41/bbl (spring)',
         'Hormuz flows | about 9 mb/d, 53% of pre-war (week to 1 Dec)',
@@ -36,7 +37,7 @@ BRIEFS = [
         '3 Dec · Riyadh | Debris from an intercepted Houthi cruise missile injured four people at an office tower in Olaya; more intercepts followed on 4 and 5 December.',
         '1 Dec · Mediation | Qatar said contacts with all parties continue to revive the talks, which remain stalled.',
         'Early Dec · Shipping | US officials urged shipowners in London to resume transits; industry was not persuaded.',
-        'Watch · Escalation | A new Israeli strike, Saudi–Houthi escalation, or Iran closing Hormuz again if its offer is rejected.'),
+        'Risk · Escalation paths | A new Israeli strike, Saudi–Houthi escalation, or Iran closing Hormuz again if its offer is rejected.'),
   lines('CNBC · Riyadh and sanctions (9 Dec) | https://www.cnbc.com/2026/12/09/iran-trump-war-oil-hormuz.html',
         'PIQ Markets · Brent and shipping attacks (9 Dec) | https://piqmarkets.com/story/brent-crude-trades-at-90-89-as-hormuz-shipping-attacks-continue',
         'Yahoo Finance · oil wrap | https://finance.yahoo.com/energy/articles/midweek-oil-wrap-brent-crude-025001823.html',
@@ -173,7 +174,7 @@ EVENTS = [
 SUMMARY = ('topic_summary_geopolitics',
  'The US–Iran war is the main geopolitical risk: talks are stalled, Gulf shipping is attacked almost daily and Brent is near $91. '
  'Two political dates can shift it: Democrats take Congress on 3 January, and Israel’s caretaker government may strike Iran again. '
- 'Check energy and shipping exposures in Santander markets. Elections: Spain’s investiture is due in January; France (18 April), '
+ 'Exposure for Santander markets runs through energy prices and shipping costs. Elections: Spain’s investiture is due in January; France (18 April), '
  'Mexico (6 June) and Argentina (24 October) vote in 2027.',
  'Executive summary at the top of the Geopolitics page (topic_summary_<topic> works for any topic)')
 H_BR = ['Group', 'Title', 'Tone', 'Summary', 'Metrics', 'Facts', 'Sources']

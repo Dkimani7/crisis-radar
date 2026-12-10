@@ -601,3 +601,14 @@ The Financial impact tab stays as before.
 **Sourcing.** Rules for sourcing:
 - A figure that only one source gives, or that we could not confirm, is marked as such in the text.
 - A field that the sources don't cover says "Not stated in the sources reviewed".
+
+## Executive tone and the research-paper cases (10 Dec 2026)
+
+**Tone.** All page text is written for senior management: it informs and does not instruct. The rules are in POLICY.md, section 6a. Supporting files:
+- `tools/tone_fixes.py`: the rewrite map.
+- `tests/tone.js`: checks every page.
+
+**New Wargames cases from the research paper.** The research paper "Crisis events and bank resolution" was used as a news source. Its 42 cases were screened against what was already in the dashboard:
+- **18 missing events were added** in our existing format: France 2024 snap election, EU duties on Chinese EVs, Great East Japan earthquake, Ahr floods, Kahramanmaraş earthquakes, 2003 Northeast blackout, 2021 European grid split, 2021 PHP source compromise, Fastly, AWS December 2021, FAA NOTAM, Microsoft WAN January 2023, Azure Central US July 2024, Change Healthcare, Synapse, Iceland 2008, SVB UK, Metropolitan Capital Bank & Trust.
+- **The paper's official sources were added to 24 existing cases.** A link already listed was not repeated.
+- **Two archive items are kept out of the list** because a reference case now covers the same event: a:422 (Cloudflare) and a:397 (Metropolitan Capital).
