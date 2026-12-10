@@ -431,3 +431,8 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - **Settings → Wargames: archived, hidden and binned** lists every set-aside event in three groups. Each has **Bring back**. Archived and hidden events can switch to the other group. Binned events show their reason, which you can edit. A note above the filters counts set-aside events and links to Settings.
 - **Where the choice is kept:** in the Workshop (`?workspace`), it is saved into the file in the "Wargame curation" sheet (Key, Action, Comment, Date, Title), so published copies leave those events out too. In a reader copy (Risk Monitor or Crisis Management), it is kept in that browser only (localStorage). Readers can bring back an event the desk set aside, for themselves only.
 - Test: `node tests/wargames_compact.js $PWD <outdir>` checks one-line rows, the pop-up, each action, the bin reason, Settings, bringing an event back, a reload, phone width and the Workshop save.
+
+## Map side panel: full country list in place (current)
+- On **Crisis → Map**, clicking a country opens the side panel as before. **Read more (n) ↓** now opens **All news · Country** inside the same panel: this edition's items, then earlier editions and the 2026 archive, newest first. 12 load at a time and more load as you scroll down. Each item opens in place, with its text and source link. The panel stays open on the map.
+- A country is matched on the item's Santander countries, places or archive region (US also matches "USA" and "North America"; UK matches "United Kingdom").
+- Test: `node tests/map_panel.js $PWD <outdir>`.

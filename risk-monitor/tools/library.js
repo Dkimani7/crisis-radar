@@ -1593,3 +1593,41 @@ document.addEventListener('click',e=>{document.querySelectorAll('details.wg-act[
  root.querySelectorAll('p > strong:first-child').forEach(b=>{if(b.textContent.trim()==='Executive summary'){const n=b.nextSibling;b.remove();if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^\s+/,'');}});
  root.querySelectorAll('.crisis-executive-summary > details').forEach(d=>d.remove());};
  strip(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(strip))).observe(document.body,{childList:true,subtree:true});})();
+
+/* ===== Map side panel: "Read more" opens the full list for the country inside the panel (this edition, earlier editions, 2026 archive),
+   newest first, loading more as you scroll; each item expands in place. ===== */
+const MK_ALIAS={'United States':['united states','us','usa','north america'],'United Kingdom':['united kingdom','uk','great britain']};
+function mkMatch(country,vals){const al=MK_ALIAS[country]||[country.toLowerCase()];
+ return vals.some(v=>String(v||'').toLowerCase().split(/\s*[\/,|·()]\s*|\s+-\s+/).map(t=>t.trim()).some(t=>al.includes(t)));}
+function mkItems(country){
+ const day=d=>isoDay(String(d||'')),out=[],seen=new Set();
+ const add=o=>{const k=String(o.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,60);if(!o.title||seen.has(k))return;seen.add(k);out.push(o);};
+ const fromSig=(s,where)=>({title:s.shortTitle||s.title,date:day(s.published||s.date),label:s.date||'',sev:s.level||'',text:s.assessment&&s.text?s.text:(s.text||s.reason||''),why:s.assessment||'',src:((s.sources||[])[0]||[])[0]||s.source||'',url:((s.sources||[])[0]||[])[1]||'',where});
+ signals.filter(s=>mkMatch(country,[...(s.santanderCountries||[]),...(s.geos||[])])).forEach(s=>add(fromSig(s,'This edition')));
+ previousSignals.filter(s=>mkMatch(country,[...(s.santanderCountries||[]),...(s.geos||[])])).forEach(s=>add(fromSig(s,'Earlier edition')));
+ libRows('log').filter(x=>mkMatch(country,[x.region])).forEach(x=>add({title:x.headline,date:day(x.date),label:x.date,sev:x.severity,text:[x.entity,x.crisis].filter(Boolean).join(' · '),src:x.source,url:x.url,where:'2026 archive'}));
+ const cur=out.filter(o=>o.where==='This edition').sort((a,b)=>String(b.date).localeCompare(String(a.date))),rest=out.filter(o=>o.where!=='This edition').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ return cur.concat(rest);
+}
+const MK_PAGE=12;let mkState={country:'',items:[],n:0,obs:null};
+function mkRow(o){const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.label||o.date||'Undated');
+ return '<li><details><summary><b>'+esc(o.title)+'</b><span class="meta">'+esc([d,o.sev,o.where].filter(Boolean).join(' · '))+'</span></summary>'+
+  (o.text?'<p>'+esc(o.text)+'</p>':'')+(o.why?'<p class="mk-why">'+esc(o.why)+'</p>':'')+
+  (o.url?'<p><a class="wg-link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.src||'Source')+' ↗</a></p>':(o.src?'<p class="meta">'+esc(o.src)+'</p>':''))+'</details></li>';}
+function mkMore(){const box=dialog.querySelector('.mk-list');if(!box)return;const next=mkState.items.slice(mkState.n,mkState.n+MK_PAGE);mkState.n+=next.length;
+ box.insertAdjacentHTML('beforeend',next.map(mkRow).join(''));const end=dialog.querySelector('.mk-end');
+ if(end)end.innerHTML=mkState.n<mkState.items.length?'<button class="link" data-mk-next>Loading more… ('+mkState.n+' of '+mkState.items.length+')</button>':'<span class="meta">All '+mkState.items.length+' items shown</span>';
+ if(mkState.n>=mkState.items.length&&mkState.obs){mkState.obs.disconnect();mkState.obs=null;}}
+function mkOpenList(country){
+ mkState={country,items:mkItems(country),n:0,obs:null};const btn=dialog.querySelector('[data-mk-readmore]');
+ const html='<section class="mk-all"><div class="mk-all-head"><h3>All news · '+esc(country)+'</h3><span class="meta">'+mkState.items.length+' items · newest first, this edition on top</span></div><ul class="mk-list"></ul><div class="mk-end"></div></section>';
+ if(btn)btn.closest('p').outerHTML=html;else dialog.insertAdjacentHTML('beforeend',html);
+ mkMore();const end=dialog.querySelector('.mk-end');
+ if('IntersectionObserver' in window&&end){mkState.obs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))mkMore();},{root:null,rootMargin:'0px 0px 200px 0px'});mkState.obs.observe(end);}
+}
+const openMarketPreviewBase=openMarketPreview;
+openMarketPreview=function(country){openMarketPreviewBase(country);if(!dialog.classList.contains('market-drawer'))return;
+ const a=dialog.querySelector('a[data-close-cart]');if(a&&/Read more/.test(a.textContent))a.outerHTML='<button class="link mk-readmore" data-mk-readmore="'+esc(country)+'">Read more ('+mkItems(country).length+') ↓</button>';};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mk-readmore],[data-mk-next]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.mkReadmore)mkOpenList(t.dataset.mkReadmore);else mkMore();},true);
+dialog.addEventListener('close',()=>{if(mkState.obs){mkState.obs.disconnect();mkState.obs=null;}});

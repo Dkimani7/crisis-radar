@@ -558,3 +558,16 @@ body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spac
 .wg-compact .c-date span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wg-compact details.wg-act{margin:0}
 .wg-cur-note .link{display:inline;padding:0;border:0;background:none;min-height:0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;box-shadow:none}
+
+/* map side panel: full list in place */
+.mk-readmore{font-weight:650;color:var(--accent,#12594e);background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:650}
+.mk-all{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.mk-all-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mk-all-head h3{margin:0}
+.mk-list{list-style:none;margin:10px 0 0;padding:0}
+.mk-list li{border-bottom:1px solid var(--line)}
+.mk-list summary{cursor:pointer;list-style:none;padding:10px 0;display:flex;flex-direction:column;gap:2px}
+.mk-list summary::-webkit-details-marker{display:none}
+.mk-list summary b{font-weight:600;font-size:14.5px;line-height:1.35}
+.mk-list details[open] summary b{color:var(--accent,#12594e)}
+.mk-list details p{margin:0 0 10px;font-size:13.5px;line-height:1.5}.mk-list .mk-why{color:#3d4248}
+.mk-end{padding:14px 0 24px;text-align:center}

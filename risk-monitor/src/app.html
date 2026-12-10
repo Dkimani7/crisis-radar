@@ -1013,6 +1013,19 @@ body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spac
 .wg-compact .c-date span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wg-compact details.wg-act{margin:0}
 .wg-cur-note .link{display:inline;padding:0;border:0;background:none;min-height:0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;box-shadow:none}
+
+/* map side panel: full list in place */
+.mk-readmore{font-weight:650;color:var(--accent,#12594e);background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:650}
+.mk-all{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.mk-all-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.mk-all-head h3{margin:0}
+.mk-list{list-style:none;margin:10px 0 0;padding:0}
+.mk-list li{border-bottom:1px solid var(--line)}
+.mk-list summary{cursor:pointer;list-style:none;padding:10px 0;display:flex;flex-direction:column;gap:2px}
+.mk-list summary::-webkit-details-marker{display:none}
+.mk-list summary b{font-weight:600;font-size:14.5px;line-height:1.35}
+.mk-list details[open] summary b{color:var(--accent,#12594e)}
+.mk-list details p{margin:0 0 10px;font-size:13.5px;line-height:1.5}.mk-list .mk-why{color:#3d4248}
+.mk-end{padding:14px 0 24px;text-align:center}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -4478,6 +4491,44 @@ document.addEventListener('click',e=>{document.querySelectorAll('details.wg-act[
  root.querySelectorAll('p > strong:first-child').forEach(b=>{if(b.textContent.trim()==='Executive summary'){const n=b.nextSibling;b.remove();if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^\s+/,'');}});
  root.querySelectorAll('.crisis-executive-summary > details').forEach(d=>d.remove());};
  strip(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(strip))).observe(document.body,{childList:true,subtree:true});})();
+
+/* ===== Map side panel: "Read more" opens the full list for the country inside the panel (this edition, earlier editions, 2026 archive),
+   newest first, loading more as you scroll; each item expands in place. ===== */
+const MK_ALIAS={'United States':['united states','us','usa','north america'],'United Kingdom':['united kingdom','uk','great britain']};
+function mkMatch(country,vals){const al=MK_ALIAS[country]||[country.toLowerCase()];
+ return vals.some(v=>String(v||'').toLowerCase().split(/\s*[\/,|·()]\s*|\s+-\s+/).map(t=>t.trim()).some(t=>al.includes(t)));}
+function mkItems(country){
+ const day=d=>isoDay(String(d||'')),out=[],seen=new Set();
+ const add=o=>{const k=String(o.title).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,60);if(!o.title||seen.has(k))return;seen.add(k);out.push(o);};
+ const fromSig=(s,where)=>({title:s.shortTitle||s.title,date:day(s.published||s.date),label:s.date||'',sev:s.level||'',text:s.assessment&&s.text?s.text:(s.text||s.reason||''),why:s.assessment||'',src:((s.sources||[])[0]||[])[0]||s.source||'',url:((s.sources||[])[0]||[])[1]||'',where});
+ signals.filter(s=>mkMatch(country,[...(s.santanderCountries||[]),...(s.geos||[])])).forEach(s=>add(fromSig(s,'This edition')));
+ previousSignals.filter(s=>mkMatch(country,[...(s.santanderCountries||[]),...(s.geos||[])])).forEach(s=>add(fromSig(s,'Earlier edition')));
+ libRows('log').filter(x=>mkMatch(country,[x.region])).forEach(x=>add({title:x.headline,date:day(x.date),label:x.date,sev:x.severity,text:[x.entity,x.crisis].filter(Boolean).join(' · '),src:x.source,url:x.url,where:'2026 archive'}));
+ const cur=out.filter(o=>o.where==='This edition').sort((a,b)=>String(b.date).localeCompare(String(a.date))),rest=out.filter(o=>o.where!=='This edition').sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ return cur.concat(rest);
+}
+const MK_PAGE=12;let mkState={country:'',items:[],n:0,obs:null};
+function mkRow(o){const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.label||o.date||'Undated');
+ return '<li><details><summary><b>'+esc(o.title)+'</b><span class="meta">'+esc([d,o.sev,o.where].filter(Boolean).join(' · '))+'</span></summary>'+
+  (o.text?'<p>'+esc(o.text)+'</p>':'')+(o.why?'<p class="mk-why">'+esc(o.why)+'</p>':'')+
+  (o.url?'<p><a class="wg-link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">'+esc(o.src||'Source')+' ↗</a></p>':(o.src?'<p class="meta">'+esc(o.src)+'</p>':''))+'</details></li>';}
+function mkMore(){const box=dialog.querySelector('.mk-list');if(!box)return;const next=mkState.items.slice(mkState.n,mkState.n+MK_PAGE);mkState.n+=next.length;
+ box.insertAdjacentHTML('beforeend',next.map(mkRow).join(''));const end=dialog.querySelector('.mk-end');
+ if(end)end.innerHTML=mkState.n<mkState.items.length?'<button class="link" data-mk-next>Loading more… ('+mkState.n+' of '+mkState.items.length+')</button>':'<span class="meta">All '+mkState.items.length+' items shown</span>';
+ if(mkState.n>=mkState.items.length&&mkState.obs){mkState.obs.disconnect();mkState.obs=null;}}
+function mkOpenList(country){
+ mkState={country,items:mkItems(country),n:0,obs:null};const btn=dialog.querySelector('[data-mk-readmore]');
+ const html='<section class="mk-all"><div class="mk-all-head"><h3>All news · '+esc(country)+'</h3><span class="meta">'+mkState.items.length+' items · newest first, this edition on top</span></div><ul class="mk-list"></ul><div class="mk-end"></div></section>';
+ if(btn)btn.closest('p').outerHTML=html;else dialog.insertAdjacentHTML('beforeend',html);
+ mkMore();const end=dialog.querySelector('.mk-end');
+ if('IntersectionObserver' in window&&end){mkState.obs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))mkMore();},{root:null,rootMargin:'0px 0px 200px 0px'});mkState.obs.observe(end);}
+}
+const openMarketPreviewBase=openMarketPreview;
+openMarketPreview=function(country){openMarketPreviewBase(country);if(!dialog.classList.contains('market-drawer'))return;
+ const a=dialog.querySelector('a[data-close-cart]');if(a&&/Read more/.test(a.textContent))a.outerHTML='<button class="link mk-readmore" data-mk-readmore="'+esc(country)+'">Read more ('+mkItems(country).length+') ↓</button>';};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mk-readmore],[data-mk-next]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.mkReadmore)mkOpenList(t.dataset.mkReadmore);else mkMore();},true);
+dialog.addEventListener('close',()=>{if(mkState.obs){mkState.obs.disconnect();mkState.obs=null;}});
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();
