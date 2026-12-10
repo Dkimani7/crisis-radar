@@ -702,3 +702,4 @@ body:has(.kt-strip) .crisis-back{display:none}
 @media(max-width:600px){.srep-p2r-row{grid-template-columns:1fr 54px;}.srep-p2r-row>i{grid-column:1/-1;grid-row:2}.srep-p2r-row small{display:none}}
 .srep-src{margin-top:14px}
 .srep-gauge u{font-style:normal}.srep-avg .lib-stack-row{grid-template-columns:150px 1fr 70px}
+.srep-nd{background:repeating-linear-gradient(45deg,#e4e1db 0 5px,#f6f4f0 5px 10px)!important;border:1px dashed #8b8378}.srep-nd em{color:#5d5850!important;font-size:10.5px!important}.srep-avg .lib-stack-row.me{background:#fdeeee}
