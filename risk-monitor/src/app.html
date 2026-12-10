@@ -5456,7 +5456,7 @@ function capP2RHistory(rows){
   ticks.map(t=>'<g class="ax"><line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'"/><text x="'+(L-8)+'" y="'+(Y(t)+4).toFixed(1)+'">'+t.toFixed(2)+'%</text></g>').join('')+
   CAP_YEARS.map((y,i)=>'<text class="ax-x" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'">'+y+'</text>').join('')+
   '<polyline class="cap-med" points="'+line(med)+'"/>'+g+'</svg>'+
-  '<div class="srep-legend2"><span><i class="san"></i>Santander</span><span><i class="peer"></i>Peers (select a name to highlight)</span><span><i class="l"></i>Median of the banks shown</span></div>'+
+  '<div class="srep-legend2"><span><i class="san"></i>Santander</span><span><i class="peer"></i>Peers (a name below highlights its line)</span><span><i class="l"></i>Median of the banks shown</span></div>'+
   '<div class="cap-names">'+rows.filter(r=>!r.me).map(r=>'<button type="button" class="cap-name" data-grp="'+capGrp(r)+'" data-hl="'+esc(r.name)+'">'+esc(capShort(r.name))+'</button>').join('')+'</div>';
 }
 function capP2RBlock(mode){
@@ -5489,7 +5489,7 @@ function capCet1(){
  return '<section class="panel lib-capital lib-isoable cap-filterable cap-cet1"><div class="sectionhead"><div><h2>CET1 requirement vs latest CET1 ratio</h2><p class="meta">2027 requirement where published · bank disclosures and wire reports</p></div></div>'+
   '<p>Each bar is the CET1 requirement from 1 January 2027, built from its parts. The black tick is the latest reported CET1 ratio; the dotted line between them is headroom to the MDA trigger, before Pillar 2 guidance.'+(stale.length?' <b>'+stale.map(b=>esc(capShort(b.name))).join(', ')+'</b> have not published a 2027 requirement: their latest published requirement is drawn hatched and tagged with its year.':'')+'</p>'+
   '<div class="cap-bar"><span class="meta">Show</span>'+capChips('capf',groups)+'</div>'+
-  '<p class="meta lib-iso-hint">Select an element to compare it across banks; it moves to the left edge.</p><div class="lib-legend">'+LIB_PARTS.map(([k,l,c])=>isoChip(k,l,c)).join('')+'<span><i class="tick"></i>CET1 ratio, latest</span><span><i class="dash"></i>Headroom</span><span><i class="cap-old-key"></i>Latest published, split not public</span></div>'+
+  '<p class="meta lib-iso-hint">Each element can be isolated from the legend; the selected element moves to the left edge for a like-for-like comparison.</p><div class="lib-legend">'+LIB_PARTS.map(([k,l,c])=>isoChip(k,l,c)).join('')+'<span><i class="tick"></i>CET1 ratio, latest</span><span><i class="dash"></i>Headroom</span><span><i class="cap-old-key"></i>Latest published, split not public</span></div>'+
   '<div class="lib-stack">'+rows+'</div>'+
   (stale.length?'<ul class="cap-notes">'+stale.map(b=>'<li><b>'+esc(b.name)+'</b>: '+esc(b.conf||'')+'</li>').join('')+'</ul>':'')+table+'</section>';
 }
