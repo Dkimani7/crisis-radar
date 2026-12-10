@@ -556,3 +556,12 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - New checkpoints: 11 Dec funding deadline, Israel formation deadline (TBC), House war-powers resolution (TBC).
   - The page's executive summary comes from `Settings.topic_summary_geopolitics`. Hard-coded summary overrides were removed.
 - **Refresh discipline:** `seed_dec10.py` now updates its events and archive rows in place and keeps their IDs. Running every seed in any order changes nothing.
+
+## Key topics tab (current)
+
+- A **Key topics** tab sits after Executive view in both dashboards.
+  - It opens the last topic you read; the first visit opens Geopolitics.
+  - Each topic page starts with a switcher of the same six tiles as the executive view: name, signal count and High count. Tap a tile to change topic.
+  - The "Back to executive view" link is hidden there, because the tab bar covers it.
+- **Topic summaries:** the executive summaries at the top of the topic pages now come from `Settings.topic_summary_<topic>` (`tools/seed_topic_summaries.py`), written from this edition's signals. The built-in copy was from an older edition: it described MUFG and Sawyer on the Cyber page.
+- Quality section H checks the tab, the switcher and that every topic summary comes from the workbook.

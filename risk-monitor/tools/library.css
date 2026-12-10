@@ -616,3 +616,18 @@ body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spac
 body.scope-crisis .crisis-nav-dock{position:-webkit-sticky;position:sticky;gap:12px;box-shadow:0 1px 0 var(--line)}
 body.scope-crisis .crisis-nav-dock .dock-gear{margin-left:auto}
 body.scope-crisis:has(.dock-gear) header #open-settings{display:none}
+/* Key topics switcher */
+.kt-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.kt-strip a{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;overflow:hidden;min-height:74px}
+.kt-strip a b{font-size:14px;line-height:1.25;font-weight:650;white-space:normal}
+.kt-strip a span{font-size:12px;color:var(--muted)}
+.kt-strip a span strong{font-size:18px;color:var(--ink);font-weight:650}
+.kt-strip a em{font-style:normal;color:#b42318}
+.kt-strip a i{position:absolute;left:0;bottom:0;height:3px;background:#b42318}
+.kt-strip a:hover{border-color:#b9bbbb}
+.kt-strip a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.kt-strip a[aria-current="page"] span,.kt-strip a[aria-current="page"] span strong{color:#fff}
+.kt-strip a[aria-current="page"] em{color:#ffb4a8}
+body:has(.kt-strip) .crisis-back{display:none}
+@media (max-width:1100px){.kt-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.kt-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.kt-strip a{flex:0 0 62%;scroll-snap-align:start}}

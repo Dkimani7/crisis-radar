@@ -262,6 +262,7 @@ for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#
   const ar=mkItems('Argentina').map(o=>o.title);R.arChile=ar.filter(t=>/governor/i.test(t)&&/Chile/i.test(t));
   const hidden=rec('Relevance extracts').filter(r=>r.Show==='No'&&crisisEdition.markets.some(m=>m.label===r.Lens));
   R.hiddenShown=hidden.filter(r=>{const k=String(r.Key),t=k.startsWith('s:')?orig(k.slice(2)):(libRows('log').find(x=>String(x.id)===k.slice(2))||{}).headline;return t&&mkItems(r.Lens).some(o=>o.title===t);}).map(r=>r.Key+'|'+r.Lens);
+  R.topicSum=executiveRiskTypes.filter(t=>t!==physicalTopic&&!DB.settings['topic_summary_'+t.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')]);
   R.france=rec('Events').some(e=>e['Record Status']==='active'&&e.Place==='France'&&/^Elections/.test(e.Type));
   return R;});
  L(h.briefBad.length===0,name+': every Geopolitics brief has a summary, metrics or facts, dated "D Mon · tag | text" facts and linked sources',h.briefBad);
@@ -270,6 +271,7 @@ for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#
  L(h.cp[0]&&h.cp[1],name+': Geopolitics checkpoints include an election and a war or negotiation date',h.cp);
  L(h.evNoSrc.length===0,name+': every active event has a source link',h.evNoSrc);
  L(h.archBad.length===0,name+': every 2026 archive row has a URL and a Yes/Unverified status',h.archBad.slice(0,20));
+ L(h.topicSum.length===0,name+': every Key topics page summary comes from the workbook (Settings or Physical briefs), not built-in copy',h.topicSum);
  L(h.overrides.length===0&&h.summary,name+': no hard-coded brief overrides; the page summary comes from Settings',[h.overrides,h.summary]);
  L(h.arChile.length===0,name+': Argentina drawer carries no Chile-only story (relevance lens)',h.arChile);
  L(h.hiddenShown.length===0,name+': items marked Show=No are absent from that market',h.hiddenShown);
@@ -277,6 +279,15 @@ for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#
  await p.evaluate(()=>{location.hash='#crisis/incidents'});await p.waitForTimeout(500);
  const sc=await p.evaluate(()=>[...document.querySelectorAll('#main .incident-brief h3')].filter(x=>/Standard Chartered/i.test(x.textContent)).length);
  L(sc<=1,name+': a bank incident is not repeated in a second incident group (Standard Chartered: '+sc+')');
+ L(errs.length===0,name+': no script errors',errs);await ctx.close();}
+
+/* Key topics tab */
+for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#crisis');
+ await p.click('[data-key-topics]');await p.waitForTimeout(500);
+ const k=await p.evaluate(()=>({cur:[...document.querySelectorAll('.crisis-navigation a[aria-current]')].map(a=>a.textContent),n:document.querySelectorAll('.kt-strip a').length,on:document.querySelector('.kt-strip a[aria-current] b')?.textContent}));
+ L(k.cur.join()==='Key topics'&&k.n===6&&!!k.on,name+': Key topics tab opens a topic page with the six-topic switcher',k);
+ await p.click('.kt-strip a:nth-child(5)');await p.waitForTimeout(500);
+ const o=await p.evaluate(()=>document.querySelector('.kt-strip a[aria-current] b')?.textContent);L(o==='Operational',name+': the switcher changes the topic view',o);
  L(errs.length===0,name+': no script errors',errs);await ctx.close();}
 
 await b.close();

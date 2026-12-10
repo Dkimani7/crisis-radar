@@ -1071,6 +1071,21 @@ body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spac
 body.scope-crisis .crisis-nav-dock{position:-webkit-sticky;position:sticky;gap:12px;box-shadow:0 1px 0 var(--line)}
 body.scope-crisis .crisis-nav-dock .dock-gear{margin-left:auto}
 body.scope-crisis:has(.dock-gear) header #open-settings{display:none}
+/* Key topics switcher */
+.kt-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+.kt-strip a{position:relative;display:flex;flex-direction:column;gap:6px;padding:12px 14px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;overflow:hidden;min-height:74px}
+.kt-strip a b{font-size:14px;line-height:1.25;font-weight:650;white-space:normal}
+.kt-strip a span{font-size:12px;color:var(--muted)}
+.kt-strip a span strong{font-size:18px;color:var(--ink);font-weight:650}
+.kt-strip a em{font-style:normal;color:#b42318}
+.kt-strip a i{position:absolute;left:0;bottom:0;height:3px;background:#b42318}
+.kt-strip a:hover{border-color:#b9bbbb}
+.kt-strip a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.kt-strip a[aria-current="page"] span,.kt-strip a[aria-current="page"] span strong{color:#fff}
+.kt-strip a[aria-current="page"] em{color:#ffb4a8}
+body:has(.kt-strip) .crisis-back{display:none}
+@media (max-width:1100px){.kt-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.kt-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.kt-strip a{flex:0 0 62%;scroll-snap-align:start}}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -4820,6 +4835,24 @@ if(typeof geopoliticsUpdates==='object')for(const k of Object.keys(geopoliticsUp
 const topicExecutiveSummarySettings=topicExecutiveSummary;
 topicExecutiveSummary=function(topic,briefs){const k='topic_summary_'+String(topic).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),s=(DB.settings||{})[k];
  return s&&executiveRiskTypes.includes(topic)?'<section class="topic-exec"><h3>Executive summary</h3><p>'+esc(s)+'</p></section>':topicExecutiveSummarySettings(topic,briefs);};
+
+/* ===== Key topics tab: the six executive topics as their own view. The tab opens the last topic read (Geopolitics first);
+   each topic page starts with a switcher of the same six tiles as the executive view. Both dashboards. ===== */
+const KT_LAST='rm-key-topic';
+const ktTopic=()=>{const t=crisisTopic();return executiveRiskTypes.includes(t)?t:'';};
+function ktHref(){let t='';try{t=localStorage.getItem(KT_LAST)||'';}catch(e){}return topicRoute(executiveRiskTypes.includes(t)?t:executiveRiskTypes[0]);}
+const crisisNavigationKT=crisisNavigation;
+crisisNavigation=function(){let h=crisisNavigationKT();const t=ktTopic();
+ if(t)h=h.replace('<a href="#crisis" aria-current="page">','<a href="#crisis">');
+ const tab='<a href="'+esc(ktHref())+'" data-key-topics'+(t?' aria-current="page"':'')+'>Key topics</a>',i=h.indexOf('<a href="#crisis/incidents"');
+ return i>=0?h.slice(0,i)+tab+h.slice(i):h;};
+const crisisIntelKT=crisisIntel;
+crisisIntel=function(topic){const base=crisisIntelKT(topic);if(!executiveRiskTypes.includes(topic))return base;
+ try{localStorage.setItem(KT_LAST,topic);}catch(e){}
+ const rows=executiveSignals();
+ const strip='<nav class="kt-strip" aria-label="Key topics">'+executiveRiskTypes.map(t=>{const items=rows.filter(x=>matchesCrisisTopic(x,t)),hi=items.filter(x=>['High','Critical'].includes(x.level)).length;
+  return '<a href="'+topicRoute(t)+'"'+(t===topic?' aria-current="page"':'')+'><b>'+esc(t)+'</b><span><strong>'+items.length+'</strong> '+(items.length===1?'signal':'signals')+(hi?' · <em>'+hi+' High</em>':'')+'</span>'+(hi?'<i style="width:'+hi/items.length*100+'%"></i>':'')+'</a>';}).join('')+'</nav>';
+ return strip+base;};
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

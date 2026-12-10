@@ -1877,3 +1877,21 @@ if(typeof geopoliticsUpdates==='object')for(const k of Object.keys(geopoliticsUp
 const topicExecutiveSummarySettings=topicExecutiveSummary;
 topicExecutiveSummary=function(topic,briefs){const k='topic_summary_'+String(topic).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),s=(DB.settings||{})[k];
  return s&&executiveRiskTypes.includes(topic)?'<section class="topic-exec"><h3>Executive summary</h3><p>'+esc(s)+'</p></section>':topicExecutiveSummarySettings(topic,briefs);};
+
+/* ===== Key topics tab: the six executive topics as their own view. The tab opens the last topic read (Geopolitics first);
+   each topic page starts with a switcher of the same six tiles as the executive view. Both dashboards. ===== */
+const KT_LAST='rm-key-topic';
+const ktTopic=()=>{const t=crisisTopic();return executiveRiskTypes.includes(t)?t:'';};
+function ktHref(){let t='';try{t=localStorage.getItem(KT_LAST)||'';}catch(e){}return topicRoute(executiveRiskTypes.includes(t)?t:executiveRiskTypes[0]);}
+const crisisNavigationKT=crisisNavigation;
+crisisNavigation=function(){let h=crisisNavigationKT();const t=ktTopic();
+ if(t)h=h.replace('<a href="#crisis" aria-current="page">','<a href="#crisis">');
+ const tab='<a href="'+esc(ktHref())+'" data-key-topics'+(t?' aria-current="page"':'')+'>Key topics</a>',i=h.indexOf('<a href="#crisis/incidents"');
+ return i>=0?h.slice(0,i)+tab+h.slice(i):h;};
+const crisisIntelKT=crisisIntel;
+crisisIntel=function(topic){const base=crisisIntelKT(topic);if(!executiveRiskTypes.includes(topic))return base;
+ try{localStorage.setItem(KT_LAST,topic);}catch(e){}
+ const rows=executiveSignals();
+ const strip='<nav class="kt-strip" aria-label="Key topics">'+executiveRiskTypes.map(t=>{const items=rows.filter(x=>matchesCrisisTopic(x,t)),hi=items.filter(x=>['High','Critical'].includes(x.level)).length;
+  return '<a href="'+topicRoute(t)+'"'+(t===topic?' aria-current="page"':'')+'><b>'+esc(t)+'</b><span><strong>'+items.length+'</strong> '+(items.length===1?'signal':'signals')+(hi?' · <em>'+hi+' High</em>':'')+'</span>'+(hi?'<i style="width:'+hi/items.length*100+'%"></i>':'')+'</a>';}).join('')+'</nav>';
+ return strip+base;};
