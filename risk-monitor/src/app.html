@@ -3324,10 +3324,12 @@ document.addEventListener('click',e=>{
 const GEO_FLAGS={...(typeof marketFlags!=='undefined'?marketFlags:{}),'United States':'🇺🇸','US':'🇺🇸','Russia':'🇷🇺','Ukraine':'🇺🇦','Iran':'🇮🇷','Israel':'🇮🇱','China':'🇨🇳','Taiwan':'🇹🇼','France':'🇫🇷','Italy':'🇮🇹','Japan':'🇯🇵','India':'🇮🇳','Saudi Arabia':'🇸🇦','Qatar':'🇶🇦','Bahrain':'🇧🇭','Venezuela':'🇻🇪','Poland':'🇵🇱','Romania':'🇷🇴','Netherlands':'🇳🇱','Belgium':'🇧🇪','Switzerland':'🇨🇭','Euro area':'🇪🇺','EU':'🇪🇺','Europe':'🇪🇺','Global':'🌐'};
 const geoFlag=place=>String(place||'').split(/\s*[·,|\/]\s*/).map(p=>GEO_FLAGS[p.trim()]).filter(Boolean).slice(0,2).join(' ');
 const GEO_GROUPS=['Elections','War milestones','Negotiation & agreement deadlines','Budgets & fiscal dates','Labour & union actions'];
+// Geopolitics checkpoints: wars, elections and international deadlines only; Santander corporate, labour and tax dates stay in the Calendar
+const GEO_POLITICAL=e=>['Elections','War milestones','Negotiation & agreement deadlines'].includes(calendarTopic(e))&&!/Santander|\bEGM\b|general meeting|\bERE\b|bank[- ]tax/i.test([e.title,e.displayTitle,e.brief].join(' '));
 function geopoliticsPage(){
  const topic='Geopolitics',briefs=intelligenceBriefs(topic),groups=[...new Set(briefs.map(b=>b.group))];
  const main=groups.map(g=>'<section class="geo-group"><h3>'+esc(g)+'</h3>'+briefs.filter(b=>b.group===g).map(b=>String(b.content||'').replace('<details><summary>Sources','<details open><summary>Sources')).join('')+'</section>').join('');
- const events=crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&!calendarPast(e)&&GEO_GROUPS.includes(calendarTopic(e)))
+ const events=crisisEdition.events.filter(e=>e.recordStatus!=='retired'&&!calendarPast(e)&&GEO_POLITICAL(e))
   .sort((a,b)=>(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999'));
  const GEO_TONE={'Elections':'#2F6FB0','War milestones':'#b42318','Negotiation & agreement deadlines':'#7a4fb5','Budgets & fiscal dates':'#c27c00','Labour & union actions':'#12594e'};
  const GEO_SHORT={'Elections':'Election','War milestones':'War','Negotiation & agreement deadlines':'Deadline','Budgets & fiscal dates':'Budget','Labour & union actions':'Labour'};
@@ -4470,6 +4472,12 @@ document.addEventListener('submit',async e=>{
 },true);
 // one menu open at a time; a click elsewhere closes it
 document.addEventListener('click',e=>{document.querySelectorAll('details.wg-act[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open');});});
+
+/* No "Executive summary" label inside cards: the text speaks for itself. The Executive view keeps a two-line position, without the long edition summary. */
+(function(){const strip=root=>{if(!root||!root.querySelectorAll)return;
+ root.querySelectorAll('p > strong:first-child').forEach(b=>{if(b.textContent.trim()==='Executive summary'){const n=b.nextSibling;b.remove();if(n&&n.nodeType===3)n.textContent=n.textContent.replace(/^\s+/,'');}});
+ root.querySelectorAll('.crisis-executive-summary > details').forEach(d=>d.remove());};
+ strip(document.body);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(strip))).observe(document.body,{childList:true,subtree:true});})();
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

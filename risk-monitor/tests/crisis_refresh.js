@@ -14,7 +14,7 @@ for(const f of ['index.html','dist/Crisis Management.html']){
  L(d.high.join()==='R82','one High signal: the Iran war (R82)',d.high);
  L(d.pdf.slice(0,7).join()==='R82,R85,R86,R87,R89,R90,R91','PDF report holds the 7 chosen items in order',d.pdf);
  L(['E16','E21','E22','E23','E24','E25'].every(e=>d.events.includes(e))&&!d.events.includes('E13'),'calendar: new checkpoints in, past ones retired',d.events);
- L(/proposed 2,308 job cuts/.test(d.summary)&&!/Deutsche Bank document leak/.test(d.summary),'executive summary is the new one');
+ L(/Guarded, with no confirmed Santander incident/.test(d.summary)&&/2,308 proposed tech-unit exits/.test(d.summary)&&!/Deutsche Bank document leak/.test(d.summary),'executive summary is the new one');
  const routes=await p.$$eval('#main nav a[href^="#crisis"]',as=>[...new Set(as.map(a=>a.getAttribute('href')))]);
  const extra=['#crisis/intelligence/geopolitics','#crisis/intelligence/cyber-fraud-ai-related-risks','#crisis/intelligence/reputational-conduct','#crisis/signals?topic=Countries'];
  for(const r of [...routes,...extra]){await p.evaluate(h=>{location.hash=h},r);await p.waitForTimeout(350);
