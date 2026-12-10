@@ -74,6 +74,23 @@ for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#
  L(m.threat==='Guarded'||m.high.length>0,name+': threat level consistent with severities ('+m.threat+')');
  const ws=String(m.winStart);L(m.dates.every(([,d])=>!d||(d>=ws&&d<=m.ed)),name+': every edition signal is dated inside the window '+ws+' → '+m.ed,m.dates.filter(([,d])=>d&&(d<ws||d>m.ed)));
  const tiles=m.keytiles;L(tiles.length===6&&tiles.every(([,n])=>n<=m.dash.length),name+': six key topics, counts within the edition',tiles);
+ await p.goto(p.url().split('#')[0]+'#crisis/incidents?group=ALL');await p.waitForTimeout(500);
+ const ic=await p.evaluate(()=>{const reps=incidentReports(),pdf=new Set(pdfItems().map(x=>x.id)),cards=[...document.querySelectorAll('.incident-brief')];
+  return cards.map((c,i)=>{const it=(reps[i]||{}).item||{},h=c.querySelector('h3').textContent,l=(c.querySelector('.geopolitics-summary')?.textContent||'').trim(),src=String(it.text||'').replace(/\s+/g,' ');
+   const core=l.replace(/^[^:]{0,60}: /,'').replace(/…$|\.$/,'').slice(0,60);return {h,l,same:h===(it.shortTitle||it.title),fromText:!!core&&src.toLowerCase().includes(core.toLowerCase()),mark:!!c.querySelector('.sig-mark'),inPdf:pdf.has(it.id)};});});
+ const pf={};for(const k of ['all','edition','30','90','ytd']){await p.goto(p.url().split('#')[0]+'#crisis/incidents?group=ALL'+(k==='all'?'':'&period='+k));await p.waitForTimeout(350);
+  pf[k]=await p.evaluate(k=>{const per=incPeriod(),rg=per[2],cards=document.querySelectorAll('.incident-brief').length,all=incidentReports();
+   const keep=all.filter(r=>incInPeriod(r.item,per));const bad=keep.filter(r=>rg&&!incUpdates(r.item).some(([f,t])=>t>=rg[0]&&f<=rg[1])).map(r=>r.item.id);
+   const dropped=all.filter(r=>!keep.includes(r)).filter(r=>incUpdates(r.item).some(([f,t])=>rg&&t>=rg[0]&&f<=rg[1])).map(r=>r.item.id);
+   const late=all.filter(r=>incLastUpdate(r.item)>crisisEdition.date).map(r=>r.item.id);
+   return {key:per[0],cards,keep:keep.length,total:all.length,bad,dropped,late,sel:document.querySelector('[data-inc-period]')?.value,links:[...document.querySelectorAll('.incident-subnav a')].every(a=>k==='all'||a.getAttribute('href').includes('period='+k))};},k);}
+ L(Object.entries(pf).every(([k,v])=>v.key===k&&v.sel===k&&v.cards===v.keep&&!v.bad.length&&!v.dropped.length&&v.links),name+': Incidents period filter keeps exactly the incidents reported or updated in the period, and the group tabs keep the period',Object.fromEntries(Object.entries(pf).map(([k,v])=>[k,v.cards+'/'+v.total])));
+ L(pf.all.cards===pf.all.total&&pf.edition.cards<=pf['30'].cards&&pf['30'].cards<=pf['90'].cards&&pf['90'].cards<=pf.ytd.cards,name+': wider periods never show fewer incidents');
+ L(!pf.all.late.length,name+': no incident is dated after the edition',pf.all.late);
+ const imper=/^(Prepare|Model|Use|Check|Track|Keep|Watch|Monitor|Review|Consider|Ensure|Assess|Confirm|Engage|Escalate)\b/;
+ L(ic.length>0&&ic.every(x=>x.l&&!imper.test(x.l)),name+': each incident card says what happened, not what to do',ic.filter(x=>!x.l||imper.test(x.l)).map(x=>x.h+' → '+x.l));
+ L(ic.every(x=>x.fromText),name+': the incident line is taken from the incident\'s own sourced text',ic.filter(x=>!x.fromText).map(x=>x.h+' → '+x.l));
+ L(ic.every(x=>x.same&&x.mark===x.inPdf)&&ic.some(x=>x.mark),name+': "In report" shows on exactly the incident cards that are in the PDF',ic.filter(x=>!x.same||x.mark!==x.inPdf).map(x=>x.h));
  L(errs.length===0,name+': no script errors',errs);await ctx.close();}
 
 /* ---------- C. Shell robustness ---------- */

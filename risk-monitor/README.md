@@ -476,3 +476,22 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - Sources and links are present, and for-sale claims state their verification.
   - The Geopolitics, Cyber and Outage topics hold only items that belong there, and no non-incidents.
   - There are at least four dark-web items. Desk items date from 2025 or later and all have dates. Archive verification status is checked.
+
+## Incidents: what happened, and a period filter (current)
+- **The line under each incident card now says what happened.** It is taken from the incident's own sourced text: the first sentence, or two if the first is short. The desk's action note ("Prepare messaging…", "Model both outcomes…") is no longer shown there; it stays on the full report.
+  - Where the text opens with a figure, the incident's nature is put first, for example "Data breach: 3,897 customer records…".
+  - Verification notes at the end of bank-incident text are dropped from the line.
+- **Media** lists each outlet once: "elEconomista", not "elEconomista · elEconomista · bank cites AI".
+- **Period** (next to the Incidents heading): All dates, This edition (window start to edition date), Last 30 days, Last 90 days, or the year to date. Periods count back from the edition date, not today's date.
+  - An incident stays if it, or something tied to it, is dated in the period. "Tied to it" means a linked signal, the same signal in an earlier edition, or a 2026 archive row citing one of its sources.
+  - Incidents with no update in the period are left out, and a note gives "N of M".
+  - The period is kept in the address, so it carries across the Santander, Peers, Third party, Other and ALL tabs.
+  - Month-only dates use the narrower label when there is one ("Early Dec"), and never run past the edition date.
+  - A card shows "updated <date>" when a tied record is newer than the report.
+- `tests/quality.js` now checks:
+  - every incident line is a statement taken from the incident's text, not an instruction;
+  - "In report" appears on exactly the PDF incidents;
+  - each period shows exactly the incidents reported or updated in it, and wider periods never show fewer;
+  - no incident is dated after the edition.
+
+  The total is 102 checks.

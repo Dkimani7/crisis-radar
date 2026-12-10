@@ -571,3 +571,12 @@ body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spac
 .mk-list details[open] summary b{color:var(--accent,#12594e)}
 .mk-list details p{margin:0 0 10px;font-size:13.5px;line-height:1.5}.mk-list .mk-why{color:#3d4248}
 .mk-end{padding:14px 0 24px;text-align:center}
+
+/* Incidents period filter */
+.inc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inc-head h2{margin:0}
+.inc-period{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted,#666)}
+.inc-period select{font:inherit;color:var(--ink,#1a1a1a);background:var(--surface,#fff);border:1px solid var(--line,#d9d9d9);border-radius:999px;padding:6px 30px 6px 12px;min-height:36px;max-width:100%}
+.inc-period-note{margin:4px 0 0}
+@media (max-width:600px){.inc-period{width:100%}.inc-period select{flex:1}}
+.inc-updated{font-weight:600;color:var(--accent,#1f5c55)}

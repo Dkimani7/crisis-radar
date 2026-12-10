@@ -1026,6 +1026,15 @@ body.scope-crisis header .brand small{font-size:11px;font-weight:600;letter-spac
 .mk-list details[open] summary b{color:var(--accent,#12594e)}
 .mk-list details p{margin:0 0 10px;font-size:13.5px;line-height:1.5}.mk-list .mk-why{color:#3d4248}
 .mk-end{padding:14px 0 24px;text-align:center}
+
+/* Incidents period filter */
+.inc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.inc-head h2{margin:0}
+.inc-period{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted,#666)}
+.inc-period select{font:inherit;color:var(--ink,#1a1a1a);background:var(--surface,#fff);border:1px solid var(--line,#d9d9d9);border-radius:999px;padding:6px 30px 6px 12px;min-height:36px;max-width:100%}
+.inc-period-note{margin:4px 0 0}
+@media (max-width:600px){.inc-period{width:100%}.inc-period select{flex:1}}
+.inc-updated{font-weight:600;color:var(--accent,#1f5c55)}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -4580,6 +4589,76 @@ wgIncidents=function(){const by=wgSigById();
  return wgIncidentsLoose().map(o=>{if(o.curated)return o;const sig=o.open?by.get(o.open):null,isVictim=String(o.key).startsWith('v:');
   if(has0(o))return null;const ai=(o.topics||[]).includes('ai')?['ai']:[];o.topics=[...ai,...wgStrictTopics(o,isVictim?null:sig)];o.topic=undefined;return o;}).filter(o=>o&&(o.curated||(o.topics.length&&/^\d{4}/.test(String(o.date)))));};   // desk items need a date
 function has0(o){return WGR.notIncident.test(String(o.title||''))||(o.arch!==undefined&&WGR.notIncidentSub.test(String(o.cat||'')));}
+
+/* Incident cards: the line under the boxes says what happened (from the incident's own text), not the desk's action note.
+   The desk's note stays on the full report. Media lists each outlet once. */
+function incidentWhat(item,nature){
+ let t=String(item.text||'').replace(/\s+/g,' ').trim().replace(/\.?\s+Confirmed(:| by\b)[\s\S]*$/,'.');if(!t)return '';   // bank-incident notes: drop the trailing verification note
+ const parts=t.split(/(?<=[a-z0-9)%"”’][.!?])\s+(?=[A-Z0-9"“])/);let s=parts[0];
+ if(s.length<70&&parts[1]&&(s+' '+parts[1]).length<=300)s+=' '+parts[1];
+ if(s.length>260){const c=s.slice(0,260),k=Math.max(c.lastIndexOf('; '),c.lastIndexOf(', '));s=(k>120?c.slice(0,k):c.slice(0,c.lastIndexOf(' ')))+'…';}
+ if(nature&&/^(\d|about |at least |over |more than |up to |[$€£R])/i.test(s))s=nature.replace(/\.$/,'')+': '+s.charAt(0).toLowerCase()+s.slice(1);
+ return /[.…!?]$/.test(s)?s:s+'.';
+}
+const incidentCardDesk=incidentCard;
+incidentCard=function(item,classification,full){   // same object (the "In report" badge checks identity); fields restored after
+ const had={a:Object.prototype.hasOwnProperty.call(item,'assessment'),r:Object.prototype.hasOwnProperty.call(item,'reason')},a=item.assessment,r=item.reason;
+ item.assessment=incidentWhat(item,classification&&classification[2]);item.reason=undefined;
+ try{let h=incidentCardDesk(item,classification,full);const ups=incUpdates(item),own=ups.find(u=>u[2]==='reported'),last=incLastUpdate(item);
+  if(own&&last>own[1]){const d=new Date(last+'T00:00:00Z');h=h.replace(/(<div class="incident-byline">[\s\S]*?)(<\/div>)/,(m,a,b)=>a+' · <span class="inc-updated">updated '+d.getUTCDate()+' '+'JanFebMarAprMayJunJulAugSepOctNovDec'.substr(d.getUTCMonth()*3,3)+'</span>'+b);}
+  return h;}finally{if(had.a)item.assessment=a;else delete item.assessment;if(had.r)item.reason=r;else delete item.reason;}};
+const incidentMediaAll=incidentMedia;
+incidentMedia=function(item){const seen=new Set();return incidentMediaAll(item).map(n=>String(n).split(' · ')[0].replace(/\s*\((statement|notice|summary[^)]*)\)$/i,'').trim()).filter(n=>n&&!seen.has(n.toLowerCase())&&seen.add(n.toLowerCase()));};
+
+/* Incidents: period filter. An incident stays when it, or a record tied to it (a linked signal, or a 2026 archive row citing
+   one of its sources), is dated inside the period. Periods count back from the edition date, not the reader's clock. */
+const INC_MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function incIso(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+function incRange(v,year){   // a date or a loose label → [first day, last day]
+ const s=String(v||'').trim();if(!s)return null;let m;
+ if((m=s.match(/^(\d{4}-\d{2}-\d{2})/)))return [m[1],m[1]];
+ const y=+((s.match(/\b(20\d\d)\b/)||[])[1]||year);
+ if((m=s.match(/(\d{1,2})\s*[–-]\s*(\d{1,2})\s+([A-Za-z]{3})/))&&INC_MON[m[3].toLowerCase()]!=null){const mo=INC_MON[m[3].toLowerCase()];return [incIso(y,mo,+m[1]),incIso(y,mo,+m[2])];}
+ if((m=s.match(/(\d{1,2})\s+([A-Za-z]{3})/))&&INC_MON[m[2].toLowerCase()]!=null){const d=incIso(y,INC_MON[m[2].toLowerCase()],+m[1]);return [d,d];}
+ if((m=s.match(/([A-Za-z]{3})[a-z]*\.?\s*(20\d\d)?$/))&&INC_MON[m[1].toLowerCase()]!=null){const mo=INC_MON[m[1].toLowerCase()],last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();
+  if(/^early/i.test(s))return [incIso(y,mo,1),incIso(y,mo,10)];if(/^late/i.test(s))return [incIso(y,mo,20),incIso(y,mo,last)];if(/^mid/i.test(s))return [incIso(y,mo,10),incIso(y,mo,20)];
+  return [incIso(y,mo,1),incIso(y,mo,last)];}
+ return null;}
+function incSigDate(s){return s&&(rmAsDate(String(s.published||'').slice(0,10))||String(s.published||'').slice(0,10)||s.edition_date)||'';}
+function incUpdates(item){   // every dated record tied to the incident, as [from,to,what]
+ const y=+String(crisisEdition.date).slice(0,4),out=[];
+ const r1=incRange(item.date,y),r2=incRange(item.dateLabel,y),E=crisisEdition.date;   // the narrower of date and label; never past the edition
+ let own=item.published?[incSigDate(item),incSigDate(item)]:(r1&&r2?(r2[0]>=r1[0]&&r2[1]<=r1[1]?r2:r1):(r1||r2));
+ if(own&&own[1]>E)own=[own[0]>E?E:own[0],E];if(own)out.push([...own,'reported']);
+ const all=[...(typeof signals!=='undefined'?signals:[]),...(typeof previousSignals!=='undefined'?previousSignals:[])];
+ const rel=String(item.related||'').split(/[|,\s]+/).filter(Boolean);
+ for(const s of all){if(s===item)continue;
+  const linked=rel.includes(s.id)||String(s.related||'').split(/[|,\s]+/).includes(item.id)||(s.id===item.id&&s.edition_date!==item.edition_date);
+  if(linked){const d=incSigDate(s);if(d)out.push([d,d,'signal '+s.id]);}}
+ const urls=new Set((incidentEvidence(item).sources||[]).map(([,u])=>String(u||'').replace(/[#?].*$/,'').replace(/\/$/,'')).filter(u=>/^https?:/.test(u)));
+ if(urls.size&&typeof libRows==='function')for(const r of libRows('log')){const u=String(r.url||'').replace(/[#?].*$/,'').replace(/\/$/,'');const d=rmAsDate(r.date)||String(r.date||'').slice(0,10);if(u&&urls.has(u)&&/^\d{4}-\d\d-\d\d$/.test(d))out.push([d,d,'archive']);}
+ return out;}
+function incLastUpdate(item){return incUpdates(item).reduce((a,[,t])=>t>a?t:a,'');}
+function incPeriods(){
+ const E=crisisEdition.date,ed=(rmRecords(RM_BOOK,'Editions').find(r=>rmAsDate(r['Edition Date'])===E)||{}),W=rmAsDate(ed['Window Start'])||'';
+ const back=n=>{const d=new Date(E+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10);};
+ const fmt=d=>{const x=new Date(d+'T00:00:00Z');return x.getUTCDate()+' '+'JanFebMarAprMayJunJulAugSepOctNovDec'.substr(x.getUTCMonth()*3,3);};
+ return [['all','All dates',null],...(W?[['edition','This edition · '+fmt(W)+' – '+fmt(E),[W,E]]]:[]),['30','Last 30 days',[back(30),E]],['90','Last 90 days',[back(90),E]],['ytd',E.slice(0,4)+' to date',[E.slice(0,4)+'-01-01',E]]];}
+function incPeriod(){const k=crisisCalendarParams().get('period')||'all';return incPeriods().find(p=>p[0]===k)||incPeriods()[0];}
+function incInPeriod(item,[,,rg]){if(!rg)return true;return incUpdates(item).some(([f,t])=>t>=rg[0]&&f<=rg[1]);}
+const crisisIncidentsAll=crisisIncidents;
+crisisIncidents=function(){
+ const per=incPeriod(),allReports=incidentReports,total=allReports().length;let html;
+ if(per[2])incidentReports=function(){return allReports.apply(this,arguments).filter(r=>incInPeriod(r.item,per));};
+ try{html=crisisIncidentsAll();}finally{incidentReports=allReports;}
+ const shown=per[2]?incidentReports().filter(r=>incInPeriod(r.item,per)).length:total;
+ if(per[2])html=html.replace(/href="#crisis\/incidents(\?[^"]*)?"/g,(m,q)=>{const sp=new URLSearchParams((q||'').slice(1).replace(/&amp;/g,'&'));sp.set('period',per[0]);return 'href="#crisis/incidents?'+sp.toString().replace(/&/g,'&amp;')+'"';});
+ const ctl='<label class="inc-period"><span>Period</span><select data-inc-period aria-label="Period">'+incPeriods().map(p=>'<option value="'+p[0]+'"'+(p[0]===per[0]?' selected':'')+'>'+esc(p[1])+'</option>').join('')+'</select></label>';
+ const note=per[2]?'<p class="meta inc-period-note">'+shown+' of '+total+' incidents reported or updated in this period. Incidents with no update in the period are left out.</p>':'';
+ return html.replace('<h2>Incidents</h2>','<div class="inc-head"><h2>Incidents</h2>'+ctl+'</div>'+note).replace('No incident reports match this filter.','No incident in this group was reported or updated in this period.');
+};
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-inc-period]');if(!s)return;
+ const sp=crisisCalendarParams();if(s.value==='all')sp.delete('period');else sp.set('period',s.value);const q=sp.toString();location.hash='#crisis/incidents'+(q?'?'+q:'');});
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();
