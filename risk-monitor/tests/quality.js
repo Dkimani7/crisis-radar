@@ -203,6 +203,34 @@ S('E. Scope of information');
  console.log('  topic sizes:',JSON.stringify(e.topics));
  L(errs.length===0,'no script errors',errs);await ctx.close();}
 
+/* ---------- F. Physical & Environmental ---------- */
+S('F. Physical & Environmental');
+for(const [name,file] of [['Crisis Management','dist/Crisis Management.html'],['Risk Monitor','index.html']]){
+ const {p,ctx,errs,net}=await open(file,'#crisis/intelligence/physical%20%26%20environmental');
+ const f=await p.evaluate(()=>{const rows=phRows(),T=PH_TOPICS,M=new Set(PH_MARKETS),txt=document.querySelector('#main').innerText;
+  const topics=[...document.querySelectorAll('.ph-topic')].map(s=>({t:s.dataset.phTopic,cols:[...s.querySelectorAll('.ph-col>h4')].map(h=>h.textContent)}));
+  return {topics,rows:rows.length,bad:rows.filter(x=>!/^https?:\/\//.test(x.url)||!x.source||!['Incident','News'].includes(x.kind)||!T.includes(x.topic)||!/^20\d\d/.test(x.date)||!x.head||!x.what).map(x=>x.id),
+   inc:T.map(t=>rows.filter(x=>x.topic===t&&x.kind==='Incident').length),news:rows.filter(x=>x.topic===T[0]&&x.kind==='News').length,
+   focus:rows.filter(x=>M.has(x.country)||['Global','Americas'].includes(x.country)).length,brazil:rows.filter(x=>x.country==='Brazil').length,
+   brazilCards:document.querySelectorAll('.ph-brazil-grid article').length,falseNone:/records no physical/i.test(txt),
+   dupHeads:rows.map(x=>x.head).filter((h,i,a)=>a.indexOf(h)!==i),shown:document.querySelectorAll('.ph-item').length,
+   marketFlag:rows.filter(x=>x.market!==M.has(x.country)).map(x=>x.id)};});
+ L(f.topics[0]&&f.topics[0].t.startsWith('El Niño'),name+': El Niño is the first Physical topic',f.topics.map(t=>t.t));
+ L(f.topics.length>=4&&f.topics.every(t=>t.cols.length===2&&/^Real incidents/.test(t.cols[0])&&/^News/.test(t.cols[1])),name+': every topic splits Real incidents and News & outlook',f.topics);
+ L(f.inc.every(n=>n>0)&&f.news>0,name+': every topic has real incidents; El Niño has news too',[f.inc,f.news]);
+ L(f.bad.length===0,name+': every physical row has a topic, kind, date, headline, text, source and link',f.bad);
+ L(f.shown===f.rows,name+': every researched row is shown ('+f.rows+')',[f.shown,f.rows]);
+ L(f.focus/f.rows>=0.9,name+': Santander-market focus ('+f.focus+' of '+f.rows+' rows in Santander markets or region-wide)',f.focus);
+ L(f.marketFlag.length===0,name+': the Santander market flag matches the country',f.marketFlag);
+ L(f.brazil>=10&&f.brazilCards>=4,name+': Brazil deep dive ('+f.brazil+' rows, '+f.brazilCards+' brief cards)',[f.brazil,f.brazilCards]);
+ L(!f.falseNone,name+': no "records no physical incidents" line on a page that lists incidents');
+ L(f.dupHeads.length===0,name+': no physical event listed twice',f.dupHeads);
+ await p.evaluate(()=>location.hash='#crisis/intelligence/physical%20%26%20environmental?country=Peru');await p.waitForTimeout(500);
+ const peru=await p.evaluate(()=>[...document.querySelectorAll('.ph-item .ph-when span')].map(s=>s.textContent));
+ L(peru.length>0&&peru.every(c=>c==='Peru'),name+': the country filter keeps only that country',peru);
+ L(net.length===0,name+': Physical page makes no network requests',net);
+ L(errs.length===0,name+': no script errors on the Physical page',errs);await ctx.close();}
+
 await b.close();
 const fails=res.filter(r=>!r.ok);
 const md=['# Quality check','',new Date().toISOString().slice(0,16).replace('T',' ')+' UTC · '+res.length+' checks · '+(fails.length?fails.length+' failed':'all passed'),''];

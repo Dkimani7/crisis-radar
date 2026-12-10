@@ -512,3 +512,22 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
   - Each flagged pair is reviewed by hand. Same-event pairs go to `SAME_EVENT`, and `clean_archive_duplicates.py` removes the copy, moving any desk source check onto the kept row. Different-event pairs go to `DISTINCT`.
   - 18 same-event copies were removed (for example Sepblac/Openbank twice, the Chase software bug three times, the Webster deal twice), leaving 422 archive rows. Quality fails on any new unreviewed pair.
 - **iPad scroll on All Signals:** after a risk or month summary had been opened once, the closed drawer stayed laid over the page. It is now fully hidden when closed.
+
+## Physical & Environmental: El Niño first, incidents vs news, Brazil deep dive (current)
+
+- The Physical & Environmental intelligence page now follows the Geopolitics layout. It opens with an executive summary and four counts, then has a topic column and a side panel.
+- Topics, in this order: **El Niño 2026–27**, Floods, storms and landslides, Wildfires, Earthquakes.
+- Each topic is split into **Real incidents** (something happened, with stated damage or deaths) and **News & outlook** (forecasts, warnings, analysis).
+- Side panel: every Santander market with its counts. Countries with no item say "No item found". Clicking a country filters the page (`?country=`).
+- **Brazil deep dive** covers five briefs: the pattern, what has happened, agriculture, energy and tariffs, and Santander read-across. It is followed by a timeline of Brazil incidents.
+- Data: `tools/seed_physical.py` writes the **Physical events** sheet (32 sourced rows: 19 incidents, 13 news) and the **Physical briefs** sheet. The script is idempotent.
+  - Every row names its source and link.
+  - `El Niño link` says whether the source itself attributes the event to El Niño, or only that it matches the forecast pattern.
+  - `Status` flags figures that sources disagree on or that could not be confirmed.
+- The previous line "The edition records no physical … incidents" is replaced by the researched summary.
+- `tests/quality.js` section F checks the following:
+  - El Niño comes first and every topic has the split.
+  - Every row has a source and link.
+  - The page focuses on Santander markets, and the Brazil deep dive is present.
+  - The country filter works.
+  - The page makes no network requests.

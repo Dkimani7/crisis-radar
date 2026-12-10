@@ -1773,3 +1773,50 @@ wgIncidents=function(){const al=wgAlloc(),list=wgIncidentsRules(),have=new Set(l
   if(!a){o.unreviewed=true;out.push(o);continue;}if(a.d==='Include'&&a.topics.length)out.push(apply(o,a));}
  for(const [k,a] of al){if(a.d!=='Include'||!a.topics.length||have.has(k)||!k.startsWith('a:'))continue;const o=wgBuildArchive(k.slice(2));if(o&&/^\d{4}/.test(o.date))out.push(apply(o,a));}
  const cur=typeof wgCurAll==='function'?wgCurAll():new Map();return out.filter(o=>!cur.has(wgCurKey(o)));};
+
+/* ===== Physical & Environmental: topic page built from the researched "Physical events" sheet. El Niño leads, each topic
+   is split into real incidents and news/outlook, Santander markets come first and Brazil has its own deep dive. ===== */
+const PH_TOPICS=['El Niño 2026–27','Floods, storms and landslides','Wildfires','Earthquakes'];
+const PH_MARKETS=['Brazil','Spain','United Kingdom','Mexico','Chile','Argentina','Peru','Portugal','Poland','Germany','United States','Uruguay','Colombia'];
+function phRows(){return (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Physical events'):[]).map(r=>({id:String(r.ID),topic:String(r.Topic),kind:String(r.Kind),date:String(r.Date||''),
+ label:String(r['Date label']||''),country:String(r.Country||''),place:String(r.Place||''),market:String(r['Santander market'])==='Yes',link:String(r['El Niño link']||''),
+ head:String(r.Headline||''),what:String(r['What happened']||''),impact:String(r.Impact||''),status:String(r.Status||''),source:String(r.Source||''),url:String(r.URL||'')}))
+ .sort((a,b)=>b.date.localeCompare(a.date));}
+function phBriefs(){const m=new Map();(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Physical briefs'):[]).forEach(r=>m.set(String(r.Key),{title:String(r.Title||''),text:String(r.Text||''),sources:String(r.Sources||'')}));return m;}
+const phRoute=c=>topicRoute(physicalTopic)+(c?'?country='+encodeURIComponent(c):'');
+function phItem(x){
+ const tags=[x.market?'<span class="ph-tag ph-mkt">Santander market</span>':'',x.link==='Matches El Niño forecast; not attributed'?'<span class="ph-tag">Matches El Niño pattern</span>':'',
+  x.status==='Figures differ or unconfirmed'?'<span class="lib-unverified">Figures differ or unconfirmed</span>':''].join('');
+ return '<article class="ph-item" data-ph="'+esc(x.id)+'"><div class="ph-when"><b>'+esc(x.label||x.date)+'</b><span>'+esc(x.country)+'</span></div><div><h5>'+esc(x.head)+'</h5>'+
+  (x.place?'<p class="ph-place">'+esc(x.place)+'</p>':'')+'<p>'+esc(x.what)+'</p>'+(x.impact?'<p class="ph-impact"><b>Impact</b> '+esc(x.impact)+'</p>':'')+
+  '<div class="lib-tags">'+tags+libLink(x.source,x.url)+'</div></div></article>';}
+function physicalPage(){
+ const all=phRows(),br=phBriefs(),country=crisisCalendarParams().get('country')||'';
+ if(!all.length)return physicalIntelligence();
+ const rows=country?all.filter(x=>x.country===country):all;
+ const inc=all.filter(x=>x.kind==='Incident'),mk=new Set(inc.filter(x=>x.market).map(x=>x.country));
+ const kpis=[['Real incidents',inc.length,inc.filter(x=>x.market).length+' in Santander markets'],['Santander markets hit',mk.size,'of '+PH_MARKETS.length+' markets'],['News & outlook',all.length-inc.length,'forecasts and warnings'],['Brazil',all.filter(x=>x.country==='Brazil').length,'incidents and news']]
+  .map(([l,n,s])=>'<div><dt>'+esc(l)+'</dt><dd>'+n+'</dd><small>'+esc(s)+'</small></div>').join('');
+ const sum=br.get('summary');
+ const main=PH_TOPICS.map(t=>{const r=rows.filter(x=>x.topic===t),i=r.filter(x=>x.kind==='Incident'),n=r.filter(x=>x.kind!=='Incident'),line=br.get('topic:'+t);
+  const col=(h,list,empty)=>'<div class="ph-col"><h4>'+h+' · '+list.length+'</h4>'+(list.length?list.map(phItem).join(''):'<p class="meta">'+empty+'</p>')+'</div>';
+  return '<section class="geo-group ph-topic'+(t===PH_TOPICS[0]?' ph-lead':'')+'" data-ph-topic="'+esc(t)+'"><h3>'+esc(t)+'</h3>'+(line&&!country?'<p class="ph-topic-line">'+esc(line.text)+'</p>':'')+
+   '<div class="ph-split">'+col('Real incidents',i,'No incident recorded'+(country?' for '+esc(country):'')+'.')+col('News &amp; outlook',n,'No news recorded'+(country?' for '+esc(country):'')+'.')+'</div></section>';}).join('');
+ const cnt=c=>all.filter(x=>x.country===c),side='<aside class="geo-side ph-side"><div class="gcp-head"><h3>Santander markets</h3><span>'+mk.size+' with incidents</span></div><ul class="ph-markets">'+
+  '<li><a href="'+phRoute('')+'"'+(country?'':' aria-current="true"')+'><b>All countries</b><small>'+all.length+' items</small></a></li>'+
+  PH_MARKETS.map(c=>{const r=cnt(c),i=r.filter(x=>x.kind==='Incident').length;return '<li class="'+(r.length?'':'ph-none')+'">'+(r.length?'<a href="'+phRoute(c)+'"'+(country===c?' aria-current="true"':'')+'>':'<span>')+'<b>'+esc(c)+'</b><small>'+(r.length?i+' incident'+(i===1?'':'s')+' · '+(r.length-i)+' news':'No item found')+'</small>'+(r.length?'</a>':'</span>')+'</li>';}).join('')+
+  '</ul><p class="meta">Other geographies: '+esc([...new Set(all.filter(x=>!x.market).map(x=>x.country))].join(', ')||'none')+'. Countries without an item were searched; no 2026 event was found in the sources used.</p></aside>';
+ const bz=[...br.entries()].filter(([k])=>k.startsWith('brazil:')),bzr=all.filter(x=>x.country==='Brazil'&&x.kind==='Incident');
+ const brazil=(!country||country==='Brazil')&&bz.length?'<section class="ph-brazil" id="ph-brazil"><div class="sectionhead"><h3>Brazil deep dive</h3><a class="link" href="'+phRoute('Brazil')+'">Only Brazil →</a></div><div class="ph-brazil-grid">'+
+  bz.map(([,b])=>'<article><h4>'+esc(b.title)+'</h4><p>'+esc(b.text)+'</p>'+(b.sources?'<small>Sources: '+esc(b.sources)+'</small>':'')+'</article>').join('')+'</div>'+
+  '<h4 class="ph-tl-head">Brazil incidents, newest first</h4><ol class="ph-timeline">'+bzr.map(x=>'<li><b>'+esc(x.label)+'</b><span>'+esc(x.place)+'</span><em>'+esc(x.head)+'</em><small>'+esc(x.impact)+'</small></li>').join('')+'</ol></section>':'';
+ const sig=signals.filter(x=>matchesCrisisTopic(x,physicalTopic)).sort(newestSignalFirst);
+ return '<section class="panel geo-page ph-page"><h2>Physical &amp; Environmental intelligence</h2><p class="meta">Source check · 10 Dec 2026 · Reporting window '+esc(crisisEdition.window)+'</p>'+
+  (sum?'<section class="topic-exec"><h3>Executive summary</h3><p>'+esc(sum.text)+'</p></section>':'')+'<dl class="incident-kpis ph-kpis">'+kpis+'</dl>'+
+  (country?'<p class="ph-filter">Showing <b>'+esc(country)+'</b> only · <a class="link" href="'+phRoute('')+'">Show all countries</a></p>':'')+
+  '<div class="geo-layout"><div class="geo-main">'+main+'</div>'+side+'</div>'+brazil+
+  '<section class="geo-signals"><div class="sectionhead"><h3>This edition’s physical signals · '+sig.length+'</h3>'+editionSignalsLink(physicalTopic,'Open in All Signals')+'</div>'+(sig.length?records('crisis',sig):'<p class="meta">None this edition.</p>')+'</section></section>';}
+const crisisIntelPhys=crisisIntel;
+crisisIntel=function(topic){return topic===physicalTopic?physicalPage():crisisIntelPhys(topic);};
+const topicExecutiveSummaryPhys=topicExecutiveSummary;
+topicExecutiveSummary=function(topic,briefs){const s=topic===physicalTopic&&phBriefs().get('summary');return s?'<section class="topic-exec"><h3>Executive summary</h3><p>'+esc(s.text)+'</p></section>':topicExecutiveSummaryPhys(topic,briefs);};
