@@ -143,6 +143,13 @@ The page never edits a workbook row. A lens applies only while that view is draw
 
 ---
 
+## 6b. Front-page checkpoint (Settings: front_checkpoint_label / _title / _text)
+
+The dark "Next dated crisis checkpoint" card names the next dated event that can change a crisis assessment. Agent steps:
+1. Take the next future Events row tied to the highest-rated risk in the edition (High first, then Santander-specific Watch items).
+2. Routine corporate dates (AGMs, EGMs, results days, dividend dates) and scheduled rate decisions do not qualify; they stay in Coming up and the calendar.
+3. Write the text as information for senior management: what happens, who decides, and which risk it bears on. No instructions.
+
 ## 6a. Writing for senior management (applies to every page)
 
 Everything shown on a page is written as if briefing senior management. It informs: what happened, the scale, the impact and what it means for Santander. It never tells the reader what to do. Instructions belong only here, in this policy, as steps for the agent that refreshes the content.

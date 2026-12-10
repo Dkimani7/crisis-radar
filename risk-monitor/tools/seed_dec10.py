@@ -338,8 +338,8 @@ def main():
     FP.insert(1, ['2026-12-15', 'Crisis checkpoint', 'Santander EGM on the Santander Brasil buyout', 'crisis', 'E16'])
 
     ST = book['Settings']
-    sets = {'geopolitics_as_of': '10 December 2026', 'front_checkpoint_label': '15 Dec', 'front_checkpoint_title': 'Santander extraordinary general meeting',
-            'front_checkpoint_text': 'Shareholders vote the capital increases for the Santander Brasil exchange offer, raised 5% to 0.4260 Santander shares per unit or ADS.',
+    sets = {'geopolitics_as_of': '10 December 2026', 'front_checkpoint_label': '11 Dec', 'front_checkpoint_title': 'US funding deadline and Iran-war limits',
+            'front_checkpoint_text': 'US federal funding runs out on 11 December. Some Democrats want limits on Iran-war spending attached to any stopgap bill; Jeffries and Schumer back ending the war but have not said whether they would hold up the bill. The outcome bears on the Gulf war, the only High risk in this edition, and on Hormuz shipping and energy prices.',
             'front_headline': 'Santander tech-unit job cuts, Spain\'s bank tax and the Gulf war',
             'front_text': 'Santander. | Proposed 2,308 job cuts (35% of staff) at its Spanish technology unit; UGT opposes.\nSpain. | PP and Vox won a majority; the bank tax was extended to 2027 by a decree awaiting validation.\nIran war. | A Houthi strike hit Riyadh and the US added Iran oil sanctions; Brent is near $90.'}
     for r in ST[1:]:
