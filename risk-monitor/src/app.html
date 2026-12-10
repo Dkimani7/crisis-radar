@@ -1116,6 +1116,47 @@ body:has(.kt-strip) .crisis-back{display:none}
 .geopolitics-brief .geopolitics-metrics{gap:.4rem}
 .geopolitics-brief .geopolitics-metrics>div{padding:.35rem .6rem}
 .geopolitics-brief .geopolitics-metrics dd{font-size:.95rem}
+
+/* Capital → Prudential requirements */
+.lib-iso-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12.5px;color:var(--ink,#18191b);cursor:pointer}
+.lib-iso-chip i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.lib-iso-chip.on{border-color:#18191b;box-shadow:inset 0 0 0 1px #18191b;font-weight:600}
+.lib-isoable[data-iso] [data-part]{opacity:.14}
+.lib-isoable[data-iso] .lib-tick,.lib-isoable[data-iso] .lib-head-line{opacity:.15}
+.lib-isoable[data-iso="p1"] [data-part="p1"],.lib-isoable[data-iso="p2r"] [data-part="p2r"],.lib-isoable[data-iso="ccb"] [data-part="ccb"],.lib-isoable[data-iso="sys"] [data-part="sys"],.lib-isoable[data-iso="ccyb"] [data-part="ccyb"],.lib-isoable[data-iso="oth"] [data-part="oth"],.lib-isoable[data-iso="buf"] [data-part="buf"],.lib-isoable[data-iso="p2g"] [data-part="p2g"]{opacity:1;order:-1}
+.lib-iso-v{display:block;font-size:12px;font-weight:600;color:#C8102E;min-height:0}
+.lib-iso-v:empty{display:none}
+.lib-stack-bar>i{transition:opacity .2s}
+.srep-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+@media(max-width:900px){.srep-grid{grid-template-columns:1fr}}
+.srep-avg-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.srep-avg-head strong{font-size:40px;letter-spacing:-.03em;line-height:1.1}
+.srep-avg-head .eyebrow{flex-basis:100%}
+.srep-avg .lib-stack-bar{height:34px}
+.srep-avg .lib-stack-bar>i{position:relative}
+.srep-avg .lib-stack-bar>i em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;color:#fff}
+.srep-col h3,.srep-p2r h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+.srep-col h3:not(:first-child){margin-top:20px}
+.srep-bar{margin:0 0 12px}
+.srep-bar>div{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}
+.srep-bar>i,.srep-gauge>i,.srep-p2r-row>i{display:block;position:relative;height:10px;background:#eceae6;border-radius:6px;overflow:visible}
+.srep-bar s{display:block;height:100%;border-radius:6px}
+.srep-gauge{margin:0 0 14px}
+.srep-gauge>div{display:flex;align-items:baseline;gap:10px;font-size:14px;margin-bottom:6px}
+.srep-gauge>div b{font-size:26px}
+.srep-gauge>i{height:12px;background:linear-gradient(90deg,#2f6b45,#c9b458,#c27c00,#C8102E);display:flex;justify-content:space-between}
+.srep-gauge u{text-decoration:none;font-size:11px;color:var(--muted);transform:translateY(14px)}
+.srep-gauge s{position:absolute;top:-4px;width:4px;height:20px;background:#18191b;border-radius:2px;transform:translateX(-2px)}
+.srep-gauge small{display:block;margin-top:18px}
+.srep-p2r{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+.srep-p2r-row{display:grid;grid-template-columns:150px 1fr 54px 130px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.srep-p2r-row.me{background:#fdeeee;border-radius:6px;padding:6px 8px;margin:0 -8px}
+.srep-p2r-row s{display:block;height:100%;background:#C8102E;border-radius:6px}
+.srep-p2r-row u{position:absolute;top:-4px;width:2px;height:18px;background:#18191b}
+.srep-p2r-row small{font-size:12px}
+@media(max-width:600px){.srep-p2r-row{grid-template-columns:1fr 54px;}.srep-p2r-row>i{grid-column:1/-1;grid-row:2}.srep-p2r-row small{display:none}}
+.srep-src{margin-top:14px}
+.srep-gauge u{font-style:normal}.srep-avg .lib-stack-row{grid-template-columns:150px 1fr 70px}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -5094,6 +5135,79 @@ if(RM_SCOPE!=='crisis'){
 
 /* Key topics briefs: the disclosure reads "View more / View less" (it also reveals the remaining key figures and the full text) */
 {const inlineIntelBase=inlineIntelligence;inlineIntelligence=function(){return String(inlineIntelBase.apply(this,arguments)).replace('>Read more</span>','>View more</span>').replace('>Read less</span>','>View less</span>');};}
+
+/* ===================== S&R News → Capital (top-level, after Resolution): Prudential requirements · MREL =====================
+   Prudential requirements = SREP 2026 outcomes (visual), Pillar 2 view by bank, peer CET1 stacks (elements can be isolated).
+   MREL = the MREL and TLAC page, moved out of Supervision → SSM. #news/ssm/mrel still opens it. */
+for(const h of ['#news/capital','#news/ssm/mrel']){const i=SR_SSM.findIndex(([x])=>x===h);if(i>=0)SR_SSM.splice(i,1);}
+const SR_CAP=[['#news/capital','Prudential requirements'],['#news/mrel','MREL']];
+const srWhereCap=srWhere;
+srWhere=function(){const r=activeRoute.split('?')[0];if(r==='#news/capital')return ['cap','pru'];if(r==='#news/mrel'||r==='#news/ssm/mrel')return ['cap','mrel'];return srWhereCap();};
+supervisoryReferenceNav=function(){
+ const [g,sub]=srWhere();
+ let html=srNav([['#news','Executive View',g==='exec'],['#news/ssm','Supervision',g==='sup'],['#news/recovery','Recovery',g==='rec'],['#news/resolution','Resolution',g==='res'],['#news/capital','Capital',g==='cap'],['#news/calendar','Calendar',g==='cal'],['#news/signals','All Signals',g==='all']],'S&amp;R News');
+ if(g==='sup')html+=srNav([['#news/ssm','SSM',sub==='ssm'],['#news/jurisdictions','Other jurisdictions',sub==='oj']],'Supervision','sr-l2')+(sub==='ssm'?srNav(SR_SSM,'SSM','sr-l3'):'');
+ if(g==='res')html+=srNav([['#news/resolution','SRB',sub==='srm'],['#news/bde','Banco de España',sub==='bde'],['#news/frob','FROB',sub==='frob'],['#news/edis','EDIS',sub==='edis']],'Resolution','sr-l2')+(sub==='srm'?srNav(SR_SRB,'SRB','sr-l3'):sub==='edis'?srNav(SR_EDIS,'EDIS','sr-l3'):'');
+ if(g==='cap')html+=srNav(SR_CAP.map(([h,l])=>[h,l,(h==='#news/capital')===(sub==='pru')]),'Capital','sr-l2');
+ return '<div class="sr-nav">'+html+'</div>';
+};
+
+/* Isolatable stacks: any container .lib-isoable with segments [data-part] and chips [data-iso] */
+const ISO_KEYS=['p1','p2r','ccb','sys','ccyb','oth','buf','p2g'];
+const isoChip=(k,label,col,val)=>'<button type="button" class="lib-iso-chip" data-iso="'+k+'"><i style="background:'+col+'"></i>'+esc(label)+(val!=null?' <b>'+esc(val)+'</b>':'')+'</button>';
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-iso]');if(!c)return;const box=c.closest('.lib-isoable');if(!box)return;
+ const k=c.dataset.iso,on=box.dataset.iso!==k;if(on)box.dataset.iso=k;else delete box.dataset.iso;
+ box.querySelectorAll('[data-iso]').forEach(b=>b.classList.toggle('on',on&&b.dataset.iso===k));
+ box.querySelectorAll('.lib-stack-row').forEach(row=>{const v=row.querySelector('.lib-iso-v');if(!v)return;const seg=on&&row.querySelector('[data-part="'+k+'"]');v.textContent=on?(seg?seg.dataset.v:'not disclosed'):'';});});
+
+/* Peer chart: segments tagged by element, legend becomes chips that isolate one element (it moves to the left edge, others fade) */
+const libCapitalPanelIso=libCapitalPanel;
+libCapitalPanel=function(only){
+ let h=libCapitalPanelIso(only);if(!h)return h;
+ for(const [k,label,col] of LIB_PARTS){
+  h=h.split('background:'+col+'" title="'+label+' ').join('background:'+col+'" data-part="'+k+'" data-v="'+label+' ').replace(new RegExp('data-v="'+label.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+' ([^"]*)"','g'),'data-v="$1" title="'+label+' $1"');
+  h=h.replace('<span><i style="background:'+col+'"></i>'+esc(label)+'</span>',isoChip(k,label,col));
+ }
+ h=h.replace('<section class="panel lib-capital">','<section class="panel lib-capital lib-isoable">')
+  .replace(/(<div class="lib-stack-row[^"]*"><div><strong>[^<]*<\/strong><div class="meta">[^<]*<\/div>)<\/div>/g,'$1<span class="lib-iso-v"></span></div>')
+  .replace('<div class="lib-legend">','<p class="meta lib-iso-hint">Each element of the stack can be isolated from the legend; the selected element moves to the left edge for a like-for-like comparison.</p><div class="lib-legend">');
+ return h;
+};
+
+/* SREP 2026 outcomes: average requirement stack, scores, supervisory measures, and P2R by bank against the SSM average */
+function srepOutcomes(){
+ const rows=libRows('srep'),m=k=>{const r=rows.find(x=>x.key===k||x.Key===k);return r?libNum(r.value):null;};
+ const tiles=rows.filter(r=>/^SREP/.test(r.section));if(!tiles.length)return '';
+ const by=t=>{const r=tiles.find(x=>new RegExp(t,'i').test(x.metric));return r?{v:libNum(r.value),p:libNum(r.prev)}:{v:null,p:null};};
+ const ocr=by('^Overall CET1'),p2r=by('^P2R in CET1'),p2g=by('^Pillar 2 guidance'),tot=by('^Overall capital'),score=by('SREP score'),same=by('unchanged score'),qm=by('qualitative'),lr=by('P2R for leverage'),lg=by('P2G for leverage'),ict=by('ICT'),nb=by('Banks scored'),nd=by('Decisions issued');
+ const p1=4.5,buf=ocr.v!=null&&p2r.v!=null&&p2g.v!=null?Math.round((ocr.v-p1-p2r.v-p2g.v)*10)/10:null;
+ const parts=[['p1','Pillar 1 CET1',p1,'#1f3a5f'],['p2r','P2R in CET1',p2r.v,'#C8102E'],['buf','Combined buffers (derived)',buf,'#8b8378'],['p2g','Pillar 2 guidance',p2g.v,'#3d7f8a']].filter(x=>x[2]!=null);
+ const scale=parts.reduce((a,x)=>a+x[2],0)||16,w=v=>(v/scale*100).toFixed(2)+'%';
+ const chg=(o,unit)=>o.p==null?'':'<small class="'+(o.v>o.p?'lib-up':o.v<o.p?'lib-down':'')+'">'+(o.v===o.p?'unchanged':(o.v>o.p?'▲ ':'▼ ')+Math.abs(Math.round((o.v-o.p)*10)/10)+unit)+' vs '+o.p+unit+' in SREP 2025</small>';
+ const stack='<div class="srep-avg lib-isoable"><div class="srep-avg-head"><span class="eyebrow">Average CET1 requirement and guidance</span><strong>'+ocr.v+'%</strong>'+chg(ocr,'%')+'</div>'+
+  '<div class="lib-stack"><div class="lib-stack-row"><div><strong>SSM average</strong><div class="meta">'+(nd.v||'')+' SREP decisions</div><span class="lib-iso-v"></span></div><div class="lib-stack-bar">'+parts.map(([k,l,v,c])=>'<i style="width:'+w(v)+';background:'+c+'" data-part="'+k+'" data-v="'+esc(l)+' '+v+'%" title="'+esc(l)+' '+v+'%"><em>'+v+'</em></i>').join('')+'</div><div class="lib-head"><strong>'+ocr.v+'%</strong><small>CET1</small></div></div></div>'+
+  '<div class="lib-legend">'+parts.map(([k,l,v,c])=>isoChip(k,l,c,v+'%')).join('')+'</div>'+
+  '<p class="meta">Total capital (all tiers) requirement and guidance averages <b>'+tot.v+'%</b>'+(tot.p!=null?' ('+tot.p+'% in SREP 2025)':'')+'. Pillar 1 is the fixed 4.5% CET1 minimum; combined buffers are the residual of the ECB averages and vary by bank.</p></div>';
+ const bar=(label,v,of,txt,col)=>'<div class="srep-bar"><div><span>'+esc(label)+'</span><b>'+esc(txt)+'</b></div><i><s style="width:'+Math.min(100,v/of*100).toFixed(1)+'%;background:'+(col||'#1f3a5f')+'"></s></i></div>';
+ const gauge=score.v==null?'':'<div class="srep-gauge"><div><span>Average SREP score</span><b>'+score.v+'</b>'+chg(score,'')+'</div><i>'+[1,2,3,4].map(n=>'<u>'+n+'</u>').join('')+'<s style="left:'+((score.v-1)/3*100).toFixed(1)+'%"></s></i><small class="meta">1 best · 4 worst</small></div>';
+ const measures='<div class="srep-col"><h3>Scores</h3>'+gauge+(same.v!=null?bar('Banks with an unchanged score',same.v,100,same.v+'%','#3d7f8a'):'')+
+  '<h3>Supervisory measures</h3>'+(qm.v!=null?bar('Qualitative measures',qm.v,nd.v||nb.v||100,qm.v+' of '+(nd.v||nb.v)+' banks'):'')+(lr.v!=null?bar('P2R for leverage',lr.v,nd.v||100,lr.v+' banks'):'')+(lg.v!=null?bar('P2G for leverage',lg.v,nd.v||100,lg.v+' banks'):'')+
+  (ict.v!=null?bar('ICT / cyber deficiencies found',ict.v,100,ict.v+'% of banks','#C8102E'):'')+'</div>';
+ const peers=libCapital().filter(b=>b.p2r!=null).sort((a,b)=>b.p2r-a.p2r),pmax=Math.max(p2r.v||0,...peers.map(b=>b.p2r))*1.15;
+ const p2rView=peers.length?'<div class="srep-p2r"><h3>P2R in CET1 by bank, SREP 2026 <span class="meta">· SSM average '+p2r.v+'%</span></h3><div class="srep-p2r-rows">'+peers.map(b=>'<div class="srep-p2r-row'+(b.me?' me':'')+'"><span>'+esc(b.name)+'</span><i><s style="width:'+(b.p2r/pmax*100).toFixed(1)+'%"></s><u style="left:'+(p2r.v/pmax*100).toFixed(1)+'%"></u></i><b>'+libPct(b.p2r)+'</b><small class="'+(b.p2r>p2r.v?'lib-up':'lib-down')+'">'+(b.p2r===p2r.v?'at average':(b.p2r>p2r.v?'+':'−')+Math.abs(Math.round((b.p2r-p2r.v)*100))+' bp vs average')+'</small></div>').join('')+'</div>'+
+  '<p class="meta">P2R is shown in its CET1 part (at least 56.25% of total P2R). Bank figures from bank disclosures and wire reports (see Sources); the SSM average from the ECB.</p></div>':'';
+ const src=rows.filter(r=>r.section==='Sources'&&/SREP 2026|Annual Report on supervisory|Pillar 2 requirement table/i.test(r.value)).map(r=>libLink(r.value,r.note)).join(' · ');
+ return '<section class="panel section srep-out"><div class="sectionhead"><div><h2>SREP 2026 outcomes</h2><p class="meta">ECB, 19 Nov 2026 · '+(nb.v||'')+' banks scored · '+(nd.v||'')+' decisions · applies from 1 January 2027</p></div></div>'+
+  '<div class="srep-grid">'+stack+measures+'</div>'+p2rView+(src?'<p class="meta srep-src">Sources: '+src+'</p>':'')+'</section>';
+}
+libCapitalPage=function(){
+ return srepOutcomes()+libCapitalPanel()+(()=>{const srcs=libRows('srep').filter(r=>r.section==='Sources');return srcs.length?'<details class="panel section"><summary><strong>Sources ('+srcs.length+')</strong></summary><ol class="lib-sources">'+srcs.map(r=>'<li>'+libLink(r.value,r.note)+'</li>').join('')+'</ol></details>':'';})();
+};
+const workspaceCap=workspace;
+workspace=function(key){const r=activeRoute.split('?')[0];
+ if(key==='news'&&r==='#news/capital')return srFrame('Capital · Prudential requirements: SREP 2026 outcomes, Pillar 2 by bank and the peer CET1 stack.',libCapitalPage());
+ if(key==='news'&&(r==='#news/mrel'||r==='#news/ssm/mrel'))return srFrame('Capital · MREL and TLAC.',srMrel());
+ return workspaceCap(key);};
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

@@ -629,3 +629,14 @@ The Financial impact tab stays as before.
 - The executive summary box has no side rule and uses the full width.
 - Each brief opens compact: three key figures and three lines of text. **View more** opens the remaining figures, the full text, the dated facts and the sources in place (CSS `:has()` on `details.intel-disclosure[open]`; label set in `tools/library.js`).
 - The front-page crisis checkpoint follows POLICY.md §6b.
+
+### S&R News → Capital
+- **Capital** is a top-level tab after Resolution, with **Prudential requirements** (`#news/capital`) and **MREL** (`#news/mrel`; `#news/ssm/mrel` still opens it). Both left Supervision → SSM.
+- Prudential requirements opens with **SREP 2026 outcomes**:
+  - the average CET1 requirement and guidance as a stack (Pillar 1, P2R, combined buffers derived as the residual, P2G);
+  - the average score on a 1–4 scale and the share of unchanged scores;
+  - supervisory measures as bars against the 107 decisions;
+  - P2R in CET1 by bank against the SSM average;
+  - sources (ECB press release, P2R table, Annual Report).
+- Every stack (the average and the peer chart) is interactive. A legend chip isolates one element: it moves to the left edge, the others fade, and each bank's value is labelled. Selecting the chip again restores the stack.
+- Test: `node tests/capital.js <project dir> <out dir>`.
