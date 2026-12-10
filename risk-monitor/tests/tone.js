@@ -9,7 +9,8 @@ const RX=new RegExp('^(?:'+VERBS+')\\b');
 // Labels, not instructions: rating chips ("Watch 8 Dec", "Watch Climate and nature risk" on the SSM priorities rating), the
 // "Exercise brief" button text, "Open … →" link text, map attribution and "Open/…" or "Open and upcoming" (adjective).
 const LABEL=[/^Watch( flags| \d| [A-Z][A-Za-z-]*( [A-Za-z&-]+){0,4}$)/,/^Exercise brief/,/^Open\b.*→$/,/^Open[\/ ](commercial|and upcoming)/,/^Map boundaries by/];
-const bad=s=>(RX.test(s)&&s.split(' ').length>2||new RegExp('^(?:'+VERBS+'):').test(s))&&!LABEL.some(r=>r.test(s));
+const SHOULD=/\b(management|HR|the desk|teams?|we|messaging|lines|capital planning[^,.;]*|market guidance)\s+(should|must|need to)\b|\bshould be (agreed|ready|prepared|satisfied)\b|\bshould carry\b/i;
+const bad=s=>SHOULD.test(s)||(RX.test(s)&&s.split(' ').length>2||new RegExp('^(?:'+VERBS+'):').test(s))&&!LABEL.some(r=>r.test(s));
 const ROUTES=['#home','#news','#news/exec','#news/signals','#news/decisions','#news/organisations','#news/jurisdictions','#news/capital','#news/calendar','#news/resolution','#news/recovery','#news/ssm','#news/ssm/priorities','#news/ssm/mrel','#news/ssm/calendar','#news/edis','#news/edis/news','#news/bde','#news/frob','#news/nra','#news/srb/topics','#news/srb/tools','#news/srb/dimensions','#news/srb/consultations','#news/srb/organigram','#news/srb/resolved','#news/srb/other','#radar','#radar/signals','#radar/monitoring','#radar/calendar','#crisis','#crisis/research','#crisis/incidents','#crisis/calendar','#crisis/map','#crisis/wargames','#crisis/signals','#crisis/providers','#crisis/breakdown','#crisis/report'];
 (async()=>{const b=await chromium.launch();const found=new Map();const errs=[];let pages=0;
  for(const file of ['dist/Risk Monitor.html','dist/Crisis Management.html']){
