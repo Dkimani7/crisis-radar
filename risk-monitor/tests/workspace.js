@@ -16,12 +16,12 @@ const log=(ok,m,x)=>{console.log((ok?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.
 const onDisk=()=>JSON.parse(fs.readFileSync(FILE,'utf8').match(/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 // readers: the file opened plainly shows the publication, no workspace
 await p.goto('file://'+encodeURI(FILE)+'#crisis/signals');await p.waitForTimeout(600);
-log(await p.evaluate(()=>!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs')&&signals.length===20),'opened plainly, the file is read-only: no workspace');
+log(await p.evaluate(()=>!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs')&&signals.length===19),'opened plainly, the file is read-only: no workspace');
 await p.click('#open-settings');await p.waitForTimeout(200);
 log(await p.evaluate(()=>!!document.querySelector('#settings-drawer a[href*="?workspace"]')),'the gear menu has “Open the Workshop”');
 await p.click('#settings-drawer a[href*="?workspace"]');await p.waitForTimeout(900);await p.click('[data-wk-queue=in]');await p.waitForTimeout(300);
 const s0=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.ws-tabs button')].map(b=>b.textContent),rows:document.querySelectorAll('.ws-row').length,head:document.querySelector('.ws-head h2')?.textContent,bar:document.getElementById('ws-bar').textContent}));
-log(s0.rows>=20&&/20 Crisis · 41 S&R News · 50 Radar on the page · 7 in the report/.test(s0.head)&&/Save to file/.test(s0.bar)&&/#workshop/.test(p.url()),'the Workshop opens in the same file with the published selection',s0);
+log(s0.rows>=19&&/19 Crisis · 41 S&R News · 50 Radar on the page · 7 in the report/.test(s0.head)&&/Save to file/.test(s0.bar)&&/#workshop/.test(p.url()),'the Workshop opens in the same file with the published selection',s0);
 await p.screenshot({path:(process.argv[2]||os.tmpdir())+'/ed1.png'});
 await p.click('#ws-bar [data-ws-savefile]');await p.waitForTimeout(600);
 log(picks===1&&/Saved into Risk Monitor.html/.test(await p.textContent('#ws-status')),'Save to file asks once which file, then saves into it',picks);
@@ -75,13 +75,13 @@ await p.click('[data-wk-queue=all]');await p.waitForTimeout(200);
 const k4=await p.evaluate(()=>{const s=wsLive().find(s=>!s.board&&s.ws==='Accepted');return s.edition_date+'|'+s.id;});
 await p.click(`[data-wk-act=archive][data-key="sig:${k4}"]`);await p.waitForTimeout(700);log(await p.evaluate(k=>wsRow(k).ws==='Archive',k4),'archive keeps the item out of the workspace',k4);
 // main pages unchanged before publishing
-log(await p.evaluate(()=>signals.length===20&&!signals.some(s=>s.shortTitle==='TEST short headline')),'main pages still show the last publication');
+log(await p.evaluate(()=>signals.length===19&&!signals.some(s=>s.shortTitle==='TEST short headline')),'main pages still show the last publication');
 // preview dashboard + pdf
 await p.click('[data-ws-preview=dashboard]');await p.waitForTimeout(400);
 const pv=await p.evaluate(()=>({bar:document.getElementById('ws-bar').textContent,n:signals.length,route:activeRoute,stamp:document.querySelector('main .edition')?.textContent}));
-log(pv.n===19&&/Preview of the draft/.test(pv.bar),'preview shows the whole site with the draft selection',pv);
+log(pv.n===18&&/Preview of the draft/.test(pv.bar),'preview shows the whole site with the draft selection',pv);
 await p.screenshot({path:(process.argv[2]||os.tmpdir())+'/ed2.png'});
-await p.click('#ws-bar [data-ws-exit]');await p.waitForTimeout(300);log(await p.evaluate(()=>signals.length===20),'leaving the preview restores the published pages');
+await p.click('#ws-bar [data-ws-exit]');await p.waitForTimeout(300);log(await p.evaluate(()=>signals.length===19),'leaving the preview restores the published pages');
 await p.click('[data-ws-preview=pdf]');await p.waitForTimeout(300);
 log(await p.evaluate(()=>document.querySelectorAll('#detail .rs-item').length===8&&/Preview · not yet published/.test(document.querySelector('#detail .rs-stamp').textContent)),'PDF preview: 8 items, marked as not yet published');
 await p.screenshot({path:(process.argv[2]||os.tmpdir())+'/ed3.png'});
@@ -108,7 +108,7 @@ log(/taken off the dashboard/i.test(diff)&&/added to the dashboard/i.test(diff)&
 await p.click('#detail [data-dismiss-dialog]');
 // current publication
 await p.click('[data-wk-tool=current]');await p.waitForTimeout(200);
-log(await p.evaluate(()=>document.querySelectorAll('.ws-row,.sig-row').length===20&&/Desk refresh/.test(document.querySelector('.ws-current').innerText)),'Current publication lists exactly what readers see, with the stamp');
+log(await p.evaluate(()=>document.querySelectorAll('.ws-row,.sig-row').length===19&&/Desk refresh/.test(document.querySelector('.ws-current').innerText)),'Current publication lists exactly what readers see, with the stamp');
 await p.click('[data-wk-tool=""]');await p.waitForTimeout(200);
 // paste new news from Excel
 await p.click('[data-wk-tool=excel]');await p.waitForTimeout(200);

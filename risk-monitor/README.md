@@ -641,20 +641,20 @@ The Financial impact tab stays as before.
     - sector resilience.
 
     P2R by bank sits above the measures. It shows the latest value on each column, the change in bp, and the previous year as a point.
-  - **CET1** (`#news/capital/cet1`):
-    - peer CET1 requirement stacks, horizontal, against the latest CET1 ratio;
-    - filters: All, G-SIBs, Spain, France, Italy/Germany/Netherlands, Latest published only.
-    
-    Banks that have not published a 2027 requirement show their latest published one, hatched and tagged with its year (for example "2026 · latest published"); headroom is then measured against that year. A note under the chart gives the basis for each. Data: "Peer capital" sheet, column CET1 requirement 2026 % and Confidence; set by `tools/seed_srep2026.py`.
-    - Crédit Agricole: 10.4% (2026, bank).
-    - Deutsche Bank: about 11.2% (2026, derived from its 270 bp MDA buffer at Q2 2026).
-    - BPCE: 10.59% (2026).
-  - **P2R** (`#news/capital/p2r`):
-    - a toggle between **Latest** (columns) and **History 2024–2027** (one line per bank, with Santander in red; a peer name highlights its line);
-    - group filters;
-    - the history table.
+  - **CET1** (`#news/capital/cet1`), 29 banks:
+    - Santander tiles: CET1, CET1 requirement, buffer gap (CET1 less requirement, before P2G) and rank among the banks shown;
+    - three segmented controls: **Peers** (All, Spain, Europe, International), **View** (Requirement vs CET1, Buffer gap, Table, 2026 → 2027) and **Sort by** (Buffer gap, SREP requirement, CET1 ratio). Rows re-sort in place; the choice is remembered on the device (browser storage only);
+    - tags on each row: requirement year or *Local rules*, *Requirement not public*, *Press report* (not checked against the bank's own release) and *CET1 at June*;
+    - the title opens a drawer with the method and every bank's sources.
 
-    Santander always stays in view.
+    Data: "Peer capital" sheet, with three columns added: Cohort, Framework and Source quality. `tools/seed_630.py` loads the desk's 10 Dec edits (primary 2027 requirements for Deutsche Bank, Crédit Agricole and BPCE); `tools/seed_peers_wider.py` adds seven Spanish banks, Intesa Sanpaolo, Nordea and ten international banks (run it after `seed_630.py`). International requirements follow local rules (US Federal Reserve, UK PRA, FINMA, BCB) and are not like-for-like with ECB SREP banks. Other capital views keep the ECB banks with a published requirement split.
+  - **P2R** (`#news/capital/p2r`):
+    - cohorts (Domestic, Europe, International) and a Display choice: Chart (latest columns) or Movement (2026 → 2027 table and the 2024–2027 history lines, Santander in red; a peer name highlights its line).
+
+    Santander always stays in view. The SREP outcome tab carries a compact Santander vs ECB-average P2R comparison above the supervisory measures.
+  - **Capital News** (`#news/capital/news`): US final capital rules and G-SIB surcharge, with the Santander read-through.
 - Every stack is interactive. A legend chip isolates one element: it moves to the left edge, the others fade, and each bank's value is labelled. Selecting the chip again restores the stack.
 - Test: `node tests/capital.js <project dir> <out dir>`.
+- **SSM** (desk edits, 10 Dec): Supervisory priorities 2027–29 each carry a *Read more* evidence box (work and reach, main findings, follow-up, sources). **Exercises** (`#news/ssm/exercises`, `/imis`, `/ad-hoc`) lists 2025 on-site inspections and internal model investigations by risk type and ad-hoc exercises, from the ECB annual report. Organigram portraits: 39, resized to 120×160 for page weight, each with a Photo source link.
+- **Key topics:** one *Middle East conflict* brief with United States, Iran, Israel and regional angles (signal R83 folded into R82; old brief links redirect).
 - Key topics: the **Checkpoints** column is hidden for now (it will be redesigned). The dated items remain in the Calendar. To bring it back, add class `kt-show-checkpoints` to `<body>` (CSS at the end of `tools/library.css`).

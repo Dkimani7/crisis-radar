@@ -1248,7 +1248,7 @@ function middleEastFacts(facts,sources){
   const items=facts.filter(([label])=>label.startsWith(prefix)).map(([label,copy])=>[label.slice(prefix.length),copy]);
   return items.length?'<section class="conflict-angle"><h4>'+esc(angle)+'</h4>'+geopoliticsFacts(items,[])+'</section>':'';
  }).join('');
- const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>Monitor sanctions screening for affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
+ const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>The exposure channels are sanctions screening of affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
  return '<div class="conflict-angles">'+sections+impact+'</div>'+
   '<details><summary>Sources</summary>'+sources.map(documentLink).join('')+'</details>';
 }

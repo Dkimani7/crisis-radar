@@ -10,7 +10,7 @@ for(const f of ['index.html','dist/Crisis Management.html']){
   summary:document.querySelector('#main').innerText}));
  L(d.issues.length===0,f+': no data-check warnings',d.issues);
  L(d.date==='2026-12-10'&&d.label==='10 December 2026','edition shown is 10 December 2026',[d.label,d.window]);
- L(d.n===20&&d.ids.every(i=>/^R(8[2-9]|9\d|10[01])$/.test(i)),'20 new signals on the page (R82–R101)',d.n);
+ L(d.n===19&&d.ids.every(i=>/^R(82|8[4-9]|9\d|10[01])$/.test(i)),'19 new signals on the page (R82–R101; R83 folded into R82)',d.n);
  L(d.high.join()==='R82','one High signal: the Iran war (R82)',d.high);
  L(d.pdf.slice(0,7).join()==='R82,R85,R86,R87,R89,R90,R91','PDF report holds the 7 chosen items in order',d.pdf);
  L(['E16','E21','E22','E23','E24','E25'].every(e=>d.events.includes(e))&&!d.events.includes('E13'),'calendar: new checkpoints in, past ones retired',d.events);

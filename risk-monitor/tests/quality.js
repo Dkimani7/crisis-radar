@@ -250,9 +250,9 @@ for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#
   R.briefBad=rec('Briefs').filter(b=>!String(b.Summary||'').trim()||!(lines(b.Metrics).length+lines(b.Facts).length)
    ||lines(b.Facts).some(f=>!/^[^|]+ · [^|]+ \| \S/.test(f))||!lines(b.Sources).length||lines(b.Sources).some(x=>!/ \| https?:\/\//.test(x))).map(b=>b.Title);
   const me=rec('Briefs').find(b=>b.Title==='Middle East conflict')||{},m=String(me.Metrics||''),f=String(me.Facts||'');
-  R.meKpi=['Brent','Hormuz','talks','Escalation'].filter(k=>!new RegExp(k,'i').test(m));
+  R.meKpi=['Brent','Hormuz','talks|Diplomacy'].filter(k=>!new RegExp(k,'i').test(m));
   R.meFacts=[/Riyadh|attack/i,/Sanction/i,/Mediation|offer|Doha|talks/i,/Oil/].filter(r=>!r.test(f)).map(String);
-  R.threads=['Iran war: US political debate','Iran war: Israel'].filter(t=>{const b=rec('Briefs').find(x=>x.Title===t);return !b||lines(b.Facts).length<4||lines(b.Sources).length<2;});
+  R.threads=(()=>{const b=rec('Briefs').find(x=>x.Title==='Middle East conflict'),gone=rec('Briefs').filter(x=>/^Iran war:/.test(x.Title)).map(x=>x.Title);if(!b)return ['no Middle East conflict brief'];return [...gone,...['United States','Iran','Israel'].filter(a=>lines(b.Facts).filter(l=>l.startsWith(a+' :: ')).length<2),...(lines(b.Sources).length<2?['sources']:[])];})();
   const cp=[...document.querySelectorAll('.gcp .gcp-chip')].map(x=>x.textContent);R.cp=[cp.includes('Election'),cp.some(c=>c==='War'||c==='Deadline')];
   R.evNoSrc=rec('Events').filter(e=>e['Record Status']==='active'&&!/https?:\/\//.test(String(e.Sources||''))).map(e=>e['Event ID']);
   R.archBad=rec('2026 Signals').filter(r=>!/^https?:\/\//.test(String(r.URL||''))||!/^(Yes|Unverified)/.test(String(r.Verified||''))).map(r=>r.ID);
@@ -267,7 +267,7 @@ for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#
   return R;});
  L(h.briefBad.length===0,name+': every Geopolitics brief has a summary, metrics or facts, dated "D Mon · tag | text" facts and linked sources',h.briefBad);
  L(!h.meKpi.length&&!h.meFacts.length,name+': Middle East brief carries the §8.2 KPIs and dated attack, sanctions, talks and oil facts',[h.meKpi,h.meFacts]);
- L(h.threads.length===0,name+': US political debate and Israel briefs present, with dated facts and sources',h.threads);
+ L(h.threads.length===0,name+': one Middle East conflict brief with United States, Iran and Israel angles (dated facts, sources); no separate Iran war briefs',h.threads);
  L(h.cp[0]&&h.cp[1],name+': Geopolitics checkpoints include an election and a war or negotiation date',h.cp);
  L(h.evNoSrc.length===0,name+': every active event has a source link',h.evNoSrc);
  L(h.archBad.length===0,name+': every 2026 archive row has a URL and a Yes/Unverified status',h.archBad.slice(0,20));

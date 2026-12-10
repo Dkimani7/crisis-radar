@@ -10,9 +10,9 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  const L=db.library;
  ok(L.log.length===440,'2026 Signals: the 426 baseline items plus 20 from the 10 Dec refresh, less 6 exact repeats and 18 same-event copies (422), plus 12 election results and 6 items from the desk political review, are in the data',L.log.length);
  ok(L.providers.length===104,'Supplier register: 104 providers',L.providers.length);
- ok(L.capital.length===9&&L.capital.some(b=>b.me==='TRUE'&&/Santander/.test(b.name)),'Peer capital: Santander and 8 peers');
+ ok(L.capital.length===29&&L.capital.some(b=>b.me==='TRUE'&&/Santander/.test(b.name)),'Peer capital: Santander and 28 peers (Spain, Europe, international)');
  ok(L.p2rHist.length===20,'P2R history: 20 banks (16 peers + 4 Spain & Portugal)',L.p2rHist.length);
- ok(L.cases.length===18&&L.people.length===61&&L.orgs.length===5,'Court cases 18, supervisors 61, organisations 5 (incl. SRB)');
+ ok(L.cases.length===18&&L.people.length===62&&L.orgs.length===5,'Court cases 18, supervisors 62 (Radek Urban added to the SRB Board), organisations 5 (incl. SRB)');
  ok(L.regs.length===45&&L.regDates.length===18&&L.log.filter(x=>x.checkUrl).length===4,'Regulatory watchlist 45 + 18 dates; the desk’s 4 source checks kept (US midterms added)');
  ok(L.capital.find(b=>b.id==='bbva').sources.split('\n').every(l=>/BBVA/i.test(l)),'capital sources line up with their bank (BBVA lists only BBVA sources)');
  // round trip: workbook written from the data → Update Risk Monitor → page
@@ -22,7 +22,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+path.join(W,'index.html'));
   const r=await p.evaluate(()=>({lib:Object.fromEntries(Object.entries(DB.library).map(([k,v])=>[k,v.length])),fatal:DATA_SOURCE.issues.filter(i=>i.fatal).length}));
   await b.close();return r;})();
- ok(book.fatal===0&&book.lib.log===440&&book.lib.providers===104&&book.lib.capital===9&&book.lib.people===61&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
+ ok(book.fatal===0&&book.lib.log===440&&book.lib.providers===104&&book.lib.capital===29&&book.lib.people===62&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
  const sheets=RMX.toSheets(db).filter(s=>!RMX.LIBRARY.some(l=>l[0]===s.name));
  const r2=RMX.fromSheets(Object.fromEntries(sheets.map(s=>[s.name,s.aoa])));
  ok(!r2.issues.some(i=>i.fatal)&&r2.issues.filter(i=>/section shows empty/.test(i.msg)).length===RMX.LIBRARY.length,'a workbook without the library sheets still loads (sections listed under Checks)');
@@ -55,7 +55,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
    await p.click('.lib-kpi:has-text("DORA critical ICT")');await p.waitForTimeout(150);
    const d=await p.locator('.lib-table tbody tr').count();ok(d>0&&d<104,'DORA tile filters the register',d);
    await p.evaluate(()=>location.hash='#crisis/intelligence/peers');await p.waitForTimeout(250);
-   ok((await p.locator('.lib-stack-row').count())===9&&(await p.locator('.lib-stack-row.me').count())===1,'Peers view has the capital stack with Santander highlighted');
+   ok((await p.locator('.lib-stack-row').count())===11&&(await p.locator('.lib-stack-row.me').count())===1,'Peers view has the capital stack (ECB banks with a published split, 11) with Santander highlighted');
    ok(await p.locator('.lib-capital table').count()===2,'Peers view has the capital table and the P2R history table');
    ok(await p.locator('.lib-dossier .lib-record').count()>0,'Peers view has the results dossier');
    await p.selectOption('[data-exposure-entity]','BBVA');await p.waitForTimeout(250);

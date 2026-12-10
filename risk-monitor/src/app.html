@@ -1869,6 +1869,66 @@ padding:8px}
 .peer-exec-table{
 font-size:.88rem}
 }
+
+
+
+/* CET1 view, wider peers */
+.cx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:14px 0 6px}
+.cx-kpis div{padding:12px 14px;border-radius:12px;background:#f3f6f5;border:1px solid #e1e8e5}
+.cx-kpis div>span{display:block;font-size:12px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.06em}
+.cx-kpis strong{display:block;font-size:28px;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#18191b}
+.cx-kpis div:first-child strong{color:#C8102E}
+.cx-kpis small{color:var(--muted);font-size:12px}
+.cx-ctls{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end;margin:16px 0 10px;padding:12px 14px;border-radius:14px;background:#f7f7f4;border:1px solid var(--line)}
+.cx-ctl{display:grid;gap:6px}
+.cx-ctl-l{font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cx-seg{display:flex;flex-wrap:wrap;gap:3px;padding:3px;border-radius:11px;background:#e9ebe8}
+.cx-seg button{border:0;background:transparent;border-radius:9px;padding:8px 14px;min-height:40px;font-weight:600;color:#30363a}
+.cx-seg button[aria-pressed="true"]{background:#18191b;color:#fff;box-shadow:0 1px 3px #0002}
+.cx-note{margin:4px 0 10px}
+.cx-pane{display:none}
+.cx[data-view="bars"] .cx-pane[data-pane="bars"],.cx[data-view="gap"] .cx-pane[data-pane="gap"],.cx[data-view="table"] .cx-pane[data-pane="table"],.cx[data-view="move"] .cx-pane[data-pane="move"]{display:block}
+.cx [hidden]{display:none!important}
+.cx-axis,.cx-row{display:grid;grid-template-columns:minmax(150px,240px) minmax(0,1fr) 104px;gap:16px;align-items:center}
+.cx-axis div{position:relative;height:18px;border-bottom:1px solid var(--line)}
+.cx-axis i{position:absolute;transform:translateX(-50%);font:600 11px/1 inherit;font-style:normal;color:var(--muted)}
+.cx-row{padding:10px 0;border-bottom:1px solid #eef0ee}
+.cx-row.me{background:linear-gradient(90deg,#fdeef0,transparent 70%);box-shadow:inset 4px 0 #C8102E;padding-left:10px;border-radius:8px}
+.cx-name strong{display:block;font-size:15px;line-height:1.25}
+.cx-name .meta{display:block;font-size:11.5px}
+.cx-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.cx-tag{font-size:10.5px;font-weight:650;padding:1px 7px;border-radius:20px;background:#eef1f3;color:#43535d;white-space:nowrap}
+.cx-tag.warn{background:#fff3dc;color:#7a4a00}
+.cx-track{position:relative;height:30px;border-radius:6px;background:repeating-linear-gradient(90deg,transparent 0 calc(12.5% - 1px),#eceeec calc(12.5% - 1px) 12.5%);display:flex}
+.cx-track>i{height:100%;flex:none}
+.cx-track>i:first-child{border-radius:6px 0 0 6px}
+.cx-req1{background:repeating-linear-gradient(135deg,#7b8794 0 6px,#95a1ad 6px 12px);border-radius:6px 0 0 6px}
+.cx-req1.local{background:repeating-linear-gradient(135deg,#4f6f86 0 6px,#6d8ba0 6px 12px)}
+.cx-buf{position:absolute;top:7px;height:16px;background:#cdeee2;border:1px dashed #1d8a6a;border-left:0;border-radius:0 5px 5px 0}
+.cx-reqv{position:absolute;top:-15px;transform:translateX(-50%);font-size:10.5px;color:#55606a;font-weight:650}
+.cx-cet1{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:#18191b;border-radius:2px}
+.cx-cet1 b{position:absolute;left:7px;top:50%;transform:translateY(-50%);font-size:13px;white-space:nowrap;background:#fffffff0;padding:0 4px;border-radius:4px}
+.cx-row.me .cx-cet1{background:#C8102E}
+.cx-gapv{text-align:right}
+.cx-gapv strong{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.cx-gapv small{color:var(--muted);font-size:11px}
+.cx-row.me .cx-gapv strong{color:#C8102E}
+.cx-gtrack{position:relative;height:24px;background:#f1f3f1;border-radius:6px}
+.cx-gtrack i{display:block;height:100%;background:#2f8a73;border-radius:6px}
+.cx-row.me .cx-gtrack i{background:#C8102E}
+.cx-gtrack em{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted)}
+.cx-gtrack u{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed #C8102E}
+.cx-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:12px;color:var(--muted)}
+.cx-legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cx-k-req1{background:repeating-linear-gradient(135deg,#7b8794 0 3px,#95a1ad 3px 6px)}
+.cx-k-local{background:repeating-linear-gradient(135deg,#4f6f86 0 3px,#6d8ba0 3px 6px)}
+.cx-k-buf{background:#cdeee2;border:1px dashed #1d8a6a}
+.cx-k-cet1{width:3px!important;background:#18191b}
+.cx-k-gap{background:#2f8a73}
+.cx-k-sanline{width:0!important;border-left:2px dashed #C8102E;border-radius:0!important}
+.cx-srcs li{margin:6px 0}
+@media(max-width:720px){.cx-axis,.cx-row{grid-template-columns:1fr 78px}.cx-axis div,.cx-track,.cx-gtrack{grid-column:1/-1;grid-row:2}.cx-axis span:first-child{display:none}.cx-kpis strong{font-size:22px}}
+.peer-table-wrap{position:relative;max-width:100%}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -2537,7 +2597,7 @@ function middleEastFacts(facts,sources){
   const items=facts.filter(([label])=>label.startsWith(prefix)).map(([label,copy])=>[label.slice(prefix.length),copy]);
   return items.length?'<section class="conflict-angle"><h4>'+esc(angle)+'</h4>'+geopoliticsFacts(items,[])+'</section>':'';
  }).join('');
- const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>Monitor sanctions screening for affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
+ const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>The exposure channels are sanctions screening of affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
  return '<div class="conflict-angles">'+sections+impact+'</div>'+
   '<details><summary>Sources</summary>'+sources.map(documentLink).join('')+'</details>';
 }
@@ -6122,7 +6182,7 @@ srepOutcomes=function(){
  const src=rows.filter(r=>r.section==='Sources'&&/SREP 2026|Aggregated results|Annual Report on supervisory|Pillar 2 requirement table/i.test(r.value)).map(r=>libLink(r.value,r.note)).join(' · ');
  return '<section class="panel section srep-out"><div class="sectionhead"><div><h2>SREP 2026 outcomes</h2><p class="meta">ECB, 19 Nov 2026 · '+(nb.v||'')+' banks scored · '+(nd.v||'')+' decisions · requirements apply from 1 January 2027</p></div></div>'+
   stack+'<div class="srep-sechead"><h3>Scores</h3></div><div class="srep-cards">'+cardScore+cardEl+cardIct+'</div>'+
-  '<div class="srep-sechead"><h3>Supervisory measures</h3></div><div class="srep-cards">'+cardQm+cardArea+cardAdd+'</div>'+capP2ROverview(K)+resTiles+
+  capP2ROverview(K)+'<div class="srep-sechead"><h3>Supervisory measures</h3></div><div class="srep-cards">'+cardQm+cardArea+cardAdd+'</div>'+resTiles+
   (src?'<p class="meta srep-src">Sources: '+src+'</p>':'')+'</section>';
 };
 
@@ -6263,7 +6323,7 @@ function capCet1(){
   (links?'<h3>Santander sources</h3><ul>'+links+'</ul>':'')+capSources()+'</dialog>';
  return '<section class="panel lib-capital lib-isoable cap-filterable cap-cet1 cap-peer-view" data-cohort="domestic"><div class="sectionhead"><div><h2><button class="cet1-title" type="button" data-cet1-open aria-haspopup="dialog">CET1 requirement vs latest CET1 ratio <span class="cet1-info" aria-hidden="true">ⓘ</span></button></h2>'+summary+'</div></div>'+drawer+
   capToolbar()+'<div class="cap-local-cet1"><div id="cet1-chart-view" data-cet1-panel="chart">'+
-  '<p class="meta lib-iso-hint">Select a legend item to compare that component.</p><div class="lib-legend">'+parts.map(([k,l,c])=>isoChip(k,l,c)).join('')+'<span><i class="tick"></i>CET1 ratio, latest</span><span><i class="dash"></i>Headroom</span><span><i class="cap-old-key"></i>Latest published, split not public</span></div>'+
+  '<p class="meta lib-iso-hint">Each legend item can be isolated to compare that component across banks.</p><div class="lib-legend">'+parts.map(([k,l,c])=>isoChip(k,l,c)).join('')+'<span><i class="tick"></i>CET1 ratio, latest</span><span><i class="dash"></i>Headroom</span><span><i class="cap-old-key"></i>Latest published, split not public</span></div>'+
   '<div class="lib-stack">'+rows+'</div></div><div data-cet1-panel="movement" hidden><h3>CET1 requirement movement</h3>'+
   capMovement(movement,'2026 requirement','2027 requirement')+'</div></div>'+(focus?capInternationalCet1(focus):'')+'</section>';
 }
@@ -6298,7 +6358,7 @@ const capitalNews=()=>`<div class="capital-news">
   <div class="cap-news-kpi"><strong>1 Jan 2028</strong><span>US effective date, with transitions for some provisions</span></div>
  </div>
  <p><strong>Executive summary.</strong> The Fed, OCC and FDIC finalised the US risk-based capital framework. The Fed separately recalibrated the US G-SIB surcharge. The Fed estimates a modest increase from Basel III alone for the largest banks. Lower surcharges and stress-test changes more than offset that increase.</p>
- <p><strong>Santander read-through.</strong> Assess the US intermediate holding company and bank separately against their applicable requirements and binding constraints. The G-SIB surcharge reduction applies to US G-SIB holding companies. The aggregate estimate does not quantify Santander US headroom or any change to the Group’s ECB requirements.</p>
+ <p><strong>Santander read-through.</strong> The US intermediate holding company and the US bank are each measured against their own requirements and binding constraints. The G-SIB surcharge reduction applies to US G-SIB holding companies. The aggregate estimate does not quantify Santander US headroom or any change to the Group’s ECB requirements.</p>
  <details class="cap-news-details">
   <summary>View impact by bank group, policy changes and sources</summary>
   <h3>CET1 requirements including buffers</h3>
@@ -6314,7 +6374,7 @@ const capitalNews=()=>`<div class="capital-news">
   <ul>
    <li><strong>Risk-based capital.</strong> The final approach simplifies the risk-based stacks for large banks. The FT reports changes to mortgage and credit-insurance treatment following consultation. For other large banks, recognition of accumulated other comprehensive income partly offsets relief from revised standardised risk weights.</li>
    <li><strong>Systemic surcharge.</strong> The Fed indexes the fixed coefficients in its US-specific method to a three-year moving average of nominal GDP, moderating the effect of economic growth on surcharge scores.</li>
-   <li><strong>Watch.</strong> Compare banks’ disclosed risk-weighted asset and buffer sensitivities with planned buybacks, lending and retained capital as implementation approaches.</li>
+   <li><strong>Indicators.</strong> Banks’ disclosed risk-weighted asset and buffer sensitivities, set against planned buybacks, lending and retained capital, show how implementation affects them.</li>
   </ul>
   <ul class="lib-sources">
    <li><a href="https://www.federalreserve.gov/aboutthefed/boardmeetings/files/fact-sheet-20261210.pdf">Federal Reserve impact estimates and implementation dates</a></li>
@@ -6357,6 +6417,99 @@ workspace=function(key){const r=capRoute();
  if(key==='news'&&r==='#news/capital/news')return srFrame('Capital News · Material changes to bank capital requirements and buffers.',capitalNews());
  if(key==='news'&&r==='#news/capital/p2r')return srFrame('Capital · Prudential requirements · P2R: latest Pillar 2 requirement by bank and its movement since 2024.',capP2RBlock()+capSources());
  return workspaceTabs(key);};
+
+/* ---------- CET1 view, wider peers (10 Dec 2026) ----------
+   All Peer capital rows feed this view (Spain, Europe, international). Other capital views keep the ECB banks
+   with a published requirement split. Peers, view and sort are segmented controls; the chart rows re-sort in place. */
+function libCapitalAll(){
+ return libRows('capital').map(b=>{const o={...b,me:/^true$/i.test(b.me)};['cet1','req27','req26','tcr27',...LIB_PARTS.map(p=>p[0])].forEach(k=>o[k]=libNum(b[k]));o.head=o.cet1!=null&&o.req27!=null?(o.cet1-o.req27)*100:null;return o;})
+  .sort((a,b)=>(b.head??-1e9)-(a.head??-1e9));
+}
+function libCapital(){return libCapitalAll().filter(b=>b.me||((!b.fw||b.fw==='ECB SREP')&&b.p1!=null));}
+const CX_COHORTS=[['all','All peers'],['domestic','Spain'],['europe','Europe'],['international','International']];
+const CX_VIEWS=[['bars','Requirement vs CET1'],['gap','Buffer gap'],['table','Table'],['move','2026 → 2027']];
+const CX_SORTS=[['gap','Buffer gap'],['req','SREP requirement'],['cet1','CET1 ratio']];
+const cxPrefs=()=>{try{return JSON.parse(localStorage.getItem('risk-monitor.cet1')||'{}')||{};}catch{return {};}};
+const cxSave=p=>{try{localStorage.setItem('risk-monitor.cet1',JSON.stringify(p));}catch{}};
+function cxBanks(){
+ return libCapitalAll().map(b=>{
+  const ecb=!b.fw||b.fw==='ECB SREP',req=b.req27??b.req26,yr=b.req27!=null?'2027':b.req26!=null?(ecb?'2026':'current'):'';
+  const grp=b.me?'san':(String(b.cohort||'').trim()||(ecb?'europe':'international'));
+  return {...b,ecb,req,yr,grp,gap:b.cet1!=null&&req!=null?Math.round((b.cet1-req)*100):null,press:/press/i.test(b.quality||''),staleCet1:/^H1|jun/i.test(b.cet1Src||'')};
+ });
+}
+function cxSeg(kind,label,items,on){
+ return '<div class="cx-ctl"><span class="cx-ctl-l" id="cx-'+kind+'-l">'+label+'</span><div class="cx-seg" role="group" aria-labelledby="cx-'+kind+'-l">'+
+  items.map(([k,l])=>'<button type="button" data-cx="'+kind+'" data-v="'+k+'" aria-pressed="'+(k===on)+'">'+l+'</button>').join('')+'</div></div>';
+}
+function cxTags(b){
+ return [b.yr&&b.yr!=='2027'?(b.yr==='current'?'Local rules':b.yr+' requirement'):'',b.req==null?'Requirement not public':'',b.press?'Press report':'',b.staleCet1?'CET1 at June':'']
+  .filter(Boolean).map(t=>'<span class="cx-tag'+(t==='Press report'?' warn':'')+'">'+t+'</span>').join('');
+}
+function cxRowAttrs(b){
+ return ' data-grp="'+esc(b.grp)+'" data-gap="'+(b.gap??'')+'" data-req="'+(b.req??'')+'" data-cet1="'+(b.cet1??'')+'"';
+}
+function cxBars(banks){
+ const scale=Math.max(16,...banks.map(b=>b.cet1||0))+1,w=v=>(v/scale*100).toFixed(2)+'%';
+ const ticks=[];for(let t=0;t<=scale;t+=2)ticks.push(t);
+ return '<div class="cx-axis" aria-hidden="true"><span></span><div>'+ticks.map(t=>'<i style="left:'+w(t)+'">'+t+'%</i>').join('')+'</div><span></span></div>'+
+  '<div class="cx-list" data-list="bars">'+banks.map(b=>{
+  const parts=b.p1!=null&&b.req27!=null?LIB_PARTS.filter(([k])=>b[k]).map(([k,l,c])=>'<i style="width:'+w(b[k])+';background:'+(k==='p1'?'#a9afb4':c)+'" title="'+esc(l)+' '+libPct(b[k])+'"></i>').join('')
+   :b.req!=null?'<i class="cx-req1'+(b.ecb?'':' local')+'" style="width:'+w(b.req)+'" title="CET1 requirement '+libPct(b.req)+' ('+b.yr+'); split not published"></i>':'';
+  return '<div class="cx-row'+(b.me?' me':'')+'"'+cxRowAttrs(b)+'><div class="cx-name"><strong>'+esc(b.name)+'</strong><span class="meta">'+esc(b.sub||'')+' · CET1 '+esc(b.cet1Src||'')+'</span><span class="cx-tags">'+cxTags(b)+'</span></div>'+
+   '<div class="cx-track">'+parts+(b.req!=null&&b.cet1!=null&&b.cet1>b.req?'<span class="cx-buf" style="left:'+w(b.req)+';width:'+w(b.cet1-b.req)+'"></span>':'')+
+   (b.req!=null?'<span class="cx-reqv" style="left:'+w(b.req)+'">'+libPct(b.req)+'</span>':'')+(b.cet1!=null?'<span class="cx-cet1" style="left:'+w(b.cet1)+'"><b>'+libPct(b.cet1)+'</b></span>':'')+'</div>'+
+   '<div class="cx-gapv"><strong>'+(b.gap==null?'—':b.gap+' bp')+'</strong><small>'+(b.gap==null?'no requirement':'buffer gap')+'</small></div></div>';}).join('')+'</div>'+
+  '<div class="cx-legend"><span><i style="background:#a9afb4"></i>Pillar 1</span>'+LIB_PARTS.slice(1).map(([,l,c])=>'<span><i style="background:'+c+'"></i>'+esc(l)+'</span>').join('')+
+  '<span><i class="cx-k-req1"></i>Requirement, split not published</span><span><i class="cx-k-local"></i>Local (non-ECB) requirement</span><span><i class="cx-k-buf"></i>Buffer gap</span><span><i class="cx-k-cet1"></i>Latest CET1 ratio</span></div>';
+}
+function cxGap(banks){
+ const san=banks.find(b=>b.me),max=Math.max(1,...banks.map(b=>b.gap||0)),w=v=>(Math.max(0,v)/max*100).toFixed(2)+'%';
+ return '<div class="cx-list cx-gaplist" data-list="gap">'+banks.map(b=>'<div class="cx-row'+(b.me?' me':'')+'"'+cxRowAttrs(b)+'><div class="cx-name"><strong>'+esc(b.name)+'</strong><span class="cx-tags">'+cxTags(b)+'</span></div>'+
+  '<div class="cx-gtrack">'+(b.gap!=null?'<i style="width:'+w(b.gap)+'"></i>':'<em>Requirement not public · CET1 '+libPct(b.cet1)+'</em>')+(san&&san.gap!=null?'<u style="left:'+w(san.gap)+'"></u>':'')+'</div>'+
+  '<div class="cx-gapv"><strong>'+(b.gap==null?'—':b.gap+' bp')+'</strong><small>'+(b.gap==null?'':libPct(b.cet1)+' vs '+libPct(b.req))+'</small></div></div>').join('')+'</div>'+
+  (san&&san.gap!=null?'<div class="cx-legend"><span><i class="cx-k-gap"></i>Buffer gap: latest CET1 less the CET1 requirement</span><span><i class="cx-k-sanline"></i>Santander, '+san.gap+' bp</span></div>':'');
+}
+function capCet1(){
+ const banks=cxBanks();if(!banks.length)return '';
+ const p=cxPrefs(),cohort=CX_COHORTS.some(c=>c[0]===p.cohort)?p.cohort:'all',view=CX_VIEWS.some(c=>c[0]===p.view)?p.view:'bars',sort=CX_SORTS.some(c=>c[0]===p.sort)?p.sort:'gap';
+ const san=banks.find(b=>b.me);
+ const kpis=san?'<div class="cx-kpis">'+[['Santander CET1',libPct(san.cet1),san.cet1Src],['CET1 requirement '+san.yr,libPct(san.req),'ECB SREP'],['Buffer gap',san.gap==null?'—':san.gap+' bp','CET1 less requirement, before P2G'],['Rank by buffer gap','<span data-cx-rank>—</span>','<span data-cx-rankof></span>']]
+  .map(([l,v,n])=>'<div><span>'+l+'</span><strong>'+v+'</strong><small>'+n+'</small></div>').join('')+'</div>':'';
+ const move=banks.filter(b=>b.req26!=null&&b.req27!=null).map(b=>({...b,prior:b.req26,current:b.req27}));
+ const srcs=banks.map(b=>'<li><strong>'+esc(b.name)+'</strong> · '+esc(b.quality||'')+(b.conf?' · '+esc(b.conf):'')+'<ul>'+libLines(b.sources).map(([l,u])=>'<li>'+libLink(l,u)+'</li>').join('')+'</ul></li>').join('');
+ const drawer='<dialog class="cet1-drawer" aria-labelledby="cet1-drawer-title"><div class="cet1-drawer-head"><h2 id="cet1-drawer-title">CET1 figures and sources</h2><form method="dialog"><button type="submit" autofocus>Close</button></form></div>'+
+  '<h3>Method</h3><p>The buffer gap is the latest reported CET1 ratio less the CET1 requirement: 2027 where published, otherwise the latest published requirement. It excludes Pillar 2 guidance, and the two figures can have different reference dates. US, UK, Swiss and Brazilian requirements follow local rules and are not like-for-like with ECB SREP banks. Rows marked Press report rest on press coverage and were not checked against the bank’s own release.</p>'+
+  '<h3>Banks</h3><ul class="cx-srcs">'+srcs+'</ul>'+capSources()+'</dialog>';
+ return '<section class="panel lib-capital cap-cet1 cx" data-cohort="'+cohort+'" data-view="'+view+'" data-sort="'+sort+'"><div class="sectionhead"><div><h2><button class="cet1-title" type="button" data-cet1-open aria-haspopup="dialog">CET1 ratio vs CET1 requirement <span class="cet1-info" aria-hidden="true">ⓘ</span></button></h2>'+
+  '<p class="meta">'+banks.length+' banks · latest reported CET1 · 2027 requirement where published</p></div></div>'+drawer+kpis+
+  '<div class="cx-ctls">'+cxSeg('cohort','Peers',CX_COHORTS,cohort)+cxSeg('view','View',CX_VIEWS,view)+cxSeg('sort','Sort by',CX_SORTS,sort)+'</div>'+
+  '<p class="meta cx-note" data-cx-intl>International rows use each bank’s local requirement (US Federal Reserve, UK PRA, FINMA, BCB); several are not published and show the CET1 ratio only.</p>'+
+  '<div class="cx-pane" data-pane="bars">'+cxBars(banks)+'</div><div class="cx-pane" data-pane="gap">'+cxGap(banks)+'</div>'+
+  '<div class="cx-pane" data-pane="table">'+capitalPeerTable(banks,b=>b.grp)+'</div>'+
+  '<div class="cx-pane" data-pane="move"><h3>CET1 requirement, 2026 to 2027</h3>'+capMovement(move,'2026 requirement','2027 requirement').replace(/data-grp="[^"]*"/g,'')+'<p class="meta">Banks with both years published.</p></div></section>';
+}
+function cxApply(box){
+ const cohort=box.dataset.cohort,sort=box.dataset.sort,key={gap:'gap',req:'req',cet1:'cet1'}[sort];
+ const vis=el=>cohort==='all'||el.dataset.grp==='san'||String(el.dataset.grp).split(' ').includes(cohort);
+ box.querySelectorAll('[data-grp]').forEach(el=>{if(!el.closest('.cx-pane[data-pane="move"]'))el.hidden=!vis(el);});
+ box.querySelectorAll('.cx-list').forEach(list=>{
+  const rows=[...list.children],v=el=>el.dataset[key]===''?null:Number(el.dataset[key]);
+  rows.sort((a,b)=>{const x=v(a),y=v(b);return x==null&&y==null?0:x==null?1:y==null?-1:y-x;}).forEach(r=>list.appendChild(r));
+ });
+ const rows=[...box.querySelectorAll('.cx-list[data-list="gap"] .cx-row')].filter(r=>!r.hidden&&r.dataset.gap!=='').sort((a,b)=>b.dataset.gap-a.dataset.gap);
+ const i=rows.findIndex(r=>r.dataset.grp==='san'),rk=box.querySelector('[data-cx-rank]'),of=box.querySelector('[data-cx-rankof]');
+ if(rk)rk.textContent=i<0?'—':(i+1)+' of '+rows.length;
+ if(of)of.textContent=i<0?'':'Banks shown with a published requirement';
+ const n=box.querySelector('[data-cx-intl]');if(n)n.hidden=!(cohort==='all'||cohort==='international');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.cx [data-cx]');if(!b)return;
+ const box=b.closest('.cx'),kind=b.dataset.cx;box.dataset[kind]=b.dataset.v;
+ b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ cxSave({cohort:box.dataset.cohort,view:box.dataset.view,sort:box.dataset.sort});cxApply(box);
+});
+new MutationObserver(()=>document.querySelectorAll('.cx:not([data-cx-ready])').forEach(box=>{box.dataset.cxReady='1';cxApply(box);})).observe(document.documentElement,{childList:true,subtree:true});
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();
