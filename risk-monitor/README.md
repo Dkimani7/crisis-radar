@@ -640,3 +640,4 @@ The Financial impact tab stays as before.
   - sources (ECB press release, P2R table, Annual Report).
 - Every stack (the average and the peer chart) is interactive. A legend chip isolates one element: it moves to the left edge, the others fade, and each bank's value is labelled. Selecting the chip again restores the stack.
 - Test: `node tests/capital.js <project dir> <out dir>`.
+- Key topics: the **Checkpoints** column is hidden for now (it will be redesigned). The dated items remain in the Calendar. To bring it back, add class `kt-show-checkpoints` to `<body>` (CSS at the end of `tools/library.css`).

@@ -53,7 +53,7 @@ R = [
   'Moody’s placed the United States, with Mexico and Canada, in its Baa political-risk category because of uncertainty over the USMCA review (Infobae, 17 Nov).',
   'Trade-review uncertainty for Santander US; a classification, not a bank-specific event.'),
  ('s:R74', 'Spain', Y, 'ECB 2026 SREP: requirements edge up; Banco Santander meets its 2027 requirements',
-  'The ECB’s 2026 SREP raises the average CET1 requirement plus guidance to 11.3% (from 11.2%) and finds ICT and cyber deficiencies at 92% of banks; Banco Santander meets its 2027 requirements (ECB Banking Supervision, 19 Nov).',
+  'The ECB’s 2026 SREP raises the average CET1 requirement plus guidance to 11.3% (from 11.2%) and finds ICT and cyber deficiencies at 96% of banks; Banco Santander meets its 2027 requirements (ECB Banking Supervision, 19 Nov).',
   'Capital headroom confirmed; ICT and cyber are the weakest supervisory category.'),
  ('s:R74', 'Portugal', Y, 'ECB 2026 SREP: Santander Totta meets its 2027 requirements; Portugal’s requirement rises',
   'The ECB’s 2026 SREP raises the average CET1 requirement plus guidance to 11.3%; Santander Totta meets its 2027 requirements, with a higher capital requirement in Portugal (ECB Banking Supervision, 19 Nov).',

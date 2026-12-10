@@ -12,7 +12,7 @@ await p.goto(base+'#news/ssm');await p.waitForTimeout(800);
 const ssm=await p.evaluate(()=>document.querySelector('.sr-nav').innerText);
 L(!/Capital Requirements|MREL & TLAC/.test(ssm),'SSM no longer lists Capital Requirements or MREL & TLAC');
 await p.goto(base+'#news/capital');await p.waitForTimeout(1000);
-L(await p.evaluate(()=>!!document.querySelector('.srep-out .srep-avg [data-part="p2r"]')&&document.querySelectorAll('.srep-p2r-row').length>=5),'SREP outcomes: average stack and P2R by bank');
+L(await p.evaluate(()=>!!document.querySelector('.srep-out .srep-avg [data-part="p2r"]')&&document.querySelectorAll('.srep-col').length>=5),'SREP outcomes: average stack and P2R by bank');
 L(await p.evaluate(()=>document.querySelectorAll('.srep-out .srep-src a').length>=2),'SREP outcomes cite sources');
 await p.click('.lib-capital [data-iso="p2r"]');await p.waitForTimeout(200);
 const iso=await p.evaluate(()=>{const box=document.querySelector('.lib-capital');const seg=box.querySelector('[data-part="p2r"]'),oth=box.querySelector('[data-part="p1"]');return {iso:box.dataset.iso,p2r:getComputedStyle(seg).opacity,p1:getComputedStyle(oth).opacity,san:[...box.querySelectorAll('.lib-stack-row.me .lib-iso-v')].map(x=>x.textContent)};});

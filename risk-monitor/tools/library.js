@@ -2183,3 +2183,68 @@ workspace=function(key){const r=activeRoute.split('?')[0];
  if(key==='news'&&r==='#news/capital')return srFrame('Capital · Prudential requirements: SREP 2026 outcomes, Pillar 2 by bank and the peer CET1 stack.',libCapitalPage());
  if(key==='news'&&(r==='#news/mrel'||r==='#news/ssm/mrel'))return srFrame('Capital · MREL and TLAC.',srMrel());
  return workspaceCap(key);};
+
+/* ===== SREP 2026 outcomes, full layout: requirement stack (SSM average and Santander), scores, supervisory measures,
+   P2R 2027 by bank as columns against the ECB distribution, and sector resilience. All figures from the "SREP 2026" and
+   "P2R history" sheets; aggregated results from the ECB (19 Nov 2026). ===== */
+srepOutcomes=function(){
+ const rows=libRows('srep'),tiles=rows.filter(r=>/^SREP/.test(r.section));if(!tiles.length)return '';
+ const K=k=>{const r=rows.find(x=>x.key===k);return r?{v:libNum(r.value),raw:r.value,p:libNum(r.prev),note:r.note||''}:{v:null,p:null,raw:'',note:''};};
+ const by=t=>{const r=tiles.find(x=>new RegExp(t,'i').test(x.metric));return r?{v:libNum(r.value),p:libNum(r.prev)}:{v:null,p:null};};
+ const ocr=by('^Overall CET1'),p2r=by('^P2R in CET1'),p2g=by('^Pillar 2 guidance'),tot=by('^Overall capital'),score=by('SREP score'),same=by('unchanged score'),qm=by('qualitative'),lr=by('P2R for leverage'),lg=by('P2G for leverage'),ict=by('ICT'),nb=by('Banks scored'),nd=by('Decisions issued');
+ const p1=4.5,buf=Math.round((ocr.v-p1-p2r.v-p2g.v)*10)/10;
+ const parts=[['p1','Pillar 1 CET1',p1,'#1f3a5f'],['p2r','P2R in CET1',p2r.v,'#C8102E'],['buf','Combined buffers (derived)',buf,'#8b8378'],['p2g','Pillar 2 guidance',p2g.v,'#3d7f8a']];
+ const scale=ocr.v,w=v=>(v/scale*100).toFixed(2)+'%';
+ const chg=(o,unit,yr)=>o.p==null?'':'<small class="'+(o.v>o.p?'lib-up':o.v<o.p?'lib-down':'')+'">'+(o.v===o.p?'unchanged':(o.v>o.p?'▲ ':'▼ ')+Math.abs(Math.round((o.v-o.p)*100)/100)+unit)+' vs '+o.p+unit+' '+(yr||'in SREP 2025')+'</small>';
+ const san=libCapital().find(b=>b.me),sanBuf=san?Math.round(['ccb','sys','ccyb','oth'].reduce((a,k)=>a+(san[k]||0),0)*100)/100:null;
+ const seg=(k,l,v,c,txt)=>'<i style="width:'+w(v)+';background:'+c+'" data-part="'+k+'" data-v="'+esc(l)+' '+txt+'" title="'+esc(l)+' '+txt+'"><em>'+txt.replace('%','')+'</em></i>';
+ const rowAvg='<div class="lib-stack-row"><div><strong>SSM average</strong><div class="meta">'+(nd.v||'')+' SREP decisions</div><span class="lib-iso-v"></span></div><div class="lib-stack-bar">'+parts.map(([k,l,v,c])=>seg(k,l,v,c,v+'%')).join('')+'</div><div class="lib-head"><strong>'+ocr.v+'%</strong><small>CET1 incl. P2G</small></div></div>';
+ const rowSan=!san||san.req27==null?'':'<div class="lib-stack-row me"><div><strong>'+esc(san.name)+'</strong><div class="meta">2027, '+esc(/wire/i.test(san.conf||'')?'wire reports':'bank disclosure')+'</div><span class="lib-iso-v"></span></div><div class="lib-stack-bar">'+
+  [['p1','Pillar 1 CET1',san.p1,'#1f3a5f'],['p2r','P2R in CET1',san.p2r,'#C8102E'],['buf','Combined buffers',sanBuf,'#8b8378']].map(([k,l,v,c])=>seg(k,l,v,c,libPct(v))).join('')+
+  '<i class="srep-nd" style="width:'+w(p2g.v)+'" data-part="p2g" data-v="P2G not public" title="Pillar 2 guidance not public"><em>P2G n/p</em></i></div><div class="lib-head"><strong>'+libPct(san.req27)+'</strong><small>CET1 + P2G</small></div></div>';
+ const stack='<div class="srep-block srep-avg lib-isoable"><div class="srep-top"><div><span class="eyebrow">Average CET1 requirement and guidance, 2027</span><div class="srep-big">'+ocr.v+'%'+chg(ocr,'%')+'</div></div>'+
+  '<dl class="srep-mini"><div><dt>Total capital requirement and guidance</dt><dd>'+tot.v+'%</dd></div><div><dt>P2R, total capital</dt><dd>~'+K('agg.p2rTotal').raw+'%</dd></div><div><dt>P2R in CET1</dt><dd>'+p2r.v+'%</dd></div><div><dt>Pillar 2 guidance</dt><dd>'+p2g.v+'%</dd></div></dl></div>'+
+  '<div class="lib-stack">'+rowAvg+rowSan+'</div><div class="lib-legend">'+parts.map(([k,l,v,c])=>isoChip(k,l,c,v+'%')).join('')+'</div>'+
+  (san&&san.req27!=null?'<p class="srep-read"><b>Santander</b> must hold '+libPct(san.req27)+' CET1 from 1 January 2027, plus a P2G that is not public. On the same basis (excluding P2G) the SSM average is '+(Math.round((ocr.v-p2g.v)*10)/10)+'%: Santander sits '+Math.abs(Math.round((san.req27-(ocr.v-p2g.v))*100))+' bp '+(san.req27<(ocr.v-p2g.v)?'below':'above')+' it, with a lower P2R ('+libPct(san.p2r)+' vs '+p2r.v+'%) and higher systemic buffers (G-SIB '+libPct(san.sys)+').</p>':'')+'</div>';
+ // Scores
+ const up=K('agg.scoreUp').v,down=K('agg.scoreDown').v,sm=same.v;
+ const scale14=v=>((v-1)/3*100).toFixed(1)+'%';
+ const el=[['Business model',K('agg.elBm')],['Internal governance',K('agg.elGov')],['Operational and ICT risk',K('agg.elOp')],['ICT risk component',K('agg.elIct')]].filter(x=>x[1].v!=null);
+ const cardScore='<article class="srep-card"><h4>Overall SREP score</h4><div class="srep-kpi"><b>'+score.v+'</b><span>out of 4 · '+(score.p===score.v?'unchanged':'was '+score.p)+'</span></div>'+
+  '<div class="srep-scale"><i><s style="left:'+scale14(score.v)+'"></s></i><span><u>1 low risk</u><u>2</u><u>3</u><u>4 high risk</u></span></div>'+
+  (sm!=null&&up!=null?'<div class="srep-split"><i style="width:'+up+'%;background:#2f6b45" title="Improved '+up+'%"></i><i style="width:'+sm+'%;background:#c9c4bb" title="Unchanged '+sm+'%"></i><i style="width:'+down+'%;background:#C8102E" title="Worsened '+down+'%"></i></div><div class="srep-split-key"><span><i style="background:#2f6b45"></i>Improved '+up+'%</span><span><i style="background:#c9c4bb"></i>Unchanged '+sm+'%</span><span><i style="background:#C8102E"></i>Worsened '+down+'%</span></div>':'')+
+  '<p class="meta">Downgrades came mainly from non-financial risks: governance, operational and ICT risk.</p></article>';
+ const cardEl='<article class="srep-card"><h4>Risk element scores</h4><p class="meta">Average, 1 low risk to 4 high risk</p>'+el.map(([l,o])=>'<div class="srep-el"><span>'+esc(l)+'</span><i><s style="left:'+scale14(o.v)+'" class="'+(o.v>=2.9?'hot':'')+'"></s></i><b>'+o.v+'</b></div>').join('')+
+  (K('agg.elCapSame').v!=null?'<p class="meta">Capital adequacy: '+K('agg.elCapSame').v+'% of banks kept their score.</p>':'')+'</article>';
+ const cardIct='<article class="srep-card srep-alert"><h4>Operational and ICT risk</h4><div class="srep-kpi"><b>'+ict.v+'%</b><span>of banks with deficiencies in cybersecurity, third-party risk management or ICT controls</span></div>'+
+  '<div class="srep-dots">'+Array.from({length:25},(_,i)=>'<i class="'+(i<Math.round(ict.v/4)?'on':'')+'"></i>').join('')+'</div>'+
+  '<p class="meta">Among the worst-scored categories (average '+K('agg.elOp').raw+'; ICT component '+K('agg.elIct').raw+'). The ECB first published 92%, then corrected it to 96%.</p></article>';
+ // Measures
+ const qc=K('agg.qmCredit').v,qg=K('agg.qmGov').v,qo=K('agg.qmOp').v,qr=qc!=null?100-qc-qg-qo:null;
+ const cardQm='<article class="srep-card"><h4>Qualitative measures</h4><div class="srep-kpi"><b>'+qm.v+'</b><span>of '+(nd.v||107)+' banks received new measures</span></div><div class="srep-bar2"><s style="width:'+(qm.v/(nd.v||107)*100).toFixed(1)+'%"></s></div>'+
+  '<p class="meta">About '+K('agg.qmFall').raw+'% fewer new measures than in 2025, after the SREP reform. G-SIBs received close to '+K('agg.qmGsib').raw+' measures each, the most of any business model.</p></article>';
+ const cardArea=qc==null?'':'<article class="srep-card"><h4>Where the measures fall</h4><div class="srep-split tall">'+[['Credit risk',qc,'#1f3a5f'],['Internal governance',qg,'#3d7f8a'],['Operational risk',qo,'#C8102E'],['Other areas',qr,'#c9c4bb']].map(([l,v,c])=>'<i style="width:'+v+'%;background:'+c+'" title="'+l+' '+v+'%"><em>'+v+'%</em></i>').join('')+'</div>'+
+  '<ul class="srep-list"><li><i style="background:#1f3a5f"></i><div><b>Credit risk '+qc+'%</b>'+esc(K('agg.qmCredit').note)+'; NPL strategies and credit monitoring</div></li><li><i style="background:#3d7f8a"></i><div><b>Governance '+qg+'%</b>'+esc(K('agg.qmGov').note)+'</div></li><li><i style="background:#C8102E"></i><div><b>Operational '+qo+'%</b>'+esc(K('agg.qmOp').note)+'</div></li></ul></article>';
+ const addon=(n,l,sub)=>'<div class="srep-addon"><b>'+esc(String(n))+'</b><span>'+esc(l)+'<small>'+esc(sub)+'</small></span></div>';
+ const cardAdd='<article class="srep-card"><h4>Capital add-ons</h4>'+addon(lr.v,'banks with a P2R for leverage',K('agg.lrAddon').raw+' bp each')+addon(lg.v,'banks with a P2G for leverage','non-binding')+addon(K('agg.npeBanks').v,'banks with an NPE add-on',K('agg.npeBanks').note)+addon(K('agg.p2rChanged').v+'%','of banks saw their P2R change','new methodology; about ±20 bp on average')+'</article>';
+ // P2R 2027 by bank, vertical columns
+ const hist=libRows('p2rHist').map(r=>({name:r.name,group:r.group,v27:libNum(r.y2027),v26:libNum(r.y2026)})).filter(r=>r.v27!=null).sort((a,b)=>a.v27-b.v27);
+ const med=K('agg.p2rTabMedian').v,q1=K('agg.p2rTabQ1').v,q3=K('agg.p2rTabQ3').v,top=Math.max(3,...hist.map(r=>r.v27))+.45,y=v=>(v/top*100).toFixed(2)+'%';
+ const short=n=>n.replace('Groupe ','').replace('Caixa Geral de Depósitos','CGD').replace('Société Générale','SocGen').replace('Banco Santander','Santander').replace('Deutsche Bank','Deutsche').replace('Crédit Agricole','Créd. Agricole').replace('Intesa Sanpaolo','Intesa').replace('Banco Sabadell','Sabadell').replace(' Groep','').replace(' Group','');
+ const cols=hist.length?'<div class="srep-block"><div class="srep-sechead"><h3>Pillar 2 requirement by bank, 2027</h3><span class="meta">Total capital P2R · ECB table, 19 Nov 2026 · '+(K('agg.p2rN').v||'')+' banks</span></div>'+
+  '<div class="srep-cols"><div class="srep-cols-plot">'+(q1!=null?'<div class="srep-band" style="bottom:'+y(q1)+';height:'+y(q3-q1)+'"></div>':'')+
+  (med!=null?'<div class="srep-med" style="bottom:'+y(med)+'"></div>':'')+
+  hist.map(r=>{const d=r.v26!=null?Math.round((r.v27-r.v26)*100):null;return '<div class="srep-col'+(r.group==='Santander'?' me':'')+'" title="'+esc(r.name)+': '+libPct(r.v27)+' in 2027'+(r.v26!=null?', '+libPct(r.v26)+' in 2026':'')+'"><b>'+libPct(r.v27)+'</b>'+(d?'<small class="'+(d>0?'lib-up':'lib-down')+'">'+(d>0?'+':'−')+Math.abs(d)+'</small>':'<small class="meta">=</small>')+'<i style="height:'+y(r.v27)+'"></i>'+(r.v26!=null?'<u style="bottom:'+y(r.v26)+'"></u>':'')+'</div>';}).join('')+
+  '</div><div class="srep-cols-x">'+hist.map(r=>'<span class="'+(r.group==='Santander'?'me':'')+'">'+esc(short(r.name))+'</span>').join('')+'</div></div>'+
+  '<div class="srep-legend2"><span><i class="c"></i>P2R 2027</span><span><i class="m"></i>P2R 2026</span><span><i class="b"></i>Middle half of all '+(K('agg.p2rN').v||'')+' banks ('+libPct(q1)+'–'+libPct(q3)+')</span><span><i class="l"></i>Median of all banks ('+libPct(Math.round(med*100)/100)+')</span><span>Change in bp above each column</span></div>'+
+  (K('agg.p2rSanRank').v?'<p class="srep-read"><b>Santander</b>: '+libPct(hist.find(r=>r.group==='Santander')?.v27)+' P2R for 2027, down from '+libPct(hist.find(r=>r.group==='Santander')?.v26)+', the '+K('agg.p2rSanRank').v+'th lowest of '+K('agg.p2rN').v+' banks in the ECB table. Its CET1 part, '+libPct(san&&san.p2r)+', is below the SSM average of '+p2r.v+'% and the interquartile range of '+K('agg.p2rCet1Q1').raw+'–'+K('agg.p2rCet1Q3').raw+'%.</p>':'')+'</div>':'';
+ // Sector resilience
+ const res=[['Total capital ratio','agg.tcr','%',tot.v,'requirement and guidance'],['Leverage ratio','agg.lr','%',3.3,'requirement and guidance (approx.)'],['Liquidity coverage','agg.lcr','%',100,'minimum'],['Net stable funding','agg.nsfr','%',100,'minimum'],['Return on equity','agg.roe','%',null,''],['Cost-to-income','agg.ci','%',null,''],['NPL ratio','agg.npl','%',null,'']];
+ const resTiles='<div class="srep-block"><div class="srep-sechead"><h3>Sector resilience, Q2 2026</h3><span class="meta">ECB-supervised banks, weighted</span></div><div class="srep-res">'+res.map(([l,k,u,ref,refl])=>{const o=K(k);if(o.v==null)return '';const mx=ref?Math.max(o.v,ref)*1.15:null;
+  return '<div class="srep-res-t"><span>'+esc(l)+'</span><b>'+o.raw+u+'</b>'+(o.p!=null?'<small>'+o.p+u+' in 2025</small>':'')+(ref?'<i><s style="width:'+(o.v/mx*100).toFixed(1)+'%"></s><u style="left:'+(ref/mx*100).toFixed(1)+'%"></u></i><small class="meta">'+ref+u+' '+esc(refl)+'</small>':'')+'</div>';}).join('')+'</div></div>';
+ const src=rows.filter(r=>r.section==='Sources'&&/SREP 2026|Aggregated results|Annual Report on supervisory|Pillar 2 requirement table/i.test(r.value)).map(r=>libLink(r.value,r.note)).join(' · ');
+ return '<section class="panel section srep-out"><div class="sectionhead"><div><h2>SREP 2026 outcomes</h2><p class="meta">ECB, 19 Nov 2026 · '+(nb.v||'')+' banks scored · '+(nd.v||'')+' decisions · requirements apply from 1 January 2027</p></div></div>'+
+  stack+'<div class="srep-sechead"><h3>Scores</h3></div><div class="srep-cards">'+cardScore+cardEl+cardIct+'</div>'+
+  '<div class="srep-sechead"><h3>Supervisory measures</h3></div><div class="srep-cards">'+cardQm+cardArea+cardAdd+'</div>'+cols+resTiles+
+  (src?'<p class="meta srep-src">Sources: '+src+'</p>':'')+'</section>';
+};

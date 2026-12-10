@@ -703,3 +703,99 @@ body:has(.kt-strip) .crisis-back{display:none}
 .srep-src{margin-top:14px}
 .srep-gauge u{font-style:normal}.srep-avg .lib-stack-row{grid-template-columns:150px 1fr 70px}
 .srep-nd{background:repeating-linear-gradient(45deg,#e4e1db 0 5px,#f6f4f0 5px 10px)!important;border:1px dashed #8b8378}.srep-nd em{color:#5d5850!important;font-size:10.5px!important}.srep-avg .lib-stack-row.me{background:#fdeeee}
+
+/* Key topics: the Checkpoints column is hidden for now (to be redesigned); the dated items stay in the Calendar.
+   Restore by adding class "kt-show-checkpoints" to <body>. */
+body:not(.kt-show-checkpoints) .geo-layout>.geo-side{display:none}
+body:not(.kt-show-checkpoints) .geo-layout{grid-template-columns:minmax(0,1fr)!important;display:block}
+
+/* SREP 2026 outcomes, full layout */
+.srep-out .srep-block{margin:8px 0 26px}
+.srep-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:12px}
+.srep-big{font-size:48px;font-weight:700;letter-spacing:-.03em;line-height:1.05;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.srep-big small{font-size:13px;font-weight:500;letter-spacing:0}
+.srep-mini{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:10px;margin:0}
+.srep-mini>div{background:#f6f4f0;border-radius:10px;padding:10px 12px}
+.srep-mini dt{font-size:11.5px;color:var(--muted);line-height:1.3}
+.srep-mini dd{margin:4px 0 0;font-size:22px;font-weight:700}
+@media(max-width:760px){.srep-mini{grid-template-columns:repeat(2,1fr)}}
+.srep-avg .lib-stack-row{grid-template-columns:170px 1fr 110px}
+.srep-read{background:#fdf3f3;border-left:0;border-radius:10px;padding:12px 14px;font-size:14.5px;margin:10px 0 0}
+.srep-sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px;margin:8px 0 12px}
+.srep-sechead h3{margin:0;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.srep-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
+@media(max-width:980px){.srep-cards{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.srep-cards{grid-template-columns:1fr}}
+.srep-card{background:#faf9f7;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.srep-card h4{margin:0 0 10px;font-size:15px}
+.srep-card .meta{margin:8px 0 0;font-size:12.5px;line-height:1.45}
+.srep-alert{background:#fdf3f3;border-color:#f1d2d2}
+.srep-kpi{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.srep-kpi b{font-size:40px;letter-spacing:-.03em;line-height:1}
+.srep-kpi span{font-size:13px;color:var(--muted);flex:1;min-width:140px}
+.srep-scale{margin:14px 0 10px}
+.srep-scale i{display:block;position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#2f6b45,#c9b458,#c27c00,#C8102E)}
+.srep-scale s{position:absolute;top:-5px;width:6px;height:22px;background:#18191b;border:2px solid #fff;border-radius:3px;transform:translateX(-3px)}
+.srep-scale span{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+.srep-scale u{text-decoration:none}
+.srep-split{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:12px}
+.srep-split.tall{height:30px;border-radius:8px}
+.srep-split i{display:flex;align-items:center;justify-content:center}
+.srep-split em{font-style:normal;font-size:11.5px;font-weight:700;color:#fff}
+.srep-split-key{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.srep-split-key span{display:inline-flex;align-items:center;gap:5px}
+.srep-split-key i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.srep-el{display:grid;grid-template-columns:1fr 1.1fr 40px;gap:10px;align-items:center;font-size:13.5px;margin:9px 0}
+.srep-el i{display:block;position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#cfe1d6,#efe3b6,#f0cfa0,#f2b9b9)}
+.srep-el s{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:#1f3a5f;border:2px solid #fff;box-shadow:0 0 0 1px #1f3a5f;transform:translateX(-7px)}
+.srep-el s.hot{background:#C8102E;box-shadow:0 0 0 1px #C8102E}
+.srep-el b{text-align:right}
+.srep-dots{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:14px 0 4px}
+.srep-dots i{aspect-ratio:1;border-radius:50%;background:#e6dcdc}
+.srep-dots i.on{background:#C8102E}
+.srep-bar2{height:10px;border-radius:5px;background:#e9e6e0;margin-top:12px;overflow:hidden}
+.srep-bar2 s{display:block;height:100%;background:#1f3a5f}
+.srep-list{list-style:none;padding:0;margin:12px 0 0;font-size:12.5px;line-height:1.4}
+.srep-list li{display:grid;grid-template-columns:10px 1fr;gap:4px 8px;margin:6px 0;color:var(--muted)}
+.srep-list li i{width:10px;height:10px;border-radius:2px;margin-top:3px}
+.srep-list li b{color:var(--ink,#18191b);display:block}
+.srep-addon{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.srep-addon:first-of-type{border-top:0}
+.srep-addon b{font-size:26px;letter-spacing:-.02em}
+.srep-addon span{font-size:13.5px}
+.srep-addon small{display:block;color:var(--muted);font-size:12px}
+.srep-cols{border:1px solid var(--line);border-radius:14px;padding:18px 14px 10px;background:#fff}
+.srep-cols-plot{position:relative;height:260px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid #18191b;margin-top:30px}
+.srep-col{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.srep-col i{display:block;width:72%;max-width:38px;background:#1f3a5f;border-radius:4px 4px 0 0;position:relative;z-index:1}
+.srep-col.me i{background:#C8102E}
+.srep-col b{position:absolute;bottom:calc(var(--h,0) + 4px);font-size:11px;white-space:nowrap;z-index:2}
+.srep-col small{position:absolute;font-size:10px;z-index:2}
+.srep-col u{position:absolute;left:8%;right:8%;height:0;border-top:2px dotted #8b8378;z-index:2}
+.srep-band{position:absolute;left:0;right:0;background:rgba(61,127,138,.12);border-top:1px dashed rgba(61,127,138,.5);border-bottom:1px dashed rgba(61,127,138,.5)}
+.srep-band span{position:absolute;right:4px;top:-18px;font-size:11px;color:#3d7f8a}
+.srep-med{position:absolute;left:0;right:0;border-top:2px dashed #3d7f8a;z-index:3}
+.srep-med span{position:absolute;left:4px;top:-17px;font-size:11px;font-weight:700;color:#3d7f8a;background:#fff;padding:0 4px}
+.srep-cols-x{display:flex;gap:6px;margin-top:6px}
+.srep-cols-x span{flex:1;font-size:10.5px;text-align:center;line-height:1.2;writing-mode:vertical-rl;transform:rotate(180deg);height:92px;color:var(--muted);display:flex;align-items:center;justify-content:flex-start}
+.srep-cols-x span.me{color:#C8102E;font-weight:700}
+.srep-legend2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin:10px 0 0}
+.srep-legend2 span{display:inline-flex;align-items:center;gap:6px}
+.srep-legend2 i{display:inline-block;width:12px;height:12px;border-radius:2px}
+.srep-legend2 i.c{background:#1f3a5f}.srep-legend2 i.m{height:0;border-top:2px dotted #8b8378}.srep-legend2 i.b{background:rgba(61,127,138,.18)}.srep-legend2 i.l{height:0;width:16px;border-top:2px dashed #3d7f8a}
+.srep-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.srep-res-t{background:#f6f4f0;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.srep-res-t>span{font-size:12px;color:var(--muted)}
+.srep-res-t b{font-size:26px;letter-spacing:-.02em}
+.srep-res-t small{font-size:11.5px}
+.srep-res-t i{display:block;position:relative;height:8px;border-radius:4px;background:#e4e1db;margin-top:6px}
+.srep-res-t i s{display:block;height:100%;border-radius:4px;background:#2f6b45}
+.srep-res-t i u{position:absolute;top:-4px;width:2px;height:16px;background:#18191b}
+.srep-col{flex-direction:column;align-items:center;justify-content:flex-end}
+.srep-col b{position:static;margin-bottom:1px}
+.srep-col small{position:static;margin-bottom:3px;line-height:1}
+.srep-res{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+.srep-cols-plot{margin-top:6px}
+.srep-cols{overflow-x:auto}
+.srep-cols-plot,.srep-cols-x{min-width:560px}
+@media(max-width:640px){.srep-avg .lib-stack-row{grid-template-columns:1fr auto}.srep-big{font-size:38px}}

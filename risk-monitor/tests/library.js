@@ -11,7 +11,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  ok(L.log.length===440,'2026 Signals: the 426 baseline items plus 20 from the 10 Dec refresh, less 6 exact repeats and 18 same-event copies (422), plus 12 election results and 6 items from the desk political review, are in the data',L.log.length);
  ok(L.providers.length===104,'Supplier register: 104 providers',L.providers.length);
  ok(L.capital.length===9&&L.capital.some(b=>b.me==='TRUE'&&/Santander/.test(b.name)),'Peer capital: Santander and 8 peers');
- ok(L.p2rHist.length===16,'P2R history: 16 banks',L.p2rHist.length);
+ ok(L.p2rHist.length===20,'P2R history: 20 banks (16 peers + 4 Spain & Portugal)',L.p2rHist.length);
  ok(L.cases.length===18&&L.people.length===61&&L.orgs.length===5,'Court cases 18, supervisors 61, organisations 5 (incl. SRB)');
  ok(L.regs.length===45&&L.regDates.length===18&&L.log.filter(x=>x.checkUrl).length===4,'Regulatory watchlist 45 + 18 dates; the desk’s 4 source checks kept (US midterms added)');
  ok(L.capital.find(b=>b.id==='bbva').sources.split('\n').every(l=>/BBVA/i.test(l)),'capital sources line up with their bank (BBVA lists only BBVA sources)');
@@ -60,7 +60,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
    ok(await p.locator('.lib-dossier .lib-record').count()>0,'Peers view has the results dossier');
    await p.selectOption('[data-exposure-entity]','BBVA');await p.waitForTimeout(250);
    ok((await p.locator('.lib-stack-row').count())===1&&/BBVA/.test(await p.locator('.lib-stack-row').textContent()),'selecting BBVA shows BBVA’s capital row');
-   for(const [h,sel,label] of [['#news/capital','.srep-out .srep-bar','Capital: SREP 2026 outcomes'],['#news/capital','.lib-stack-row','Capital: peer capital stack'],['#news/decisions','.abor-card','Decisions (ABOR Review): 18 court cases as cards'],['#news/organisations','.lib-person','Organigrams: people']]){
+   for(const [h,sel,label] of [['#news/capital','.srep-out .srep-card','Capital: SREP 2026 outcomes'],['#news/capital','.lib-stack-row','Capital: peer capital stack'],['#news/decisions','.abor-card','Decisions (ABOR Review): 18 court cases as cards'],['#news/organisations','.lib-person','Organigrams: people']]){
     await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(200);const c=await p.locator(sel).count();ok(c>0,'S&R News · '+label,c);}
    await p.evaluate(()=>location.hash='#radar/monitoring');await p.waitForTimeout(200);
    ok(/63 records/.test(await p.locator('main').innerText()),'Regulatory watchlist reads 45 items + 18 dates from the workbook');
