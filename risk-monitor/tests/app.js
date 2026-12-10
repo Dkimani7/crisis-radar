@@ -99,7 +99,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  // Geopolitics on one page; no topic page leaves signals out
  await p.evaluate(()=>navigate('#crisis/intelligence/geopolitics'));await p.waitForTimeout(200);
  const geo=await p.evaluate(()=>({b:document.querySelectorAll('.geo-group .intel-card').length,c:document.querySelectorAll('.geo-side li').length,n:document.querySelectorAll('.geo-news-row').length,s:document.querySelectorAll('.geo-signals .record').length}));
- log(geo.b===6&&geo.c>0&&geo.n>0&&geo.s>0,`Geopolitics on one page: ${geo.b} briefings in full, ${geo.c} checkpoints, news by topic, ${geo.s} edition signals`);
+ log(geo.b===11&&geo.c>0&&geo.n>0&&geo.s>0,`Geopolitics on one page: ${geo.b} briefings in full, ${geo.c} checkpoints, news by topic, ${geo.s} edition signals`);
  log(await p.evaluate(()=>intelligenceBriefs(cyberTopic).length===signals.filter(s=>matchesCrisisTopic(s,cyberTopic)).length),'Cyber, Fraud & AI page shows every cyber signal in the edition');
  await p.evaluate(()=>navigate('#crisis/incidents?group=Third%20party'));await p.waitForTimeout(150);
  log(await p.locator('a[href="#crisis/providers"]').count()>0,'Incidents → Third party links to the provider register');

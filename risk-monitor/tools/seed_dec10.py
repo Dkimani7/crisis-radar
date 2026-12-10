@@ -188,11 +188,11 @@ EVENTS_RETIRE = ['E02', 'E07', 'E08', 'E10', 'E13', 'E14', 'E15']
 EH = ['Event ID', 'Record Status', 'Title', 'Display Title', 'Brief', 'Type', 'Date', 'End Date', 'Time', 'Date Label', 'Place', 'Source', 'Sources', 'Linked Signal', 'Extra Topics', 'Region']
 EVENTS_NEW = [
  ['E21', 'active', 'Ukraine coalition meeting with European partners in Paris', 'Paris coalition meeting on Ukraine', 'Follows the 9 December review of draft security guarantees.', 'War milestones · scheduled', '2026-12-16', '', '', '16 Dec', 'France · Ukraine', 'Al Jazeera', 'Al Jazeera | https://www.aljazeera.com/news/2026/12/10/ukraine-us-and-europe-weigh-peace-talks-with-russia', 'R84', 'Geopolitics', ''],
- ['E22', 'active', 'Spain: new Cortes convene; the King then consults party leaders before naming a candidate', 'Spain Cortes convene', 'First step to a PP–Vox government after the 29 November election.', 'Elections · scheduled', '2026-12-23', '', '', '23 Dec', 'Spain', 'El Constitucional', 'El Constitucional | https://www.elconstitucional.es/en/ecm/find/when-will-feijoo-investiture-be-calendar-after-29n_10920_102.html', 'R85', 'Geopolitics', ''],
+ ['E22', 'active', 'Spain: new Cortes convene; the King then consults party leaders before naming a candidate', 'Spain Cortes convene', 'First step to a PP–Vox government after the 29 November election.', 'Elections · scheduled', '2026-12-23', '', '10:00', '23 Dec', 'Spain', 'El Constitucional', 'El Constitucional | https://www.elconstitucional.es/en/ecm/find/when-will-feijoo-investiture-be-calendar-after-29n_10920_102.html\nBOE · election and chambers decree | https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742', 'R85', 'Geopolitics', ''],
  ['E23', 'active', 'Feijóo investiture vote expected (Senate president\'s target, which he called very ambitious)', 'Feijóo investiture vote (TBC)', 'Needs 176 votes in the first round; PP and Vox hold about 184.', 'Elections · expected · Through 2027-01-20', '2027-01-15', '2027-01-20', '', '15–20 Jan 2027 (TBC)', 'Spain', 'Demócrata', 'Demócrata | https://www.democrata.es/en/politics/rollan-relies-on-feijoo-s-investiture-between-january-15-and-20-it-s-an-ambitious-timing/', 'R85', 'Geopolitics', ''],
  ['E24', 'active', 'Deadline for the Diputación Permanente to validate the decree extending the bank tax to 2027 (30 working days from publication on 25 November; date not set)', 'Bank-tax decree validation deadline (TBC)', 'If not validated, the 2027 extension lapses.', 'Budgets & fiscal dates · deadline', '2027-01-12', '', '', 'About mid-Jan 2027 (TBC)', 'Spain', 'Rankia', 'Rankia | https://www.rankia.com/blog/mejores-depositos/7572110-impuesto-banca\nMinisterio de Hacienda | https://www.hacienda.gob.es/es-es/prensa/noticias/paginas/2026/20261124-np-impuesto-banca.aspx', 'R86', '', ''],
  ['E25', 'active', 'Santander technology-unit collective dismissal: consultation period with unions on 2,308 proposed exits', 'Santander tech-unit ERE talks', 'The bank seeks voluntary exits; UGT opposes the scale.', 'Labour & union actions · ongoing', '2026-12-15', '', '', 'December', 'Spain', 'elEconomista', 'elEconomista | https://www.eleconomista.es/banca-finanzas/noticias/14032572/12/26/banco-santander-plantea-a-los-sindicatos-2308-despidos-en-el-ere-de-las-filiales-tecnologicas.html', 'R87', '', ''],
- ['E26', 'active', 'Rosanna Costa leaves the Banco Central de Chile board', 'Chile central bank governor leaves', 'Successor not yet named.', 'Central banks & rates · scheduled', '2027-02-01', '', '', 'Feb 2027', 'Chile', 'The Rio Times', 'The Rio Times | https://www.riotimesonline.com/latin-american-pulse-for-wednesday-december-2-2026/', 'R95', '', ''],
+ ['E26', 'active', 'Rosanna Costa leaves the Banco Central de Chile board (resignation effective 3 February)', 'Chile central bank governor leaves', 'Resignation effective 3 February 2027; successor not yet named. A separate institutional transition, not a policy change.', 'Central banks & rates · scheduled', '2027-02-03', '', '', '3 Feb 2027', 'Chile', 'Banco Central de Chile', 'Banco Central de Chile | https://www.bcentral.cl/en/content/-/details/prensa/nota-de-prensa/presidenta-del-banco-central-presenta-su-renuncia-al-cargo-de-consejera-a-partir-del-proximo-3-de-febrero', 'R95', '', ''],
 ]
 EVENT_UPDATES = {'E16': {'Linked Signal': 'R88', 'Brief': 'Votes the four capital increases for the Santander Brasil exchange offer (0.4260 shares per unit after a 5% increase). Santander Brasil holds its own EGM the same day.'}}
 
@@ -203,17 +203,14 @@ INCIDENTS = [
 ]
 
 BRIEFS = {
- 'Middle East conflict': {'Summary': 'The war widened to Saudi territory with a Houthi strike on Riyadh on 8 December, while the US added Iran oil sanctions and pressed shipowners to resume Hormuz transits. Flows are about half of pre-war levels and Brent trades near $90.',
-  'Metrics': 'Brent | about $90/bbl (8 Dec)\nHormuz flows | about 9 mb/d, 53% of pre-war (week to 1 Dec)\nEIA 2027 Brent | $85/bbl average',
-  'Facts': '8 Dec · Riyadh | A Houthi projectile hit the Kingdom Centre tower, injuring 13; two cruise missiles intercepted.\n8 Dec · Sanctions | US Treasury listed dozens of people, vessels and entities in the UK, Moldova, Hong Kong and Singapore.\nEarly Dec · Shipping | US officials urged shipowners in London to resume transits; industry was not persuaded.\n4 Dec · Oil | Brent settled below $92 as Iranian mine claims went unverified.',
-  'Sources': 'CNBC · Riyadh and sanctions | https://www.cnbc.com/2026/12/09/iran-trump-war-oil-hormuz.html\nYahoo Finance · oil wrap | https://finance.yahoo.com/energy/articles/midweek-oil-wrap-brent-crude-025001823.html\nBusiness Standard · shipowners | https://business-standard.com/amp/world-news/take-risk-and-get-oil-through-strait-of-hormuz-us-tells-shipowners-126121000223_1.html'},
+ # 'Middle East conflict' and the new Iran-war briefs are written by seed_geopolitics.py
  'Russia–Ukraine talks': {'Summary': 'Negotiators reviewed draft security guarantees and a post-war prosperity plan on 9 December; the US says significant challenges remain. Next: Paris coalition meeting on 16 December.',
-  'Facts': 'November | Three-way talks resumed in Abu Dhabi after a nine-month break.\n9 Dec · Talks | Ukraine, US and European officials reviewed draft guarantee documents; Umerov said work continues.\n9 Dec · Prisoners | Kushner and Witkoff spoke with Ushakov on a large prisoner exchange.\n16 Dec · Next | Coalition meeting with Ukraine in Paris.',
+  'Facts': 'November · Talks | Three-way talks resumed in Abu Dhabi after a nine-month break.\n9 Dec · Talks | Ukraine, US and European officials reviewed draft guarantee documents; Umerov said work continues.\n9 Dec · Prisoners | Kushner and Witkoff spoke with Ushakov on a large prisoner exchange.\n16 Dec · Next | Coalition meeting with Ukraine in Paris.',
   'Sources': 'Al Jazeera | https://www.aljazeera.com/news/2026/12/10/ukraine-us-and-europe-weigh-peace-talks-with-russia\nAl-Monitor (Reuters) | https://www.al-monitor.com/originals/2026/12/ukraine-us-and-european-negotiators-discuss-further-peace-talks-security'},
  'Spain general election': {'Summary': 'The PP won on 29 November; with Vox it holds about 184 of 350 seats. The Cortes convene on 23 December and an investiture vote is expected in mid-January. The bank tax was extended to 2027 by decree before the vote and must be validated.',
-  'Metrics': 'PP | 32.5% · 132–134 seats\nPSOE | 28.9% · 116 seats\nVox | 52 seats (+19)',
-  'Facts': '29 Nov · Result | PP first; Sánchez conceded.\n24–25 Nov · Bank tax | Decree extends the tax to 2027; validation due within 30 working days.\n23 Dec · Cortes | New parliament convenes.\n15–20 Jan · Investiture | Senate president\'s "very ambitious" target.',
-  'Sources': 'LSE European Politics | https://blogs.lse.ac.uk/europpblog/2026/12/01/what-happened-in-spains-2026-general-election/\nMinisterio de Hacienda | https://www.hacienda.gob.es/es-es/prensa/noticias/paginas/2026/20261124-np-impuesto-banca.aspx\nEl Constitucional | https://www.elconstitucional.es/en/ecm/find/when-will-feijoo-investiture-be-calendar-after-29n_10920_102.html'},
+  'Metrics': 'PP | 32.5% · 132 seats\nPSOE | 28.9% · 117 seats (after overseas vote)\nVox | 52 seats (+19)\nPP + Vox | 184 of 350',
+  'Facts': '29 Nov · Result | PP first; Sánchez conceded.\n24–25 Nov · Bank tax | Decree extends the tax to 2027; validation due within 30 working days.\n23 Dec · Cortes | New parliament convenes at 10:00 Madrid; this is not the investiture or a levy vote.\n7 Dec · Caretaker | Reuters headline: the caretaker government rejected the election winners’ demands (headline only; article not read).\n15–20 Jan · Investiture | Senate president\'s "very ambitious" target.',
+  'Sources': 'LSE European Politics | https://blogs.lse.ac.uk/europpblog/2026/12/01/what-happened-in-spains-2026-general-election/\nMinisterio de Hacienda | https://www.hacienda.gob.es/es-es/prensa/noticias/paginas/2026/20261124-np-impuesto-banca.aspx\nEl Constitucional | https://www.elconstitucional.es/en/ecm/find/when-will-feijoo-investiture-be-calendar-after-29n_10920_102.html\nReuters · caretaker government (7 Dec) | https://www.reuters.com/world/spanish-caretaker-government-rejects-election-winners-demands-2026-12-07/\nBOE · election and chambers decree | https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20742\nPolítica Electoral · seats after overseas vote | https://www.politicaelectoral.com/es/espana/eventos/elecciones-generales-29n-2026'},
 }
 
 INTEL = [
@@ -228,29 +225,29 @@ INTEL = [
 COUNTRY = {
  'All markets': 'No Santander incident above Watch. The Santander items are domestic: proposed job cuts at the Spanish technology unit, the bank tax extended to 2027 pending validation, and the 15 December EGM on the Santander Brasil buyout.',
  'Spain': 'PP and Vox won a majority on 29 November; investiture expected in January. The bank tax was extended to 2027 by a decree awaiting validation. Santander proposed 2,308 job cuts at its technology unit.',
- 'Brazil': 'Selic held at 13.75% on 9 December; floods in São Paulo state killed three. Santander and Santander Brasil hold EGMs on 15 December on the exchange offer.',
- 'Argentina': 'Peso at a 12-month low of 1,621 on 4 December; Mercado Pago granted a banking licence.',
+ 'Brazil': 'The Chamber approved raising banks’ CSLL from 20% to 25% (PL 6155/2026); the Senate has yet to vote. Selic held at 13.75% on 9 December; floods in São Paulo state killed three. Santander and Santander Brasil hold EGMs on 15 December on the exchange offer.',
+ 'Argentina': 'Milei promulgated the central-bank charter reform (Law 27,833) on 9 December; implementing rules are not yet known. Peso at a 12-month low of 1,621 on 4 December; Mercado Pago granted a banking licence.',
  'Mexico': 'Floods in Tijuana and Baja California; S&P kept the rating but warned of a downgrade.',
  'United States': 'Santander expects the US to become its second-largest profit market; US reporting changes from Q4 after Webster.',
  'Germany': 'Deutsche Bank leak follow-up; no new enforcement found.',
- 'United Kingdom': 'Barclays and HSBC UK minor outages; the AI minister\'s "second account" remark; Santander UK login reports on 10 December unconfirmed.',
- 'Chile': 'Central bank governor Rosanna Costa leaves in February 2027.',
+ 'United Kingdom': 'Clause 7 of the Finance Bill would raise the bank corporation-tax surcharge from 3% to 6% from 1 January 2027; it was still a bill on 10 December. Barclays and HSBC UK minor outages; the AI minister\'s "second account" remark; Santander UK login reports on 10 December unconfirmed.',
+ 'Chile': 'Central bank governor Rosanna Costa leaves on 3 February 2027. The CMF put mortgage-provisioning changes out for consultation on 4 December.',
  'Portugal': '2027 budget passed on 24 November with opposition amendments; promulgation pending.',
  '_none': 'No qualifying Santander or sector news in the window (20 Nov–10 Dec 2026).',
 }
 MARKETS = {
  'Spain': 'PP–Vox majority; bank tax extended to 2027 by decree pending validation; tech-unit ERE (2,308 proposed)',
- 'United Kingdom': 'Peer outages and "second account" remark; TSB transfer hearing 15 Feb 2027',
+ 'United Kingdom': 'Finance Bill would double the bank surcharge to 6% (not law); peer outages; TSB hearing 15 Feb 2027',
  'Portugal': '2027 budget passed with amendments; no Santander-specific news',
  'Germany': 'Deutsche Bank leak follow-up; no Santander-specific news',
  'United States': 'US to be second-largest profit market; reporting change from Q4',
  'Mexico': 'Baja California floods; S&P downgrade warning',
- 'Brazil': 'Selic 13.75% held; EGM 15 Dec on the buyout; São Paulo floods',
- 'Chile': 'Central bank governor leaves Feb 2027',
- 'Argentina': 'Peso 12-month low; Mercado Pago bank licence',
- 'Uruguay': 'No qualifying news (searched 20 Nov–10 Dec)',
- 'Peru': 'No qualifying news (searched 20 Nov–10 Dec)',
- 'Colombia': 'No qualifying news (searched 20 Nov–10 Dec)',
+ 'Brazil': 'Selic 13.75% held; bank CSLL rise to 25% passed the Chamber; EGM 15 Dec; São Paulo floods',
+ 'Chile': 'Central bank governor leaves 3 Feb 2027; CMF mortgage-provisioning consultation',
+ 'Argentina': 'Central-bank charter reform enacted 9 Dec; peso 12-month low; Mercado Pago licence',
+ 'Uruguay': 'Open Finance Bill still in Parliament (BCU); no Santander-specific news',
+ 'Peru': 'Rate raised to 4.50%; regional run-offs in 15 regions on 6 Dec; SBS payment-security rules',
+ 'Colombia': 'Rescue bill would keep a 5-point financial-sector tax surcharge (not law); stagflation warnings',
 }
 
 ARCH_CAT = {'Geopolitics': 'Geopolitics', 'Countries': 'Macro/markets', 'Cyber & fraud': 'Cyber', 'Reputational': 'Santander', 'Peers': 'Bank disclosure', 'Operational': 'Operational disruption', 'Third parties': 'Third party'}
@@ -301,13 +298,16 @@ def main():
     P.append(row)
 
     EV = book['Events']; evh = EV[0]
-    EV[1:] = [r for r in EV[1:] if r[0] not in {e[0] for e in EVENTS_NEW}]
     for r in EV[1:]:
         r += [''] * (len(evh) - len(r))
         if r[0] in EVENTS_RETIRE: r[evh.index('Record Status')] = 'retired'
         if r[0] == 'E14' and r[evh.index('Date')] == 'End Nov (TBC)': r[evh.index('Date')] = '2026-11-30'   # a past, retired item: a real date
         for k, v in EVENT_UPDATES.get(r[0], {}).items(): r[evh.index(k)] = v
-    for e in EVENTS_NEW: EV.append([e[EH.index(c)] if c in EH else '' for c in evh])
+    at = {r[0]: i for i, r in enumerate(EV) if i}   # replace in place so other seeds' rows keep their order
+    for e in EVENTS_NEW:
+        row = [e[EH.index(c)] if c in EH else '' for c in evh]
+        if e[0] in at: EV[at[e[0]]] = row
+        else: EV.append(row)
 
     BI = book['Bank incidents']; bh = BI[0]
     BI[1:] = [r for r in BI[1:] if r[0] not in {i[0] for i in INCIDENTS}]
@@ -347,20 +347,24 @@ def main():
     for k, v in sets.items(): ST.append([k, v, ''])
 
     A = book['2026 Signals']; ah = A[0]
-    A[1:] = [r for r in A[1:] if not str(r[ah.index('Source check note')] if len(r) > ah.index('Source check note') else '').startswith('Dec refresh')]
+    note = lambda r: str(r[ah.index('Source check note')] if len(r) > ah.index('Source check note') else '')
+    mine = {str(r[ah.index('Headline')]): i for i, r in enumerate(A) if i and note(r).startswith('Dec refresh')}   # rows from an earlier run keep their ID and place
     n = max(int(r[0]) for r in A[1:] if str(r[0]).isdigit())
     reg = lambda s: 'Europe' if s['place'] in ('Spain', 'Germany', 'France', 'Portugal', 'United Kingdom', 'Jersey', 'Europe') else ('LATAM' if any(x in s['place'] for x in ('Brazil', 'Mexico', 'Chile', 'Argentina')) else ('US' if s['place'] == 'United States' else s['place']))
     sev = {'High': 'High', 'Watch': 'Medium', 'Low': 'Low'}
     for s in S:
-        n += 1
+        old = mine.get(s['short'])
+        if old is None: n += 1
+        rid = str(A[old][0]) if old is not None else str(n)
         cat = 'Santander' if s['direct'] else ARCH_CAT.get(s['topic'], 'Geopolitics')
         if 'Physical' in s['risk'] and not s['direct']: cat = 'Macro/markets'
         r = [''] * len(ah)
-        for c, v in [('ID', str(n)), ('Date', s['date']), ('Region', reg(s)), ('Category', cat), ('Sub-category', s['tags'].split(' | ')[-1]), ('Entity', s.get('peers') or ('Banco Santander' if s['direct'] else '')),
+        for c, v in [('ID', rid), ('Date', s['date']), ('Region', reg(s)), ('Category', cat), ('Sub-category', s['tags'].split(' | ')[-1]), ('Entity', s.get('peers') or ('Banco Santander' if s['direct'] else '')),
                      ('Headline', s['short']), ('Crisis', s['why']), ('Severity', sev[s['sev']]), ('Source', s['src']), ('URL', s['url']), ('Verified', 'Yes' if s['stage'] == 'confirmed' else 'Unverified'),
                      ('Source check', 'Web search 10 Dec 2026'), ('Source check note', 'Dec refresh · edition ' + ED)]:
             r[ah.index(c)] = v
-        A.append(r)
+        if old is not None: A[old] = r
+        else: A.append(r)
     u.write_xlsx(book, WB)
     print('Edition %s: %d signals, %d events added, %d incidents, %d archive rows.' % (ED, len(S), len(EVENTS_NEW), len(INCIDENTS), len(S)))
 

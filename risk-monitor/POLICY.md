@@ -1,0 +1,241 @@
+# Risk Monitor: information update policy
+
+Version 1 · 10 December 2026 · Owner: Santander risk desk (Crisis Management)
+
+This policy turns the desk's feedback on the Risk Monitor into standing rules. It covers what we gather, how each item is tagged, where it is stored, and how the tags place it in the dashboards. It applies to the consolidated **Risk Monitor** and to the **Crisis Management** reader copy.
+
+Section 9 is the automated test of this policy. Section 10 records the first run of that test against the Middle East / US topic.
+
+---
+
+## 1. Principles (from desk feedback)
+
+| # | Rule | Feedback it comes from |
+|---|------|------------------------|
+| P1 | **Relevance per view.** A source that covers several countries or topics appears in a view only with the part that belongs to that view. Otherwise it is hidden there. | Chile governor news showing in the Argentina drawer |
+| P2 | **Facts, not instructions.** Cards say what happened: who, what, when, how much. They do not tell the reader what to do. | Incident cards read as "AI instructions, not a summary" |
+| P3 | **One story, one item.** Same event, same day, same source family means one item. Later developments update it rather than adding a new one. | Two Sepblac €40m items; duplicate Wargames events; StanChart in two incident groups |
+| P4 | **Freshness.** A period filter shows only items with an update in that period. Stale figures carry their as-of date. | Period filter request |
+| P5 | **Sourced and honest.** Every fact has a dated source link. Single-source or unconfirmed claims say so in the text, and the archive marks them `Unverified`. Nothing is invented to fill a gap. | "Be honest"; "cite sources" |
+| P6 | **Santander first.** Santander markets come first. Non-presence countries are included only when they move a Santander market or the euro area. France is included for this reason: it has no presence but is relevant. | Physical events focus; France |
+| P7 | **Workbook is the source of truth.** No hard-coded summaries or overrides in the page code. Every visible sentence comes from a workbook row. | Stale Geopolitics summaries found in code (fixed 10 Dec) |
+| P8 | **Reader copies are inert.** No file reading, downloads, Blob, ZIP, base64 documents or external loads in reader copies. Only `<script id="rm-workshop">` may hold file code. localStorage is allowed. | Corporate filter findings |
+| P9 | **Design is fixed.** Updates change data, not layout. | Standing constraint |
+
+---
+
+## 2. Database structure (`data/Risk-Monitor-Data.xlsx`)
+
+One workbook and one row per item. Seed scripts in `tools/seed_*.py` write it and must be idempotent: running a seed twice changes nothing.
+
+### 2.1 Core edition sheets
+
+| Sheet | Key | Holds | Main columns |
+|---|---|---|---|
+| **Signals** | Signal ID + Edition Date | Every signal assessed for an edition | Headline, Short Headline, Summary, Why It Matters, Source, Source URL, Other Sources, Severity, Risk Type, Countries, Santander Countries, Santander Impact/Entity/Direct, Peers, Third Parties, Incident Group / Units / Nature / Figures / Tags, Dashboard, PDF Report, PDF Order, Front Page, Region |
+| **Published edition** | Signal ID | Signals published in the current edition (same columns) | |
+| **Editions** | Edition Date | Edition window, approval, executive brief, key messages | Window Start, As Of, Approval Status, Summary: <topic> |
+| **Events** | Event ID | Dated checkpoints, past and future | Record Status, Title, Display Title, Brief, Type (`<Category> · <status>`), Date, End Date, Date Label, Place, Sources, Linked Signal, Extra Topics |
+| **Bank incidents** | Incident ID | Cyber and operational incidents at named banks | Bank, Description, Date, Attack Type, Sources, Linked Signal |
+| **Markets / Country notes** | Market | Desk note per Santander market | Role, Status, Desk Note |
+| **Settings** | Key | As-of dates, front page and topic summaries | `geopolitics_as_of`, `topic_summary_<topic>`, `front_*` |
+
+### 2.2 Topic sheets
+
+| Sheet | Key | Feeds |
+|---|---|---|
+| **Briefs** | Title | Geopolitics page cards. Columns: Group (Wars & trade / Elections), Tone, Summary, Metrics (`label \| value` per line), Facts (`D Mon · tag \| text` per line), Sources (`label \| url` per line) |
+| **Intelligence** | Topic + Title | Topic page groupings of signal IDs and event IDs |
+| **Physical events / Physical briefs** | ID / Key | Physical & Environmental page. Kind is Incident or News. Also holds Santander market and El Niño link |
+| **Wargame incidents / Wargame allocation** | Headline / Key | Wargames topics, with a reviewed include or exclude decision and the reason |
+| **Relevance extracts** | Key + Lens | Per-country or per-topic extract of a multi-topic item (P1). Columns: Show, Headline, Text, Why |
+
+### 2.3 Archive
+
+| Sheet | Key | Notes |
+|---|---|---|
+| **2026 Signals** | ID (headline + URL must be unique) | Everything gathered in 2026 that is in scope. Columns: Date, Region, Category, Sub-category, Entity, Headline, Crisis (one-line impact), Severity, Source, URL, Verified, Source check, Source check URL, Source check note |
+
+---
+
+## 3. What we gather
+
+Gather an item only if it passes **all three** tests:
+
+1. **Scope.** It touches Santander, a Santander market, a listed peer, a critical third party, or a geopolitical driver of those markets. "Santander market" has three tiers. Serving a country is not the same as owning a local deposit-taking franchise, so the three are never merged:
+   - **Core (map and drawers):** Spain, UK, Portugal, US, Mexico, Brazil, Chile, Argentina, Uruguay. Germany is on the map as the Openbank, auto and CIB hub.
+   - **Retail & Commercial:** Colombia and Peru (on the map, lighter coverage).
+   - **Consumer, digital and CIB only:** Poland (Santander Consumer Bank only; Erste has controlled the former Santander Bank Polska since 9 January 2026), France, Italy, the Nordics, Austria, Belgium, the Netherlands, Switzerland, Greece and Canada; CIB in Qatar, Singapore, China and Hong Kong. These carry elections and bank-tax items on the calendar and in briefs, not on the map.
+   - **Watched, no presence:** Israel and the Gulf states, as drivers of the Middle East conflict.
+2. **Materiality.** It changes risk, money, operations, regulation or reputation. Opinion pieces are not signals, but they can be cited as views inside a brief.
+3. **Datable and sourced.** It has an event date and a retrievable source.
+
+Signal families to gather each edition:
+
+| Family | Examples | Lands in |
+|---|---|---|
+| Cyber, fraud & AI | Breaches, outages from attacks, deepfake fraud | Signals → Cyber page, Incidents, Wargames |
+| Operational | Outages, payment failures | Signals → Operational, Incidents |
+| Third parties | Cloud or provider incidents, DORA CTPP news | Signals, Third parties, Bank incidents |
+| Reputational & conduct | Fines, labour disputes, redress | Signals, Incidents |
+| Geopolitics | Wars, sanctions, talks, elections | Briefs, Events, Signals (if a Santander market is hit), archive |
+| Physical & environmental | Floods, fires, quakes, El Niño | Physical events (Incident or News) |
+| Supervisory & resolution | ECB/SRB/BoE actions, P2R, MREL | Radar, News, Supervisors, Resolution sheets |
+| Macro & markets | Rates, FX, ratings | Signals (Countries), archive |
+
+---
+
+## 4. Tags: what every item must carry
+
+| Tag | Values | Required for | Drives |
+|---|---|---|---|
+| **Risk Type** | Geopolitics · Cyber, Fraud & AI-related risks · Third parties · Operational · Reputational & conduct · Physical & Environmental · Countries · Peers (multiple allowed, `\|` separated) | Signals | Exec Key-topic tiles, topic pages, All Signals topic filter |
+| **Countries** | ISO country names | Signals, Events (Place), archive (Region) | Map pins, Countries page, country filters |
+| **Santander Countries** | Subset of Countries that are Santander markets | Signals | Map drawer and Read more list, Countries dropdown. **Empty means the item is not shown on the map** |
+| **Severity** | Low · Medium · High (Critical for edition signals) | All | Severity chips, exec threat level, ordering |
+| **Incident Group** | Santander · Peers · Third party · Other | Signals that are incidents | Incidents page groups (one group per story, P3) |
+| **Kind** | Incident · News | Physical events | Real incidents vs News & outlook split |
+| **Event Type** | `Elections`, `War milestones`, `Negotiation & agreement deadlines`, `Budgets & fiscal dates`, `Central banks & rates`, `Court & regulatory hearings`, `Labour & union actions`, plus a status (`scheduled`, `expected`, `deadline`, `held`, `ongoing`) | Events | Calendar colour; Geopolitics checkpoints (first three types) |
+| **Extra Topics** | Topic names | Events | Shows the event on that topic's schedule |
+| **Category / Sub-category** | e.g. Geopolitics / Election | Archive | All Signals, Geopolitics "News by topic" |
+| **Verified** | `Yes` · `Unverified (<why>)` | Archive | "Unverified" badge |
+| **Relevance lens** | Country or topic name, with Show Yes/No | Relevance extracts | Replaces the text, or hides the item, in that lens only (P1) |
+| **Dashboard / PDF Report / Front Page** | Yes/No, order | Signals | What is published where |
+
+**Rule of thumb:** an item with several countries or topics gets one **Relevance extracts** row per lens where the full text would mislead. Examples are the Chile governor in an Argentina story, or Spanish news in a US story.
+
+---
+
+## 5. How tags populate the HTML
+
+```
+Workbook row ──tags──► page section
+Signals.Risk Type ─────────────► Executive view Key-topic tiles · topic pages · All Signals filter · PDF sections
+Signals.Santander Countries ───► Map pins + drawer (via Relevance extracts lens) · Countries page · Exec Countries dropdown
+Signals.Incident Group ────────► Incidents page (Santander / Peers / Third party / Other)
+Signals.Dashboard/PDF/Front ───► Dashboard list · PDF report (PDF Order) · Front Page
+Events.Type + Date ────────────► Calendar · Geopolitics Checkpoints (Elections, War, Negotiation) · map drawer checkpoints (Place)
+Events.Extra Topics ───────────► Topic schedules
+Briefs (Group, Metrics, Facts) ► Geopolitics page cards (metric strip, dated fact list, sources) · PDF Geopolitics
+Settings.topic_summary_<topic> ► Executive summary at the top of that topic page
+2026 Signals.Category/Region ──► All Signals archive · Geopolitics "News by topic" · map Read more (Region)
+Wargame allocation ────────────► Wargames topics (include/exclude with reason)
+Physical events.Kind/Market ───► Physical page split + Santander-markets panel (?country=)
+Relevance extracts ────────────► Text swap or hide in the matching country/topic lens, at render time only
+```
+
+The page never edits a workbook row. A lens applies only while that view is drawn, so badges and IDs stay stable.
+
+---
+
+## 6. Update cycle
+
+1. **Gather.** Run the checklist (§3) per family. For each topic brief, run its KPI list (see §8 for Geopolitics).
+2. **De-duplicate.** Run `python3 tools/find_duplicates.py`. It must return `[]`. Merge same-event items and keep the earliest ID.
+3. **Tag.** Apply all §4 tags. Add Relevance extracts for multi-country items.
+4. **Write** via a seed script, so every change is reviewable and repeatable. Never hand-edit summaries in code (P7).
+5. **Retire** past events by setting `Record Status = retired`, and drop facts older than the brief's window unless they are context.
+6. **Build.** Run `python3 tools/update_risk_monitor.py`, then `tools/make_app.py`, then `node tools/build.js`.
+7. **Test.** Run `node tests/quality.js`. Section H is this policy (§9). Fix every failure, or record it as a known gap.
+8. **Publish** both dist files. Note the as-of date in `Settings.geopolitics_as_of`.
+
+**Writing rules:** use plain sentences. Each fact label starts with `D Mon` for dates in the edition year, so the page can order it. Later dates are written out, e.g. `Jan 2027 · Plan`. Write figures with units and an as-of date.
+
+---
+
+## 7. Sourcing and verification
+
+- **Desk inputs** (e.g. the 10 December political and banking-risk review) are taken item by item with the primary source they cite. If that source is not re-opened, the archive row says `Unverified (per desk review; primary source cited)`. Where a desk input conflicts with the workbook, the primary source wins. The Chile central-bank date was corrected this way.
+
+- **Preferred sources:** official sources (governments, central banks, Treasury, election bodies), then wires (Reuters, AP, Bloomberg), then major outlets.
+- **Market numbers:** use an exchange or official settlement where possible. Otherwise use a named market outlet, and state the time.
+- **Single-source claims:** write "(single-source report)" in the text and mark the archive row `Unverified (…)`.
+- **Unreadable sources:** if a source could not be opened, keep the earlier verified text and do not add new detail.
+- **Every Briefs fact:** at least one source in the same brief must back it.
+
+---
+
+## 8. Worked example: Middle East conflict and the US
+
+### 8.1 What we gather
+
+| Thread | Questions to answer each edition | Typical sources |
+|---|---|---|
+| **Dates of talks** | Is there a live channel (Qatar, Oman, Pakistan)? Has a next round been set? What did each side offer? | Qatar MFA, wires, Doha Forum coverage |
+| **Oil pricing** | Brent and WTI level and move; 2026 peak; forecasts (EIA) | ICE/EIA, Reuters, market wraps |
+| **Hormuz flows** | Barrels a day vs pre-war; transits; mines; insurer stance | Tanker trackers, IEA, shipping press |
+| **New attacks** | Strikes on shipping, Gulf states (Houthi fire on Riyadh), US or Israeli strikes; casualties; intercepts | Saudi coalition statements, wires |
+| **Sanctions** | Treasury/OFAC designations, secondary-sanction warnings | home.treasury.gov |
+| **US political debate** | War-powers votes and tallies, funding deadlines, positions of leaders and committee chairs, veto threats | NPR, Congress.gov, CBS, The Intercept |
+| **Israel's involvement and views** | Strikes, government status (caretaker), statements by the PM, defence minister and opposition, reported strike plans | Times of Israel, Al Jazeera, Israel Hayom |
+| **Escalation** | Signs of a wider war: Saudi–Houthi front, Hormuz closure, new Israeli strike, Lebanon link | All of the above |
+
+### 8.2 KPIs (the Metrics strip on the brief)
+
+| KPI | Unit | Raise a Signal when |
+|---|---|---|
+| Brent | $/bbl, with date | Moves ±10% in a week, or crosses $100 |
+| Brent 2026 peak | $/bbl | Context only |
+| Hormuz flows | mb/d and % of pre-war, week ending | Falls below 40% or recovers above 75% |
+| US–Iran talks status | stalled / channel active / round scheduled / deal | Any change of status |
+| Escalation level | contained / elevated / regional / closure | Any step up |
+| US Congress | votes and tallies, next deadline | A vote passes a chamber, or a funding limit is enacted |
+| Israel | government status, formation deadline | A strike is ordered or a government is formed |
+
+### 8.3 Where it feeds
+
+- **Briefs** has three rows: `Middle East conflict` (KPIs and attacks), `Iran war: US political debate` and `Iran war: Israel`. They appear on the Geopolitics page under Wars & trade.
+- **Events** holds dated items such as funding deadlines (E38), Israel's formation deadline (E39), the House resolution (E40), and US Congress convening (E30). These appear in Checkpoints and the Calendar.
+- **Signals** get an entry only when the war hits a Santander market directly. Examples are an oil shock to Spain's inflation or a sanctions effect on a Santander payment route. In that case, tag Santander Countries, which puts the signal on the map.
+- **Settings.topic_summary_geopolitics** holds the page's executive summary.
+- **Archive** gets dated attacks and votes, with Category Geopolitics.
+
+### 8.4 Relevance rules for this topic
+
+- A Riyadh attack has no Santander country. It goes on the Geopolitics page only, not the map.
+- A US Congress vote on Iran shows in the United States drawer **only** through a Relevance extract that describes the US part.
+- Oil-price items show in a market's drawer only when they cite that market. For example, Brazil's Petrobras pricing.
+
+---
+
+## 9. Automated test of this policy (`tests/quality.js`, section H)
+
+| Check | Policy rule |
+|---|---|
+| Every Briefs row has a summary, at least one metric or fact, `D Mon · tag \| text` facts and `label \| url` sources | §2.2, §7 |
+| The Middle East brief carries every §8.2 KPI (Brent, Hormuz, talks, escalation) and dated facts for attacks, sanctions, talks and oil | §8 |
+| US political debate and Israel briefs exist, each with dated facts and sources | §8.1 |
+| At least one future War or Negotiation checkpoint and one Elections checkpoint are on the Geopolitics page | §5 |
+| Every active event has a source link | §7 |
+| Every 2026 archive row has a URL, and Verified is `Yes…` or `Unverified…` | §7 |
+| No hard-coded brief summary overrides are left in the page | P7 |
+| Argentina drawer shows no Chile-only text; Show=No items are absent from their lens | P1 |
+| No bank incident duplicates an edition signal in Incidents | P3 |
+| The French presidential election is on the calendar | P6 |
+| Every market desk note says something; "No qualifying news" only when the brief and archive have nothing for that market in the window | P1, P4 |
+| Reader copies are free of file and network code (sections C and G) | P8 |
+
+---
+
+## 10. Test run: Middle East / US, 10 December 2026
+
+The §8.1 checklist was run with web search. Direct page fetches were blocked by the network policy, so facts come from search results that showed dated text.
+
+| Thread | Result | Status |
+|---|---|---|
+| Talks | Qatar (1 Dec) says contacts continue and talks are stalled. Iran's two-day Hormuz offer was made at the Doha Forum (6 Dec). Araghchi warned "things can go out of control" (5 Dec). No next round is scheduled. | ✅ gathered · ⚠ the two-day offer is single-source and labelled as such |
+| Oil pricing | Brent about $91 and WTI about $82 (9 Dec). 2026 peak $126.41. EIA 2027 forecast $85. | ✅ · ⚠ secondary market outlets, not an ICE settlement |
+| Hormuz flows | About 9 mb/d, 53% of pre-war (week to 1 Dec) | ⚠ **stale by 9 days**: no newer figure found |
+| New attacks | Riyadh office tower, 4 injured (3 Dec). Further intercepts 4–5 Dec. Kingdom Centre, 13 injured (8 Dec). Near-daily shipping attacks, including an LNG tanker. | ✅ · ⚠ the 8 Dec item comes from the earlier CNBC read and could not be re-opened today |
+| Sanctions | Treasury designations on 8 Dec | ✅ (earlier read) |
+| US political debate | Five war-powers votes with tallies (Mar–Jul). Leaders' positions (3 Dec). 11 Dec deadline. January plan. | ✅ |
+| Israel | Caretaker government, failed unity talks (29 Nov), 6 Dec deadline, Katz's chemical-weapons claim, NYT "one last strike" report | ✅ · ⚠ the deadline extension is not confirmed, so E39 is marked TBC |
+| Escalation | Three paths written into the brief, with an escalation KPI | ✅ |
+
+**Gaps to close next edition:**
+
+- A fresh Hormuz flow figure.
+- An exchange settlement for Brent.
+- Confirmation of the Israeli deadline extension.
+- Wire confirmation of Iran's two-day offer.
+- Any Santander-market transmission (Spain and Brazil inflation, fuel prices). None was found that met the Signal threshold, so the war is correctly absent from the map.

@@ -538,3 +538,21 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - The header settings button is hidden in that copy. The bar button opens the same Settings.
 - The consolidated Risk Monitor is unchanged.
 - `tests/quality.js` section G checks both copies.
+
+## Relevance, elections, Geopolitics and the information policy (current)
+
+- **Information policy:** `POLICY.md` sets the rules for gathering, tagging, storing and publishing information. It covers the database structure, signal families, the tag taxonomy, how tags feed each page, the update cycle, sourcing, and a worked Middle East / US example with KPIs. Quality section H (`tests/quality.js`) tests the data against it.
+- **Relevance by view** (`tools/seed_relevance.py`, sheet *Relevance extracts*):
+  - A story that spans several countries or topics shows only its relevant part in each country drawer, Read more list and Key-topic tile. Otherwise it is hidden there. Example: the Argentina drawer no longer shows Chile's governor news.
+  - The swap happens at render time, so IDs and "In report" badges are unchanged.
+  - A bank incident that repeats an edition signal is no longer shown twice in Incidents.
+- **Elections** (`tools/seed_elections.py`, `tools/seed_political_review.py`):
+  - Upcoming votes in Santander markets and watched countries (France, Finland, Poland, Colombia's territorial elections) are on the Calendar and the Geopolitics checkpoints.
+  - 2026 results are in the archive with sources.
+  - The 10 December desk political review has been merged item by item. Its primary sources were not re-opened, so those archive rows are marked Unverified. It corrected the Chile governor date to 3 Feb 2027 and the Spain seat count, and filled the Uruguay, Peru and Colombia desk notes.
+- **Geopolitics** (`tools/seed_geopolitics.py`):
+  - The Middle East brief is rebuilt around KPIs: Brent, Hormuz flows, talks status, escalation.
+  - New briefs: *Iran war: US political debate*, *Iran war: Israel*, *2026 results: Latin America / Europe* and *Santander footprint: political and banking risk*.
+  - New checkpoints: 11 Dec funding deadline, Israel formation deadline (TBC), House war-powers resolution (TBC).
+  - The page's executive summary comes from `Settings.topic_summary_geopolitics`. Hard-coded summary overrides were removed.
+- **Refresh discipline:** `seed_dec10.py` now updates its events and archive rows in place and keeps their IDs. Running every seed in any order changes nothing.

@@ -5,6 +5,8 @@
 //  C. Shell robustness     – no file or network code in reader copies; storage blocked; all routes at 3 widths; rapid navigation
 //  D. Refresh discipline   – every seed script run twice on a copy changes nothing; the updater gives the same book twice
 //  E. Scope of information – sources, dates and topic rules: every item is in scope, sourced and in the right Wargames topic
+//  (F. Physical page · G. Crisis Management frozen bar)
+//  H. Information policy    – POLICY.md §9: briefs, KPIs, checkpoints, sourcing, relevance lenses, no hard-coded overrides
 // Writes <out dir>/quality-report.md and exits 1 on any failure.
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
 const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..')),OUT=path.resolve(process.argv[3]||'.');
@@ -239,6 +241,42 @@ for(const [name,file,want] of [['Crisis Management','dist/Crisis Management.html
  if(want){L(g.dock===0&&g.dg&&!g.hg,name+': tab bar stays frozen at the top with the settings button in it; header button hidden',g);
   await p.click('.dock-gear');await p.waitForTimeout(300);L(await p.evaluate(()=>!!document.querySelector('dialog[open]')),name+': the settings button in the bar opens Settings');}
  else L(!g.dg&&g.hg,name+': unchanged, settings button stays in the header',g);
+ L(errs.length===0,name+': no script errors',errs);await ctx.close();}
+
+/* ---------- H. Information policy (POLICY.md §9) ---------- */
+S('H. Information policy (POLICY.md)');
+for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#crisis/intelligence/geopolitics');
+ const h=await p.evaluate(()=>{const R={},rec=n=>rmRecords(RM_BOOK,n),lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  R.briefBad=rec('Briefs').filter(b=>!String(b.Summary||'').trim()||!(lines(b.Metrics).length+lines(b.Facts).length)
+   ||lines(b.Facts).some(f=>!/^[^|]+ · [^|]+ \| \S/.test(f))||!lines(b.Sources).length||lines(b.Sources).some(x=>!/ \| https?:\/\//.test(x))).map(b=>b.Title);
+  const me=rec('Briefs').find(b=>b.Title==='Middle East conflict')||{},m=String(me.Metrics||''),f=String(me.Facts||'');
+  R.meKpi=['Brent','Hormuz','talks','Escalation'].filter(k=>!new RegExp(k,'i').test(m));
+  R.meFacts=[/Riyadh|attack/i,/Sanction/i,/Mediation|offer|Doha|talks/i,/Oil/].filter(r=>!r.test(f)).map(String);
+  R.threads=['Iran war: US political debate','Iran war: Israel'].filter(t=>{const b=rec('Briefs').find(x=>x.Title===t);return !b||lines(b.Facts).length<4||lines(b.Sources).length<2;});
+  const cp=[...document.querySelectorAll('.gcp .gcp-chip')].map(x=>x.textContent);R.cp=[cp.includes('Election'),cp.some(c=>c==='War'||c==='Deadline')];
+  R.evNoSrc=rec('Events').filter(e=>e['Record Status']==='active'&&!/https?:\/\//.test(String(e.Sources||''))).map(e=>e['Event ID']);
+  R.archBad=rec('2026 Signals').filter(r=>!/^https?:\/\//.test(String(r.URL||''))||!/^(Yes|Unverified)/.test(String(r.Verified||''))).map(r=>r.ID);
+  R.overrides=typeof geopoliticsUpdates==='object'?Object.keys(geopoliticsUpdates):[];
+  R.summary=(document.querySelector('.topic-exec p')||{}).textContent===String(DB.settings.topic_summary_geopolitics||'');
+  const orig=id=>{const s=[...signals,...previousSignals].find(x=>x.id===id);return s&&(s.shortTitle||s.title);};
+  const ar=mkItems('Argentina').map(o=>o.title);R.arChile=ar.filter(t=>/governor/i.test(t)&&/Chile/i.test(t));
+  const hidden=rec('Relevance extracts').filter(r=>r.Show==='No'&&crisisEdition.markets.some(m=>m.label===r.Lens));
+  R.hiddenShown=hidden.filter(r=>{const k=String(r.Key),t=k.startsWith('s:')?orig(k.slice(2)):(libRows('log').find(x=>String(x.id)===k.slice(2))||{}).headline;return t&&mkItems(r.Lens).some(o=>o.title===t);}).map(r=>r.Key+'|'+r.Lens);
+  R.france=rec('Events').some(e=>e['Record Status']==='active'&&e.Place==='France'&&/^Elections/.test(e.Type));
+  return R;});
+ L(h.briefBad.length===0,name+': every Geopolitics brief has a summary, metrics or facts, dated "D Mon · tag | text" facts and linked sources',h.briefBad);
+ L(!h.meKpi.length&&!h.meFacts.length,name+': Middle East brief carries the §8.2 KPIs and dated attack, sanctions, talks and oil facts',[h.meKpi,h.meFacts]);
+ L(h.threads.length===0,name+': US political debate and Israel briefs present, with dated facts and sources',h.threads);
+ L(h.cp[0]&&h.cp[1],name+': Geopolitics checkpoints include an election and a war or negotiation date',h.cp);
+ L(h.evNoSrc.length===0,name+': every active event has a source link',h.evNoSrc);
+ L(h.archBad.length===0,name+': every 2026 archive row has a URL and a Yes/Unverified status',h.archBad.slice(0,20));
+ L(h.overrides.length===0&&h.summary,name+': no hard-coded brief overrides; the page summary comes from Settings',[h.overrides,h.summary]);
+ L(h.arChile.length===0,name+': Argentina drawer carries no Chile-only story (relevance lens)',h.arChile);
+ L(h.hiddenShown.length===0,name+': items marked Show=No are absent from that market',h.hiddenShown);
+ L(h.france,name+': France (watched, no presence) presidential election is on the calendar');
+ await p.evaluate(()=>{location.hash='#crisis/incidents'});await p.waitForTimeout(500);
+ const sc=await p.evaluate(()=>[...document.querySelectorAll('#main .incident-brief h3')].filter(x=>/Standard Chartered/i.test(x.textContent)).length);
+ L(sc<=1,name+': a bank incident is not repeated in a second incident group (Standard Chartered: '+sc+')');
  L(errs.length===0,name+': no script errors',errs);await ctx.close();}
 
 await b.close();

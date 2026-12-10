@@ -1830,3 +1830,50 @@ if(RM_SCOPE==='crisis'){
    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"></circle></svg></button>'+h.slice(i);};
  document.addEventListener('click',e=>{if(e.target.closest('[data-dock-settings]')){e.preventDefault();const g=document.getElementById('open-settings');if(g)g.click();}});
 }
+
+/* ===== Relevance: one source, several countries or topics. Each country or topic view shows only its own part
+   ("Relevance extracts" sheet). Item identity is kept: texts are swapped for the duration of a render and restored. ===== */
+function rxMap(){if(rxMap.b===RM_BOOK&&rxMap.c)return rxMap.c;const m=new Map();
+ (typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Relevance extracts'):[]).forEach(r=>{const k=String(r.Key||'').trim(),l=String(r.Lens||'').trim();if(!k||!l)return;
+  m.set(k+'|'+l,{show:String(r.Show).trim()!=='No',head:String(r.Headline||''),text:String(r.Text||''),why:String(r.Why||'')});});
+ rxMap.b=RM_BOOK;rxMap.c=m;return m;}
+const rxGet=(key,lens)=>lens?rxMap().get(key+'|'+lens):undefined;
+function rxSwap(lens){const saved=[];if(!lens)return ()=>{};
+ for(const s of [...signals,...previousSignals]){const x=rxGet('s:'+s.id,lens);if(!x)continue;
+  saved.push([s,{title:s.title,shortTitle:s.shortTitle,text:s.text,reason:s.reason,assessment:s.assessment,geos:s.geos,santanderCountries:s.santanderCountries}]);
+  if(x.show)Object.assign(s,{title:x.head,shortTitle:x.head,text:x.text,reason:x.why||s.reason,assessment:x.why||''});
+  else Object.assign(s,{geos:(s.geos||[]).filter(g=>g!==lens),santanderCountries:(s.santanderCountries||[]).filter(g=>g!==lens)});}
+ return ()=>{for(let i=saved.length-1;i>=0;i--)Object.assign(saved[i][0],saved[i][1]);};}
+function rxArchiveSwap(country){const saved=[];
+ for(const x of libRows('log')){const e=rxGet('a:'+x.id,country);if(!e)continue;saved.push([x,{headline:x.headline,crisis:x.crisis,region:x.region}]);
+  if(e.show)Object.assign(x,{headline:e.head,crisis:e.text,region:x.region+' / '+country});else x.region=String(x.region).split(/\s*\/\s*/).filter(t=>t!==country).join(' / ')||'(not '+country+')';}
+ return ()=>saved.forEach(([x,o])=>Object.assign(x,o));}
+function rxWith(lens,fn,archive){const r=rxSwap(lens),a=archive?rxArchiveSwap(lens):()=>{};try{return fn();}finally{a();r();}}
+const rxProxy=(s,lens)=>{const x=rxGet('s:'+s.id,lens);return x&&x.show?Object.assign(Object.create(s),{title:x.head,shortTitle:x.head,text:x.text,reason:x.why||s.reason,assessment:x.why||''}):s;};
+// Countries: each market's rows show its own part; an item not about the market is left out
+const exposureDataRx=exposureData;
+exposureData=function(topic){const out=exposureDataRx(topic);if(topic!=='Countries')return out;
+ out.forEach(m=>{const had=m.rows.length;m.rows=m.rows.filter(s=>{const x=rxGet('s:'+s.id,m.label);return !x||x.show;}).map(s=>rxProxy(s,m.label));
+  if(had)m.detail=m.rows.length?m.rows[0].title:'No qualifying crisis signal in this edition.';});return out;};
+// Map "Read more": this edition, earlier editions and the archive, each in its country's version
+const mkItemsRx=mkItems;mkItems=function(country){return rxWith(country,()=>mkItemsRx(country),true);};
+// Key topic tiles: the line under each topic is that topic's part of the lead item
+const executiveTopicSummaryRx=executiveTopicSummary;
+executiveTopicSummary=function(topic,items){return rxWith(topic,()=>executiveTopicSummaryRx(topic,items));};
+// whole pages seen through one country (country filter, map selection, All Signals region) or one topic (topic page)
+function rxLens(){const r=activeRoute.split('?')[0];
+ if(r==='#crisis/map'&&selectedMarket())return selectedMarket();
+ if(r.startsWith('#crisis/intelligence/')){const t=crisisTopic();if(t)return t;}
+ if(r==='#crisis/signals'&&typeof libState!=='undefined'&&libState.region&&crisisEdition.markets.some(m=>m.label===libState.region))return libState.region;
+ return r.startsWith('#crisis')&&state.crisis.region?state.crisis.region:'';}
+const renderRx=render;render=function(){return rxWith(rxLens(),()=>renderRx.apply(this,arguments));};
+// Incidents: a bank incident that repeats an edition signal is shown once, as the signal, whichever group it falls in
+const incidentReportsRx=incidentReports;
+incidentReports=function(){return incidentReportsRx().filter(r=>!(String(r.item.id).startsWith('BV')&&r.item.related&&signals.some(s=>s.id===r.item.related&&incidentClassification(s))));};
+
+/* ===== Geopolitics: the workbook's Briefs sheet is the only source of brief summaries (no hard-coded overrides; POLICY.md §6) ===== */
+if(typeof geopoliticsUpdates==='object')for(const k of Object.keys(geopoliticsUpdates))delete geopoliticsUpdates[k];
+/* Topic executive summaries: a Settings row "topic_summary_<topic>" (lower case, non-letters as _) replaces the built-in copy. */
+const topicExecutiveSummarySettings=topicExecutiveSummary;
+topicExecutiveSummary=function(topic,briefs){const k='topic_summary_'+String(topic).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''),s=(DB.settings||{})[k];
+ return s&&executiveRiskTypes.includes(topic)?'<section class="topic-exec"><h3>Executive summary</h3><p>'+esc(s)+'</p></section>':topicExecutiveSummarySettings(topic,briefs);};
