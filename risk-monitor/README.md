@@ -416,11 +416,11 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - **Resolution:** **SRB** (the SRB pages, including **Resolution tools**: Sale of business · Bridge institution · Asset separation · Bail-in, with where each was applied, `tools/seed_tools.py`) | **Banco de España** (`#news/bde`, preventive authority) | **FROB** (`#news/frob`, executive authority) | **EDIS** (Progress: where it stands, a stage tracker and the sourced milestones from the EDIS milestones sheet, `tools/seed_edis.py` · News). The BdE and FROB pages show the role, sourced key facts, the SRB → BdE → FROB chain, people from the Organigram, milestones (Resolution authority items sheet, `tools/seed_authorities.py`) and news mentioning the authority. Other resolution authorities stays reachable at `#news/nra` but is off the nav.
 - **Calendar:** supervisory and resolution dates in the Crisis calendar component, with duplicates removed.
 
-## Crisis refresh: edition of 10 December 2026 (window 20 Nov – 10 Dec)
+## Crisis refresh: edition of 10 December 2026 (window 19 Nov, after the 09:00 publication, – 10 Dec)
 - Researched by web search on 10 Dec 2026; every new row carries its source. `tools/seed_dec10.py` writes the edition into `Risk-Monitor-Data.xlsx` and can be run again with the same result.
 - 20 new signals (R82–R101). Only R82 (Iran war, Hormuz, US sanctions) is High. The PDF holds 7 items: R82, R85, R86, R87, R89, R90, R91. The earlier edition's rows stay in the archive (Dashboard FALSE).
 - Calendar: E21–E26 added (Paris talks 16 Dec, Cortes 23 Dec, investiture mid-January TBC, bank-tax validation deadline TBC, ERE talks, Chile Feb 2027). Past checkpoints are retired. The front-page checkpoint is the 15 Dec EGM (E16).
-- New bank incidents: Standard Chartered (BV10), BRED (BV11) and Socram (BV12). Briefs, Intelligence, Country notes and Markets notes are updated. "2026 Signals" gains rows 427–446.
+- New bank incidents: Standard Chartered (BV10), BRED (BV11) and Socram (BV12). Briefs, Intelligence, Country notes and Markets notes are updated. "2026 Signals" gains rows 427–446 (440 rows in all after the duplicate clean-up below).
 - Not confirmed, so left out or marked unconfirmed: an IBC cyber attack; a December Pix outage; new BaFin action on the Deutsche Bank leak; the Santander UK login issue of 10 Dec (Downdetector only; recorded as unconfirmed in R92).
 - Fixes: an archive copy of a current-edition item now shows once in All Signals. Event links accept signals from the published edition, which removes false "not a Signal ID" warnings.
 - Test: `node tests/crisis_refresh.js $PWD <outdir>` runs on both dashboards.
@@ -436,3 +436,43 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - On **Crisis → Map**, clicking a country opens the side panel as before. **Read more (n) ↓** now opens **All news · Country** inside the same panel: this edition's items, then earlier editions and the 2026 archive, newest first. 12 load at a time and more load as you scroll down. Each item opens in place, with its text and source link. The panel stays open on the map.
 - A country is matched on the item's Santander countries, places or archive region (US also matches "USA" and "North America"; UK matches "United Kingdom").
 - Test: `node tests/map_panel.js $PWD <outdir>`.
+
+## Wargames: strict topics and dark-web data sales (current)
+- A topic now comes from the item's own tags (archive category and sub-category, or the signal's risk areas), not from loose word matching. Loose matching had let "soft**war**e", "ransom**war**e" and "**war**ning" into Geopolitics.
+  - **Geopolitical** holds war, missiles, shipping and Hormuz, sanctions and tariffs only. It excludes cyber or outage stories filed under Geopolitics.
+  - **Cyber** includes dark-web and hacker-forum data sales, infostealer and credential dumps, and named groups (ShinyHunters, LockBit, Qilin and others).
+  - Non-incidents are kept out: statistics, surveys, speeches, SREP, consultations, "no confirmed …" notes.
+- `tools/seed_wargames_darkweb.py` adds five sourced cases to "Wargame incidents". It can be run again with the same result. Each states whether the claim is verified:
+  - Portugal, 11m records on BreachForums (Observador, 9 Dec 2026);
+  - Banco do Brasil, 22.7m claimed (SpaceMoney);
+  - Wise Spain, 4.9m KYC records (Roams);
+  - BBVA México claim (Cybernews);
+  - Santander 2024 ShinyHunters, Snowflake-linked (BleepingComputer).
+- Topic sizes after the clean-up: AI 8, Cyber 41, IT outage 19, Third party 15, Liquidity 1, Fraud 11, Data leak and conduct 5, Geopolitical 21, Financial impact 15.
+
+## Archive duplicate clean-up (current)
+- `tools/clean_archive_duplicates.py` removes repeats from "2026 Signals". A repeat is the same headline and URL, or the same URL and date with a mostly identical headline. Rating actions are left alone. It can be run again with the same result.
+  - The better-verified row is kept.
+  - A desk source check on a removed row moves to the kept row.
+- Removed rows 2, 17, 20, 25, 403 and 412, which repeated rows 4, 6, 9, 33, 402 and 411. Row 6 now carries row 17's ECB SREP source check.
+- Known data issue, not changed: the Fitch rows for BNP Paribas and Crédit Agricole link to a Novo Banco PDF. This was in the original pack and needs the right Fitch links.
+
+## Quality check (current)
+`node tests/quality.js $PWD <outdir>` runs 90 checks and writes `quality-report.md` into `<outdir>`:
+- **A. Deduplication:** workbook IDs per edition, published and live IDs and titles, events, incidents, Wargame rows, archive headline and URL, All Signals (same URL with a similar headline), each Wargames topic, map lists, incident cards.
+- **B. Alignment with management reporting:**
+  - The brief is two lines with no labels, and its figures appear in the signals.
+  - High signals are in the PDF and named in the brief. The PDF is a subset of the dashboard.
+  - The threat level is checked, and signal dates fall within the edition window.
+- **C. Shell robustness:**
+  - The reader copy contains no file or network code.
+  - The embedded data is valid, and the reader and crisis-scope flags are set.
+  - Every crisis route works at 1440, 1024 and 390px, with storage blocked, with no sideways scroll, script errors or network requests.
+  - Also tested: rapid tab switching, map panels, Wargames topics, the carve-out redirect.
+- **D. Refresh without recreation:**
+  - On a copy, every `seed_*.py` runs twice, and the sheets match the committed workbook each time.
+  - `update_risk_monitor.py` runs twice and gives the same embedded book.
+- **E. Scope of information:**
+  - Sources and links are present, and for-sale claims state their verification.
+  - The Geopolitics, Cyber and Outage topics hold only items that belong there, and no non-incidents.
+  - There are at least four dark-web items. Desk items date from 2025 or later and all have dates. Archive verification status is checked.

@@ -1,0 +1,175 @@
+// node tests/quality.js <project dir> <out dir>
+// One quality gate for both dashboards. Five areas:
+//  A. Deduplication        – no item twice in any list (workbook, signals, Wargames, All Signals, map panel, incidents)
+//  B. Management reporting – the two-line position, PDF, front page and threat level agree with the signals
+//  C. Shell robustness     – no file or network code in reader copies; storage blocked; all routes at 3 widths; rapid navigation
+//  D. Refresh discipline   – every seed script run twice on a copy changes nothing; the updater gives the same book twice
+//  E. Scope of information – sources, dates and topic rules: every item is in scope, sourced and in the right Wargames topic
+// Writes <out dir>/quality-report.md and exits 1 on any failure.
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
+const ROOT=path.resolve(process.argv[2]||path.join(__dirname,'..')),OUT=path.resolve(process.argv[3]||'.');
+const FILES=[['Risk Monitor','index.html'],['Crisis Management','dist/Crisis Management.html'],['Risk Monitor (shared file)','dist/Risk Monitor.html']];
+const res=[];let section='';const S=n=>{section=n;console.log('\n## '+n);};
+const L=(ok,msg,detail)=>{res.push({section,ok,msg,detail});console.log((ok?'PASS ':'FAIL ')+msg+(!ok&&detail!==undefined?'\n     '+JSON.stringify(detail).slice(0,600):''));};
+const norm=t=>String(t||'').toLowerCase().replace(/^[^:]{0,24}:\s*/,'').replace(/[^a-z0-9à-ÿ]+/g,' ').trim().slice(0,70);
+const dups=a=>{const seen=new Map(),d=[];a.forEach(x=>{const k=norm(x);if(!k)return;if(seen.has(k))d.push(x);else seen.set(k,1);});return d;};
+(async()=>{
+const b=await chromium.launch();
+const open=async(file,hash,vp={width:1440,height:1000},init)=>{const ctx=await b.newContext({viewport:vp});if(init)await ctx.addInitScript(init);const p=await ctx.newPage();const errs=[],net=[];
+ p.on('pageerror',e=>errs.push(e.message));p.on('request',r=>{if(!/^(file|data|about|blob):/.test(r.url()))net.push(r.url());});
+ await p.goto('file://'+path.join(ROOT,file).split('/').map(encodeURIComponent).join('/').replace(/%3A/g,':')+(hash||'#crisis'));await p.waitForTimeout(900);return {p,ctx,errs,net};};
+
+/* ---------- A. Deduplication ---------- */
+S('A. Deduplication');
+{const {p,ctx,errs}=await open('index.html','#crisis');
+ const d=await p.evaluate(()=>{const R={};const book=RM_BOOK,rec=n=>rmRecords(book,n);
+  const sig=rec('Signals'),k=new Map();sig.forEach(r=>{const key=r['Signal ID']+'|'+(rmAsDate(r['Edition Date'])||'');k.set(key,(k.get(key)||0)+1);});
+  R.sigRowDup=[...k].filter(([,n])=>n>1).map(([x])=>x);
+  R.pubIds=rec('Published edition').map(r=>r['Signal ID']);
+  R.liveIds=signals.map(s=>s.id);R.liveTitles=signals.map(s=>s.shortTitle||s.title);
+  R.events=rec('Events').map(r=>r['Event ID']);R.victims=rec('Bank incidents').map(r=>r['Incident ID']||r['ID']||r['Victim ID']).filter(Boolean);
+  R.wgRows=rec('Wargame incidents').map(r=>r.Headline);
+  R.archive=rec('2026 Signals').filter(r=>!/^Fitch upgrades to AA- from A\+/.test(r.Headline)).map(r=>[r.Headline,r.URL].join(' || '));   // allowed: one Fitch action listed for two banks (BNP Paribas, Crédit Agricole)
+  const all=allSignalRows();R.allUrlDup=(()=>{const m=new Map(),o=[];all.forEach(x=>{const u=x.kind==='edition'?((x.src.sources||[])[0]||[])[1]:x.src.url;if(!u)return;const key=u.replace(/[?#].*$/,'').replace(/\/$/,'');const h=(x.kind==='edition'?(x.src.shortTitle||x.src.title):x.src.headline)||'',w=new Set(h.toLowerCase().match(/[a-z0-9à-ÿ$€£]{4,}/g)||[]);if(m.has(key)){const [id,w2]=m.get(key);let n=0;w.forEach(t=>{if(w2.has(t))n++;});if(id!==x.id&&n/Math.max(1,Math.min(w.size,w2.size))>=0.6)o.push(key+' :: '+h);}else m.set(key,[x.id,w]);});return o;})();
+  R.allTitles=all.map(x=>x.kind==='edition'?(x.src.shortTitle||x.src.title):x.src.headline);
+  const wg=wgIncidents();R.wgTopic={};WG_NAV().forEach(w=>{const rows=w[0]==='fin'?wg.filter(o=>wgMoney(o)):wg.filter(o=>wgInTopic(o,w[0]));R.wgTopic[w[1]]=rows.map(o=>o.title);});
+  R.wgKeys=wg.map(o=>o.key);
+  R.map={};crisisEdition.markets.forEach(m=>{R.map[m.label]=mkItems(m.label).map(o=>o.title);});
+  return R;});
+ const uniq=a=>a.length===new Set(a).size;
+ L(d.sigRowDup.length===0,'workbook: one Signals row per signal and edition',d.sigRowDup);
+ L(uniq(d.pubIds),'workbook: published edition lists each signal once',d.pubIds);
+ L(uniq(d.liveIds)&&dups(d.liveTitles).length===0,'page: '+d.liveIds.length+' signals on the dashboard, no repeated ID or headline',dups(d.liveTitles));
+ L(uniq(d.events),'workbook: event IDs unique ('+d.events.length+')');
+ L(uniq(d.victims),'workbook: bank-incident IDs unique ('+d.victims.length+')');
+ L(dups(d.wgRows).length===0,'workbook: researched Wargames cases unique ('+d.wgRows.length+')',dups(d.wgRows));
+ L(dups(d.archive.map(x=>x)).length===0,'workbook: 2026 archive has no repeated headline + link ('+d.archive.length+')',dups(d.archive));
+ L(d.allUrlDup.length===0,'All Signals: no story appears twice under the same source link',d.allUrlDup);
+ const at=dups(d.allTitles);L(at.length===0,'All Signals: no repeated headline across edition, earlier editions and archive ('+d.allTitles.length+')',at);
+ L(uniq(d.wgKeys),'Wargames: every event listed once ('+d.wgKeys.length+')');
+ for(const [t,rows] of Object.entries(d.wgTopic)){const x=dups(rows);L(x.length===0,'Wargames · '+t+': '+rows.length+' events, no repeats',x);}
+ const md=Object.entries(d.map).map(([c,r])=>[c,dups(r)]).filter(([,x])=>x.length);L(md.length===0,'Map panel: no repeats in any country list ('+Object.keys(d.map).length+' countries)',md);
+ await p.evaluate(()=>{location.hash='#crisis/incidents'});await p.waitForTimeout(500);
+ const inc=await p.evaluate(()=>[...document.querySelectorAll('#main .incident-brief h3')].map(h=>h.textContent));L(dups(inc).length===0,'Incidents page: no repeated card ('+inc.length+')',dups(inc));
+ L(errs.length===0,'no script errors',errs);await ctx.close();}
+
+/* ---------- B. Alignment with management reporting ---------- */
+S('B. Alignment with management reporting');
+for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#crisis',{width:1024,height:900});
+ const m=await p.evaluate(()=>{const e=document.querySelector('.crisis-executive-summary > p'),lh=parseFloat(getComputedStyle(e).lineHeight);
+  const high=signals.filter(s=>/High|Critical/.test(s.level));
+  return {lines:Math.round(e.getBoundingClientRect().height/lh),brief:executiveBrief,label:[...document.querySelectorAll('#main p > strong')].filter(s=>s.textContent.trim()==='Executive summary').length,
+   details:!!document.querySelector('.crisis-executive-summary details'),high:high.map(s=>s.id),highText:high.map(s=>[s.shortTitle,s.title,s.text].join(' ')),pdf:pdfItems().map(x=>x.id),dash:signals.map(s=>s.id),
+   threat:crisisThreat,ed:crisisEdition.date,win:crisisEdition.window,winStart:rmAsDate((rmRecords(RM_BOOK,'Editions').find(r=>rmAsDate(r['Edition Date'])===crisisEdition.date)||{})['Window Start'])||'',
+   dates:signals.map(s=>[s.id,String(s.published||'').slice(0,10)]),front:(typeof frontLeads==='function'?frontLeads():[]).map(x=>x.id),
+   events:crisisEdition.events.filter(e=>e.recordStatus!=='retired').map(e=>e.id),cp:(rmRecords(RM_BOOK,'Front page').find(r=>/checkpoint/i.test(r.Type||r.Kind||''))||{}),
+   alltext:JSON.stringify(signals),keytiles:[...document.querySelectorAll('.crisis-topic')].map(t=>[t.querySelector('h3').innerText,+t.querySelector('strong').innerText]),
+   riskCount:k=>0};});
+ L(m.lines<=2&&!m.details,name+': the position is two lines, without a long edition summary',[m.lines,m.details]);
+ L(m.label===0,name+': no "Executive summary" label inside cards');
+ const nums=(m.brief.match(/\d[\d,.]*\d|\d/g)||[]).filter(n=>n.length>=3&&!/^20\d\d$/.test(n));L(nums.every(n=>m.alltext.includes(n)),name+': every figure in the position appears in the signals ('+nums.join(', ')+')',nums.filter(n=>!m.alltext.includes(n)));
+ L(m.high.every(id=>m.pdf.includes(id)),name+': every High or Critical signal is in the PDF report',m.high.filter(id=>!m.pdf.includes(id)));
+ L(m.high.length===0||/High risk|High signal|only High/i.test(m.brief),name+': the position names the High risk',m.brief);
+ L(m.pdf.every(id=>m.dash.includes(id))&&new Set(m.pdf).size===m.pdf.length,name+': PDF items are all on the dashboard, once each',m.pdf);
+ L(m.threat==='Guarded'||m.high.length>0,name+': threat level consistent with severities ('+m.threat+')');
+ const ws=String(m.winStart);L(m.dates.every(([,d])=>!d||(d>=ws&&d<=m.ed)),name+': every edition signal is dated inside the window '+ws+' → '+m.ed,m.dates.filter(([,d])=>d&&(d<ws||d>m.ed)));
+ const tiles=m.keytiles;L(tiles.length===6&&tiles.every(([,n])=>n<=m.dash.length),name+': six key topics, counts within the edition',tiles);
+ L(errs.length===0,name+': no script errors',errs);await ctx.close();}
+
+/* ---------- C. Shell robustness ---------- */
+S('C. Shell robustness');
+{const FORBID=[/\bfetch\s*\(/,/XMLHttpRequest/,/FileReader/,/new Blob\b/,/createObjectURL/,/showOpenFilePicker|showSaveFilePicker/,/DecompressionStream/,/WebSocket/,/sendBeacon/,/\bimport\s*\(/,/<script[^>]+src=/i,/<link[^>]+href=["']https?:/i,/@import/,/url\(\s*['"]?https?:/i,/data:application\/(pdf|zip|vnd)/];
+ for(const [name,file] of FILES){let html=fs.readFileSync(path.join(ROOT,file),'utf8');const isEditor=file==='index.html';
+  const isEd=/<script id="rm-workshop">/.test(html);if(isEd)html=html.replace(/<script id="rm-workshop">[\s\S]*?<\/script>/,'');
+  const hit=FORBID.filter(r=>r.test(html)).map(String);L(hit.length===0,name+(isEd?' (outside the Workshop script)':'')+': no file, download or network code',hit);
+  const db=/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/.exec(html);let okj=false,meta={};try{const j=JSON.parse(db[1]);okj=!!j.book;meta=j.meta||{};}catch(e){}
+  L(okj,name+': embedded data block is valid JSON');
+  if(!isEd)L(!/id="rm-workshop"/.test(fs.readFileSync(path.join(ROOT,file),'utf8'))&&meta.reader===true,name+': reader copy (no Workshop, read-only)');
+  if(file.includes('Crisis'))L(meta.scope==='crisis',name+': scoped to Crisis Management');}
+ // storage blocked, every crisis route, three widths, no external requests
+ const block=()=>{for(const k of ['getItem','setItem','removeItem','clear','key'])Storage.prototype[k]=function(){throw new DOMException('blocked','SecurityError');};};
+ for(const [name,file] of FILES.slice(0,2))for(const [w,h,init,label] of [[1440,1000,null,'1440px'],[1024,1366,block,'1024px, storage blocked'],[390,844,block,'390px, storage blocked']]){
+  const {p,ctx,errs,net}=await open(file,'#crisis',{width:w,height:h},init);
+  const routes=await p.$$eval('#main nav a[href^="#crisis"]',as=>[...new Set(as.map(a=>a.getAttribute('href')))]);
+  const extra=['#crisis/intelligence/geopolitics','#crisis/wargames','#crisis/map','#crisis/signals'];const bad=[];
+  for(const r of [...new Set([...routes,...extra])]){await p.evaluate(x=>{location.hash=x},r);await p.waitForTimeout(250);
+   const s=await p.evaluate(()=>({n:document.querySelector('#main').innerText.length,wide:document.documentElement.scrollWidth>innerWidth+1}));if(s.n<300||s.wide)bad.push([r,s]);}
+  L(bad.length===0,name+' · '+label+': '+(routes.length+extra.length)+' routes render, no sideways scroll',bad);
+  L(errs.length===0,name+' · '+label+': no script errors',errs);
+  L(net.length===0,name+' · '+label+': no network requests',net.slice(0,5));
+  if(w===1440){ // rapid navigation and opening/closing panels
+   const tabs=await p.$$('#main nav a[href^="#crisis"]');for(let i=0;i<40;i++){const t=tabs[i%tabs.length];await t.click({timeout:2000}).catch(()=>{});}
+   await p.evaluate(()=>{location.hash='#crisis/map'});await p.waitForTimeout(300);
+   for(const c of ['Spain','Brazil','United Kingdom']){await p.evaluate(c=>openMarketPreview(c),c);await p.evaluate(()=>{const b=dialog.querySelector('[data-mk-readmore]');if(b)b.click();});await p.evaluate(()=>dialog.close());}
+   await p.evaluate(()=>{location.hash='#crisis/wargames'});await p.waitForTimeout(300);
+   for(const w of await p.$$eval('[data-wg-topic]',a=>a.map(x=>x.dataset.wgTopic)))await p.click('[data-wg-topic="'+w+'"]').catch(()=>{});
+   L(errs.length===0,name+': 40 rapid tab switches, map panels and Wargames topics without errors',errs);}
+  await ctx.close();}
+ // carve-out cannot reach other areas
+ {const {p,ctx}=await open('dist/Crisis Management.html','#news');const h=await p.evaluate(()=>location.hash);
+  const links=await p.$$eval('#main a[href^="#"]',as=>as.map(a=>a.getAttribute('href')).filter(h=>!/^#crisis/.test(h)&&h!=='#'));
+  L(/^#crisis/.test(h)&&links.length===0,'Crisis Management: other areas redirect to Crisis and are not linked',{h,links:links.slice(0,5)});await ctx.close();}
+}
+
+/* ---------- D. Refresh discipline ---------- */
+S('D. Refresh without recreation');
+{const W=path.join(OUT,'quality-refresh');fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(path.join(W,'tools'),{recursive:true});fs.mkdirSync(path.join(W,'data'));
+ for(const f of fs.readdirSync(path.join(ROOT,'tools')).filter(f=>f.endsWith('.py')))fs.copyFileSync(path.join(ROOT,'tools',f),path.join(W,'tools',f));
+ fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),path.join(W,'data','Risk-Monitor-Data.xlsx'));
+ const snap=()=>JSON.parse(execFileSync('python3',['-c',`import sys,json,hashlib;sys.path.insert(0,sys.argv[1]);import update_risk_monitor as u
+b=u.read_xlsx(sys.argv[2]);print(json.dumps({k:[len(v),hashlib.sha1(json.dumps(v,default=str,sort_keys=True).encode()).hexdigest()] for k,v in b.items()}))`,path.join(W,'tools'),path.join(W,'data','Risk-Monitor-Data.xlsx')],{encoding:'utf8'}));
+ const s0=snap();const seeds=fs.readdirSync(path.join(W,'tools')).filter(f=>/^seed_.*\.py$/.test(f)).sort();
+ const run=()=>seeds.map(f=>{try{return [f,execFileSync('python3',[path.join(W,'tools',f)],{encoding:'utf8'}).trim().split('\n').pop()];}catch(e){return [f,'ERROR '+String(e.stdout||e.message).slice(0,200)];}});
+ const r1=run(),s1=snap(),r2=run(),s2=snap();
+ const diff=(a,b)=>Object.keys({...a,...b}).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(k=>[k,a[k]&&a[k][0],b[k]&&b[k][0]]);
+ L(r1.every(([,o])=>!/^ERROR/.test(o)),'all '+seeds.length+' seed scripts run',r1.filter(([,o])=>/^ERROR/.test(o)));
+ L(diff(s0,s1).length===0,'running every seed on the committed workbook adds nothing (already applied)',diff(s0,s1));
+ L(diff(s1,s2).length===0,'running every seed a second time changes nothing (no rows recreated)',diff(s1,s2));
+ // the updater: same workbook in, same book out, twice
+ const U=path.join(W,'desk');fs.mkdirSync(U);fs.copyFileSync(path.join(ROOT,'dist','Risk Monitor.html'),path.join(U,'index.html'));fs.copyFileSync(path.join(W,'data','Risk-Monitor-Data.xlsx'),path.join(U,'Risk-Monitor-Data.xlsx'));fs.copyFileSync(path.join(W,'tools','update_risk_monitor.py'),path.join(U,'update_risk_monitor.py'));
+ const book=()=>{const h=fs.readFileSync(path.join(U,'index.html'),'utf8');const j=JSON.parse(/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/.exec(h)[1]);return JSON.stringify(j.book);};
+ execFileSync('python3',[path.join(U,'update_risk_monitor.py'),U]);const b1=book();execFileSync('python3',[path.join(U,'update_risk_monitor.py'),U]);const b2=book();
+ L(b1===b2,'the updater gives the same data twice in a row (no duplicate rows on refresh)');
+ const counts=JSON.parse(b1),sig=counts.Signals.length;L(sig===JSON.parse(b2).Signals.length,'Signals rows stable across refreshes ('+(sig-1)+')');}
+
+/* ---------- E. Scope of information ---------- */
+S('E. Scope of information');
+{const {p,ctx,errs}=await open('index.html','#crisis/wargames');
+ const e=await p.evaluate(()=>{const http=u=>/^https?:\/\//.test(String(u||''));const O={};
+  O.noSrc=signals.filter(s=>!(s.sources||[]).some(x=>http(x[1]))).map(s=>s.id);
+  O.ev=crisisEdition.events.filter(x=>x.recordStatus!=='retired'&&!x.source&&!(x.sources||[]).length).map(x=>x.id);
+  O.cur=rmRecords(RM_BOOK,'Wargame incidents').filter(r=>!r.Source||!http(r.URL)).map(r=>r.Headline);
+  O.claims=rmRecords(RM_BOOK,'Wargame incidents').filter(r=>/\bclaim(s|ed)?\b|offered|advertised|for sale/i.test(r['What happened'])&&!/unverified|not verified|unconfirmed|not confirmed|bank confirm|confirmed|disclosed/i.test(Object.values(r).join(' '))).map(r=>r.Headline);
+  const wg=wgIncidents(),T=k=>wg.filter(o=>wgInTopic(o,k));
+  O.geoBad=T('geo').filter(o=>!o.curated&&(WGR.cyber.test(o.title)||/\b(app|online banking|IT|cloud|software|outage|Microsoft|ransomware|data)\b/i.test(o.title)||!WGR.geo.test(o.title+' '+(o.what||'')))).map(o=>o.title);
+  O.cyberBad=T('cyber').filter(o=>!o.curated&&!WGR.cyber.test(o.title+' '+(o.what||'')+' '+(o.cat||''))).map(o=>o.title);
+  O.outBad=T('outage').filter(o=>!o.curated&&!WGR.outage.test(o.title+' '+(o.what||'')+' '+(o.cat||''))).map(o=>o.title);
+  O.notInc=wg.filter(o=>!o.curated&&(WGR.notIncident.test(o.title)||/^(Supervisory|Policy) /.test(o.cat||'')||(o.cat&&WGR.notIncidentSub.test(o.cat)))).map(o=>o.title);
+  O.undated=wg.filter(o=>!/^\d{4}/.test(String(o.date))).map(o=>o.title);
+  O.old=wg.filter(o=>!o.curated&&/^\d{4}/.test(o.date)&&String(o.date)<'2025').map(o=>o.title+' ('+o.date+')');
+  O.unverifiedArch=wg.filter(o=>o.arch!==undefined&&!/Verified/.test(o.attention||'')&&!/Unverified/.test(o.attention||'')).length;
+  O.darkweb=T('cyber').filter(o=>/dark ?web|forum|for sale|offers? .* records/i.test(o.title+' '+(o.what||''))).map(o=>o.title);
+  O.topics=Object.fromEntries(WG_NAV().map(w=>[w[1],(w[0]==='fin'?wg.filter(o=>wgMoney(o)):T(w[0])).length]));
+  return O;});
+ L(e.noSrc.length===0,'every edition signal has a source link',e.noSrc);
+ L(e.ev.length===0,'every active calendar checkpoint names a source',e.ev);
+ L(e.cur.length===0,'every researched Wargames case has a source and a link',e.cur);
+ L(e.claims.length===0,'every "claimed / for sale" case says whether it is verified',e.claims);
+ L(e.geoBad.length===0,'Wargames · Geopolitics holds only geopolitical events (no cyber, outages or tech)',e.geoBad);
+ L(e.cyberBad.length===0,'Wargames · Cyber holds only cyber events',e.cyberBad);
+ L(e.outBad.length===0,'Wargames · IT outage holds only outages',e.outBad);
+ L(e.notInc.length===0,'Wargames holds incidents only: no supervisory, policy, statistics or "no incident" items',e.notInc);
+ L(e.darkweb.length>=4,'Wargames · Cyber covers data offered on the dark web / hacker forums ('+e.darkweb.length+')',e.darkweb);
+ L(e.old.length===0,'Wargames desk items are from 2025 or later (older ones only as researched cases)',e.old);
+ L(e.undated.length===0,'every Wargames event has a date',e.undated);
+ L(e.unverifiedArch===0,'every archive item carries its verification status');
+ L(Object.values(e.topics).every(n=>n>0),'every Wargames topic has events',e.topics);
+ console.log('  topic sizes:',JSON.stringify(e.topics));
+ L(errs.length===0,'no script errors',errs);await ctx.close();}
+
+await b.close();
+const fails=res.filter(r=>!r.ok);
+const md=['# Quality check','',new Date().toISOString().slice(0,16).replace('T',' ')+' UTC · '+res.length+' checks · '+(fails.length?fails.length+' failed':'all passed'),''];
+let cur='';for(const r of res){if(r.section!==cur){cur=r.section;md.push('','## '+cur,'');}md.push('- '+(r.ok?'✅':'❌')+' '+r.msg+(!r.ok&&r.detail!==undefined?'  \n  `'+JSON.stringify(r.detail).slice(0,400)+'`':''));}
+fs.writeFileSync(path.join(OUT,'quality-report.md'),md.join('\n')+'\n');
+console.log('\n'+res.length+' checks · '+(fails.length?fails.length+' FAILED':'all passed')+' · report: '+path.join(OUT,'quality-report.md'));process.exit(fails.length?1:0);})();

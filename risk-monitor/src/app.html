@@ -4529,6 +4529,57 @@ openMarketPreview=function(country){openMarketPreviewBase(country);if(!dialog.cl
 document.addEventListener('click',e=>{const t=e.target.closest('[data-mk-readmore],[data-mk-next]');if(!t)return;e.preventDefault();e.stopPropagation();
  if(t.dataset.mkReadmore)mkOpenList(t.dataset.mkReadmore);else mkMore();},true);
 dialog.addEventListener('close',()=>{if(mkState.obs){mkState.obs.disconnect();mkState.obs=null;}});
+
+/* ===== Wargames topics, strict: decided by each item's own tags (risk type of the signal, category of the archive row), and only then by
+   whole-word terms in the headline. Supervisory, policy and market-commentary items are not incidents and stay out. Researched cases keep their topics. ===== */
+const WGR={
+ cyber:/\b(ransomware|cyber ?-?attacks?|cyber ?(incident|activity)|hack(ed|ers?|ing)?|malware|ddos|intrusion|data breach|breach(ed|es)? (at|of|exposes)|exfiltrat\w*|dark ?web|hacker forum|cybercrime forum|underground forum|for sale on|stolen data|leak site|extortion|infostealer|credentials?|zero-day|vulnerabilit\w*|exploit\w*|ShinyHunters|LockBit|Qilin|n0n|Lazarus|TraderTraitor|FortiBleed|botnet|data (theft|exposure|exposed|stolen|leak|claimed)|breach|customer data|exposes .*data|records)\b/i,
+ outage:/\b(outages?|down for|disruptions?|disrupted|glitch|systems? failure|service failure|offline|unavailable|delays? online banking|unable to use|takes down|shutdown|shuts down|switched off)\b/i,
+ third:/\b(third[- ]party|vendors?|suppliers?|providers?|cloud|outsourc\w*|SaaS|processor|Microsoft 365|AWS|Azure|Cloudflare|CrowdStrike|Fiserv|Oracle|SonicWall|Fortinet|contractor|law firm)\b/i,
+ fraud:/\b(fraud\w*|scams?|mules?|money laundering|AML|smishing|phishing|robbery|double-pledg\w*|Ponzi|impersonat\w*|sanctions penalty|Prince Group|scam centre)\b/i,
+ liquidity:/\b(bank run|run on|deposit (outflows?|flight|withdrawals?)|insolven\w*|collaps\w*|bank failure|failed bank|licen[cs]e revoked|bail-?out)\b/i,
+ leak:/\b(leak(ed|s)?|whistleblow\w*|internal (files|documents)|journalists?|misconduct|mis-?selling|conduct)\b/i,
+ geo:/\b(war|wars|invasion|missiles?|drones?|air ?strikes?|strikes? on|attacks? on (Ukraine|Iran|Israel|Gulf)|shelling|Hormuz|blockade|tankers?|shipping|naval|Houthis?|IRGC|Iran|Israel|Gaza|Ukraine|Russia|Kremlin|Taiwan|NATO|ceasefire|peace (talks|plan)|tariffs?|sanctions (on|against|package|listings|expansion)|coup|troops|carrier|airbase|Gulf escalation)\b/i,
+ notIncident:/^(No (confirmed|new|reported)\b)|\b(SREP|P2R|stress test|work programme|priorities|consultation|speech|survey|statistics|report finds|review finds|newsletter|an estimated)\b/i,
+ notIncidentSub:/\b(Statistics|tally|data 20\d\d|Scam losses|Regulation|regime|Law enforcement|Resilience exercise|Supervisory response|warning|Patch burden)\b/i,
+ vendorT:/\b(third[- ]party|vendors?|suppliers?|providers?|law firm|contractor|outsourc\w*|supply chain)\b/i
+};
+const wgSigById=()=>{const m=new Map();[...signals,...previousSignals].forEach(s=>{if(!m.has(s.id))m.set(s.id,s);});return m;};
+function wgStrictTopics(o,sig){
+ const t=String(o.title||''),full=t+' '+String(o.what||''),out=new Set(),has=(k,x)=>WGR[k].test(x);
+ if(has('notIncident',t)||(o.arch!==undefined&&has('notIncidentSub',String(o.cat||''))))return [];
+ const cyberT=has('cyber',t),outT=has('outage',t);
+ if(o.arch!==undefined){
+  const [cat,...rest]=String(o.cat||'').split(' '),c=String(o.cat||''),sub=rest.join(' ');
+  if(/^Geopolitics/.test(c))out.add('geo');
+  else if(/^Macro\/markets/.test(c)){if(/oil|energy|geopolit/i.test(sub)&&has('geo',full))out.add('geo');}
+  else if(/^Cyber/.test(c)){if(/non-cyber/i.test(sub))out.add('outage');else out.add('cyber');if(has('vendorT',sub+' '+t))out.add('third');}
+  else if(/^Third party/.test(c)){out.add('third');if(outT||/outage/i.test(sub))out.add('outage');if(cyberT)out.add('cyber');}
+  else if(/^(Operational disruption|Santander Outage)/.test(c)||/^Santander/.test(c)&&/outage/i.test(sub)){if(/cyber|breach|data/i.test(sub)){out.add('cyber');if(has('vendorT',sub+' '+t))out.add('third');}else{out.add('outage');if(has('third',sub+' '+t))out.add('third');}}
+  else if(/^Fraud/.test(c))out.add('fraud');
+  else if(/^AML\/Enforcement/.test(c)){if(/data|privacy|breach-detection|over the breach/i.test(sub+' '+t))out.add('leak');else out.add('fraud');}
+  else if(/^Failure\/Resolution/.test(c)){if(/not a failure/i.test(sub))out.add('outage');else out.add('liquidity');}
+  else if(/^Bank disclosure/.test(c)){if(/cyber/i.test(sub)){out.add('cyber');if(has('third',sub+' '+t))out.add('third');}else if(/AML|penalty/i.test(sub))out.add('fraud');else if(/conduct|leak/i.test(sub))out.add('leak');}
+ }else{
+  const areas=(sig&&sig.areas)||[],A=a=>areas.some(x=>x.startsWith(a));
+  if(!sig){ // bank incident record (no risk type): headline and type decide
+   if(has('cyber',full))out.add('cyber');if(outT)out.add('outage');if(has('fraud',t))out.add('fraud');if(has('third',t))out.add('third');if(has('leak',t))out.add('leak');
+  }else{
+   if(A('Geopolitics')&&has('geo',t)&&!cyberT&&!outT)out.add('geo');
+   if(A('Cyber')){if(has('cyber',full))out.add('cyber');if(has('fraud',t))out.add('fraud');}
+   if(A('Third parties')&&(has('third',full)))out.add('third');
+   if((A('Operational')||A('Third parties'))&&outT)out.add('outage');
+   if(A('Reputational')&&has('leak',t))out.add('leak');
+   if(has('liquidity',t))out.add('liquidity');
+  }
+ }
+ return [...out];
+}
+const wgIncidentsLoose=wgIncidents;
+wgIncidents=function(){const by=wgSigById();
+ return wgIncidentsLoose().map(o=>{if(o.curated)return o;const sig=o.open?by.get(o.open):null,isVictim=String(o.key).startsWith('v:');
+  if(has0(o))return null;const ai=(o.topics||[]).includes('ai')?['ai']:[];o.topics=[...ai,...wgStrictTopics(o,isVictim?null:sig)];o.topic=undefined;return o;}).filter(o=>o&&(o.curated||(o.topics.length&&/^\d{4}/.test(String(o.date)))));};   // desk items need a date
+function has0(o){return WGR.notIncident.test(String(o.title||''))||(o.arch!==undefined&&WGR.notIncidentSub.test(String(o.cat||'')));}
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

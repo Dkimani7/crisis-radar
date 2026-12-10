@@ -170,7 +170,7 @@ S = [
 ]
 
 EDITION = {
- 'Edition Date': ED, 'Label': '10 December 2026', 'Window': '20 Nov – 10 Dec 2026', 'Window Start': '2026-11-20', 'As Of': '10 Dec 2026 · 09:00 CET',
+ 'Edition Date': ED, 'Label': '10 December 2026', 'Window': '19 Nov – 10 Dec 2026', 'Window Start': '2026-11-19', 'As Of': '10 Dec 2026 · 09:00 CET',
  'Approval Status': 'draft',
  'Executive Brief': 'Guarded, with no confirmed Santander incident. Near-term risk is Spanish (2027 bank tax, 2,308 proposed tech-unit exits); the Gulf war is the only High risk, and peer cyber outages raise the bar on our resilience.',
  'Key Messages': 'Guarded, with no confirmed Santander incident. Spain is the near-term focus: the bank tax for 2027 and the workforce talks. The Gulf war is the only High risk and transmits through markets. Peer cyber cases set the bar for our digital resilience.',
