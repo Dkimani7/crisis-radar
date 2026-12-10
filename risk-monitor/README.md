@@ -73,7 +73,7 @@ The desk's own `Risk-Monitor.html` (update of 26 Nov 2026) is rebuilt here with 
 python3 tools/make_app.py src/risk-monitor.original.html src/app.html   # after changing the transformation
 node tools/build.js                                                       # page shell + workbook (via update_risk_monitor.py) -> dist/Risk Monitor/, index.html
 node tests/parity.js $PWD/src/risk-monitor.original.html $PWD/index.html # text of every view vs the desk's file (differs where the data grew)
-LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 38 behaviour checks, including the updater
+LIBS=<dir with node_modules/xlsx> node tests/app.js <outdir>             # 52 behaviour checks, including the updater
 node tests/sticky.js $PWD/index.html <outdir>                             # 51 frozen-bar checks at 1440, 1024 and 390px
 LIBS=<dir with node_modules/xlsx> node tests/library.js <outdir>         # 43 research-section checks
 ```
@@ -415,3 +415,19 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - **Recovery:** four topic tiles (Recovery plans · Recovery indicators and stress · Early intervention · Failing or likely to fail), what the EBA and ECB have published (the Recovery items sheet, `tools/seed_recovery.py`, with sources), recovery news and rules, and related cases.
 - **Resolution:** **SRB** (the SRB pages, including **Resolution tools**: Sale of business · Bridge institution · Asset separation · Bail-in, with where each was applied, `tools/seed_tools.py`) | **Banco de España** (`#news/bde`, preventive authority) | **FROB** (`#news/frob`, executive authority) | **EDIS** (Progress: where it stands, a stage tracker and the sourced milestones from the EDIS milestones sheet, `tools/seed_edis.py` · News). The BdE and FROB pages show the role, sourced key facts, the SRB → BdE → FROB chain, people from the Organigram, milestones (Resolution authority items sheet, `tools/seed_authorities.py`) and news mentioning the authority. Other resolution authorities stays reachable at `#news/nra` but is off the nav.
 - **Calendar:** supervisory and resolution dates in the Crisis calendar component, with duplicates removed.
+
+## Crisis refresh: edition of 10 December 2026 (window 20 Nov – 10 Dec)
+- Researched by web search on 10 Dec 2026; every new row carries its source. `tools/seed_dec10.py` writes the edition into `Risk-Monitor-Data.xlsx` and can be run again with the same result.
+- 20 new signals (R82–R101). Only R82 (Iran war, Hormuz, US sanctions) is High. The PDF holds 7 items: R82, R85, R86, R87, R89, R90, R91. The earlier edition's rows stay in the archive (Dashboard FALSE).
+- Calendar: E21–E26 added (Paris talks 16 Dec, Cortes 23 Dec, investiture mid-January TBC, bank-tax validation deadline TBC, ERE talks, Chile Feb 2027). Past checkpoints are retired. The front-page checkpoint is the 15 Dec EGM (E16).
+- New bank incidents: Standard Chartered (BV10), BRED (BV11) and Socram (BV12). Briefs, Intelligence, Country notes and Markets notes are updated. "2026 Signals" gains rows 427–446.
+- Not confirmed, so left out or marked unconfirmed: an IBC cyber attack; a December Pix outage; new BaFin action on the Deutsche Bank leak; the Santander UK login issue of 10 Dec (Downdetector only; recorded as unconfirmed in R92).
+- Fixes: an archive copy of a current-edition item now shows once in All Signals. Event links accept signals from the published edition, which removes false "not a Signal ID" warnings.
+- Test: `node tests/crisis_refresh.js $PWD <outdir>` runs on both dashboards.
+
+## Wargames: one line per event; archive, hide or bin (current)
+- Each event is one line: date · type | title | impact | who | source | ⋯. The description and "Read more" are gone. Clicking the title opens the full pop-up, as before.
+- **⋯** on each line gives three options. **Archive** keeps the event for the record, off the list. **Hide** takes it off the list for now. **Bin, with a reason** removes it; type a reason first (e.g. duplicate, not a bank, rumour).
+- **Settings → Wargames: archived, hidden and binned** lists every set-aside event in three groups. Each has **Bring back**. Archived and hidden events can switch to the other group. Binned events show their reason, which you can edit. A note above the filters counts set-aside events and links to Settings.
+- **Where the choice is kept:** in the Workshop (`?workspace`), it is saved into the file in the "Wargame curation" sheet (Key, Action, Comment, Date, Title), so published copies leave those events out too. In a reader copy (Risk Monitor or Crisis Management), it is kept in that browser only (localStorage). Readers can bring back an event the desk set aside, for themselves only.
+- Test: `node tests/wargames_compact.js $PWD <outdir>` checks one-line rows, the pop-up, each action, the bin reason, Settings, bringing an event back, a reload, phone width and the Workshop save.

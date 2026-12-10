@@ -804,3 +804,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-wk-ref],[d
 
 /* the page drew itself before this code loaded: draw again with the workspace */
 if(RM_EDITOR_LIVE)render();
+
+/* ===== Wargames archive / hide / bin from the Workshop page: saved into the file ("Wargame curation" sheet), so published copies leave them out ===== */
+if(typeof wgCurWriteBook!=='undefined'&&RM_EDITOR_LIVE)wgCurWriteBook=async function(key,a,comment,title,today){
+ const H=WG_CUR_H,rows=(RM_BOOK[WG_CUR_SHEET]&&RM_BOOK[WG_CUR_SHEET].length)?RM_BOOK[WG_CUR_SHEET]:[H.slice()],h=wsHead(rows,H);
+ const r=rows.slice(1).find(r=>String(wsGet(r,h,'Key'))===key);
+ if(!a){if(r)rows.splice(rows.indexOf(r),1);}
+ else if(r){[['Action',a],['Comment',comment||''],['Date',today],['Title',title||wsGet(r,h,'Title')]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));}
+ else{const n=h.map(()=>'');[['Key',key],['Action',a],['Comment',comment||''],['Date',today],['Title',title||'']].forEach(([c,v])=>n[h.indexOf(c)]=v);rows.push(n);}
+ RM_BOOK[WG_CUR_SHEET]=rows;await wsCommit();
+};

@@ -16,8 +16,8 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+path.join(ROOT,'index.html')+'#crisis');await p.waitForSelector('.crisis-topic h3');
  const tiles=await p.$$eval('.crisis-topic',x=>x.map(t=>t.querySelector('h3').innerText+'='+t.querySelector('strong').innerText));
- log(tiles.join('|')==='Geopolitics=5|Reputational & conduct=2|Cyber, Fraud & AI-related risks=11|Third parties=4|Operational=4|Physical & Environmental=0',`Key topics are the six crisis risks, counted on the published dashboard: ${tiles.join(', ')}`);
- log(await p.evaluate(()=>signals.length===35&&DB.hasPublication&&pdfItems().length===10&&/Published 19 Nov 2026, 09:00 by Set-up/.test(editionState())),'main pages show the last publication: 35 on the dashboard, 10 in the PDF, with its stamp');
+ log(tiles.join('|')==='Geopolitics=4|Reputational & conduct=4|Cyber, Fraud & AI-related risks=3|Third parties=1|Operational=1|Physical & Environmental=2',`Key topics are the six crisis risks, counted on the published dashboard: ${tiles.join(', ')}`);
+ log(await p.evaluate(()=>signals.length===20&&DB.hasPublication&&pdfItems().length===7&&/Published 10 Dec 2026, 09:00 by Desk refresh/.test(editionState())),'main pages show the last publication: 20 on the dashboard, 7 in the PDF, with its stamp');
  log(await p.evaluate(()=>!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('[data-ws-tick],.ws-tabs')),'opened as a file, the page is read-only: the built-in editor stays dormant');
  log(await p.evaluate(R=>signals.concat(previousSignals).every(s=>s.areas.every(a=>R.includes(a)||['Countries','Peers'].includes(a))),RISKS),'every signal stores only the six crisis risks (plus Countries / Peers)');
  // 3. settings drawer
@@ -25,7 +25,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const panel=await p.evaluate(()=>{const d=document.getElementById('settings-drawer');const r=d.getBoundingClientRect();return {t:d.innerText,right:Math.round(r.right),vw:innerWidth};});
  log(panel.right===panel.vw,'gear opens the drawer on the right');
  log(/Showing[\s\S]*Workshop[\s\S]*Open the Workshop[\s\S]*Checks[\s\S]*What is loaded[\s\S]*How to publish/i.test(panel.t),'drawer: showing, the workspace link, checks, what is loaded, how-to');
- log(panel.t.includes('35 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
+ log(panel.t.includes('20 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
  await p.screenshot({path:path.join(OUT,'rm-drawer.png')});
  log(await p.evaluate(()=>!document.querySelector('input[type=file],[data-xlsx-download],[data-save-page]')),'drawer has no upload or download: the page handles no files');
  const xp=path.join(OUT,'rm-supplied.xlsx');fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),xp);
@@ -35,11 +35,11 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(Object.keys(sig[0]).slice(0,19).join('|')==='Signal ID|Headline|First Publication Date|Summary|Why It Matters|Source|Source URL|Severity|Risk Type|Signal Theme|Countries|Santander Countries|Santander Impact|Santander Entity|Santander Direct|Santander Role / Exposure|Peers|Peer Group|Third Parties','Signals sheet starts with the 18-field taxonomy');
  // one file to share; the seed workbook is brought in at build time by update_risk_monitor.py (same importer as before)
  const {execFileSync}=require('child_process');const W=path.join(OUT,'rm-desk');
- log(fs.readdirSync(path.join(ROOT,'dist')).join('|')==='Risk Monitor.html','dist holds one file: Risk Monitor.html',fs.readdirSync(path.join(ROOT,'dist')));
+ log(fs.readdirSync(path.join(ROOT,'dist')).sort().join('|')==='Crisis Management.html|Risk Monitor.html','dist holds the two dashboards: Risk Monitor.html and Crisis Management.html',fs.readdirSync(path.join(ROOT,'dist')));
  fs.rmSync(W,{recursive:true,force:true});fs.mkdirSync(W,{recursive:true});fs.copyFileSync(path.join(ROOT,'dist','Risk Monitor.html'),path.join(W,'index.html'));fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),path.join(W,'Risk-Monitor-Data.xlsx'));fs.copyFileSync(path.join(ROOT,'tools','update_risk_monitor.py'),path.join(W,'update_risk_monitor.py'));
  const run=()=>{try{return {ok:true,out:execFileSync('python3',[path.join(W,'update_risk_monitor.py'),W],{encoding:'utf8'})};}catch(e){return {ok:false,out:String(e.stdout||'')};}};
  const t=sig.find(r=>r['Signal ID']==='R50'&&r['Edition Date']==='2026-11-19');t.Severity='Critical';t['Risk Type']='Operational | Countries';
- sig.push({...t,'Signal ID':'R99',Headline:'TEST: flood closes Santander branch network',Severity:'Watch','Risk Type':'Physical & Environmental','Santander Countries':'Portugal',Countries:'Portugal','Board Material':'TRUE','Desk Assessment':'TEST: check branch continuity in Portugal.'});
+ sig.push({...t,'Signal ID':'R999',Headline:'TEST: flood closes Santander branch network',Severity:'Watch','Risk Type':'Physical & Environmental','Santander Countries':'Portugal',Countries:'Portugal','Board Material':'TRUE','Desk Assessment':'TEST: check branch continuity in Portugal.'});
  wb.Sheets.Signals=XLSX.utils.json_to_sheet(sig);
  const st=XLSX.utils.sheet_to_json(wb.Sheets.Settings,{defval:''});st.find(r=>r.Key==='front_headline').Value='TEST headline from Excel';wb.Sheets.Settings=XLSX.utils.json_to_sheet(st);
  XLSX.writeFile(wb,path.join(W,'Risk-Monitor-Data.xlsx'));   // saved the way Excel saves (shared strings)
@@ -47,7 +47,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const pd=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();pd.on('pageerror',e=>errs.push('updated: '+e.message));
  await pd.goto('file://'+path.join(W,'index.html')+'#crisis');await pd.waitForSelector('.crisis-topic h3');
  const after=await pd.evaluate(()=>({n:signals.length,threat:crisisThreat,phys:signals.filter(s=>riskTypes(s).includes('Physical & Environmental')).length,board:executiveSignals().length}));
- log(after.n===35&&after.threat==='Guarded'&&after.phys===0&&after.board===35,`Excel edits to the workspace wait for publication: ${after.n} published, threat ${after.threat}, Physical & Environmental ${after.phys}`);
+ log(after.n===20&&after.threat==='Guarded'&&after.phys===2&&after.board===20,`Excel edits to the workspace wait for publication: ${after.n} published, threat ${after.threat}, Physical & Environmental ${after.phys}`);
  await pd.evaluate(()=>navigate('#home'));log((await pd.evaluate(()=>document.querySelector('main').innerText)).includes('TEST headline from Excel'),'front page headline comes from Settings');
  const before=fs.readFileSync(path.join(W,'index.html'),'utf8');
  const bad=XLSX.readFile(path.join(W,'Risk-Monitor-Data.xlsx'));delete bad.Sheets.Editions;bad.SheetNames=bad.SheetNames.filter(s=>s!=='Editions');XLSX.writeFile(bad,path.join(W,'Risk-Monitor-Data.xlsx'));

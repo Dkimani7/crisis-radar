@@ -1507,3 +1507,81 @@ if(RM_SCOPE==='crisis'){
 const allSignalRowsDedup=allSignalRows;
 allSignalRows=function(){const urls=new Set(signals.map(s=>((s.sources||[])[0]||[])[1]).filter(Boolean));
  return allSignalRowsDedup().filter(x=>x.kind!=='archive'||!x.src.url||!urls.has(x.src.url));};
+
+/* ===== Wargames, compact: one line per event (title only; click it for the full pop-up). Each line has ⋯ → Archive, Hide or Bin
+   (Bin asks for a reason). Set-aside items leave the lists and are listed under Settings to bring back.
+   In the Workshop the choice is saved into the file (and travels with the published copies); in a reader copy it is kept in this browser. ===== */
+const WG_CUR_LS='risk-monitor.wargames.curation',WG_CUR_SHEET='Wargame curation',WG_CUR_H=['Key','Action','Comment','Date','Title'];
+const WG_ACT={archive:'Archived',hide:'Hidden',bin:'Binned'};
+let wgCurWriteBook=null;   // set by the Workshop: saves into the file
+function wgCurKey(o){return String(o.date||'')+'|'+String(o.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,80);}
+function wgCurBook(){const m=new Map();(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,WG_CUR_SHEET):[]).forEach(r=>{const a=String(r.Action||'').trim().toLowerCase();
+ if(r.Key&&WG_ACT[a])m.set(String(r.Key),{a,c:String(r.Comment||''),d:rmAsDate(r.Date)||String(r.Date||''),t:String(r.Title||''),desk:true});});return m;}
+function wgCurLocal(){try{return JSON.parse(localStorage.getItem(WG_CUR_LS)||'{}')||{};}catch(e){return {};}}
+function wgCurSaveLocal(o){try{localStorage.setItem(WG_CUR_LS,JSON.stringify(o));return true;}catch(e){return false;}}
+function wgCurAll(){const m=wgCurBook();if(wgCurWriteBook)return m;Object.entries(wgCurLocal()).forEach(([k,v])=>{if(v&&v.a==='show')m.delete(k);else if(v&&WG_ACT[v.a])m.set(k,{...v,desk:false});});return m;}
+let wgCurMsg='';
+async function wgCurSet(key,a,comment,title){   // a: archive | hide | bin | '' (bring back)
+ const today=new Date().toISOString().slice(0,10);
+ if(wgCurWriteBook){await wgCurWriteBook(key,a,comment,title,today);return;}
+ const loc=wgCurLocal(),desk=wgCurBook().has(key);
+ if(a)loc[key]={a,c:comment||'',d:today,t:title||''};else if(desk)loc[key]={a:'show'};else delete loc[key];
+ wgCurMsg=wgCurSaveLocal(loc)?'':'This browser did not allow saving the choice; it lasts until the page is closed.';
+ if(wgCurMsg){wgCurMem=loc;}
+}
+let wgCurMem=null;
+const wgCurLocalRaw=wgCurLocal;
+wgCurLocal=function(){return wgCurMem||wgCurLocalRaw();};
+// set-aside events leave every Wargames list
+const wgIncidentsAll=wgIncidents;
+wgIncidents=function(){const cur=wgCurAll();return wgIncidentsAll().filter(o=>!cur.has(wgCurKey(o)));};
+function wgActMenu(o){const k=esc(wgCurKey(o)),t=esc(o.title);
+ return '<details class="wg-act"><summary aria-label="More actions for this event" title="Archive, hide or bin">⋯</summary><div class="wg-act-menu" role="menu">'+
+  '<button role="menuitem" data-wg-cur="archive" data-k="'+k+'" data-t="'+t+'">Archive<small>Keep for the record, off the list</small></button>'+
+  '<button role="menuitem" data-wg-cur="hide" data-k="'+k+'" data-t="'+t+'">Hide<small>Take it off the list for now</small></button>'+
+  '<form class="wg-bin-form" data-wg-bin="'+k+'" data-t="'+t+'"><label>Bin, with a reason<input name="c" placeholder="Why remove it? e.g. duplicate, not a bank, rumour" maxlength="200"></label><button type="submit">Bin</button></form>'+
+ '</div></details>';}
+wgLines=function(rows,w){
+ const n=wgView.lines||12,col=w[3],d=o=>/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.date||'Undated');
+ const row=o=>{const m=wgMoney(o),lvl=wgLevel(o);
+  return '<li class="wg-row wg-line"><div class="c-date"><strong style="color:'+col+'">'+esc(d(o))+'</strong><span>'+esc(wgKind(o))+'</span></div>'+
+   '<div class="c-inc"><button class="wg-title" data-wg-pop="'+esc(o.key)+'" title="'+esc(o.title)+'">'+esc(o.title)+'</button></div>'+
+   '<div class="c-imp">'+(lvl?'<span class="lvl lvl-'+lvl.toLowerCase()+'">'+lvl+'</span>':'<span class="ns">Not rated</span>')+(m?'<b class="money-chip">'+esc(m)+'</b>':'')+'</div>'+
+   '<div class="c-who" title="'+esc(wgNS(o.who)?'':o.who)+'">'+(wgNS(o.who)?'<span class="ns">Not stated</span>':esc(o.who))+'</div>'+
+   '<div class="c-src">'+(o.url?'<a class="wg-link" href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(String(o.src||'Source'))+'">'+esc(String(o.src||'Source'))+' ↗</a>':'<span class="ns">No link</span>')+'</div>'+
+   '<div class="c-act">'+wgActMenu(o)+'</div></li>';};
+ return '<ul class="wg-table wg-compact"><li class="wg-row wg-line wg-th" aria-hidden="true"><div>Date · type</div><div>Incident</div><div>Impact</div><div>Who was impacted</div><div>Source</div><div></div></li>'+
+  (rows.length?rows.slice(0,n).map(row).join(''):'<li class="wg-empty">No events match these filters.</li>')+'</ul>'+
+  (rows.length>n?'<p><button class="link" data-wg-lines>Show all '+rows.length+' events</button></p>':(n>12&&rows.length>12?'<p><button class="link" data-wg-lines-less>Show fewer</button></p>':''));
+};
+// a note under Key events: how many are set aside, with a way to Settings
+wargamesView=(function(base){return function(){const h=base(),n=wgCurAll().size;
+ return n?h.replace('<div class="wg-filters">','<p class="wg-cur-note meta">'+n+' event'+(n===1?'':'s')+' archived, hidden or binned · <button class="link" data-wg-cur-open>Bring back in Settings</button></p><div class="wg-filters">'):h;};})(wargamesView);
+function wgCurSection(){
+ const cur=[...wgCurAll().entries()],grp=a=>cur.filter(([,v])=>v.a===a);
+ const where=wgCurWriteBook?'Saved into the file, so the published copies leave these out too.':'Kept in this browser only'+(cur.some(([,v])=>v.desk)?'; items set aside by the desk are marked.':'.');
+ const li=([k,v])=>'<li><div><span class="meta">'+esc([v.d?'Set aside '+v.d:'',v.desk&&!wgCurWriteBook?'by the desk':''].filter(Boolean).join(' · '))+'</span><b>'+esc(v.t||k.split('|')[1]||k)+'</b>'+
+  (v.a==='bin'?(wgCurWriteBook||!v.desk?'<form class="wk-bin-note" data-wg-cur-note="'+esc(k)+'"><input name="c" value="'+esc(v.c||'')+'" placeholder="Reason it was removed"><button class="ws-btn" type="submit">Save comment</button></form>':(v.c?'<p class="wg-cur-why">Reason: '+esc(v.c)+'</p>':'')):'')+'</div>'+
+  '<div class="toolbar"><button class="ws-btn primary" data-wg-cur-back="'+esc(k)+'">Bring back</button>'+(v.a!=='bin'?'<button class="ws-btn ghost" data-wg-cur-move="'+esc(k)+'" data-to="'+(v.a==='archive'?'hide':'archive')+'">'+(v.a==='archive'?'Hide instead':'Archive instead')+'</button>':'')+'</div></li>';
+ return '<section class="set-sec wg-cur-box" id="wg-cur-box"><h3>Wargames: archived, hidden and binned <span class="meta">('+cur.length+')</span></h3><p class="meta">'+esc(where)+'</p>'+
+  (wgCurMsg?'<p class="set-msg bad">'+esc(wgCurMsg)+'</p>':'')+
+  (cur.length?['archive','hide','bin'].map(a=>{const g=grp(a);return g.length?'<h4>'+WG_ACT[a]+' <span class="meta">('+g.length+')</span></h4><ul class="wk-bin-list">'+g.map(li).join('')+'</ul>':'';}).join(''):'<p>Nothing set aside. Use ⋯ on any Wargames line to archive, hide or bin it.</p>')+'</section>';
+}
+const settingsPanelWg=settingsPanel;
+settingsPanel=function(...a){settingsPanelWg(...a);if(document.getElementById('wg-cur-box'))return;const h=settingsDialog.querySelector('.set-sec');if(h)h.insertAdjacentHTML('afterend',wgCurSection());else settingsDialog.insertAdjacentHTML('beforeend',wgCurSection());};
+const wgCurRefresh=()=>{if(settingsDialog.open){const b=document.getElementById('wg-cur-box');if(b)b.outerHTML=wgCurSection();}};
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-wg-cur],[data-wg-cur-back],[data-wg-cur-move],[data-wg-cur-open]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.hasAttribute('data-wg-cur-open')){settingsPanel();const b=document.getElementById('wg-cur-box');if(b)b.scrollIntoView({block:'start'});return;}
+ if(t.dataset.wgCur){await wgCurSet(t.dataset.k,t.dataset.wgCur,'',t.dataset.t);render();return;}
+ const k=t.dataset.wgCurBack||t.dataset.wgCurMove,v=wgCurAll().get(k)||{};
+ await wgCurSet(k,t.dataset.wgCurBack?'':t.dataset.to,v.c,v.t);render();wgCurRefresh();
+},true);
+document.addEventListener('submit',async e=>{
+ const f=e.target.closest('[data-wg-bin],[data-wg-cur-note]');if(!f)return;e.preventDefault();e.stopPropagation();
+ const c=String(new FormData(f).get('c')||'').trim();
+ if(f.dataset.wgBin){await wgCurSet(f.dataset.wgBin,'bin',c,f.dataset.t);render();return;}
+ const k=f.dataset.wgCurNote,v=wgCurAll().get(k)||{};await wgCurSet(k,'bin',c,v.t);wgCurRefresh();
+},true);
+// one menu open at a time; a click elsewhere closes it
+document.addEventListener('click',e=>{document.querySelectorAll('details.wg-act[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open');});});
