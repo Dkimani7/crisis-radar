@@ -7,7 +7,7 @@ const base='file://'+dir+'/'+encodeURI('dist/Risk Monitor.html');
 await p.goto(base+'#news/capital');await p.waitForTimeout(1200);
 const top=await p.evaluate(()=>[...document.querySelector('.sr-nav nav,.sr-nav').querySelectorAll('a')].map(a=>a.textContent.trim()));
 L(top.indexOf('Capital')===top.indexOf('Resolution')+1,'Capital sits right after Resolution',top);
-L(top.includes('Prudential requirements')&&top.includes('MREL'),'Capital has Prudential requirements and MREL',top);
+L(top.includes('Prudential requirements')&&top.includes('MREL and TLAC'),'Capital has Prudential requirements and MREL and TLAC',top);
 await p.goto(base+'#news/ssm');await p.waitForTimeout(800);
 const ssm=await p.evaluate(()=>document.querySelector('.sr-nav').innerText);
 L(!/Capital Requirements|MREL & TLAC/.test(ssm),'SSM no longer lists Capital Requirements or MREL & TLAC');
@@ -51,4 +51,13 @@ await p.goto(base+'#news/capital');await p.waitForTimeout(800);
 await p.click('.srep-avg [data-iso="p2g"]');await p.waitForTimeout(200);
 L(await p.evaluate(()=>document.querySelector('.srep-avg').dataset.iso==='p2g'),'average stack elements isolate too');
 for(const r of ['#news/mrel','#news/ssm/mrel']){await p.goto(base+r);await p.waitForTimeout(800);L(await p.evaluate(()=>!!document.querySelector('.mt-cards')&&/MREL and TLAC/.test(document.body.innerText)),r+' opens MREL and TLAC');}
+await p.goto(base+'#news/mrel/peers');await p.waitForTimeout(1000);
+{const m=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.sr-nav a')].map(a=>a.textContent),rows:document.querySelectorAll('.mx-pane[data-pane="bars"][data-b="rwa"] .cx-row').length,rank:(document.querySelector('[data-mx-rank]')||{}).textContent,first:(document.querySelector('.mx-pane[data-pane="bars"][data-b="rwa"] .cx-row strong')||{}).textContent,links:document.querySelectorAll('.mx dialog a').length}));
+L(['Santander','Peers','News'].every(x=>m.tabs.includes(x)),'MREL and TLAC has Santander, Peers and News tabs',m.tabs);
+L(m.rows===12&&m.first==='Intesa Sanpaolo'&&m.rank==='4 of 10','MREL peers: 12 banks, sorted by headroom, Santander 4 of 10',m);
+L(m.links>=12,'MREL peers drawer lists sources',m.links);
+await p.click('.mx [data-mx="cohort"][data-v="domestic"]');await p.click('.mx [data-mx="basis"][data-v="lre"]');await p.waitForTimeout(200);
+const d=await p.evaluate(()=>({vis:[...document.querySelectorAll('.mx-pane[data-pane="bars"][data-b="lre"] .cx-row')].filter(r=>!r.hidden).map(r=>r.querySelector('strong').textContent),pane:!document.querySelector('.mx-pane[data-pane="bars"][data-b="lre"]').hidden}));
+L(d.pane&&d.vis.length===4&&d.vis.includes('Santander'),'MREL peers: Spain and leverage basis',d);}
+await p.goto(base+'#news/mrel/news');await p.waitForTimeout(700);L(await p.evaluate(()=>/MREL and TLAC news/.test(document.body.innerText)&&!document.querySelector('.mt-cards')),'MREL and TLAC news tab');
 L(!errs.length,'no script errors',errs);console.log(fails?fails+' failed':'all passed');await b.close();process.exit(fails?1:0);})();

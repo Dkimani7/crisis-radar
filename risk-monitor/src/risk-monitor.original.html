@@ -1242,14 +1242,23 @@ function briefingOrder(entry,global){
  return signals.filter(item=>entry[2].includes(item.id)).sort(newestSignalFirst)[0]?.published||'';
 }
 function middleEastFacts(facts,sources){
- const angles=['United States','Iran','Israel','Regional impacts and diplomacy'];
- const sections=angles.map(angle=>{
-  const prefix=angle+' :: ';
-  const items=facts.filter(([label])=>label.startsWith(prefix)).map(([label,copy])=>[label.slice(prefix.length),copy]);
-  return items.length?'<section class="conflict-angle"><h4>'+esc(angle)+'</h4>'+geopoliticsFacts(items,[])+'</section>':'';
- }).join('');
+ const angles=[['United States','us','US'],['Iran','ir','Iran'],['Israel','il','Israel'],['Regional impacts and diplomacy','rg','Region']];
+ const year=crisisEdition.date.slice(0,4);
+ const when=label=>{const d=briefingDate(label);if(d)return d;
+  let m=/^(?:Early |Mid |Late )?([A-Za-z]{3})(?: (\d{4}))?\b/.exec(label);
+  return m&&monthNumbers[m[1]]?(m[2]||year)+'-'+monthNumbers[m[1]]+'-'+(/^Late/.test(label)?'25':/^Mid/.test(label)?'15':'01'):'';};
+ const rows=facts.map(([full,copy])=>{const a=angles.find(([n])=>full.startsWith(n+' :: '));if(!a)return null;const label=full.slice(a[0].length+4);return {a,label,copy,d:when(label)};}).filter(Boolean);
+ const ahead=rows.filter(r=>r.d>crisisEdition.date).sort((x,y)=>x.d.localeCompare(y.d)),past=rows.filter(r=>!(r.d>crisisEdition.date)).sort((x,y)=>y.d.localeCompare(x.d));
+ const tr=r=>{const i=r.label.indexOf(' · '),d=i<0?r.label:r.label.slice(0,i),topic=i<0?'':r.label.slice(i+3);
+  return '<tr class="me-'+r.a[1]+'" data-angle="'+r.a[1]+'"><td class="me-d">'+esc(d)+'</td><td><span class="me-pill">'+esc(r.a[2])+'</span></td><td class="me-t">'+esc(topic)+'</td><td>'+esc(r.copy)+'</td></tr>';};
+ const used=angles.filter(([n])=>rows.some(r=>r.a[0]===n));
+ const key='<p class="me-key">'+used.map(([n,k])=>'<span class="me-'+k+'"><span class="me-dot" aria-hidden="true"></span>'+esc(n)+'</span>').join('')+'</p>';
+ const SHOW=8,head='<thead><tr><th scope="col">Date</th><th scope="col">Angle</th><th scope="col">Topic</th><th scope="col">What happened</th></tr></thead>';
+ const grp=(l,rs)=>'<tbody><tr class="me-sec"><th colspan="4" scope="rowgroup">'+l+'</th></tr>'+rs.map(tr).join('')+'</tbody>';
+ const list='<div class="me-wrap"><table class="me-table">'+head+(ahead.length?grp('Coming up',ahead):'')+grp('Latest first',past.slice(0,SHOW))+'</table></div>'+
+  (past.length>SHOW?'<details class="me-more"><summary>Earlier events ('+(past.length-SHOW)+')</summary><div class="me-wrap"><table class="me-table">'+head+grp('Earlier',past.slice(SHOW))+'</table></div></details>':'');
  const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>The exposure channels are sanctions screening of affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
- return '<div class="conflict-angles">'+sections+impact+'</div>'+
+ return '<div class="conflict-angles me-timeline">'+key+list+impact+'</div>'+
   '<details><summary>Sources</summary>'+sources.map(documentLink).join('')+'</details>';
 }
 function geopoliticsFacts(bullets,sources){

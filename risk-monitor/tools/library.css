@@ -1474,3 +1474,24 @@ font-size:.88rem}
 .cx-srcs li{margin:6px 0}
 @media(max-width:720px){.cx-axis,.cx-row{grid-template-columns:1fr 78px}.cx-axis div,.cx-track,.cx-gtrack{grid-column:1/-1;grid-row:2}.cx-axis span:first-child{display:none}.cx-kpis strong{font-size:22px}}
 .peer-table-wrap{position:relative;max-width:100%}
+/* Visibility pass for CET1 and MREL charts (10 Dec 2026): taller bars, stronger colours, larger labels */
+.cx-axis,.cx-row{grid-template-columns:minmax(160px,250px) minmax(0,1fr) 120px}
+.cx-axis i{font-size:12.5px;color:#43535d}
+.cx-row{padding:16px 0 12px}
+.cx-name strong{font-size:16.5px}
+.cx-track{height:40px;border-radius:8px;background:repeating-linear-gradient(90deg,#f4f5f3 0 calc(12.5% - 1px),#dfe3df calc(12.5% - 1px) 12.5%)}
+.cx-req1{background:repeating-linear-gradient(135deg,#55616d 0 7px,#738190 7px 14px)}
+.cx-req1.local{background:repeating-linear-gradient(135deg,#2f5673 0 7px,#4b7392 7px 14px)}
+.cx-buf{top:8px;height:24px;background:#9fdcc4;border:2px solid #137a5b;border-left:0}
+.cx-reqv{top:-17px;font-size:12px;color:#2b3339;font-weight:750}
+.cx-cet1{top:-6px;bottom:-6px;width:5px;margin-left:-2.5px;background:#18191b;border-radius:3px}
+.cx-cet1 b{left:10px;font-size:15px;font-weight:800;background:#fff;box-shadow:0 1px 4px #0002;padding:1px 6px}
+.cx-gapv strong{font-size:20px;font-weight:800}
+.cx-gtrack{height:32px;border-radius:8px;background:#eceeec}
+.cx-gtrack i{background:#137a5b;border-radius:8px}
+.cx-gtrack u{border-left:3px dashed #C8102E}
+.cx-legend{font-size:13px;color:#30363a}
+.cx-legend i{width:18px;height:12px}
+@media(max-width:720px){.cx-axis,.cx-row{grid-template-columns:1fr 84px}.cx-axis div,.cx-track,.cx-gtrack{grid-column:1/-1;grid-row:2}.cx-axis span:first-child{display:none}.cx-gapv strong{font-size:17px}.cx-cet1 b{font-size:13px}}
+.cx-row.me{margin-left:-10px}
+.cx-cet1.end b{left:auto;right:10px}

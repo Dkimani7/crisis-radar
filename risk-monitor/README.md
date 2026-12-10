@@ -631,7 +631,12 @@ The Financial impact tab stays as before.
 - The front-page crisis checkpoint follows POLICY.md §6b.
 
 ### S&R News → Capital
-- **Capital** is a top-level tab after Resolution, with **Prudential requirements** (`#news/capital`) and **MREL** (`#news/mrel`; `#news/ssm/mrel` still opens it). Both left Supervision → SSM.
+- **Capital** is a top-level tab after Resolution, with **Prudential requirements** (`#news/capital`) and **MREL and TLAC** (`#news/mrel`; `#news/ssm/mrel` still opens it). Both left Supervision → SSM.
+- **MREL and TLAC** has three tabs, like Prudential requirements:
+  - **Santander** (`#news/mrel`): requirement cards, definitions and every figure with its source.
+  - **Peers** (`#news/mrel/peers`): 12 banks' MREL or TLAC ratio against their requirement, by % of RWAs or % of leverage exposure. Controls for peer group (Spain, Europe, International), view (ratio vs requirement, headroom, table) and sort (headroom, requirement, ratio), remembered per browser. EU requirements include the combined buffer where the bank states it separately; US TLAC and UK MREL follow local rules. The ⓘ drawer gives method, sources and banks not yet shown. Data: **MREL peers** sheet (`tools/seed_mrel_peers.py`).
+  - **News** (`#news/mrel/news`): MREL, TLAC and eligible-liability items.
+- **Middle East conflict** brief: one table (Date · Angle · Topic · What happened), colour-coded United States / Iran / Israel / Region, upcoming items first, then latest first; eight rows shown, earlier events folded.
 - Prudential requirements has three tabs:
   - **SREP outcome** (`#news/capital`):
     - the average CET1 requirement stack, with Santander alongside;

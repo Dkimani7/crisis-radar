@@ -1479,7 +1479,7 @@ function srAuthority(k){
 }
 // MREL & TLAC: Santander's requirement against what it holds
 const mrelRows=()=>(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'MREL and TLAC'):[]).map(r=>({...r,date:rmAsDate(r.Date)||String(r.Date||''),v:parseFloat(r.Value),req:parseFloat(r.Requirement)}));
-function srMrel(){
+function srMrel(part){
  const rows=mrelRows(),san=rows.filter(r=>/^(MREL|TLAC)$/.test(r.Metric));
  const TLAC_MIN={'% of RWAs':18,'% of leverage exposure':6.75};
  const series=[['MREL','% of RWAs'],['MREL','% of leverage exposure'],['TLAC','% of RWAs'],['TLAC','% of leverage exposure']].map(([m,b])=>{const s=san.filter(r=>r.Metric===m&&r.Basis===b).sort((x,y)=>x.date.localeCompare(y.date));
@@ -1496,7 +1496,8 @@ function srMrel(){
  const ctx='<section class="panel mt-ctx"><div><h2>What they are</h2><p><b>MREL</b> (EU, set bank by bank by the SRB and communicated by Banco de España) is the minimum own funds and eligible liabilities a bank must hold so it can be bailed in. <b>TLAC</b> (FSB standard for global systemically important banks such as Santander) is a common minimum of loss-absorbing capacity. For Santander’s resolution group the TLAC subordination requirement is the binding one.</p></div>'+
   (sector.length?'<div class="mt-sector">'+sector.map(r=>'<div><span class="eyebrow">'+esc(r.Metric)+'</span><b>'+esc(r.Value)+'%</b><span>'+esc(r.Basis)+' · '+esc(fmtD(r.date))+'</span><small>'+esc(r.Note||'')+'</small><a class="wg-link" href="'+esc(r.URL)+'" target="_blank" rel="noopener noreferrer">'+esc(r.Source)+' ↗</a></div>').join('')+'</div>':'')+'</section>';
  const news=[...srRes(),...srSup()].filter(x=>/MREL|TLAC|eligible liabilit|loss[- ]absorb/i.test([x.title,x.text].join(' '))).map(srNewsRow);
- return '<div class="section"><p class="meta sr-intro">Santander’s loss-absorbing capacity against its requirements, separate from the capital stack.</p><div class="mt-cards">'+series+'</div>'+ctx+table+stickyFilters('Search',srSearch())+srRows(news,'MREL and TLAC news','No MREL or TLAC news in this edition.')+'</div>';
+ if(part==='news')return '<div class="section">'+stickyFilters('Search',srSearch())+srRows(news,'MREL and TLAC news','No MREL or TLAC news in this edition.')+'</div>';
+ return '<div class="section"><p class="meta sr-intro">Santander’s loss-absorbing capacity against its requirements, separate from the capital stack.</p><div class="mt-cards">'+series+'</div>'+ctx+table+(part==='main'?'':stickyFilters('Search',srSearch())+srRows(news,'MREL and TLAC news','No MREL or TLAC news in this edition.'))+'</div>';
 }
 const workspaceAuth=workspace;
 workspace=function(key){const r=activeRoute.split('?')[0];
@@ -2143,7 +2144,7 @@ if(RM_SCOPE!=='crisis'){
    Prudential requirements = SREP 2026 outcomes (visual), Pillar 2 view by bank, peer CET1 stacks (elements can be isolated).
    MREL = the MREL and TLAC page, moved out of Supervision → SSM. #news/ssm/mrel still opens it. */
 for(const h of ['#news/capital','#news/ssm/mrel']){const i=SR_SSM.findIndex(([x])=>x===h);if(i>=0)SR_SSM.splice(i,1);}
-const SR_CAP=[['#news/capital','Prudential requirements'],['#news/capital/news','Capital News'],['#news/mrel','MREL']];
+const SR_CAP=[['#news/capital','Prudential requirements'],['#news/capital/news','Capital News'],['#news/mrel','MREL and TLAC']];
 const srWhereCap=srWhere;
 srWhere=function(){const r=activeRoute.split('?')[0];if(r==='#news/capital')return ['cap','pru'];if(r==='#news/capital/news')return ['cap','news'];if(r==='#news/mrel'||r==='#news/ssm/mrel')return ['cap','mrel'];return srWhereCap();};
 supervisoryReferenceNav=function(){
@@ -2542,7 +2543,7 @@ function cxBars(banks){
    :b.req!=null?'<i class="cx-req1'+(b.ecb?'':' local')+'" style="width:'+w(b.req)+'" title="CET1 requirement '+libPct(b.req)+' ('+b.yr+'); split not published"></i>':'';
   return '<div class="cx-row'+(b.me?' me':'')+'"'+cxRowAttrs(b)+'><div class="cx-name"><strong>'+esc(b.name)+'</strong><span class="meta">'+esc(b.sub||'')+' · CET1 '+esc(b.cet1Src||'')+'</span><span class="cx-tags">'+cxTags(b)+'</span></div>'+
    '<div class="cx-track">'+parts+(b.req!=null&&b.cet1!=null&&b.cet1>b.req?'<span class="cx-buf" style="left:'+w(b.req)+';width:'+w(b.cet1-b.req)+'"></span>':'')+
-   (b.req!=null?'<span class="cx-reqv" style="left:'+w(b.req)+'">'+libPct(b.req)+'</span>':'')+(b.cet1!=null?'<span class="cx-cet1" style="left:'+w(b.cet1)+'"><b>'+libPct(b.cet1)+'</b></span>':'')+'</div>'+
+   (b.req!=null?'<span class="cx-reqv" style="left:'+w(b.req)+'">'+libPct(b.req)+'</span>':'')+(b.cet1!=null?'<span class="cx-cet1'+(b.cet1/scale>.8?' end':'')+'" style="left:'+w(b.cet1)+'"><b>'+libPct(b.cet1)+'</b></span>':'')+'</div>'+
    '<div class="cx-gapv"><strong>'+(b.gap==null?'—':b.gap+' bp')+'</strong><small>'+(b.gap==null?'no requirement':'buffer gap')+'</small></div></div>';}).join('')+'</div>'+
   '<div class="cx-legend"><span><i style="background:#a9afb4"></i>Pillar 1</span>'+LIB_PARTS.slice(1).map(([,l,c])=>'<span><i style="background:'+c+'"></i>'+esc(l)+'</span>').join('')+
   '<span><i class="cx-k-req1"></i>Requirement, split not published</span><span><i class="cx-k-local"></i>Local (non-ECB) requirement</span><span><i class="cx-k-buf"></i>Buffer gap</span><span><i class="cx-k-cet1"></i>Latest CET1 ratio</span></div>';
@@ -2594,3 +2595,104 @@ document.addEventListener('click',e=>{
  cxSave({cohort:box.dataset.cohort,view:box.dataset.view,sort:box.dataset.sort});cxApply(box);
 });
 new MutationObserver(()=>document.querySelectorAll('.cx:not([data-cx-ready])').forEach(box=>{box.dataset.cxReady='1';cxApply(box);})).observe(document.documentElement,{childList:true,subtree:true});
+
+/* ---------- Capital › MREL and TLAC in three tabs, like Prudential requirements (10 Dec 2026) ----------
+   Santander: requirement against holdings, definitions, all figures. Peers: loss-absorbing capacity against each bank's
+   requirement, by RWAs or leverage exposure, with peer group, view and sort controls. News: MREL and TLAC items.
+   Peer figures come from the "MREL peers" sheet and are shown as each source states them. */
+const MREL_TABS=[['#news/mrel','Santander'],['#news/mrel/peers','Peers'],['#news/mrel/news','News']];
+const srWhereMrel=srWhere;
+srWhere=function(){return MREL_TABS.some(([h])=>h===capRoute())||capRoute()==='#news/ssm/mrel'?['cap','mrel']:srWhereMrel();};
+const srNavMrel=supervisoryReferenceNav;
+supervisoryReferenceNav=function(){const h=srNavMrel(),r=capRoute()==='#news/ssm/mrel'?'#news/mrel':capRoute();
+ return MREL_TABS.some(([x])=>x===r)?h.replace(/<\/div>$/,srNav(MREL_TABS.map(([x,l])=>[x,l,x===r]),'MREL and TLAC','sr-l3')+'</div>'):h;};
+const MX_VIEWS=[['bars','Ratio vs requirement'],['gap','Headroom'],['table','Table']];
+const MX_BASES=[['rwa','% of RWAs'],['lre','% of leverage exposure']];
+const MX_SORTS=[['gap','Headroom'],['req','Requirement'],['ratio','Ratio']];
+const mxPrefs=()=>{try{return JSON.parse(localStorage.getItem('risk-monitor.mrel')||'{}')||{};}catch{return {};}};
+const mxSave=p=>{try{localStorage.setItem('risk-monitor.mrel',JSON.stringify(p));}catch{}};
+function mxBanks(){
+ const rows=typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'MREL peers'):[];
+ const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x;};
+ return rows.filter(r=>r.Bank).map(r=>{const me=/^true$/i.test(String(r.Santander));
+  const o={name:r.Bank,me,grp:me?'san':String(r.Cohort||'').trim()||'europe',fw:r.Framework||'',date:rmAsDate(r.Date)||String(r.Date||''),basis:r['Requirement basis']||'',quality:r['Source quality']||'',note:r.Note||'',sources:r.Sources||'',
+   rwa:n(r['Ratio % RWAs']),rwaReq:n(r['Requirement % RWAs']),lre:n(r['Ratio % leverage']),lreReq:n(r['Requirement % leverage'])};
+  o.rwaGap=o.rwa!=null&&o.rwaReq!=null?Math.round((o.rwa-o.rwaReq)*10)/10:null;o.lreGap=o.lre!=null&&o.lreReq!=null?Math.round((o.lre-o.lreReq)*10)/10:null;return o;});
+}
+const mxPct=v=>v==null?'—':(Math.round(v*10)/10).toFixed(1)+'%';
+const mxPp=v=>v==null?'—':(v>=0?'+':'')+v.toFixed(1)+' pp';
+function mxSeg(kind,label,items,on){
+ return '<div class="cx-ctl"><span class="cx-ctl-l" id="mx-'+kind+'-l">'+label+'</span><div class="cx-seg" role="group" aria-labelledby="mx-'+kind+'-l">'+
+  items.map(([k,l])=>'<button type="button" data-mx="'+kind+'" data-v="'+k+'" aria-pressed="'+(k===on)+'">'+l+'</button>').join('')+'</div></div>';
+}
+function mxTags(b,base){
+ const t=[b.fw&&b.fw!=='MREL'?b.fw:'',b[base+'Req']==null?'Requirement not public':'',b[base]==null?'Ratio not disclosed':'',/press/i.test(b.quality)?'Press reprint':'',b.date&&b.date<'2026-06-30'?'At '+fmtD(b.date).replace(/^\d+ /,''):''];
+ return t.filter(Boolean).map(x=>'<span class="cx-tag'+(x==='Press reprint'?' warn':'')+'">'+esc(x)+'</span>').join('');
+}
+const mxAttrs=(b,base)=>' data-grp="'+esc(b.grp)+'" data-gap="'+(b[base+'Gap']??'')+'" data-req="'+(b[base+'Req']??'')+'" data-ratio="'+(b[base]??'')+'"';
+function mxBars(banks,base){
+ const scale=Math.ceil((Math.max(base==='rwa'?30:10,...banks.map(b=>Math.max(b[base]||0,b[base+'Req']||0)))+1)/(base==='rwa'?5:2))*(base==='rwa'?5:2),w=v=>(v/scale*100).toFixed(2)+'%';
+ const step=base==='rwa'?5:2,ticks=[];for(let t=0;t<=scale;t+=step)ticks.push(t);
+ return '<div class="cx-axis" aria-hidden="true"><span></span><div>'+ticks.map(t=>'<i style="left:'+w(t)+'">'+t+'%</i>').join('')+'</div><span></span></div>'+
+  '<div class="cx-list">'+banks.map(b=>{const v=b[base],q=b[base+'Req'],g=b[base+'Gap'];
+  return '<div class="cx-row'+(b.me?' me':'')+'"'+mxAttrs(b,base)+'><div class="cx-name"><strong>'+esc(b.name)+'</strong><span class="meta">'+esc(b.fw)+' · '+esc(fmtD(b.date))+'</span><span class="cx-tags">'+mxTags(b,base)+'</span></div>'+
+   '<div class="cx-track">'+(q!=null?'<i class="cx-req1" style="width:'+w(q)+'" title="Requirement '+mxPct(q)+'"></i>':'')+
+   (q!=null&&v!=null&&v>q?'<span class="cx-buf" style="left:'+w(q)+';width:'+w(v-q)+'"></span>':'')+
+   (q!=null?'<span class="cx-reqv" style="left:'+w(q)+'">'+mxPct(q)+'</span>':'')+(v!=null?'<span class="cx-cet1'+(v/scale>.8?' end':'')+'" style="left:'+w(v)+'"><b>'+mxPct(v)+'</b></span>':'')+'</div>'+
+   '<div class="cx-gapv"><strong>'+mxPp(g)+'</strong><small>'+(g==null?(v==null?'not disclosed':'no requirement'):'headroom')+'</small></div></div>';}).join('')+'</div>'+
+  '<div class="cx-legend"><span><i class="cx-k-req1"></i>Requirement (including combined buffer where stated)</span><span><i class="cx-k-buf"></i>Headroom</span><span><i class="cx-k-cet1"></i>Latest ratio</span></div>';
+}
+function mxGap(banks,base){
+ const san=banks.find(b=>b.me),max=Math.max(1,...banks.map(b=>b[base+'Gap']||0)),w=v=>(Math.max(0,v)/max*100).toFixed(2)+'%',sg=san?san[base+'Gap']:null;
+ return '<div class="cx-list cx-gaplist">'+banks.map(b=>{const g=b[base+'Gap'];return '<div class="cx-row'+(b.me?' me':'')+'"'+mxAttrs(b,base)+'><div class="cx-name"><strong>'+esc(b.name)+'</strong><span class="cx-tags">'+mxTags(b,base)+'</span></div>'+
+  '<div class="cx-gtrack">'+(g!=null?'<i style="width:'+w(g)+'"></i>':'<em>'+(b[base]==null?'Not disclosed on this basis':'Requirement not public · ratio '+mxPct(b[base]))+'</em>')+(sg!=null?'<u style="left:'+w(sg)+'"></u>':'')+'</div>'+
+  '<div class="cx-gapv"><strong>'+mxPp(g)+'</strong><small>'+(g==null?'':mxPct(b[base])+' vs '+mxPct(b[base+'Req']))+'</small></div></div>';}).join('')+'</div>'+
+  (sg!=null?'<div class="cx-legend"><span><i class="cx-k-gap"></i>Headroom: latest ratio less requirement</span><span><i class="cx-k-sanline"></i>Santander, '+mxPp(sg)+'</span></div>':'');
+}
+function mxTable(banks){
+ return '<div class="tablebox peer-table-wrap"><table class="rt-table"><thead><tr><th>Bank</th><th>Framework</th><th>Date</th><th>% RWAs</th><th>Requirement</th><th>Headroom</th><th>% leverage</th><th>Requirement</th><th>Basis and note</th></tr></thead><tbody class="cx-list">'+
+  banks.map(b=>'<tr class="'+(b.me?'me':'')+'"'+mxAttrs(b,'rwa')+'><td><b>'+esc(b.name)+'</b></td><td>'+esc(b.fw)+'</td><td>'+esc(fmtD(b.date))+'</td><td><b>'+mxPct(b.rwa)+'</b></td><td>'+mxPct(b.rwaReq)+'</td><td>'+mxPp(b.rwaGap)+'</td><td>'+mxPct(b.lre)+'</td><td>'+mxPct(b.lreReq)+'</td><td class="mini">'+esc([b.basis,b.note].filter(Boolean).join('. '))+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function mrelPeers(){
+ const banks=mxBanks();if(!banks.length)return '<p class="meta">No MREL peer figures in the workbook.</p>';
+ const p=mxPrefs(),pick=(l,k,d)=>l.some(c=>c[0]===k)?k:d;
+ const cohort=pick(CX_COHORTS,p.cohort,'all'),view=pick(MX_VIEWS,p.view,'bars'),basis=pick(MX_BASES,p.basis,'rwa'),sort=pick(MX_SORTS,p.sort,'gap');
+ const san=banks.find(b=>b.me);
+ const kpis=san?'<div class="cx-kpis">'+[['Santander MREL',mxPct(san.rwa),'% of RWAs · '+fmtD(san.date)],['Requirement',mxPct(san.rwaReq),'Including combined buffer'],['Headroom',mxPp(san.rwaGap),'Ratio less requirement'],['Rank by headroom','<span data-mx-rank>—</span>','<span data-mx-rankof></span>']]
+  .map(([l,v,n])=>'<div><span>'+l+'</span><strong>'+v+'</strong><small>'+n+'</small></div>').join('')+'</div>':'';
+ const srcs=banks.map(b=>'<li><strong>'+esc(b.name)+'</strong> · '+esc(b.quality)+(b.basis?' · '+esc(b.basis):'')+'<ul>'+libLines(b.sources).map(([l,u])=>'<li>'+libLink(l,u)+'</li>').join('')+'</ul></li>').join('');
+ const drawer='<dialog class="cet1-drawer" aria-labelledby="mx-drawer-title"><div class="cet1-drawer-head"><h2 id="mx-drawer-title">MREL and TLAC figures and sources</h2><form method="dialog"><button type="submit" autofocus>Close</button></form></div>'+
+  '<h3>Method</h3><p>Headroom is the latest reported ratio less the requirement. Where a bank states its combined buffer requirement separately, it is added to the requirement so that EU banks compare on the same footing as Santander. Ratios and requirements can have different reference dates. US TLAC (Federal Reserve) and UK MREL (Bank of England) follow local rules and are not like-for-like with EU MREL set by the SRB. Rows marked Press reprint rest on a reprint of the bank’s release, not the bank’s own site.</p>'+
+  '<h3>Not yet shown</h3><p>Deutsche Bank (surplus of €22bn over MREL and TLAC requirements at Q2 2026; ratios not found), ING, Nordea, Crédit Agricole, Sabadell, HSBC, Bank of America and UBS: figures not confirmed against a bank release in the sources checked.</p>'+
+  '<h3>Banks</h3><ul class="cx-srcs">'+srcs+'</ul></dialog>';
+ return '<section class="panel lib-capital cap-cet1 cx mx" data-cohort="'+cohort+'" data-view="'+view+'" data-basis="'+basis+'" data-sort="'+sort+'"><div class="sectionhead"><div><h2><button class="cet1-title" type="button" data-cet1-open aria-haspopup="dialog">Loss-absorbing capacity vs requirement <span class="cet1-info" aria-hidden="true">ⓘ</span></button></h2>'+
+  '<p class="meta">'+banks.length+' banks · latest reported MREL or TLAC ratio · requirement as each bank states it</p></div></div>'+drawer+kpis+
+  '<div class="cx-ctls">'+mxSeg('cohort','Peers',CX_COHORTS,cohort)+mxSeg('basis','Basis',MX_BASES,basis)+mxSeg('view','View',MX_VIEWS,view)+mxSeg('sort','Sort by',MX_SORTS,sort)+'</div>'+
+  '<p class="meta cx-note" data-mx-intl>International rows use local rules: US TLAC (Federal Reserve) and UK MREL (Bank of England).</p>'+
+  MX_BASES.map(([k])=>'<div class="cx-pane mx-pane" data-pane="bars" data-b="'+k+'">'+mxBars(banks,k)+'</div><div class="cx-pane mx-pane" data-pane="gap" data-b="'+k+'">'+mxGap(banks,k)+'</div>').join('')+
+  '<div class="cx-pane mx-pane" data-pane="table" data-b="all">'+mxTable(banks)+'</div></section>';
+}
+function mxApply(box){
+ const {cohort,sort,basis,view}=box.dataset,key={gap:'gap',req:'req',ratio:'ratio'}[sort];
+ box.querySelectorAll('.mx-pane').forEach(p=>p.hidden=!(p.dataset.pane===view&&(p.dataset.b===basis||p.dataset.b==='all')));
+ box.querySelectorAll('[data-grp]').forEach(el=>{el.hidden=!(cohort==='all'||el.dataset.grp==='san'||String(el.dataset.grp).split(' ').includes(cohort));});
+ box.querySelectorAll('.cx-list').forEach(list=>{const v=el=>el.dataset[key]===''?null:Number(el.dataset[key]);
+  [...list.children].sort((a,b)=>{const x=v(a),y=v(b);return x==null&&y==null?0:x==null?1:y==null?-1:y-x;}).forEach(r=>list.appendChild(r));});
+ const rows=[...box.querySelectorAll('.mx-pane[data-pane="gap"][data-b="'+basis+'"] .cx-row')].filter(r=>!r.hidden&&r.dataset.gap!=='').sort((a,b)=>b.dataset.gap-a.dataset.gap);
+ const i=rows.findIndex(r=>r.dataset.grp==='san'),rk=box.querySelector('[data-mx-rank]'),of=box.querySelector('[data-mx-rankof]');
+ if(rk)rk.textContent=i<0?'—':(i+1)+' of '+rows.length;if(of)of.textContent=i<0?'':'Banks shown with a published requirement, '+(basis==='rwa'?'% of RWAs':'% of leverage exposure');
+ const n=box.querySelector('[data-mx-intl]');if(n)n.hidden=!(cohort==='all'||cohort==='international');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('.mx [data-mx]');if(!b)return;
+ const box=b.closest('.mx');box.dataset[b.dataset.mx]=b.dataset.v;
+ b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ mxSave({cohort:box.dataset.cohort,view:box.dataset.view,basis:box.dataset.basis,sort:box.dataset.sort});mxApply(box);
+});
+new MutationObserver(()=>document.querySelectorAll('.mx:not([data-mx-ready])').forEach(box=>{box.dataset.mxReady='1';mxApply(box);})).observe(document.documentElement,{childList:true,subtree:true});
+const workspaceMrel=workspace;
+workspace=function(key){const r=capRoute();
+ if(key==='news'&&(r==='#news/mrel'||r==='#news/ssm/mrel'))return srFrame('Capital · MREL and TLAC · Santander: loss-absorbing capacity against its requirements.',srMrel('main'));
+ if(key==='news'&&r==='#news/mrel/peers')return srFrame('Capital · MREL and TLAC · Peers: each bank’s MREL or TLAC ratio against its requirement.',mrelPeers());
+ if(key==='news'&&r==='#news/mrel/news')return srFrame('Capital · MREL and TLAC · News: resolution and supervision items on MREL, TLAC and eligible liabilities.',srMrel('news'));
+ return workspaceMrel(key);};
