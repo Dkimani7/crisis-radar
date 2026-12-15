@@ -416,6 +416,16 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - **Resolution:** **SRB** (the SRB pages, including **Resolution tools**: Sale of business · Bridge institution · Asset separation · Bail-in, with where each was applied, `tools/seed_tools.py`) | **Banco de España** (`#news/bde`, preventive authority) | **FROB** (`#news/frob`, executive authority) | **EDIS** (Progress: where it stands, a stage tracker and the sourced milestones from the EDIS milestones sheet, `tools/seed_edis.py` · News). The BdE and FROB pages show the role, sourced key facts, the SRB → BdE → FROB chain, people from the Organigram, milestones (Resolution authority items sheet, `tools/seed_authorities.py`) and news mentioning the authority. Other resolution authorities stays reachable at `#news/nra` but is off the nav.
 - **Calendar:** supervisory and resolution dates in the Crisis calendar component, with duplicates removed.
 
+## Front Page: actual threats before potential disruption (15 Dec 2026)
+
+An incident that has happened ranks above a vote, deadline or forecast (POLICY §6b). An incident counts when its Incident Group is set, its Stage is confirmed or reported, and its Incident Tags are Cyber, Fraud, AI, Operational, Third party or Physical.
+- **Dark panel:** with such an incident at Watch or above, it reads "Active threat". The next checkpoint moves to a line at its foot.
+- **Leads:** threats come first, ranked by severity, then Santander relevance, then date. Other leads follow in the desk's order.
+- **Labour, tax and conduct items** (ERE, bank tax) are not threats in this sense.
+- **Code:** `tools/library.js` ("Front Page: actual threats"). Test: `tests/crisis_refresh.js`.
+
+In the 15 Dec edition: Redsys leads, then Caixa, the Gulf war, the bank-tax vote and the CSLL rise.
+
 ## Crisis refresh: edition of 15 December 2026 (new items 10 – 15 Dec; window 19 Nov – 15 Dec)
 
 **Incident sweep (added the same day, POLICY §3a).** The first cut of this edition missed several cyber, fraud and data-leak events. A dedicated sweep added R107–R114 and incidents BV499–BV504. The edition is now 32 signals: 1 High, 12 Watch, 19 Low. The PDF holds 8 items.

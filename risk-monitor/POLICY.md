@@ -174,7 +174,21 @@ The page never edits a workbook row. A lens applies only while that view is draw
 
 ---
 
-## 6b. Front-page checkpoint (Settings: front_checkpoint_label / _title / _text)
+## 6b. Front page: actual threats before potential disruption
+
+**Rule.** An actual threat always ranks above a potential disruption on the front page.
+- An **actual threat** has already happened: an incident (Incident Group set) with Stage `confirmed` or `reported` whose Incident Tags name a threat (Cyber, Fraud, AI, Operational, Third party, Physical). Examples: a breach, theft, fraud, outage or attack, at Santander, a provider it uses, or a peer. Labour, tax and conduct items (ERE talks, a tax vote, a fine) are not actual threats in this sense.
+- A **potential disruption** has not happened yet: a vote, deadline, consultation, scheduled decision or forecast.
+- An unverified claim (Stage `claimed`) ranks with potential disruption until it is confirmed.
+
+**How the page applies it** (`tools/library.js`, "Front Page: actual threats"):
+1. **Dark panel.** When the edition holds an actual threat at Watch or above, the dark panel shows the highest-ranked one as "Active threat". The next checkpoint moves to a line at the foot of the panel and stays first in Coming up. With no actual threat, the panel shows the checkpoint as before.
+2. **Leads.** Front-page leads put actual threats first, ranked by severity, then Santander relevance (direct, indirect, context), then the newest date. Potential items follow in the desk's Front Page order.
+3. **Headline.** `front_headline` names the leading actual threat first.
+
+The order is enforced in code, so a Front Page number in the workbook cannot put a vote above a live incident.
+
+### Front-page checkpoint (Settings: front_checkpoint_label / _title / _text)
 
 The dark "Next dated crisis checkpoint" card names the next dated event that can change a crisis assessment. Agent steps:
 1. Take the next future Events row tied to the highest-rated risk in the edition (High first, then Santander-specific Watch items).

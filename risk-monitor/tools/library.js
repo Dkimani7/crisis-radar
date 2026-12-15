@@ -2696,3 +2696,26 @@ workspace=function(key){const r=capRoute();
  if(key==='news'&&r==='#news/mrel/peers')return srFrame('Capital · MREL and TLAC · Peers: each bank’s MREL or TLAC ratio against its requirement.',mrelPeers());
  if(key==='news'&&r==='#news/mrel/news')return srFrame('Capital · MREL and TLAC · News: resolution and supervision items on MREL, TLAC and eligible liabilities.',srMrel('news'));
  return workspaceMrel(key);};
+
+/* ===== Front Page: actual threats before potential disruption (15 Dec 2026, POLICY §6b).
+   An actual threat is an incident that has happened: a signal listed on the Incidents page (Incident Group set) whose
+   Stage is confirmed or reported and whose Incident Tags name a threat (Cyber, Fraud, AI, Operational, Third party, Physical).
+   Labour, tax and conduct items are not threats in this sense. Those lead the front page, ranked by severity, then Santander relevance, then date.
+   Potential disruption (votes, deadlines, scheduled events) follows in the desk's order. When an actual threat at Watch
+   or above is in the edition, the dark panel shows it as "Active threat" and the next checkpoint moves to a line below. ===== */
+const FT_SEV={Critical:0,High:1,Watch:2,Low:3},FT_REL={direct:0,indirect:1,context:2};
+function frontIsThreat(s){const t=[].concat(s&&s.incidentTags||[]).join(' ');return !!(s&&s.incidentGroup&&/^(confirmed|reported)$/i.test(String(s.stage||''))&&/Cyber|Fraud|Operational|Third party|Physical|AI/i.test(t));}
+function frontThreatRank(a,b){return (FT_SEV[a.level]??9)-(FT_SEV[b.level]??9)||(FT_REL[a.relevance]??9)-(FT_REL[b.relevance]??9)||String(b.published||'').localeCompare(String(a.published||''));}
+function frontThreats(){return signals.filter(s=>frontIsThreat(s)&&(FT_SEV[s.level]??9)<=2).sort(frontThreatRank);}
+frontPicks=function(){const p=signals.filter(s=>s.frontOrder);
+ return p.filter(frontIsThreat).sort(frontThreatRank).concat(p.filter(s=>!frontIsThreat(s)).sort((a,b)=>a.frontOrder-b.frontOrder));};
+{const homeThreat=home;
+ home=function(){const h=homeThreat(),t=frontThreats()[0];if(!t)return h;
+  const i=h.indexOf('<article class="panel feature dark">'),j=i<0?-1:h.indexOf('</article>',i);if(j<0)return h;
+  const first=String(t.text||'').match(/^.{40,260}?[.!?](?=\s|$)/),st=DB.settings||{};
+  const body=first?first[0]:(t.reason||String(t.text||'').slice(0,240).replace(/\s+\S*$/,'')+'…');
+  const day=String(t.date||'').split(/\s*[–-]\s*/)[0];
+  const next=st.front_checkpoint_title?'<p class="front-next"><span>Next checkpoint · '+esc(st.front_checkpoint_label||'')+'</span> '+esc(st.front_checkpoint_title)+'</p>':'';
+  const panel='<article class="panel feature dark threat"><div class="eyebrow">Active threat · '+esc(t.level)+'</div><div class="date">'+esc(day)+'</div><h2>'+esc(t.shortTitle||t.title)+'</h2><p>'+esc(body)+'</p>'+
+   '<a class="link" href="#crisis/incident/'+esc(t.id)+'">Open the incident →</a>'+next+'</article>';
+  return h.slice(0,i)+panel+h.slice(j+10);};}

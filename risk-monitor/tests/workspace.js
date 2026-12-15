@@ -98,9 +98,9 @@ log(sug===null||/Suggested · (High|Critical)/.test(sug),'suggestions show their
 // front page picks
 const k5=await p.evaluate(()=>{const s=wsLive().find(s=>s.board&&!s.frontOrder&&s.level==='High');return s.edition_date+'|'+s.id;});
 await p.click(`[data-ws-edit="${k5}"]`);await p.waitForTimeout(200);await p.check(`[data-ws-form="${k5}"] input[name=front]`);await p.click(`[data-ws-form="${k5}"] button[type=submit]`);await p.waitForTimeout(800);
-log(await p.evaluate(k=>wsRow(k).frontOrder===5&&wsFront().length===5,k5),'More → Lead story adds it at the end of the front-page list');
+log(await p.evaluate(k=>wsRow(k).frontOrder===6&&wsFront().length===6,k5),'More → Lead story adds it at the end of the front-page list');
 await p.click('[data-wk-area=front]');await p.waitForTimeout(200);await p.click(`.ws-front [data-ws-front-move="${k5}"][data-dir="-1"]`);await p.waitForTimeout(800);await p.click('[data-wk-area=crisis]');await p.waitForTimeout(200);
-log(await p.evaluate(k=>wsRow(k).frontOrder===4,k5),'↑ moves it up the front page');
+log(await p.evaluate(k=>wsRow(k).frontOrder===5,k5),'↑ moves it up the front page');
 // what changes
 await p.click('.wk-head [data-ws-diff]');await p.waitForTimeout(200);
 const diff=await p.evaluate(()=>document.querySelector('#detail .ws-diff').innerText);
@@ -132,7 +132,7 @@ log(after.n>=32&&after.short&&/26 Nov 2026, 14:05 by Test Publisher/.test(after.
 log(/Test Publisher/.test(fs.readFileSync(FILE,'utf8'))&&fs.readdirSync(W).length===1,'publishing saves into Risk Monitor.html itself (the reader copy goes to downloads)',fs.readdirSync(W));
 const rp=await ctx.newPage();rp.on('pageerror',e=>errs.push('reader: '+e.message));await rp.goto('file://'+encodeURI(FILE)+'#home');await rp.waitForTimeout(500);
 const rd=await rp.evaluate(()=>({stamp:document.querySelector('main .edition').innerText,head:document.querySelector('main .feature:not(.dark) h1')?.innerText,lead:document.querySelectorAll('main .feature:not(.dark) p').length,dormant:!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('.ws-tabs,[data-ws-tick]'),r999:!!wsAll||true}));
-log(/26 Nov 2026, 14:05 by Test Publisher/.test(rd.stamp)&&rd.head==='TEST front headline'&&rd.lead===5&&rd.dormant,'the same file, opened plainly, shows the new publication read-only',rd);
+log(/26 Nov 2026, 14:05 by Test Publisher/.test(rd.stamp)&&rd.head==='TEST front headline'&&rd.lead===6&&rd.dormant,'the same file, opened plainly, shows the new publication read-only',rd);
 log(await rp.evaluate(()=>!(DB.workspace||[]).some(s=>s.ws==='Bin')&&!allSignalRows().some(x=>/TEST pasted story/.test(x.src&&x.src.title||x.headline||''))),'readers see no binned items and no unpublished drafts');
 await rp.close();
 // versions: view the first publication, restore it as the draft

@@ -1976,6 +1976,11 @@ font-size:.88rem}
 @media(max-width:720px){.cx-axis,.cx-row{grid-template-columns:1fr 84px}.cx-axis div,.cx-track,.cx-gtrack{grid-column:1/-1;grid-row:2}.cx-axis span:first-child{display:none}.cx-gapv strong{font-size:17px}.cx-cet1 b{font-size:13px}}
 .cx-row.me{margin-left:-10px}
 .cx-cet1.end b{left:auto;right:10px}
+/* Front Page: active threat panel */
+.panel.feature.dark.threat{box-shadow:inset 6px 0 0 #e0353b}
+.panel.feature.dark.threat .eyebrow{color:#ff8a8e}
+.front-next{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:14px;opacity:.9}
+.front-next span{font-weight:700;margin-right:4px}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -6668,6 +6673,29 @@ workspace=function(key){const r=capRoute();
  if(key==='news'&&r==='#news/mrel/peers')return srFrame('Capital · MREL and TLAC · Peers: each bank’s MREL or TLAC ratio against its requirement.',mrelPeers());
  if(key==='news'&&r==='#news/mrel/news')return srFrame('Capital · MREL and TLAC · News: resolution and supervision items on MREL, TLAC and eligible liabilities.',srMrel('news'));
  return workspaceMrel(key);};
+
+/* ===== Front Page: actual threats before potential disruption (15 Dec 2026, POLICY §6b).
+   An actual threat is an incident that has happened: a signal listed on the Incidents page (Incident Group set) whose
+   Stage is confirmed or reported and whose Incident Tags name a threat (Cyber, Fraud, AI, Operational, Third party, Physical).
+   Labour, tax and conduct items are not threats in this sense. Those lead the front page, ranked by severity, then Santander relevance, then date.
+   Potential disruption (votes, deadlines, scheduled events) follows in the desk's order. When an actual threat at Watch
+   or above is in the edition, the dark panel shows it as "Active threat" and the next checkpoint moves to a line below. ===== */
+const FT_SEV={Critical:0,High:1,Watch:2,Low:3},FT_REL={direct:0,indirect:1,context:2};
+function frontIsThreat(s){const t=[].concat(s&&s.incidentTags||[]).join(' ');return !!(s&&s.incidentGroup&&/^(confirmed|reported)$/i.test(String(s.stage||''))&&/Cyber|Fraud|Operational|Third party|Physical|AI/i.test(t));}
+function frontThreatRank(a,b){return (FT_SEV[a.level]??9)-(FT_SEV[b.level]??9)||(FT_REL[a.relevance]??9)-(FT_REL[b.relevance]??9)||String(b.published||'').localeCompare(String(a.published||''));}
+function frontThreats(){return signals.filter(s=>frontIsThreat(s)&&(FT_SEV[s.level]??9)<=2).sort(frontThreatRank);}
+frontPicks=function(){const p=signals.filter(s=>s.frontOrder);
+ return p.filter(frontIsThreat).sort(frontThreatRank).concat(p.filter(s=>!frontIsThreat(s)).sort((a,b)=>a.frontOrder-b.frontOrder));};
+{const homeThreat=home;
+ home=function(){const h=homeThreat(),t=frontThreats()[0];if(!t)return h;
+  const i=h.indexOf('<article class="panel feature dark">'),j=i<0?-1:h.indexOf('</article>',i);if(j<0)return h;
+  const first=String(t.text||'').match(/^.{40,260}?[.!?](?=\s|$)/),st=DB.settings||{};
+  const body=first?first[0]:(t.reason||String(t.text||'').slice(0,240).replace(/\s+\S*$/,'')+'…');
+  const day=String(t.date||'').split(/\s*[–-]\s*/)[0];
+  const next=st.front_checkpoint_title?'<p class="front-next"><span>Next checkpoint · '+esc(st.front_checkpoint_label||'')+'</span> '+esc(st.front_checkpoint_title)+'</p>':'';
+  const panel='<article class="panel feature dark threat"><div class="eyebrow">Active threat · '+esc(t.level)+'</div><div class="date">'+esc(day)+'</div><h2>'+esc(t.shortTitle||t.title)+'</h2><p>'+esc(body)+'</p>'+
+   '<a class="link" href="#crisis/incident/'+esc(t.id)+'">Open the incident →</a>'+next+'</article>';
+  return h.slice(0,i)+panel+h.slice(j+10);};}
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

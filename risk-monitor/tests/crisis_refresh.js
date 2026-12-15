@@ -28,6 +28,12 @@ for(const f of ['index.html','dist/Crisis Management.html']){
  // open a signal pop-up
  await p.evaluate(()=>{location.hash='#crisis/signals'});await p.waitForTimeout(400);await p.evaluate(()=>{libState.mode='detail';libState.q='2,308';render();});await p.waitForTimeout(300);
  const opened=await p.evaluate(()=>{const b=document.querySelector('#main [data-sig-open="R87"] .sig-more');if(!b)return 'no R87 row';b.click();return dialog.open&&/2,308/.test(dialog.innerText);});L(opened===true,f+': a new signal opens its detail',opened);
+ await p.evaluate(()=>navigate('#home'));await p.waitForTimeout(400);
+ const fp=await p.evaluate(()=>({picks:frontPicks().map(s=>s.id),threat:frontPicks().map(frontIsThreat),hero:(document.querySelector('#main .panel.feature.dark')||{}).innerText||''}));
+ const lastThreat=fp.threat.lastIndexOf(true),firstPot=fp.threat.indexOf(false);
+ L(fp.picks[0]==='R107'&&lastThreat>=0&&(firstPot<0||lastThreat<firstPot),f+': front page puts actual threats (R107 Redsys, R108 Caixa) before potential disruption',fp.picks);
+ L(/Active threat/i.test(fp.hero)&&/Redsys/.test(fp.hero)&&/Next checkpoint/.test(fp.hero),f+': dark panel shows the active threat, with the next checkpoint below',fp.hero.slice(0,120));
+
  await p.close();
  const q=await b.newPage({viewport:{width:390,height:800}});q.on('pageerror',e=>errs.push(f+' 390: '+e.message));await q.goto('file://'+process.argv[2]+'/'+encodeURI(f)+'#crisis');await q.waitForTimeout(500);
  L(await q.evaluate(()=>document.documentElement.scrollWidth)<=390,f+': phone width, no sideways scroll');await q.close();

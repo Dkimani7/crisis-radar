@@ -1495,3 +1495,8 @@ font-size:.88rem}
 @media(max-width:720px){.cx-axis,.cx-row{grid-template-columns:1fr 84px}.cx-axis div,.cx-track,.cx-gtrack{grid-column:1/-1;grid-row:2}.cx-axis span:first-child{display:none}.cx-gapv strong{font-size:17px}.cx-cet1 b{font-size:13px}}
 .cx-row.me{margin-left:-10px}
 .cx-cet1.end b{left:auto;right:10px}
+/* Front Page: active threat panel */
+.panel.feature.dark.threat{box-shadow:inset 6px 0 0 #e0353b}
+.panel.feature.dark.threat .eyebrow{color:#ff8a8e}
+.front-next{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:14px;opacity:.9}
+.front-next span{font-weight:700;margin-right:4px}
