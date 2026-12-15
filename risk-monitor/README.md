@@ -416,6 +416,26 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - **Resolution:** **SRB** (the SRB pages, including **Resolution tools**: Sale of business · Bridge institution · Asset separation · Bail-in, with where each was applied, `tools/seed_tools.py`) | **Banco de España** (`#news/bde`, preventive authority) | **FROB** (`#news/frob`, executive authority) | **EDIS** (Progress: where it stands, a stage tracker and the sourced milestones from the EDIS milestones sheet, `tools/seed_edis.py` · News). The BdE and FROB pages show the role, sourced key facts, the SRB → BdE → FROB chain, people from the Organigram, milestones (Resolution authority items sheet, `tools/seed_authorities.py`) and news mentioning the authority. Other resolution authorities stays reachable at `#news/nra` but is off the nav.
 - **Calendar:** supervisory and resolution dates in the Crisis calendar component, with duplicates removed.
 
+## Crisis refresh: edition of 15 December 2026 (new items 10 – 15 Dec; window 19 Nov – 15 Dec)
+
+Seed: `tools/seed_zzz_dec15.py` (runs after `seed_zz_desk_630.py`; rewrites nothing outside its own rows, so re-running it leaves the workbook unchanged). It carries the 24 items of the 10 Dec edition forward, updates four under their existing IDs (POLICY P3) and adds five. Publication: 15 Dec 2026, 09:00, Desk refresh. 1 High, 10 Watch, 13 Low; threat level Guarded. The PDF report holds 6 items.
+
+| ID | Change | What it says | Sources |
+|---|---|---|---|
+| R82 | updated (High) | Senate passed the stopgap 82–14 on 11 Dec with no Iran-war limits; signed 12 Dec; funding to 19 Mar 2027. Brent $84.77 on 11 Dec, lowest close since August. IRGC mine claims near Musandam, denied by CENTCOM. | The Hill, Latin Times, Quartz, Bloomberg, The National |
+| R86 | updated | Bank-tax decree goes to the Diputación Permanente on 22 Dec; PNV undecided. | moncloa.com, elEconomista |
+| R87 | updated | Tech-unit ERE talks resume 15 Dec. | elnacional.cat |
+| R88 | updated | Santander Brasil buyout EGM on 15 Dec (~166m shares, ~1.1% of capital). **Result not yet reported.** | Cantabria Económica, euribor.com.es |
+| R102 | new | Knesset approved Eisenkot's government 58–50 on 10 Dec; Netanyahu's caretaker period ends. | Times of Israel, Al Jazeera, JPost |
+| R103 | new | Brazil: CSLL on banks 20% → 25% (PL 6155) passed Congress 10–11 Dec. **Presidential sanction pending.** | TV Senado, reformatributaria, O Liberal |
+| R104 | new | NAB digital banking down after a DDoS attack on 9 Dec (peer reference case; Wargames: Cyber, IT outage). | InDaily, Forbes Australia, SBS |
+| R105 | new | Fed cut to 4.00–4.25% on 9 Dec; ECB expected to cut to 2.75% on 17 Dec; BoE split (Reuters poll). | Central Banking, GFMag, MUFG, Morningstar, Euronext |
+| R106 | new | Santander UK names José Carvalho to lead retail; S&P affirmed ratings on 2 Dec. | Mortgage Solutions, Cbonds |
+
+Calendar: E24 is now the 22 Dec bank-tax vote. E38, E39 and E41 are retired, and their briefs record the outcomes. E46 (US funding deadline, 19 Mar 2027) and E47 (Brazil CSLL in force, about Apr 2027, TBC) are added. Incidents: BV13 (NAB). Middle East brief: the 6 Dec and 11 Dec deadline lines now record their outcomes; the Hormuz metric is added. Tests updated for the new edition: `crisis_refresh`, `app`, `library`, `workspace`.
+
+Not found in the window: no Spanish-bank cyber incident and no confirmed bank ransomware claim.
+
 ## Crisis refresh: edition of 10 December 2026 (window 19 Nov, after the 09:00 publication, – 10 Dec)
 - Researched by web search on 10 Dec 2026; every new row carries its source. `tools/seed_dec10.py` writes the edition into `Risk-Monitor-Data.xlsx` and can be run again with the same result.
 - 20 new signals (R82–R101). Only R82 (Iran war, Hormuz, US sanctions) is High. The PDF holds 7 items: R82, R85, R86, R87, R89, R90, R91. The earlier edition's rows stay in the archive (Dashboard FALSE).

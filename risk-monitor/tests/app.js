@@ -16,8 +16,8 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.goto('file://'+path.join(ROOT,'index.html')+'#crisis');await p.waitForSelector('.crisis-topic h3');
  const tiles=await p.$$eval('.crisis-topic',x=>x.map(t=>t.querySelector('h3').innerText+'='+t.querySelector('strong').innerText));
- log(tiles.join('|')==='Geopolitics=3|Reputational & conduct=4|Cyber, Fraud & AI-related risks=3|Third parties=1|Operational=1|Physical & Environmental=2',`Key topics are the six crisis risks, counted on the published dashboard: ${tiles.join(', ')}`);
- log(await p.evaluate(()=>signals.length===19&&DB.hasPublication&&pdfItems().length===7&&/Published 10 Dec 2026, 09:00 by Desk refresh/.test(editionState())),'main pages show the last publication: 19 on the dashboard (R83 folded into R82), 7 in the PDF, with its stamp');
+ log(tiles.join('|')==='Geopolitics=4|Reputational & conduct=5|Cyber, Fraud & AI-related risks=4|Third parties=1|Operational=1|Physical & Environmental=2',`Key topics are the six crisis risks, counted on the published dashboard: ${tiles.join(', ')}`);
+ log(await p.evaluate(()=>signals.length===24&&DB.hasPublication&&pdfItems().length===6&&/Published 15 Dec 2026, 09:00 by Desk refresh/.test(editionState())),'main pages show the last publication: 24 on the dashboard (R83 folded into R82), 6 in the PDF, with its stamp');
  log(await p.evaluate(()=>!RM_EDITOR_LIVE&&!document.getElementById('ws-bar')&&!document.querySelector('[data-ws-tick],.ws-tabs')),'opened as a file, the page is read-only: the built-in editor stays dormant');
  log(await p.evaluate(R=>signals.concat(previousSignals).every(s=>s.areas.every(a=>R.includes(a)||['Countries','Peers'].includes(a))),RISKS),'every signal stores only the six crisis risks (plus Countries / Peers)');
  // 3. settings drawer
@@ -25,7 +25,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const panel=await p.evaluate(()=>{const d=document.getElementById('settings-drawer');const r=d.getBoundingClientRect();return {t:d.innerText,right:Math.round(r.right),vw:innerWidth};});
  log(panel.right===panel.vw,'gear opens the drawer on the right');
  log(/Showing[\s\S]*Workshop[\s\S]*Open the Workshop[\s\S]*Checks[\s\S]*What is loaded[\s\S]*How to publish/i.test(panel.t),'drawer: showing, the workspace link, checks, what is loaded, how-to');
- log(panel.t.includes('19 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
+ log(panel.t.includes('24 rows in this edition')&&panel.t.includes('SSM priority items'),'drawer lists what is loaded, including News and SSM');
  await p.screenshot({path:path.join(OUT,'rm-drawer.png')});
  log(await p.evaluate(()=>!document.querySelector('input[type=file],[data-xlsx-download],[data-save-page]')),'drawer has no upload or download: the page handles no files');
  const xp=path.join(OUT,'rm-supplied.xlsx');fs.copyFileSync(path.join(ROOT,'data','Risk-Monitor-Data.xlsx'),xp);
@@ -47,7 +47,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  const pd=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();pd.on('pageerror',e=>errs.push('updated: '+e.message));
  await pd.goto('file://'+path.join(W,'index.html')+'#crisis');await pd.waitForSelector('.crisis-topic h3');
  const after=await pd.evaluate(()=>({n:signals.length,threat:crisisThreat,phys:signals.filter(s=>riskTypes(s).includes('Physical & Environmental')).length,board:executiveSignals().length}));
- log(after.n===19&&after.threat==='Guarded'&&after.phys===2&&after.board===19,`Excel edits to the workspace wait for publication: ${after.n} published, threat ${after.threat}, Physical & Environmental ${after.phys}`);
+ log(after.n===24&&after.threat==='Guarded'&&after.phys===2&&after.board===24,`Excel edits to the workspace wait for publication: ${after.n} published, threat ${after.threat}, Physical & Environmental ${after.phys}`);
  await pd.evaluate(()=>navigate('#home'));log((await pd.evaluate(()=>document.querySelector('main').innerText)).includes('TEST headline from Excel'),'front page headline comes from Settings');
  const before=fs.readFileSync(path.join(W,'index.html'),'utf8');
  const bad=XLSX.readFile(path.join(W,'Risk-Monitor-Data.xlsx'));delete bad.Sheets.Editions;bad.SheetNames=bad.SheetNames.filter(s=>s!=='Editions');XLSX.writeFile(bad,path.join(W,'Risk-Monitor-Data.xlsx'));
@@ -111,7 +111,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(nov.active==='Nov'&&nov.n>50,`November 2026 is highlighted on the month chart (${nov.n} signals)`,nov);
  await p.selectOption('select[data-lib-field=risk]','Geopolitics');await p.waitForTimeout(150);
  log(await p.evaluate(()=>libLogHits().length>0&&libLogHits().every(x=>sigRisks(x).includes('Geopolitics'))),'Risk type dropdown filters to that risk');
- await p.selectOption('select[data-lib-field=risk]','');await p.waitForTimeout(100);
+ await p.selectOption('select[data-lib-field=risk]','');await p.selectOption('select[data-lib-date=month]','12');await p.waitForTimeout(100);
  await p.click('button[data-lib-set=mode][data-value=detail]');await p.waitForTimeout(150);
  log(await p.evaluate(()=>document.querySelectorAll('#main .sig-row[data-kind=edition]').length>0&&document.querySelectorAll('#main .sig-row[data-kind=archive]').length>0&&document.querySelectorAll('#main .sig-row .sig-mark').length>0),'Detailed lists edition signals (PDF items marked In report) and archive items together, by severity');
  await p.click('[data-sfb-clear=all]');await p.click('button[data-lib-set=mode][data-value=overview]');

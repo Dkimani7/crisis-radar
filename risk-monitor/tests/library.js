@@ -8,7 +8,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
  const db=RMX.fromSheets(JSON.parse(html.match(/<script id="rm-db" type="application\/json">([\s\S]*?)<\/script>/)[1]).book).db;
  const L=db.library;
- ok(L.log.length===440,'2026 Signals: the 426 baseline items plus 20 from the 10 Dec refresh, less 6 exact repeats and 18 same-event copies (422), plus 12 election results and 6 items from the desk political review, are in the data',L.log.length);
+ ok(L.log.length===449,'2026 Signals: the 426 baseline items plus 20 from the 10 Dec refresh, less 6 exact repeats and 18 same-event copies (422), plus 12 election results and 6 items from the desk political review, plus 9 from the 15 Dec refresh (449), are in the data',L.log.length);
  ok(L.providers.length===104,'Supplier register: 104 providers',L.providers.length);
  ok(L.capital.length===29&&L.capital.some(b=>b.me==='TRUE'&&/Santander/.test(b.name)),'Peer capital: Santander and 28 peers (Spain, Europe, international)');
  ok(L.p2rHist.length===20,'P2R history: 20 banks (16 peers + 4 Spain & Portugal)',L.p2rHist.length);
@@ -22,7 +22,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+path.join(W,'index.html'));
   const r=await p.evaluate(()=>({lib:Object.fromEntries(Object.entries(DB.library).map(([k,v])=>[k,v.length])),fatal:DATA_SOURCE.issues.filter(i=>i.fatal).length}));
   await b.close();return r;})();
- ok(book.fatal===0&&book.lib.log===440&&book.lib.providers===104&&book.lib.capital===29&&book.lib.people===62&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
+ ok(book.fatal===0&&book.lib.log===449&&book.lib.providers===104&&book.lib.capital===29&&book.lib.people===62&&book.lib.regs===45,'workbook → Update Risk Monitor → page keeps every library sheet',book.lib);
  const sheets=RMX.toSheets(db).filter(s=>!RMX.LIBRARY.some(l=>l[0]===s.name));
  const r2=RMX.fromSheets(Object.fromEntries(sheets.map(s=>[s.name,s.aoa])));
  ok(!r2.issues.some(i=>i.fatal)&&r2.issues.filter(i=>/section shows empty/.test(i.msg)).length===RMX.LIBRARY.length,'a workbook without the library sheets still loads (sections listed under Checks)');
@@ -35,7 +35,7 @@ const ok=(c,m,x)=>{console.log((c?'PASS ':'FAIL ')+m+(x!==undefined?' '+JSON.str
   if(w===1440){
    ok(await p.locator('.crisis-navigation a[aria-current="page"]').first().textContent()==='All Signals','the 2026 archive opens under the All Signals tab');
    ok((await p.locator('.hl-risk').count())===9,'High-level: one row per risk type (9)');
-   ok(/281 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 281 crisis signals (20 edition + 261 archive items; 14 new geopolitics election items in crisis categories; archive copies of this edition shown once)');
+   ok(/290 items/.test(await p.locator('[data-sfb-status]').textContent()),'frozen bar counts 290 crisis signals (24 in the 15 Dec edition plus archive items; 14 new geopolitics election items in crisis categories; archive copies of this edition shown once)');
    ok(await p.evaluate(()=>!allSignalRows().some(x=>['Supervisory','Policy','Rating action','Macro/markets','Bank disclosure'].includes(x.category))),'Crisis All Signals holds no supervisory, policy, rating, market or disclosure items');
    await p.click('.hl-risk:has-text("Third parties")');await p.waitForTimeout(350);
    ok(await p.evaluate(()=>document.getElementById('hl-drawer').classList.contains('open')&&libState.mode==='overview'&&/Third parties/.test(document.getElementById('hl-side-title').textContent)),'clicking a risk row slides in its summary on the right and stays on the high-level view');
