@@ -2720,19 +2720,20 @@ frontPicks=function(){const p=signals.filter(s=>s.frontOrder);
    '<div class="front-threat-links"><a class="link" href="#crisis/incident/'+esc(t.id)+'">Open the incident →</a><a class="link" href="#crisis/incidents">Incidents in focus →</a></div>'+next+'</article>';
   return h.slice(0,i)+panel+h.slice(j+10);};}
 
-/* ===== Incidents · In focus (15 Dec 2026): the first tab and the default view. It holds the most relevant incidents by
-   impact or time: edition incidents that are actual threats (front-page rule, POLICY §6b), rated Watch or above, or
-   reported in the last 7 days. Order: actual threats first, then severity, Santander relevance and newest date. ===== */
+/* ===== Incidents · In focus (15 Dec 2026): the first tab and the default view.
+   Santander: every Santander incident (edition signals and the bank-incident register), whatever its rating, but not
+   business-as-usual news (tax, labour talks, appointments, results). Other banks and providers: edition incidents rated
+   Watch, High or Critical. Recency alone does not qualify an item. Santander first, then the others; newest first in each. ===== */
 if(!incidentGroups.includes('In focus'))incidentGroups.unshift('In focus');
 const selIncFocusBase=selectedIncidentGroup;
 selectedIncidentGroup=function(){return crisisCalendarParams().get('group')?selIncFocusBase():'In focus';};
-const FOCUS_DAYS=7,FOCUS_MAX=10;
+const FOCUS_MAX=16;
 function incFocusDate(it){const d=Date.parse(String(it.published||'').slice(0,10))||Date.parse(it.date)||0;return d;}
-function incInFocus(it){
- const cur=signals.includes(it),recent=incFocusDate(it)>=Date.parse(crisisEdition.date)-FOCUS_DAYS*864e5;
- if(cur)return frontIsThreat(it)||/^(Critical|High|Watch)$/.test(it.level||'')||recent;
- return String(it.id).startsWith('BV')&&it.recordStatus!=='retired'&&recent;}
-function incFocusRank(a,b){return Number(frontIsThreat(b))-Number(frontIsThreat(a))||(FT_SEV[a.level]??8)-(FT_SEV[b.level]??8)||(FT_REL[a.relevance]??9)-(FT_REL[b.relevance]??9)||incFocusDate(b)-incFocusDate(a);}
+function incIsSantander(it){const c=incidentClassification(it);if(String(it.id).startsWith('BV'))return /santander/i.test(String(it.title||''));return !!((c&&c[0]==='Santander')||it.direct===true||it.direct==='TRUE'||it.relevance==='direct');}
+// an incident, not business-as-usual news: register records always; signals whose incident tags name a threat or conduct event
+function incNotBAU(it){if(String(it.id).startsWith('BV'))return it.recordStatus!=='retired';return /Cyber|Fraud|AI|Operational|Third party|Physical|AML|Conduct|Data/i.test([].concat(it.incidentTags||[]).join(' '));}
+function incInFocus(it){if(!incNotBAU(it))return false;if(incIsSantander(it))return true;return signals.includes(it)&&/^(Critical|High|Watch)$/.test(it.level||'');}
+function incFocusRank(a,b){return Number(incIsSantander(b))-Number(incIsSantander(a))||incFocusDate(b)-incFocusDate(a);}
 const incReportsFocusBase=incidentReports;
 incidentReports=function(){
  if(selectedIncidentGroup()!=='In focus')return incReportsFocusBase.apply(this,arguments);
@@ -2741,4 +2742,10 @@ incidentReports=function(){
  return all.filter(r=>incInFocus(r.item)).sort((a,b)=>incFocusRank(a.item,b.item)).slice(0,FOCUS_MAX);};
 const crisisIncidentsFocus=crisisIncidents;
 crisisIncidents=function(){const h=crisisIncidentsFocus.apply(this,arguments);if(selectedIncidentGroup()!=='In focus')return h;
- return h.replace(/(<h3 class="section">In focus <span class="meta">[^<]*<\/span><\/h3>)/,'$1<p class="meta inc-focus-note">The most relevant incidents in this edition by impact or time: actual threats first (attacks, breaches, fraud, outages), then severity, Santander relevance and newest date. Up to '+FOCUS_MAX+'; items rated Watch or above or reported in the last '+FOCUS_DAYS+' days.</p>');};
+ const rows=incidentReports(),nS=rows.filter(r=>incIsSantander(r.item)).length,CARD='<article class="tile intel-card fact-brief geopolitics-brief neutral incident-brief">';
+ let out=h.replace(/(<h3 class="section">In focus <span class="meta">[^<]*<\/span><\/h3>)/,'$1<p class="meta inc-focus-note">Santander: every incident on record (outages, cyber, fraud, conduct), whatever its rating; routine news such as tax votes, labour talks or appointments is left out. Other banks and providers: high-impact incidents in this edition (Watch, High or Critical). Newest first in each group.</p>');
+ const at=n=>{let i=-1;for(let k=0;k<=n;k++){i=out.indexOf(CARD,i+1);if(i<0)return -1;}return i;};
+ const h4=t=>'<h4 class="inc-focus-group">'+t+'</h4>';
+ const iO=nS<rows.length?at(nS):-1;if(iO>=0)out=out.slice(0,iO)+h4('Other banks and providers · '+(rows.length-nS))+out.slice(iO);
+ const iS=nS?at(0):-1;if(iS>=0)out=out.slice(0,iS)+h4('Santander · '+nS)+out.slice(iS);
+ return out;};

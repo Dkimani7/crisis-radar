@@ -418,10 +418,12 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 
 ## Incidents · In focus (15 Dec 2026)
 
-"In focus" is the first Incidents tab, before Santander, and the page opens on it. It holds up to 10 of the most relevant incidents by impact or time:
-- **What qualifies:** edition incidents that are actual threats (POLICY §6b), rated Watch or above, or reported in the last 7 days. Unlinked bank incidents qualify if reported in the last 7 days.
-- **Order:** actual threats first, then severity, Santander relevance and newest date.
-- **Front page:** the "Active threat" panel links straight to it ("Incidents in focus →").
+"In focus" is the first Incidents tab, before Santander, and the page opens on it. It shows two groups:
+- **Santander:** every Santander incident on record, from edition signals and the bank-incident register, whatever its rating: outages, cyber, fraud, data, conduct. Business-as-usual news (tax votes, labour talks, appointments, results) is left out.
+- **Other banks and providers:** high-impact incidents in the edition (Watch, High or Critical) that are incidents, not routine news.
+
+Santander comes first, then the others, newest first in each group. Recency alone does not qualify an item.
+- **Front page:** the "Active threat" panel links straight here ("Incidents in focus →").
 - **Code:** `tools/library.js` ("Incidents · In focus"). Test: `tests/crisis_refresh.js`.
 
 ## Front Page: actual threats before potential disruption (15 Dec 2026)

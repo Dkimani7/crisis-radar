@@ -33,8 +33,9 @@ for(const f of ['index.html','dist/Crisis Management.html']){
  const lastThreat=fp.threat.lastIndexOf(true),firstPot=fp.threat.indexOf(false);
  L(fp.picks[0]==='R107'&&lastThreat>=0&&(firstPot<0||lastThreat<firstPot),f+': front page puts actual threats (R107 Redsys, R108 Caixa) before potential disruption',fp.picks);
  await p.evaluate(()=>navigate('#crisis/incidents'));await p.waitForTimeout(400);
- const fo=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.incident-subnav a')].map(a=>a.textContent),cur:(document.querySelector('.incident-subnav a[aria-current]')||{}).textContent,first:[...document.querySelectorAll('#main .incident-brief h3')].map(h=>h.textContent).slice(0,2)}));
- L(fo.tabs[0]==='In focus'&&fo.tabs[1]==='Santander'&&fo.cur==='In focus'&&/Redsys/.test(fo.first[0])&&/Caixa/.test(fo.first[1]),f+': Incidents opens on "In focus", before Santander, with Redsys and Caixa first',fo);
+ const fo=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.incident-subnav a')].map(a=>a.textContent),cur:(document.querySelector('.incident-subnav a[aria-current]')||{}).textContent,seq:[...document.querySelectorAll('#main .inc-focus-group, #main .incident-brief h3')].map(h=>(h.tagName==='H4'?'#':'')+h.textContent)}));
+ const gS=fo.seq.findIndex(x=>/^#Santander/.test(x)),gO=fo.seq.findIndex(x=>/^#Other banks/.test(x));
+ L(fo.tabs[0]==='In focus'&&fo.tabs[1]==='Santander'&&fo.cur==='In focus'&&gS===0&&gO>1&&/Santander/.test(fo.seq[1])&&/Redsys/.test(fo.seq[gO+1])&&/Caixa/.test(fo.seq[gO+2]),f+': Incidents opens on "In focus" (before Santander): Santander incidents first, then other banks and providers led by Redsys and Caixa',fo.seq);
  await p.evaluate(()=>navigate('#home'));await p.waitForTimeout(300);
  L(/Active threat/i.test(fp.hero)&&/Redsys/.test(fp.hero)&&/Next checkpoint/.test(fp.hero),f+': dark panel shows the active threat, with the next checkpoint below',fp.hero.slice(0,120));
 

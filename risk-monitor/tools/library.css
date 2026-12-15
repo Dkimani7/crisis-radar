@@ -1502,3 +1502,4 @@ font-size:.88rem}
 .front-next span{font-weight:700;margin-right:4px}
 .front-threat-links{display:flex;flex-wrap:wrap;gap:8px 22px}
 .inc-focus-note{margin:-4px 0 12px}
+.inc-focus-group{margin:18px 0 8px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5b6470)}
