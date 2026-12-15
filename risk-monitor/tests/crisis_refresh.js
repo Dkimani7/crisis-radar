@@ -10,11 +10,11 @@ for(const f of ['index.html','dist/Crisis Management.html']){
   summary:document.querySelector('#main').innerText}));
  L(d.issues.length===0,f+': no data-check warnings',d.issues);
  L(d.date==='2026-12-15'&&d.label==='15 December 2026','edition shown is 15 December 2026',[d.label,d.window]);
- L(d.n===24&&d.ids.every(i=>/^R(82|8[4-9]|9\d|10[0-6])$/.test(i))&&['R102','R103','R104','R105','R106'].every(i=>d.ids.includes(i)),'24 signals on the page (R82–R106; R83 folded into R82)',d.n);
+ L(d.n===32&&d.ids.every(i=>/^R(82|8[4-9]|9\d|10\d|11[0-4])$/.test(i))&&['R102','R103','R104','R105','R106','R107','R108','R113'].every(i=>d.ids.includes(i)),'32 signals on the page (R82–R114; R83 folded into R82)',d.n);
  L(d.high.join()==='R82','one High signal: the Iran war (R82)',d.high);
- L(d.pdf.join()==='R82,R86,R87,R103,R102,R104','PDF report holds the 6 chosen items in order',d.pdf);
+ L(d.pdf.join()==='R82,R86,R87,R103,R102,R104,R107,R108','PDF report holds the 8 chosen items in order',d.pdf);
  L(['E16','E21','E22','E23','E24','E25'].every(e=>d.events.includes(e))&&!d.events.includes('E13'),'calendar: new checkpoints in, past ones retired',d.events);
- L(/bank-tax decree is voted on 22 Dec/.test(d.summary)&&/CSLL rise for banks to 25%/.test(d.summary)&&!/2,308 tech-unit job cuts/.test(d.summary),'executive summary is the new one');
+ L(/bank-tax decree is voted on 22 Dec/.test(d.summary)&&/Redsys/.test(d.summary)&&!/2,308 tech-unit job cuts/.test(d.summary),'executive summary is the new one');
  const routes=await p.$$eval('#main nav a[href^="#crisis"]',as=>[...new Set(as.map(a=>a.getAttribute('href')))]);
  const extra=['#crisis/intelligence/geopolitics','#crisis/intelligence/cyber-fraud-ai-related-risks','#crisis/intelligence/reputational-conduct','#crisis/signals?topic=Countries'];
  for(const r of [...routes,...extra]){await p.evaluate(h=>{location.hash=h},r);await p.waitForTimeout(350);

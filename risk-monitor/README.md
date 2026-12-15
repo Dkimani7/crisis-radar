@@ -418,6 +418,21 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 
 ## Crisis refresh: edition of 15 December 2026 (new items 10 – 15 Dec; window 19 Nov – 15 Dec)
 
+**Incident sweep (added the same day, POLICY §3a).** The first cut of this edition missed several cyber, fraud and data-leak events. A dedicated sweep added R107–R114 and incidents BV499–BV504. The edition is now 32 signals: 1 High, 12 Watch, 19 Low. The PDF holds 8 items.
+
+| ID | Severity | What | Status |
+|---|---|---|---|
+| R107 | Watch | Redsys (Spanish card switch, Santander a shareholder): card number, CVV and expiry of ~500,000 cards exposed via the online gateway on 30 Nov; banks reissuing cards | Confirmed by Redsys; 2–3m figure single-sourced; Santander not named |
+| R108 | Watch | Caixa Econômica Federal: ~R$140m moved out of an internal account by Pix; Federal Police suspect insiders | Press reports; Caixa does not confirm the amount |
+| R109 | Low | Huntington: hackers claim 1TB+; shares -6.6% | Claim, not verified |
+| R110 | Low | HSBC: N0n claims 286GB of US loan data | Claim, not verified |
+| R111 | Low | IBC Bank (Texas): social engineering, SSNs and account numbers taken, extortion | Confirmed (SEC 8-K) |
+| R112 | Low | RBNZ takes its website offline; advises two bank accounts | Confirmed |
+| R113 | Low | Santander: customer-reported disruptions, UK 9 Dec (resolved), Mexico 8 Dec, Brazil 13 Dec | Customer and status-page reports; no Santander statement |
+| R114 | Low | Mooney (Italy): data exfiltration | Confirmed; 66GB claim not verified |
+
+Already in the workbook, so not re-added: Standard Chartered (R89), BRED (R90), SBI (Oct, BV14), Arkéa (Nov), Binance (Oct).
+
 Seed: `tools/seed_zzz_dec15.py` (runs after `seed_zz_desk_630.py`; rewrites nothing outside its own rows, so re-running it leaves the workbook unchanged). It carries the 24 items of the 10 Dec edition forward, updates four under their existing IDs (POLICY P3) and adds five. Publication: 15 Dec 2026, 09:00, Desk refresh. 1 High, 10 Watch, 13 Low; threat level Guarded. The PDF report holds 6 items.
 
 | ID | Change | What it says | Sources |
@@ -434,7 +449,7 @@ Seed: `tools/seed_zzz_dec15.py` (runs after `seed_zz_desk_630.py`; rewrites noth
 
 Calendar: E24 is now the 22 Dec bank-tax vote. E38, E39 and E41 are retired, and their briefs record the outcomes. E46 (US funding deadline, 19 Mar 2027) and E47 (Brazil CSLL in force, about Apr 2027, TBC) are added. Incidents: BV13 (NAB). Middle East brief: the 6 Dec and 11 Dec deadline lines now record their outcomes; the Hormuz metric is added. Tests updated for the new edition: `crisis_refresh`, `app`, `library`, `workspace`.
 
-Not found in the window: no Spanish-bank cyber incident and no confirmed bank ransomware claim.
+Earlier wording said "no Spanish-bank cyber incident". That was wrong; Redsys is the case. POLICY §3a now sets how absence statements may be written.
 
 ## Crisis refresh: edition of 10 December 2026 (window 19 Nov, after the 09:00 publication, – 10 Dec)
 - Researched by web search on 10 Dec 2026; every new row carries its source. `tools/seed_dec10.py` writes the edition into `Risk-Monitor-Data.xlsx` and can be run again with the same result.

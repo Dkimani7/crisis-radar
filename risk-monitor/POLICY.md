@@ -85,6 +85,36 @@ Signal families to gather each edition:
 
 ---
 
+## 3a. Incident sweep: cyber, fraud, data leaks and outages (every edition)
+
+**Why this exists.** The 15 December refresh first went out without the Redsys card-data exposure, the Caixa Pix theft, IBC Bank's 8-K, the Huntington and HSBC extortion claims, Mooney and three Santander customer-reported disruptions. Three causes:
+- The research followed stories already in the workbook (one story, one item) rather than sweeping for new events. Updating known items was treated as a full refresh.
+- Searches were mostly in English and by topic. Redsys broke in Spanish on 14 December and Caixa in Portuguese, so neither surfaced.
+- The edition said "no Spanish-bank cyber incident found" after a few searches. An absence was stated as a finding without a documented sweep behind it.
+
+**The sweep.** Run it as its own step, after updating known items and before writing the edition. Each line is a separate search, restricted to the edition window. Record the query list and the date run in the Publications note.
+
+| # | Search | Languages | Catches |
+|---|---|---|---|
+| 1 | Santander + outage / down / app / Pix / Bizum, per core market (Spain, UK, Portugal, US, Mexico, Brazil, Chile, Argentina, Uruguay, Germany/Openbank, Poland consumer) | local language and English | Santander-named disruptions |
+| 2 | Santander + data leak / dark web / breach / hackers | ES, PT, EN, PL | claims naming Santander |
+| 3 | Santander + phishing / scam / fraud warning / impersonation | ES, PT, EN | fraud campaigns using the brand |
+| 4 | Payment infrastructure: Redsys, Bizum, SIBS, Pix/Banco Central, FPS/Bacs/Vocalink, TARGET2, card schemes, processors | local language | third-party and shared-utility incidents |
+| 5 | "bank" + cyberattack / data breach / ransomware, per region (Europe, UK, LatAm, US, Asia-Pacific) | local language and English | peer incidents |
+| 6 | Bank fraud / theft via instant payments / insider / money mules; police operations | ES, PT, EN | fraud cases and arrests |
+| 7 | Leak-site trackers (e.g. ransomware.live) for banks, insurers and payments firms | EN | extortion claims (mark as claimed) |
+| 8 | US SEC 8-K Item 1.05 filings by banks; state breach notices | EN | confirmed US bank incidents |
+| 9 | Supervisors and CERTs: ECB, EBA, Banco de España, INCIBE, BoE/FCA, NCSC, BCB, MAS, APRA, RBNZ | local language | official notices and warnings |
+
+**Rules.**
+- **Absence:** a sentence that something did not happen ("no Santander incident") is written only after rows 1–3 and 5 have been run for the window. It says what was searched, e.g. "no Santander-named cyber incident found in searches of 10–15 Dec".
+- **Claims:** extortion or leak-site claims are entered with Stage `claimed` and "not verified" in the text. They are never left out because they are unconfirmed.
+- **Customer reports:** Downdetector or status-page reports without a bank statement are entered as Low with Stage `reported`, grouped into one item per week. A recurrence then becomes visible.
+- **Shared utilities:** an incident at a provider Santander uses or owns (the Third parties sheet) is treated as Santander-relevant even if Santander is not named.
+- **Late breaks:** run the sweep again on the morning of publication. Stories from the last 24 hours (Redsys came out the day before the edition) are the ones most likely to be missed.
+
+---
+
 ## 4. Tags: what every item must carry
 
 | Tag | Values | Required for | Drives |
@@ -131,6 +161,7 @@ The page never edits a workbook row. A lens applies only while that view is draw
 ## 6. Update cycle
 
 1. **Gather.** Run the checklist (§3) per family. For each topic brief, run its KPI list (see §8 for Geopolitics).
+1a. **Incident sweep.** Run §3a in full, including the publication-morning re-run. Updating existing items does not replace it.
 2. **De-duplicate.** Run `python3 tools/find_duplicates.py`. It must return `[]`. Merge same-event items and keep the earliest ID.
 3. **Tag.** Apply all §4 tags. Add Relevance extracts for multi-country items.
 4. **Write** via a seed script, so every change is reviewable and repeatable. Never hand-edit summaries in code (P7).
