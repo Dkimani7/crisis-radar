@@ -416,6 +416,14 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 - **Resolution:** **SRB** (the SRB pages, including **Resolution tools**: Sale of business · Bridge institution · Asset separation · Bail-in, with where each was applied, `tools/seed_tools.py`) | **Banco de España** (`#news/bde`, preventive authority) | **FROB** (`#news/frob`, executive authority) | **EDIS** (Progress: where it stands, a stage tracker and the sourced milestones from the EDIS milestones sheet, `tools/seed_edis.py` · News). The BdE and FROB pages show the role, sourced key facts, the SRB → BdE → FROB chain, people from the Organigram, milestones (Resolution authority items sheet, `tools/seed_authorities.py`) and news mentioning the authority. Other resolution authorities stays reachable at `#news/nra` but is off the nav.
 - **Calendar:** supervisory and resolution dates in the Crisis calendar component, with duplicates removed.
 
+## Incidents · In focus (15 Dec 2026)
+
+"In focus" is the first Incidents tab, before Santander, and the page opens on it. It holds up to 10 of the most relevant incidents by impact or time:
+- **What qualifies:** edition incidents that are actual threats (POLICY §6b), rated Watch or above, or reported in the last 7 days. Unlinked bank incidents qualify if reported in the last 7 days.
+- **Order:** actual threats first, then severity, Santander relevance and newest date.
+- **Front page:** the "Active threat" panel links straight to it ("Incidents in focus →").
+- **Code:** `tools/library.js` ("Incidents · In focus"). Test: `tests/crisis_refresh.js`.
+
 ## Front Page: actual threats before potential disruption (15 Dec 2026)
 
 An incident that has happened ranks above a vote, deadline or forecast (POLICY §6b). An incident counts when its Incident Group is set, its Stage is confirmed or reported, and its Incident Tags are Cyber, Fraud, AI, Operational, Third party or Physical.

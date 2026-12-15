@@ -32,6 +32,10 @@ for(const f of ['index.html','dist/Crisis Management.html']){
  const fp=await p.evaluate(()=>({picks:frontPicks().map(s=>s.id),threat:frontPicks().map(frontIsThreat),hero:(document.querySelector('#main .panel.feature.dark')||{}).innerText||''}));
  const lastThreat=fp.threat.lastIndexOf(true),firstPot=fp.threat.indexOf(false);
  L(fp.picks[0]==='R107'&&lastThreat>=0&&(firstPot<0||lastThreat<firstPot),f+': front page puts actual threats (R107 Redsys, R108 Caixa) before potential disruption',fp.picks);
+ await p.evaluate(()=>navigate('#crisis/incidents'));await p.waitForTimeout(400);
+ const fo=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.incident-subnav a')].map(a=>a.textContent),cur:(document.querySelector('.incident-subnav a[aria-current]')||{}).textContent,first:[...document.querySelectorAll('#main .incident-brief h3')].map(h=>h.textContent).slice(0,2)}));
+ L(fo.tabs[0]==='In focus'&&fo.tabs[1]==='Santander'&&fo.cur==='In focus'&&/Redsys/.test(fo.first[0])&&/Caixa/.test(fo.first[1]),f+': Incidents opens on "In focus", before Santander, with Redsys and Caixa first',fo);
+ await p.evaluate(()=>navigate('#home'));await p.waitForTimeout(300);
  L(/Active threat/i.test(fp.hero)&&/Redsys/.test(fp.hero)&&/Next checkpoint/.test(fp.hero),f+': dark panel shows the active threat, with the next checkpoint below',fp.hero.slice(0,120));
 
  await p.close();

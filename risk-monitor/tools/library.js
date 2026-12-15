@@ -2717,5 +2717,28 @@ frontPicks=function(){const p=signals.filter(s=>s.frontOrder);
   const day=String(t.date||'').split(/\s*[–-]\s*/)[0];
   const next=st.front_checkpoint_title?'<p class="front-next"><span>Next checkpoint · '+esc(st.front_checkpoint_label||'')+'</span> '+esc(st.front_checkpoint_title)+'</p>':'';
   const panel='<article class="panel feature dark threat"><div class="eyebrow">Active threat · '+esc(t.level)+'</div><div class="date">'+esc(day)+'</div><h2>'+esc(t.shortTitle||t.title)+'</h2><p>'+esc(body)+'</p>'+
-   '<a class="link" href="#crisis/incident/'+esc(t.id)+'">Open the incident →</a>'+next+'</article>';
+   '<div class="front-threat-links"><a class="link" href="#crisis/incident/'+esc(t.id)+'">Open the incident →</a><a class="link" href="#crisis/incidents">Incidents in focus →</a></div>'+next+'</article>';
   return h.slice(0,i)+panel+h.slice(j+10);};}
+
+/* ===== Incidents · In focus (15 Dec 2026): the first tab and the default view. It holds the most relevant incidents by
+   impact or time: edition incidents that are actual threats (front-page rule, POLICY §6b), rated Watch or above, or
+   reported in the last 7 days. Order: actual threats first, then severity, Santander relevance and newest date. ===== */
+if(!incidentGroups.includes('In focus'))incidentGroups.unshift('In focus');
+const selIncFocusBase=selectedIncidentGroup;
+selectedIncidentGroup=function(){return crisisCalendarParams().get('group')?selIncFocusBase():'In focus';};
+const FOCUS_DAYS=7,FOCUS_MAX=10;
+function incFocusDate(it){const d=Date.parse(String(it.published||'').slice(0,10))||Date.parse(it.date)||0;return d;}
+function incInFocus(it){
+ const cur=signals.includes(it),recent=incFocusDate(it)>=Date.parse(crisisEdition.date)-FOCUS_DAYS*864e5;
+ if(cur)return frontIsThreat(it)||/^(Critical|High|Watch)$/.test(it.level||'')||recent;
+ return String(it.id).startsWith('BV')&&it.recordStatus!=='retired'&&recent;}
+function incFocusRank(a,b){return Number(frontIsThreat(b))-Number(frontIsThreat(a))||(FT_SEV[a.level]??8)-(FT_SEV[b.level]??8)||(FT_REL[a.relevance]??9)-(FT_REL[b.relevance]??9)||incFocusDate(b)-incFocusDate(a);}
+const incReportsFocusBase=incidentReports;
+incidentReports=function(){
+ if(selectedIncidentGroup()!=='In focus')return incReportsFocusBase.apply(this,arguments);
+ const keep=selectedIncidentGroup;let all;selectedIncidentGroup=()=>'ALL';
+ try{all=incReportsFocusBase.apply(this,arguments);}finally{selectedIncidentGroup=keep;}
+ return all.filter(r=>incInFocus(r.item)).sort((a,b)=>incFocusRank(a.item,b.item)).slice(0,FOCUS_MAX);};
+const crisisIncidentsFocus=crisisIncidents;
+crisisIncidents=function(){const h=crisisIncidentsFocus.apply(this,arguments);if(selectedIncidentGroup()!=='In focus')return h;
+ return h.replace(/(<h3 class="section">In focus <span class="meta">[^<]*<\/span><\/h3>)/,'$1<p class="meta inc-focus-note">The most relevant incidents in this edition by impact or time: actual threats first (attacks, breaches, fraud, outages), then severity, Santander relevance and newest date. Up to '+FOCUS_MAX+'; items rated Watch or above or reported in the last '+FOCUS_DAYS+' days.</p>');};

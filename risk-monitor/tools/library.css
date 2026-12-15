@@ -1500,3 +1500,5 @@ font-size:.88rem}
 .panel.feature.dark.threat .eyebrow{color:#ff8a8e}
 .front-next{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);font-size:14px;opacity:.9}
 .front-next span{font-weight:700;margin-right:4px}
+.front-threat-links{display:flex;flex-wrap:wrap;gap:8px 22px}
+.inc-focus-note{margin:-4px 0 12px}
