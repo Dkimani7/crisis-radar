@@ -47,6 +47,7 @@ Newest first. The branch holds 130 commits up to this point. Run `git log` to se
 
 | Date | Commit | Summary |
 |---|---|---|
+| 16 Dec 2026 | `2e2dc81` | Calendar: a plain square calendar icon in the header opens one Calendar with Crisis, S&R News and Radar dates in section colours; shared dates shown once; follows All Signals controls. Crisis Management copy: the icon opens its Crisis calendar. Header fits on phones and at 1024px. Full suite: 15 suites, 0 failures (new `tests/calendar.js`, 27 checks). |
 | 16 Dec 2026 | `8270da2` | Geopolitics: Elections becomes Political landscape; Spain (post-election and new government), France and United Kingdom as separate briefings; Venezuela last (Briefs Order column). Middle East sub-area renamed Regional politics. Proposal for the Global Calendar and further enhancements added (nothing built). Full suite: 14 suites, 0 failures. |
 | 16 Dec 2026 | `189a234` | All Signals: AI topic proposals wait for desk approval; severity criteria editable; Recovery items, Radar events and retired items in the index; approved-wording note; 9-checkpoint assessment (CHECKPOINTS.md). Full suite: 14 suites, 0 failures. Rollback point `rm-2026-12-16-before-calendar-merge` set here. |
 | 16 Dec 2026 | `eef232d` | Release log: rollback point recorded by full commit id with GitHub links. |
