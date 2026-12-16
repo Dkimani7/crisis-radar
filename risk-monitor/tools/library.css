@@ -1599,3 +1599,7 @@ font-size:.88rem}
 .kt-tabs a small{font-weight:600;color:var(--muted);margin-left:2px}
 .kt-news-card h4{margin:6px 0 4px}
 .kt-news-card .lib-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.kt-mon{border:1px solid #b9d7c8;background:#eef7f2;color:#0b5a37;cursor:pointer;font:inherit;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;margin:0 8px 0 0;vertical-align:1px}
+.kt-mon:hover{background:#dff0e7}
+.kt-mon-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.kt-mon-meta{margin:-4px 0 8px}

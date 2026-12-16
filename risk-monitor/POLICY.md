@@ -135,6 +135,8 @@ The desk decides what to watch, and each edition retrieves information for it.
 
 ---
 
+**Where monitored topics show (16 Dec 2026).** Retrieved reports are news unless they change the assessment. They sit in the topic page's News tab, under the briefing the topic is part of (Topics sheet, Part of Briefing), and Intelligence shows only a chip on that briefing. A report that changes the assessment is written into the briefing itself, as a new milestone or fact, with its sources.
+
 ## 4. Tags: what every item must carry
 
 | Tag | Values | Required for | Drives |

@@ -812,3 +812,9 @@ News is nested the same way as Intelligence:
 - **Read more:** opens the full record.
 
 Each section shows ten reports, with **Show all**. The organiser's ⋯ works on news cards too.
+
+### Monitored topics sit in News, under their briefing (16 Dec 2026)
+Most of what a monitored topic retrieves is news that does not change the assessment, so its reports now sit in the **News** tab, not as rows in Intelligence. One story stays one item:
+- **Part of Briefing:** a new column in the Topics sheet (also in the Workshop's Topics form) links a monitored topic to the Key topics briefing it belongs to. Hormuz shipping is part of **Middle East conflict** (`tools/seed_zzzz_topic_briefing.py`).
+- **Intelligence:** the briefing row carries a chip, "Monitored: Hormuz shipping · 17 in News", which opens News. A topic without a briefing appears in one line under the overview, for example Spanish payment infrastructure on Third parties.
+- **News:** the topic is the first section, titled "Middle East conflict › Hormuz shipping", with its terms. Each card notes what retrieved it. Its reports leave the other News sections.

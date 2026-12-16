@@ -415,7 +415,8 @@ function wsTopicsView(){
   '<label>Name<input name="name" maxlength="60" required placeholder="e.g. Hormuz shipping"></label><label>Sits under<select name="parent" required><option value="">Choose…</option>'+WS_PARENTS.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select></label>'+
   '<label class="wide">Description <small>(what belongs here)</small><input name="description"></label>'+
   '<label class="wide">Search terms <small>(words or phrases that retrieve items, separated by | ; any language)</small><input name="terms" placeholder="e.g. Redsys | Bizum | pasarela de pago"></label>'+
-  '<label>Section <small>(on its Key topics page; optional)</small><input name="section" maxlength="60" placeholder="Monitored topics"></label></div><div class="toolbar"><button class="action" type="submit">Create topic</button></div></form>';
+  '<label>Section <small>(on its Key topics page; optional)</small><input name="section" maxlength="60" placeholder="Monitored topics"></label>'+
+  '<label>Part of briefing <small>(optional, e.g. Middle East conflict)</small><input name="briefing" maxlength="80" list="ws-briefings"></label>'+wsBriefingList()+'</div><div class="toolbar"><button class="action" type="submit">Create topic</button></div></form>';
  const groups=WS_PARENTS.map(p=>{const rows=t.filter(x=>x.parent===p);
   return '<section class="ws-tparent"><h3>'+esc(p)+' <small>'+rows.filter(x=>x.status!=='retired').length+'</small></h3>'+(rows.length?'<ul>'+rows.map(x=>'<li class="'+(x.status==='retired'?'retired':'')+'"><div><b>'+esc(x.name)+'</b>'+(x.status==='retired'?' <span class="ws-chip">Retired</span>':'')+' <span class="meta">· '+count(x.name)+' item'+(count(x.name)===1?'':'s')+'</span>'+(x.description?'<div class="meta">'+esc(x.description)+'</div>':'')+((x.terms||[]).length?'<div class="meta">Search terms: '+esc(x.terms.join(' | '))+'</div>':'')+'<div class="meta">'+(typeof monRetrieve==='function'?monRetrieve(x).length:0)+' items retrieved'+(x.section?' · section: '+esc(x.section):'')+'</div></div>'+
    '<span class="ws-tactions"><button class="ws-btn" data-ws-topic-items="'+esc(x.name)+'">Show items</button><button class="ws-btn" data-ws-topic-extract="'+esc(x.name)+'">HTML extract</button><button class="ws-btn" data-ws-topic-edit="'+esc(x.name)+'">Rename / move</button>'+(x.status==='retired'?'<button class="ws-btn" data-ws-topic-act="restore" data-name="'+esc(x.name)+'">Restore</button>':'<button class="ws-btn ghost" data-ws-topic-act="retire" data-name="'+esc(x.name)+'">Retire</button>')+'</span></li>').join('')+'</ul>':'<p class="meta">No desk topics here yet.</p>')+'</section>';}).join('');
@@ -423,17 +424,17 @@ function wsTopicsView(){
 }
 const wsTerms=v=>String(v||'').split(/\s*[|\n]\s*/).map(x=>x.trim()).filter(Boolean).slice(0,30);
 function wsEditTopics(book,req){   // create, rename, describe, retire or restore a desk topic; topics always sit under an established topic
- const H=['Topic','Parent Topic','Description','Status','Search Terms','Section'],rows=(book.Topics&&book.Topics.length)?book.Topics:[H.slice()],h=wsHead(rows,H);
+ const H=['Topic','Parent Topic','Description','Status','Search Terms','Section','Part of Briefing'],rows=(book.Topics&&book.Topics.length)?book.Topics:[H.slice()],h=wsHead(rows,H);
  const name=String(req.name||'').trim(),find=n=>rows.slice(1).find(r=>String(wsGet(r,h,'Topic')).trim().toLowerCase()===n.toLowerCase());
  if(req.action==='add'||req.action==='edit'){
   const parent=String(req.parent||'').trim(),desc=String(req.description||'').trim(),old=req.action==='edit'?String(req.old||'').trim():'';
-  const terms=wsTerms(req.terms).join(' | '),section=String(req.section||'').trim().slice(0,60);
+  const terms=wsTerms(req.terms).join(' | '),section=String(req.section||'').trim().slice(0,60),briefing=String(req.briefing||'').trim().slice(0,80);
   if(!name||name.length>60)throw Error('Give the topic a name (up to 60 characters).');
   if(WS_PARENTS.some(t=>t.toLowerCase()===name.toLowerCase()))throw Error('"'+name+'" is already an established topic. Pick it directly, or give the desk topic a more specific name.');
   if(!WS_PARENTS.includes(parent))throw Error('Choose where the topic sits: one of '+WS_PARENTS.join(', ')+'.');
   if(find(name)&&(req.action==='add'||name.toLowerCase()!==old.toLowerCase()))throw Error('There is already a topic called "'+name+'".');
-  if(req.action==='add'){const r=[];[['Topic',name],['Parent Topic',parent],['Description',desc],['Status','active'],['Search Terms',terms],['Section',section]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));rows.push(r);}
-  else{const r=find(old);if(!r)throw Error('That topic no longer exists.');[['Topic',name],['Parent Topic',parent],['Description',desc],['Search Terms',terms],['Section',section]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));
+  if(req.action==='add'){const r=[];[['Topic',name],['Parent Topic',parent],['Description',desc],['Status','active'],['Search Terms',terms],['Section',section],['Part of Briefing',briefing]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));rows.push(r);}
+  else{const r=find(old);if(!r)throw Error('That topic no longer exists.');[['Topic',name],['Parent Topic',parent],['Description',desc],['Search Terms',terms],['Section',section],['Part of Briefing',briefing]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));
    if(old!==name){const sig=book.Signals,sh=wsHead(sig,['Desk Topics']),i=sh.indexOf('Desk Topics');
     sig.slice(1).forEach(r=>{const t=String(wsGet(r,sh,'Desk Topics')).split('|').map(x=>x.trim()).filter(Boolean);if(t.includes(old))wsPut(r,i,t.map(x=>x===old?name:x).join(' | '));});}}
  }else if(req.action==='retire'||req.action==='restore'){const r=find(name);if(!r)throw Error('That topic no longer exists.');wsPut(r,h.indexOf('Status'),req.action==='retire'?'retired':'active');}
@@ -447,10 +448,10 @@ async function wsTopicCall(req,after){
 document.addEventListener('submit',e=>{
  const f=e.target.closest('[data-ws-topic-form],[data-ws-topic-edit-form],[data-ws-tag-form],[data-ws-bulk-tag-form]');if(!f)return;e.preventDefault();
  const fd=new FormData(f);
- if(f.hasAttribute('data-ws-topic-form')){const req={action:'add',name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim(),terms:fd.get('terms'),section:(fd.get('section')||'').trim()};
-  wsTopicCall(req,()=>wsTopics().push({name:req.name,parent:req.parent,description:req.description,status:'active',terms:wsTerms(req.terms),section:req.section}));return;}
- if(f.hasAttribute('data-ws-topic-edit-form')){const old=f.dataset.wsTopicEditForm,req={action:'edit',old,name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim(),terms:fd.get('terms'),section:(fd.get('section')||'').trim()};
-  wsTopicCall(req,()=>{const t=wsTopics().find(x=>x.name===old);Object.assign(t,{name:req.name,parent:req.parent,description:req.description,terms:wsTerms(req.terms),section:req.section});
+ if(f.hasAttribute('data-ws-topic-form')){const req={action:'add',name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim(),terms:fd.get('terms'),section:(fd.get('section')||'').trim(),briefing:(fd.get('briefing')||'').trim()};
+  wsTopicCall(req,()=>wsTopics().push({name:req.name,parent:req.parent,description:req.description,status:'active',terms:wsTerms(req.terms),section:req.section,briefing:req.briefing}));return;}
+ if(f.hasAttribute('data-ws-topic-edit-form')){const old=f.dataset.wsTopicEditForm,req={action:'edit',old,name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim(),terms:fd.get('terms'),section:(fd.get('section')||'').trim(),briefing:(fd.get('briefing')||'').trim()};
+  wsTopicCall(req,()=>{const t=wsTopics().find(x=>x.name===old);Object.assign(t,{name:req.name,parent:req.parent,description:req.description,terms:wsTerms(req.terms),section:req.section,briefing:req.briefing});
    if(old!==req.name)wsAll().forEach(s=>{if((s.deskTopics||[]).includes(old))s.deskTopics=s.deskTopics.map(x=>x===old?req.name:x);});});return;}
  if(f.hasAttribute('data-ws-tag-form')){const s=wsRow(f.dataset.wsTagForm),desk=fd.getAll('deskTopic');dialog.close();
   wsSave([[s,{'Desk Topics':desk.join(' | '),'Risk Type':wsWithParents(s.areas||[],desk).join(' | ')}]]);return;}
@@ -469,7 +470,7 @@ document.addEventListener('click',e=>{
  if(t.hasAttribute('data-ws-bulk-tag')){const active=wsTopics().filter(x=>x.status!=='retired');
   show('Tag all shown items','<form data-ws-bulk-tag-form><p>Adds one desk topic to the '+(wsState.count||0)+' items shown now.</p><label class="ws-field">Topic<select name="topic" required><option value="">Choose…</option>'+WS_PARENTS.filter(p=>active.some(x=>x.parent===p)).map(p=>'<optgroup label="'+esc(p)+'">'+active.filter(x=>x.parent===p).map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><div class="toolbar"><button class="action" type="submit">Tag them</button></div></form>');return;}
  if(t.dataset.wsTopicEdit){const x=wsTopics().find(y=>y.name===t.dataset.wsTopicEdit);
-  show('Rename or move a topic','<form data-ws-topic-edit-form="'+esc(x.name)+'"><div class="ws-grid"><label>Name<input name="name" maxlength="60" required value="'+esc(x.name)+'"></label><label>Sits under<select name="parent">'+WS_PARENTS.map(p=>'<option'+(p===x.parent?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label class="wide">Description<input name="description" value="'+esc(x.description||'')+'"></label><label class="wide">Search terms <small>(separated by |)</small><input name="terms" value="'+esc((x.terms||[]).join(' | '))+'"></label><label>Section<input name="section" maxlength="60" value="'+esc(x.section||'')+'"></label></div><p class="meta">Renaming updates every item tagged with this topic.</p><div class="toolbar"><button class="action" type="submit">Save</button></div></form>');return;}
+  show('Rename or move a topic','<form data-ws-topic-edit-form="'+esc(x.name)+'"><div class="ws-grid"><label>Name<input name="name" maxlength="60" required value="'+esc(x.name)+'"></label><label>Sits under<select name="parent">'+WS_PARENTS.map(p=>'<option'+(p===x.parent?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label class="wide">Description<input name="description" value="'+esc(x.description||'')+'"></label><label class="wide">Search terms <small>(separated by |)</small><input name="terms" value="'+esc((x.terms||[]).join(' | '))+'"></label><label>Section<input name="section" maxlength="60" value="'+esc(x.section||'')+'"></label><label>Part of briefing<input name="briefing" maxlength="80" list="ws-briefings" value="'+esc(x.briefing||'')+'"></label>'+wsBriefingList()+'</div><p class="meta">Renaming updates every item tagged with this topic.</p><div class="toolbar"><button class="action" type="submit">Save</button></div></form>');return;}
  if(t.dataset.wsTopicAct){const name=t.dataset.name,act=t.dataset.wsTopicAct;wsTopicCall({action:act,name},()=>{wsTopics().find(x=>x.name===name).status=act==='retire'?'retired':'active';});return;}
  if(t.dataset.wsTopicItems){wsState.tab='workspace';wsState.topic=t.dataset.wsTopicItems;render();return;}
 },true);
@@ -836,7 +837,7 @@ function wsTopicExtractHTML(ts){
   '.k{font-weight:700;color:#24508f;white-space:nowrap}.w{color:#575a62;white-space:nowrap}a{color:#12594e}.r{display:inline-block;border:1px solid #bbb;border-radius:9px;padding:0 5px;font-size:11px;margin-left:4px}dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:10px 0}dt{color:#575a62}dd{margin:0}'+
   '@media print{h2{break-before:page}}';
  const sec=t=>{const items=monRetrieve(t),tagged=items.filter(o=>o.why==='Tagged').length,kinds={};items.forEach(o=>{kinds[o.kind]=(kinds[o.kind]||0)+1;});
-  return '<section><h2>'+e(t.name)+'</h2><p class="meta">'+e(t.parent)+(t.section?' · '+e(t.section):'')+'</p><dl>'+
+  return '<section><h2>'+e(t.name)+'</h2><p class="meta">'+e(t.parent)+(t.section?' · '+e(t.section):'')+(t.briefing?' · part of '+e(t.briefing):'')+'</p><dl>'+
    (t.description?'<dt>What it covers</dt><dd>'+e(t.description)+'</dd>':'')+'<dt>Search terms</dt><dd>'+e((t.terms||[]).join(' | ')||'None (tagged items only)')+'</dd>'+
    '<dt>Retrieved</dt><dd>'+items.length+' items: '+e(Object.entries(kinds).map(([k,n])=>n+' '+k.toLowerCase()).join(', ')||'none')+' ('+tagged+' tagged by the desk)</dd>'+
    (items[0]&&items[0].iso?'<dt>Latest</dt><dd>'+e(items[0].iso)+' · '+e(items[0].title)+'</dd>':'')+'</dl>'+
@@ -860,3 +861,7 @@ if(typeof orgWriteBook!=='undefined'&&RM_EDITOR_LIVE)orgWriteBook=async function
   .forEach(([c,v])=>wsPut(row,h.indexOf(c),v));if(!r)rows.push(row);}
  RM_BOOK[ORG_SHEET]=rows;await wsCommit();
 };
+
+// the briefings a monitored topic can belong to (Key topics rows), offered as suggestions
+function wsBriefingList(){let t=[];try{t=[...new Set(executiveRiskTypes.flatMap(x=>(intelligenceBriefs(x)||[]).map(b=>b.title||b.headline||String(b.content||'').match(/<h3[^>]*>([^<]+)/)?.[1]||'')).filter(Boolean))];}catch(e){}
+ return '<datalist id="ws-briefings">'+t.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>';}
