@@ -833,3 +833,4 @@ Most of what a monitored topic retrieves is news that does not change the assess
   - **Signals** (formerly News): every report on the topic, grouped by key area, then by sub-area. Example: Middle East conflict › Political landscape · Diplomacy & ceasefire negotiations · Attacks & escalation (regional) · Oil prices. Monitored-topic reports sit in their area and keep their "Monitored" label.
 - A report's sub-area follows its headline and category, not its commentary.
 - The rules for each topic are in `KT_AREA_ORDER` and `ktArea()` in `tools/library.js`.
+- Signals is a plain list (16 Dec 2026): area heading, then a sub-area line with its count, "N new" and the latest headline, then report rows separated by thin lines. An opened report shows its detail without repeating the title. The sub-nav scrolls with the page rather than staying pinned, because a second pinned bar jumps in the iPad file viewer. Switching tabs keeps your place on the page.

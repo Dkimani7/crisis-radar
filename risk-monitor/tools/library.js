@@ -2948,7 +2948,7 @@ function ktNewsItems(topic,shown){
  return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)));}
 const ktSigRow=(html,o)=>o.open&&/^[RT]\d/.test(String(o.open))&&(o.kind==='New this edition'||o.kind==='This edition')?html.replace('<details class="kt-item"','<details class="kt-item kt-is-new" data-sig="'+esc(o.open)+'"'):html;
 function ktNewsCard(o){const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.date||'Undated');
- return '<div class="kt-card"><article class="brief-card kt-news-card"><div class="brief-card-meta"><span class="brief-flag">'+esc(o.kind)+'</span><time>'+esc(d)+'</time></div><h4>'+esc(o.title)+'</h4>'+
+ return '<div class="kt-card"><article class="brief-card kt-news-card">'+
   (o.who?'<p class="meta">'+esc(o.who)+(o.sub?' · '+esc(o.sub):'')+'</p>':'')+(o.text?'<p>'+esc(o.text)+'</p>':'')+(o.why?'<p><b>Why it matters.</b> '+esc(o.why)+'</p>':'')+(o.match?'<p class="meta">Retrieved by the monitored topic · '+esc(o.match)+'</p>':'')+
   '<div class="lib-tags">'+(o.level?'<span class="status '+libSevTone(o.level)+'"><span class="dot"></span>'+esc(o.level)+'</span>':'')+o.src.map(([n,u])=>libLink(n,u)).join('')+(o.unverified?'<span class="lib-unverified">Unverified</span>':'')+'</div>'+
   (o.open?'<div class="brief-more-wrap"><button class="link" data-open="'+esc(o.open)+'">Read more →</button></div>':'')+'</article></div>';}
@@ -3051,7 +3051,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-goto]')
  if(row){const sub=row.closest('details.kt-sub');if(sub){sub.open=true;KT_SUB_OPEN.add(sub.dataset.ks);}row.open=true;KT_OPEN.add(row.dataset.kt);row.scrollIntoView({block:'center'});row.classList.add('kt-flash');setTimeout(()=>row.classList.remove('kt-flash'),1600);}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-view],[data-kt-news-all]');if(!t)return;e.preventDefault();e.stopPropagation();
  const topic=executiveRiskTypes.find(x=>topicRoute(x)===activeRoute.split('?')[0])||'';
- if(t.dataset.ktView){if(topic)KT_VIEW[topic]=t.dataset.ktView;render();const n=document.querySelector('.kt-tabs');if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:'start'});return;}
+ if(t.dataset.ktView){const n0=document.querySelector('.kt-tabs'),y0=n0?n0.getBoundingClientRect().top:0;if(topic)KT_VIEW[topic]=t.dataset.ktView;render();
+  const n=document.querySelector('.kt-tabs');if(n){const dock=document.querySelector('.crisis-nav-dock'),min=dock?dock.getBoundingClientRect().height+8:8;window.scrollTo(0,Math.max(0,window.scrollY+n.getBoundingClientRect().top-Math.max(min,Math.min(y0,window.innerHeight*.4))));}return;}
  KT_NEWS_ALL.add(t.dataset.ktNewsAll);render();},true);
 
 /* ===== Organiser (16 Dec 2026): every item on every Crisis page (Front page, Key topics, Incidents, Calendar, All Signals, Wargames)
