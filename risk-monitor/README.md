@@ -818,3 +818,9 @@ Most of what a monitored topic retrieves is news that does not change the assess
 - **Part of Briefing:** a new column in the Topics sheet (also in the Workshop's Topics form) links a monitored topic to the Key topics briefing it belongs to. Hormuz shipping is part of **Middle East conflict** (`tools/seed_zzzz_topic_briefing.py`).
 - **Intelligence:** the briefing row carries a chip, "Monitored: Hormuz shipping · 17 in News", which opens News. A topic without a briefing appears in one line under the overview, for example Spanish payment infrastructure on Third parties.
 - **News:** the topic is the first section, titled "Middle East conflict › Hormuz shipping", with its terms. Each card notes what retrieved it. Its reports leave the other News sections.
+
+### What's new, tied to the topic card (16 Dec 2026)
+- The topic cards on Key topics now read "4 new signals · 1 High": the signals of this edition on that topic.
+- Each topic page opens with a **New this edition** strip listing those same signals, with rating, date and where each one sits, for example "in Intelligence › Middle East conflict". Tapping one opens and highlights its row.
+- The tabs show how many rows are new: "Intelligence 9 · 5 new or updated" and "News 53 · 4 new".
+- Rows carrying a new signal have a green left edge.

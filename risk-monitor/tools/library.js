@@ -1926,7 +1926,7 @@ crisisIntel=function(topic){const base=crisisIntelKT(topic);if(!executiveRiskTyp
  try{localStorage.setItem(KT_LAST,topic);}catch(e){}
  const rows=executiveSignals();
  const strip='<nav class="kt-strip" aria-label="Key topics">'+executiveRiskTypes.map(t=>{const items=rows.filter(x=>matchesCrisisTopic(x,t)),hi=items.filter(x=>['High','Critical'].includes(x.level)).length;
-  return '<a href="'+topicRoute(t)+'"'+(t===topic?' aria-current="page"':'')+'><b>'+esc(t)+'</b><span><strong>'+items.length+'</strong> '+(items.length===1?'signal':'signals')+(hi?' · <em>'+hi+' High</em>':'')+'</span>'+(hi?'<i style="width:'+hi/items.length*100+'%"></i>':'')+'</a>';}).join('')+'</nav>';
+  return '<a href="'+topicRoute(t)+'"'+(t===topic?' aria-current="page"':'')+'><b>'+esc(t)+'</b><span><strong>'+items.length+'</strong> '+(items.length===1?'new signal':'new signals')+(hi?' · <em>'+hi+' High</em>':'')+'</span>'+(hi?'<i style="width:'+hi/items.length*100+'%"></i>':'')+'</a>';}).join('')+'</nav>';
  return strip+base;};
 
 /* ===== Wargames, compact topics with sub-areas (10 Dec 2026). Wargames are for realism: real incidents from any year, newest
@@ -2934,14 +2934,15 @@ const KT_NEWS_ORDER=['Wars & trade','Elections','El Niño 2026–27','Floods, st
 function ktNewsItems(topic,shown){
  const out=[],seenT=new Set(shown.titles),seenU=new Set(shown.urls);
  const take=(o)=>{const k=ktKey(o.title),us=o.urls.map(ktUrlKey).filter(Boolean);if(!k||seenT.has(k)||us.some(u=>seenU.has(u)))return;seenT.add(k);us.forEach(u=>seenU.add(u));out.push(o);};
- signals.filter(x=>riskTypes(x).includes(topic)).sort(newestSignalFirst).forEach(x=>{const title=x.shortTitle||x.title;
-  take({kind:'This edition',title,date:String(x.published||x.date||'').slice(0,10),level:x.level,text:x.text||'',why:x.reason||'',who:[[].concat(x.entity||[]).join(', '),[].concat(x.place||[]).join(', ')].filter(Boolean).join(' · '),
+ executiveSignals().filter(x=>matchesCrisisTopic(x,topic)).sort(newestSignalFirst).forEach(x=>{const title=x.shortTitle||x.title;
+  take({kind:'New this edition',title,date:String(x.published||x.date||'').slice(0,10),level:x.level,text:x.text||'',why:x.reason||'',who:[[].concat(x.entity||[]).join(', '),[].concat(x.place||[]).join(', ')].filter(Boolean).join(' · '),
    src:(x.sources||[]).slice(0,3),urls:(x.sources||[]).map(z=>z[1]),open:x.id,s:x});});
  const sig=new Map();[...signals,...(typeof previousSignals!=='undefined'?previousSignals:[])].forEach(x=>(x.sources||[]).forEach(z=>{const u=ktUrlKey(z[1]);if(u&&!sig.has(u))sig.set(u,x.id);}));
  (typeof libRows==='function'?libRows('log'):[]).filter(x=>ARCH_RISK[x.category]===topic).forEach(x=>{const u=ktUrlKey(x.url);
   take({kind:'Research log',title:x.headline,date:rmAsDate(x.date)||String(x.date||'').slice(0,10),level:x.severity,text:'',why:x.crisis||'',who:[x.entity,x.region].filter(Boolean).join(' · '),
    sub:x.sub,src:x.url?[[x.source||'Source',x.url]]:[],urls:[x.url],open:u&&sig.get(u)||'',unverified:!libVerified(x.verified),s:{relevance:/Santander/i.test([x.entity,x.headline,x.category].join(' '))?'direct':''}});});
  return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)));}
+const ktSigRow=(html,o)=>o.open&&/^[RT]\d/.test(String(o.open))&&(o.kind==='New this edition'||o.kind==='This edition')?html.replace('<details class="kt-item"','<details class="kt-item kt-is-new" data-sig="'+esc(o.open)+'"'):html;
 function ktNewsCard(o){const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.date||'Undated');
  return '<div class="kt-card"><article class="brief-card kt-news-card"><div class="brief-card-meta"><span class="brief-flag">'+esc(o.kind)+'</span><time>'+esc(d)+'</time></div><h4>'+esc(o.title)+'</h4>'+
   (o.who?'<p class="meta">'+esc(o.who)+(o.sub?' · '+esc(o.sub):'')+'</p>':'')+(o.text?'<p>'+esc(o.text)+'</p>':'')+(o.why?'<p><b>Why it matters.</b> '+esc(o.why)+'</p>':'')+(o.match?'<p class="meta">Retrieved by the monitored topic · '+esc(o.match)+'</p>':'')+
@@ -2959,11 +2960,11 @@ function ktNewsHTML(topic,items,mon){mon=mon||[];const groups={};
  const total=items.length+mon.reduce((a,m)=>a+m.items.length,0);
  const monHTML=mon.map(({t,items:mi})=>{const k=topic+'|mon|'+t.name,lim=KT_NEWS_ALL.has(k)?mi.length:10;
   return '<section class="kt-section kt-monitored"><h3>'+(t.briefing?esc(t.briefing)+' › ':'')+esc(t.name)+' <span class="meta">'+mi.length+'</span></h3><p class="meta kt-mon-meta">Monitored'+(t.briefing?' · part of '+esc(t.briefing):'')+((t.terms||[]).length?' · terms: '+esc(t.terms.join(', ')):'')+'</p>'+
-   mi.slice(0,lim).map(o=>ktRow(topic+'|news|'+ktKey(o.title),o.title,o.kind==='This edition'?'This edition':(o.level||o.kind),/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date,(o.why||o.text||'').slice(0,160),ktNewsCard(o))).join('')+
+   mi.slice(0,lim).map(o=>ktSigRow(ktRow(topic+'|news|'+ktKey(o.title),o.title,o.kind==='New this edition'||o.kind==='This edition'?'New this edition':(o.level||o.kind),/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date,(o.why||o.text||'').slice(0,160),ktNewsCard(o)),o)).join('')+
    (mi.length>lim?'<p><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+mi.length+'</button></p>':'')+(mi.length?'':'<p class="meta">Nothing in the file matches this topic yet.</p>')+'</section>';}).join('');
  return bar.replace(/· \d+ reports? on this topic/,'· '+total+' report'+(total===1?'':'s')+' on this topic')+(total?'<div class="kt-sections kt-news">'+monHTML+sec.map(g=>{const all=groups[g],k=topic+'|'+g,lim=KT_NEWS_ALL.has(k)?all.length:10;
   return '<section class="kt-section"><h3>'+esc(g)+' <span class="meta">'+all.length+'</span></h3>'+all.slice(0,lim).map(o=>{const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date;
-   return ktRow(topic+'|news|'+ktKey(o.title),o.title,o.kind==='This edition'?'This edition':(o.level||''),d,(o.why||o.text||'').slice(0,160),ktNewsCard(o));}).join('')+
+   return ktSigRow(ktRow(topic+'|news|'+ktKey(o.title),o.title,o.kind==='New this edition'?'New this edition':(o.level||''),d,(o.why||o.text||'').slice(0,160),ktNewsCard(o)),o);}).join('')+
    (all.length>lim?'<p><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+all.length+'</button></p>':'')+'</section>';}).join('')+'</div>':'<p class="meta">No reports on this topic in the file.</p>')+
   '<p class="meta"><a class="link" href="#crisis/signals" data-lib-goto="'+esc(topic)+'">Every report on this topic in All Signals →</a></p>';}
 const crisisIntelTabs=crisisIntel;
@@ -2977,11 +2978,28 @@ crisisIntel=function(topic){const h=crisisIntelTabs(topic);if(!executiveRiskType
  const mon=ktMonGroups(topic),mk=new Set(),mu=new Set();mon.forEach(m=>m.items.forEach(o=>{mk.add(ktKey(o.title));o.urls.forEach(u=>u&&mu.add(ktUrlKey(u)));}));
  const items=ktNewsItems(topic,{titles,urls}).filter(o=>!mk.has(ktKey(o.title))&&!o.urls.some(u=>u&&mu.has(ktUrlKey(u)))),nIntel=panel.querySelectorAll('details.kt-item').length,v=ktView(topic);
  const nNews=items.length+mon.reduce((a,m)=>a+m.items.length,0);
- const tabs='<nav class="incident-subnav kt-tabs" aria-label="Intelligence or news">'+[['intel','Intelligence',nIntel],['news','News',nNews]].map(([k,l,n])=>
-  '<a href="'+esc(topicRoute(topic))+'" data-kt-view="'+k+'"'+(v===k?' aria-current="page"':'')+'>'+l+' <small>'+n+'</small></a>').join('')+'</nav>';
- ex.insertAdjacentHTML('afterend',tabs);
+ // what is new this edition: the signals the topic card counts, and where each one sits on this page
+ const fresh=executiveSignals().filter(x=>matchesCrisisTopic(x,topic)).sort(newestSignalFirst),where=new Map(),whereT=new Map(),rowsI=[...panel.querySelectorAll('details.kt-item')];
+ fresh.forEach(sg=>{const keys=new Set([sg.title,sg.shortTitle,sg.displayTitle].filter(Boolean).map(ktKey)),us=new Set((sg.sources||[]).map(z=>ktUrlKey(z[1])).filter(Boolean));
+  const row=rowsI.find(d=>d.querySelector('[data-open="'+sg.id+'"],[data-sig-open="'+sg.id+'"],a[href="#crisis/incident/'+sg.id+'"]')||keys.has(ktKey((d.querySelector('.kt-title')||{}).textContent))||[...d.querySelectorAll('a[href^="http"]')].some(a=>us.has(ktUrlKey(a.getAttribute('href')))));
+  if(row){row.classList.add('kt-is-new');row.dataset.sig=((row.dataset.sig||'')+' '+sg.id).trim();where.set(sg.id,'intel');whereT.set(sg.id,(row.querySelector('.kt-title')||{}).textContent||'');}else where.set(sg.id,'news');});
+ const upd=rowsI.filter(d=>d.classList.contains('kt-is-new')||[...d.querySelectorAll(':scope > summary .kt-flag')].some(f=>/new|update/i.test(f.textContent))).length;
+ const freshIds=new Set(fresh.map(x=>x.id)),nNewNews=[...items,...mon.flatMap(m=>m.items)].filter(o=>freshIds.has(o.open)).length,hi=fresh.filter(x=>['High','Critical'].includes(x.level)).length;
+ const tabs='<nav class="incident-subnav kt-tabs" aria-label="Intelligence or news">'+[['intel','Intelligence',nIntel,upd?upd+' new or updated':''],['news','News',nNews,nNewNews?nNewNews+' new':'']].map(([k,l,n,nw])=>
+  '<a href="'+esc(topicRoute(topic))+'" data-kt-view="'+k+'"'+(v===k?' aria-current="page"':'')+'>'+l+' <small>'+n+'</small>'+(nw?' <em class="kt-tab-new">'+nw+'</em>':'')+'</a>').join('')+'</nav>';
+ const band=fresh.length?'<section class="kt-new-band" aria-label="New this edition"><div class="kt-new-head"><b>New this edition</b><span class="meta">'+fresh.length+' signal'+(fresh.length===1?'':'s')+(hi?' · '+hi+' High':'')+' · reporting window '+esc(crisisEdition.window)+' · the same signals as the topic card above</span></div><ol>'+
+  fresh.map(sg=>{const w=where.get(sg.id),d=String(sg.published||sg.date||'').slice(0,10);
+   return '<li><button type="button" data-kt-goto="'+esc(sg.id)+'" data-view="'+w+'"><span class="status '+libSevTone(sg.level)+'"><span class="dot"></span>'+esc(sg.level||'')+'</span><b>'+esc(sg.shortTitle||sg.title)+'</b><small>'+esc(/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):d)+' · in '+(w==='intel'?'Intelligence'+(whereT.get(sg.id)&&ktKey(whereT.get(sg.id))!==ktKey(sg.shortTitle||sg.title)?' › '+esc(whereT.get(sg.id)):''):'News')+'</small></button></li>';}).join('')+'</ol></section>':
+  '<section class="kt-new-band"><div class="kt-new-head"><b>New this edition</b><span class="meta">No new signal on this topic in the reporting window '+esc(crisisEdition.window)+'.</span></div></section>';
+ ex.insertAdjacentHTML('afterend',band+tabs);
  if(v==='news'){const nav=panel.querySelector(':scope > .kt-tabs');let n=nav.nextSibling;while(n){const x=n.nextSibling;n.remove();n=x;}nav.insertAdjacentHTML('afterend',ktNewsHTML(topic,items,mon));}
  return T.innerHTML;};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-goto]');if(!t)return;e.preventDefault();e.stopPropagation();
+ const topic=executiveRiskTypes.find(x=>topicRoute(x)===activeRoute.split('?')[0])||'';if(topic)KT_VIEW[topic]=t.dataset.view==='intel'?'intel':'news';
+ const id=t.dataset.ktGoto,find=()=>[...document.querySelectorAll('#main details.kt-item[data-sig]')].find(d=>d.dataset.sig.split(' ').includes(id));
+ let row=find();if(!row){render();row=find();}
+ if(!row){[...document.querySelectorAll('[data-kt-news-all]')].forEach(b=>KT_NEWS_ALL.add(b.dataset.ktNewsAll));render();row=find();}
+ if(row){row.open=true;KT_OPEN.add(row.dataset.kt);row.scrollIntoView({block:'center'});row.classList.add('kt-flash');setTimeout(()=>row.classList.remove('kt-flash'),1600);}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-view],[data-kt-news-all]');if(!t)return;e.preventDefault();e.stopPropagation();
  const topic=executiveRiskTypes.find(x=>topicRoute(x)===activeRoute.split('?')[0])||'';
  if(t.dataset.ktView){if(topic)KT_VIEW[topic]=t.dataset.ktView;render();const n=document.querySelector('.kt-tabs');if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:'start'});return;}
