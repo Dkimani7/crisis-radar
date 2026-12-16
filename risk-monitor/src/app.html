@@ -2134,30 +2134,30 @@ section.panel.kt-panel{border-top:3px solid var(--kt-c);margin-top:12px}
 .kt-panel>.kt-tabs a[aria-current="page"]{color:var(--kt-c);border-bottom-color:var(--kt-c)}
 .kt-new-band button small{flex:0 1 auto;max-width:42%;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .kt-new-band button b{flex:1 1 50%}
-/* Signals tab, flatter (16 Dec 2026): area heading → sub-area line → report rows with dividers; no boxes inside boxes.
-   The sub-nav scrolls with the page (a second pinned bar jumps in the iPad file viewer). */
+/* The sub-nav scrolls with the page (a second pinned bar jumps in the iPad file viewer). */
 .kt-panel>.kt-tabs{position:static!important;top:auto!important}
-.kt-news .kt-sub{border:0;border-radius:0;background:none;margin:0;border-bottom:1px solid var(--line)}
-.kt-news .kt-sub>summary{padding:12px 2px}
-.kt-news .kt-sub>summary b{font-size:16px}
-.kt-news .kt-sub[open]>summary{border-bottom:1px solid var(--line)}
-.kt-news .kt-sub-body{padding:0 0 6px 26px}
-.kt-news .kt-item{border:0;border-radius:0;background:none;box-shadow:none;margin:0;border-bottom:1px solid #eceeea}
-.kt-news .kt-item:last-child{border-bottom:0}
-.kt-news .kt-item[open]{box-shadow:none;background:#fbfbf9}
-.kt-news .kt-row{padding:10px 4px}
-.kt-news .kt-item.kt-is-new{border-left:3px solid #1f8a5b;padding-left:6px}
-.kt-news .kt-body{padding:0 4px 12px 32px}
-.kt-news .kt-card{border:0;padding:0;background:none;box-shadow:none;margin:0}
-.kt-news .kt-news-card{border:0;padding:0;background:none;box-shadow:none;margin:0}
-.kt-news .kt-news-card p{margin:4px 0}
-.kt-news .kt-area{margin-top:26px}
-.kt-news .kt-area>h3{border-bottom-width:1px;margin-bottom:0}
+/* Signals in the Intelligence layout (16 Dec 2026): same section headings and row containers; inside, the milestones table */
+.kt-news .kt-area>h3{font-size:22px;letter-spacing:-.02em;text-transform:none;color:var(--ink);border:0;border-top:2px solid #18191b;padding:12px 0 0;margin:8px 0 12px}
+.kt-news .kt-area{margin-top:22px}
+.kt-sig-wrap{margin:2px 0 4px}
+.kt-sig-table td{vertical-align:top}
+.kt-sig-table tr.kt-sr>td:first-child{border-left:4px solid #d9dcd6}
+.kt-sig-table tr.kt-sr-new>td:first-child{border-left-color:#1f8a5b}
+.kt-sr-h{display:block;font-weight:650}
+.kt-sr-why{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.kt-sr-mon{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.kt-sr-more{font-size:13px;margin-top:4px}
+.kt-sig-table .status{font-size:12px}
+tr.kt-flash>td{background:#e6f4ec!important;transition:background .4s}
+.kt-sig-act .org-btn{margin-top:6px}
+@media (max-width:700px){.kt-sig-table th:nth-child(3),.kt-sig-table td:nth-child(3){display:none}}
 .kt-news .kt-item[open]>.kt-row .kt-line{display:none}
 .kt-sub>summary{display:flex;flex-wrap:nowrap;gap:10px;align-items:baseline}
 .kt-sub>summary .kt-caret{flex:none;margin-right:6px}
 .kt-sub-latest{margin-left:auto;min-width:0;flex:0 1 auto;max-width:60%}
 @media (max-width:700px){.kt-sub>summary{flex-wrap:wrap}.kt-sub-latest{max-width:100%;margin-left:28px;text-align:left}}
+.kt-sig-table .kt-sr-more{display:inline;border:0;background:none;padding:0;margin:4px 0 0;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.kt-sig-table .lib-unverified{font-size:12px}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -7142,22 +7142,32 @@ function ktArea(topic,o){const t=[o.title,o.sub,o.who,o.why,o.text,o.mon].join('
 const ktOrd=(list,x)=>{const i=(list||[]).indexOf(x);return i<0?999:i;};
 const ktD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):(d||'');
 function ktNewsHTML(topic,items,mon,fresh){mon=mon||[];fresh=fresh||new Set();
+ // Signals, built like Intelligence: area heading → one container per sub-area (same row as a briefing) → inside, a dated
+ // table of the reports (the milestones layout: Date · Rating · Where · What happened · Sources)
  const all=[...mon.flatMap(m=>m.items.map(o=>Object.assign({},o,{mon:m.t.name}))),...items].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const A={};all.forEach(o=>{const [a,sb]=ktArea(topic,o);((A[a]=A[a]||{})[sb]=A[a][sb]||[]).push(o);});
- const isNew=o=>fresh.has(o.open),newChip=n=>n?' <em class="kt-tab-new">'+n+' new</em>':'';
- const row=o=>ktSigRow(ktRow(topic+'|news|'+ktKey(o.title),o.title,isNew(o)?'New this edition':(o.level||(o.kind==='Research log'?'':o.kind)),ktD(o.date),(o.mon?'Monitored · '+o.mon+' · ':'')+(o.why||o.text||'').slice(0,160),ktNewsCard(o)),o);
- const list=(k,arr)=>{const lim=KT_NEWS_ALL.has(k)?arr.length:10;return arr.slice(0,lim).map(row).join('')+(arr.length>lim?'<p><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+arr.length+'</button></p>':'');};
+ const isNew=o=>fresh.has(o.open);
+ const tr=(o,k,i)=>{const sk=k+'|'+i,nw=isNew(o);
+  return '<tr class="kt-sr'+(nw?' kt-sr-new':'')+'"'+(o.open?' data-sig-tr="'+esc(o.open)+'"':'')+'><td class="me-d">'+esc((ktD(o.date)||'Undated').replace(/ 2026$/,''))+'</td><td>'+(nw?'<span class="kt-flag kt-new">New</span>':o.level?'<span class="status '+libSevTone(o.level)+'"><span class="dot"></span>'+esc(o.level)+'</span>':'')+'</td>'+
+   '<td class="me-t">'+esc(o.who||'')+(o.mon?'<small class="kt-sr-mon">Monitored · '+esc(o.mon)+'</small>':'')+'</td>'+
+   '<td><b class="kt-sr-h">'+esc(o.title)+'</b>'+(o.why||o.text?'<span class="kt-sr-why">'+esc(o.why||o.text)+'</span>':'')+(o.unverified?' <span class="lib-unverified">Unverified</span>':'')+(o.open?' <button class="link kt-sr-more" data-open="'+esc(o.open)+'">Read more →</button>':'')+'</td>'+
+   '<td class="me-src">'+(o.src.length?'<button type="button" class="me-src-btn" data-kt-src="'+esc(sk)+'" aria-expanded="false">'+o.src.length+' source'+(o.src.length===1?'':'s')+'<span class="me-chev" aria-hidden="true"></span></button>':'')+'<span class="kt-sig-act"></span></td></tr>'+
+   (o.src.length?'<tr class="me-src-row" data-kt-src-row="'+esc(sk)+'" hidden><td colspan="5">'+meSourceList(o.src)+'</td></tr>':'');};
+ const box=(a,sb,arr)=>{const k=topic+'|'+a+'|'+sb,lim=KT_NEWS_ALL.has(k)?arr.length:12,nn=arr.filter(isNew),top=arr[0];
+  const body='<div class="me-wrap kt-sig-wrap"><table class="me-table kt-sig-table"><thead><tr><th scope="col">Date</th><th scope="col">Rating</th><th scope="col">Where</th><th scope="col">What happened</th><th scope="col" class="me-src-h">Sources</th></tr></thead><tbody>'+
+   arr.slice(0,lim).map((o,i)=>tr(o,k,i)).join('')+(arr.length>lim?'<tr><td colspan="5"><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+arr.length+'</button></td></tr>':'')+'</tbody></table></div>';
+  let h=ktRow(k,sb||'All reports',nn.length?nn.length+' new':'',ktD(top.date),arr.length+' report'+(arr.length===1?'':'s')+' · Latest: '+top.title,body);
+  if(nn.length)h=h.replace('<details class="kt-item"','<details class="kt-item kt-is-new" data-sig="'+esc(nn.map(o=>o.open).join(' '))+'"');
+  return h;};
  const areas=Object.keys(A).sort((a,b)=>ktOrd(KT_AREA_ORDER[topic],a)-ktOrd(KT_AREA_ORDER[topic],b));
- const html=areas.map(a=>{const subs=Object.keys(A[a]).sort((x,y)=>(x==='Santander'?-1:y==='Santander'?1:0)||ktOrd(KT_AREA_ORDER[topic+':sub'],x)-ktOrd(KT_AREA_ORDER[topic+':sub'],y)),n=subs.reduce((m,x)=>m+A[a][x].length,0),nn=subs.reduce((m,x)=>m+A[a][x].filter(isNew).length,0);
+ const html=areas.map(a=>{const subs=Object.keys(A[a]).sort((x,y)=>(x==='Santander'?-1:y==='Santander'?1:0)||ktOrd(KT_AREA_ORDER[topic+':sub'],x)-ktOrd(KT_AREA_ORDER[topic+':sub'],y));
   const monN=[...new Set(subs.flatMap(x=>A[a][x].filter(o=>o.mon).map(o=>o.mon)))];
-  const flat=subs.length===1&&(subs[0]===''||topic!=='Geopolitics');
-  return '<section class="kt-section kt-area"><h3>'+esc(a)+' <span class="meta">'+n+'</span>'+newChip(nn)+'</h3>'+(monN.length?'<p class="meta kt-mon-meta">Includes the monitored topic'+(monN.length>1?'s ':' ')+esc(monN.join(', '))+'</p>':'')+
-   (flat?list(topic+'|'+a,A[a][subs[0]]):subs.map(sb=>{const arr=A[a][sb],k=topic+'|'+a+'|'+sb,top=arr[0];
-    return '<details class="kt-sub" data-ks="'+esc(k)+'"'+(KT_SUB_OPEN.has(k)?' open':'')+'><summary><span class="kt-caret" aria-hidden="true"></span><b>'+esc(sb||'Other')+'</b><span class="meta">'+arr.length+'</span>'+newChip(arr.filter(isNew).length)+
-     '<span class="kt-sub-latest">Latest: '+esc(top.title)+(top.date?' · '+esc(ktD(top.date)):'')+'</span></summary><div class="kt-sub-body">'+list(k,arr)+'</div></details>';}).join(''))+'</section>';}).join('');
- const bar='<div class="kt-overview-bar"><span><b>Signals</b> · '+all.length+' on this topic, grouped by area · newest first in each group</span><button type="button" class="kt-all" data-kt-all>Expand all</button></div>';
+  return '<section class="kt-section kt-area"><h3>'+esc(a)+'</h3>'+(monN.length?'<p class="meta kt-mon-meta">Includes the monitored topic'+(monN.length>1?'s ':' ')+esc(monN.join(', '))+'</p>':'')+subs.map(sb=>box(a,sb,A[a][sb])).join('')+'</section>';}).join('');
+ const bar='<div class="kt-overview-bar"><span><b>Signals</b> · grouped by area · newest first</span><button type="button" class="kt-all" data-kt-all>Expand all</button></div>';
  return bar+(all.length?'<div class="kt-sections kt-news">'+html+'</div>':'<p class="meta">No reports on this topic in the file.</p>')+
   '<p class="meta"><a class="link" href="#crisis/signals" data-lib-goto="'+esc(topic)+'">Every report on this topic in All Signals →</a></p>';}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt-src]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const r=b.closest('table').querySelector('tr[data-kt-src-row="'+CSS.escape(b.dataset.ktSrc)+'"]');if(!r)return;r.hidden=!r.hidden;b.setAttribute('aria-expanded',String(!r.hidden));},true);
 const crisisIntelTabs=crisisIntel;
 crisisIntel=function(topic){const h=crisisIntelTabs(topic);if(!executiveRiskTypes.includes(topic)||typeof document==='undefined')return h;
  const T=document.createElement('template');T.innerHTML=h;const C=T.content,panel=C.querySelector('section.panel');if(!panel)return h;
@@ -7202,7 +7212,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-goto]')
  let row=find();if(!row){render();row=find();}
  if(!row){[...document.querySelectorAll('[data-kt-news-all]')].forEach(b=>KT_NEWS_ALL.add(b.dataset.ktNewsAll));render();row=find();}
  if(!row&&KT_ACTIVE){KT_ACTIVE=false;render();row=find();}
- if(row){const sub=row.closest('details.kt-sub');if(sub){sub.open=true;KT_SUB_OPEN.add(sub.dataset.ks);}row.open=true;KT_OPEN.add(row.dataset.kt);row.scrollIntoView({block:'center'});row.classList.add('kt-flash');setTimeout(()=>row.classList.remove('kt-flash'),1600);}},true);
+ if(row){row.open=true;KT_OPEN.add(row.dataset.kt);let line=row.querySelector('tr[data-sig-tr="'+id+'"]');
+  if(!line&&row.querySelector('[data-kt-news-all]')){KT_NEWS_ALL.add(row.querySelector('[data-kt-news-all]').dataset.ktNewsAll);render();row=find();if(row){row.open=true;line=row.querySelector('tr[data-sig-tr="'+id+'"]');}}
+  if(line){line.scrollIntoView({block:'center'});line.classList.add('kt-flash');setTimeout(()=>line.classList.remove('kt-flash'),1600);return;}if(row.getBoundingClientRect().height>innerHeight*.6){row.scrollIntoView({block:'start'});const dk=document.querySelector('.crisis-nav-dock');scrollBy(0,-((dk?dk.getBoundingClientRect().height:0)+12));}else row.scrollIntoView({block:'center'});row.classList.add('kt-flash');setTimeout(()=>row.classList.remove('kt-flash'),1600);}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-view],[data-kt-news-all]');if(!t)return;e.preventDefault();e.stopPropagation();
  const topic=executiveRiskTypes.find(x=>topicRoute(x)===activeRoute.split('?')[0])||'';
  if(t.dataset.ktView){const n0=document.querySelector('.kt-tabs'),y0=n0?n0.getBoundingClientRect().top:0;if(topic)KT_VIEW[topic]=t.dataset.ktView;render();
@@ -7252,7 +7264,7 @@ function orgTitleIndex(){if(orgTitleIx)return orgTitleIx;const m=new Map();
  return orgTitleIx=m;}
 const orgWgId=o=>o.open||(/^[sv]:/.test(o.key)?o.key.slice(2):o.key);
 // plain selectors only (no :has), so older iPad Safari and in-app previews find the items too
-const ORG_SEL='article.sig-row,article.incident-brief,article.record,article.brief-card,article.geo-news-row,article.ph-item,li.wg-line:not(.wg-th),.mon-list>li,a.tile[data-open]';
+const ORG_SEL='tr.kt-sr,article.sig-row,article.incident-brief,article.record,article.brief-card,article.geo-news-row,article.ph-item,li.wg-line:not(.wg-th),.mon-list>li,a.tile[data-open]';
 const orgIsItem=el=>{try{return el.matches(ORG_SEL)||(el.tagName==='LI'&&!!el.querySelector(':scope>.crisis-event-row,:scope>.gcp-body'));}catch(e){return el.matches(ORG_SEL);}};
 function orgItems(root){const set=new Set(root.querySelectorAll(ORG_SEL));root.querySelectorAll('.crisis-event-row,.gcp-body').forEach(x=>{const li=x.parentElement;if(li&&li.tagName==='LI')set.add(li);});
  return [...set].filter(el=>{for(let a=el.parentElement;a;a=a.parentElement){if(a.tagName==='DIALOG'||orgIsItem(a))return false;}return true;});}
@@ -7304,7 +7316,7 @@ function orgApply(){const main=document.getElementById('main');if(!main)return;c
   const b='<button type="button" class="org-btn" data-org="'+esc(id)+'" title="Organise: signal, areas it feeds, archive or bin" aria-label="Organise this item">⋯</button>';
   if(el.matches('a'))return;
   if(el.matches('li.wg-line')){const m=el.querySelector('.wg-act-menu');if(m&&!m.querySelector('[data-org]'))m.insertAdjacentHTML('afterbegin','<button role="menuitem" data-org="'+esc(id)+'">Signal and areas…<small>Where it appears; keep it in one area</small></button>');return;}
-  const slot=el.querySelector('.sig-actions,.incident-title-row,.brief-card-meta,.mon-item-top,.lib-tags');
+  const slot=el.querySelector('.kt-sig-act,.sig-actions,.incident-title-row,.brief-card-meta,.mon-item-top,.lib-tags');
   if(slot)slot.insertAdjacentHTML('beforeend',b);else{el.classList.add('org-has-abs');el.insertAdjacentHTML('beforeend',b.replace('class="org-btn"','class="org-btn org-abs"'));}});
  if(gone){const at=main.querySelector('.wg-intro,.titlebar');const note='<p class="org-note meta">'+gone+' item'+(gone===1?'':'s')+' on this page archived, hidden, binned or kept in another area · <button class="link" data-org-settings>Manage in Settings</button></p>';
   if(at)at.insertAdjacentHTML('afterend',note);else main.insertAdjacentHTML('afterbegin',note);}}

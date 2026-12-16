@@ -1653,27 +1653,27 @@ section.panel.kt-panel{border-top:3px solid var(--kt-c);margin-top:12px}
 .kt-panel>.kt-tabs a[aria-current="page"]{color:var(--kt-c);border-bottom-color:var(--kt-c)}
 .kt-new-band button small{flex:0 1 auto;max-width:42%;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .kt-new-band button b{flex:1 1 50%}
-/* Signals tab, flatter (16 Dec 2026): area heading → sub-area line → report rows with dividers; no boxes inside boxes.
-   The sub-nav scrolls with the page (a second pinned bar jumps in the iPad file viewer). */
+/* The sub-nav scrolls with the page (a second pinned bar jumps in the iPad file viewer). */
 .kt-panel>.kt-tabs{position:static!important;top:auto!important}
-.kt-news .kt-sub{border:0;border-radius:0;background:none;margin:0;border-bottom:1px solid var(--line)}
-.kt-news .kt-sub>summary{padding:12px 2px}
-.kt-news .kt-sub>summary b{font-size:16px}
-.kt-news .kt-sub[open]>summary{border-bottom:1px solid var(--line)}
-.kt-news .kt-sub-body{padding:0 0 6px 26px}
-.kt-news .kt-item{border:0;border-radius:0;background:none;box-shadow:none;margin:0;border-bottom:1px solid #eceeea}
-.kt-news .kt-item:last-child{border-bottom:0}
-.kt-news .kt-item[open]{box-shadow:none;background:#fbfbf9}
-.kt-news .kt-row{padding:10px 4px}
-.kt-news .kt-item.kt-is-new{border-left:3px solid #1f8a5b;padding-left:6px}
-.kt-news .kt-body{padding:0 4px 12px 32px}
-.kt-news .kt-card{border:0;padding:0;background:none;box-shadow:none;margin:0}
-.kt-news .kt-news-card{border:0;padding:0;background:none;box-shadow:none;margin:0}
-.kt-news .kt-news-card p{margin:4px 0}
-.kt-news .kt-area{margin-top:26px}
-.kt-news .kt-area>h3{border-bottom-width:1px;margin-bottom:0}
+/* Signals in the Intelligence layout (16 Dec 2026): same section headings and row containers; inside, the milestones table */
+.kt-news .kt-area>h3{font-size:22px;letter-spacing:-.02em;text-transform:none;color:var(--ink);border:0;border-top:2px solid #18191b;padding:12px 0 0;margin:8px 0 12px}
+.kt-news .kt-area{margin-top:22px}
+.kt-sig-wrap{margin:2px 0 4px}
+.kt-sig-table td{vertical-align:top}
+.kt-sig-table tr.kt-sr>td:first-child{border-left:4px solid #d9dcd6}
+.kt-sig-table tr.kt-sr-new>td:first-child{border-left-color:#1f8a5b}
+.kt-sr-h{display:block;font-weight:650}
+.kt-sr-why{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.kt-sr-mon{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.kt-sr-more{font-size:13px;margin-top:4px}
+.kt-sig-table .status{font-size:12px}
+tr.kt-flash>td{background:#e6f4ec!important;transition:background .4s}
+.kt-sig-act .org-btn{margin-top:6px}
+@media (max-width:700px){.kt-sig-table th:nth-child(3),.kt-sig-table td:nth-child(3){display:none}}
 .kt-news .kt-item[open]>.kt-row .kt-line{display:none}
 .kt-sub>summary{display:flex;flex-wrap:nowrap;gap:10px;align-items:baseline}
 .kt-sub>summary .kt-caret{flex:none;margin-right:6px}
 .kt-sub-latest{margin-left:auto;min-width:0;flex:0 1 auto;max-width:60%}
 @media (max-width:700px){.kt-sub>summary{flex-wrap:wrap}.kt-sub-latest{max-width:100%;margin-left:28px;text-align:left}}
+.kt-sig-table .kt-sr-more{display:inline;border:0;background:none;padding:0;margin:4px 0 0;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.kt-sig-table .lib-unverified{font-size:12px}
