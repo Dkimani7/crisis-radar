@@ -5,6 +5,14 @@ const L=(ok,msg,x)=>{if(!ok)fails++;console.log((ok?'PASS ':'FAIL ')+msg+(x!==un
 for(const f of ['index.html','dist/Crisis Management.html']){
  const p=await b.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>errs.push(f+': '+e.message));
  await p.goto('file://'+process.argv[2]+'/'+encodeURI(f)+'#crisis');await p.waitForTimeout(700);
+ // Key topics sub-nav (desk sketch, 16 Dec 2026): a topic opens on Executive summary; tabs show new counts only; no repeated topic heading; topic colour
+ await p.evaluate(()=>{location.hash='#crisis/intelligence/geopolitics'});await p.waitForTimeout(400);
+ const kn=await p.evaluate(()=>{const pn=document.querySelector('section.panel.kt-panel');return {first:pn&&pn.firstElementChild.matches('.kt-tabs'),tabs:[...document.querySelectorAll('.kt-tabs a')].map(a=>a.textContent),cur:(document.querySelector('.kt-tabs a[aria-current]')||{}).textContent,h2:!!(pn&&pn.querySelector(':scope > h2')),band:!!document.querySelector('.kt-new-band'),col:pn&&getComputedStyle(pn).borderTopColor,card:getComputedStyle(document.querySelector('.kt-strip a[aria-current]')).backgroundColor};});
+ L(kn.first&&!kn.h2&&kn.band&&/^Executive summary/.test(kn.cur)&&kn.tabs.length===3&&kn.tabs.every(t=>/^(Executive summary|Intelligence|Signals)( \d+ new)?$/.test(t))&&kn.col===kn.card&&kn.card!=='rgb(24, 25, 27)',f+': Key topics sub-nav sits under the topic cards (Executive summary · Intelligence · Signals, new counts only); the selected card and the panel share the topic colour; no repeated heading',kn);
+ await p.evaluate(()=>document.querySelector('.kt-tabs [data-kt-view="news"]').click());await p.waitForTimeout(300);
+ const ks=await p.evaluate(()=>({areas:[...document.querySelectorAll('.kt-area > h3')].map(h=>h.firstChild.textContent.trim()),subs:[...document.querySelectorAll('.kt-area')][0]?[...[...document.querySelectorAll('.kt-area')][0].querySelectorAll(':scope > details.kt-sub > summary b')].map(b=>b.textContent):[]}));
+ L(ks.areas[0]==='Middle East conflict'&&ks.subs.includes('Political landscape')&&ks.subs.includes('Attacks & escalation (regional)')&&ks.subs.includes('Oil prices'),f+': Signals are grouped by key area and sub-area (Middle East conflict › Political landscape, Attacks & escalation, Oil prices…)',ks);
+ await p.evaluate(()=>executiveRiskTypes.forEach(t=>KT_VIEW[t]='intel'));await p.evaluate(()=>{location.hash='#crisis'});await p.waitForTimeout(500);
  const d=await p.evaluate(()=>({issues:(DATA_SOURCE.issues||[]).map(i=>[i.sheet,i.row,i.col,i.msg].join(' · ')),label:crisisEdition.label,window:crisisEdition.window,date:crisisEdition.date,n:signals.length,
   ids:signals.map(s=>s.id),high:signals.filter(s=>s.level==='High').map(s=>s.id),pdf:pdfItems().map(x=>x.id),events:crisisEdition.events.filter(e=>e.recordStatus!=='retired').map(e=>e.id),
   summary:document.querySelector('#main').innerText}));

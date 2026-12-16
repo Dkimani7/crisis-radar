@@ -19,7 +19,7 @@ const dups=a=>{const seen=new Map(),d=[];a.forEach(x=>{const k=norm(x);if(!k)ret
 const b=await chromium.launch();
 const open=async(file,hash,vp={width:1440,height:1000},init)=>{const ctx=await b.newContext({viewport:vp});if(init)await ctx.addInitScript(init);const p=await ctx.newPage();const errs=[],net=[];
  p.on('pageerror',e=>errs.push(e.message));p.on('request',r=>{if(!/^(file|data|about|blob):/.test(r.url()))net.push(r.url());});
- await p.goto('file://'+path.join(ROOT,file).split('/').map(encodeURIComponent).join('/').replace(/%3A/g,':')+(hash||'#crisis'));await p.waitForTimeout(900);return {p,ctx,errs,net};};
+ await p.goto('file://'+path.join(ROOT,file).split('/').map(encodeURIComponent).join('/').replace(/%3A/g,':')+(hash||'#crisis'));await p.waitForTimeout(900);await p.evaluate(()=>{if(typeof KT_VIEW!=='undefined')executiveRiskTypes.forEach(t=>KT_VIEW[t]='intel');if(typeof render==='function')render();});await p.waitForTimeout(200);return {p,ctx,errs,net};};
 
 /* ---------- A. Deduplication ---------- */
 S('A. Deduplication');
@@ -257,7 +257,7 @@ for(const [name,file] of FILES.slice(0,2)){const {p,ctx,errs}=await open(file,'#
   R.evNoSrc=rec('Events').filter(e=>e['Record Status']==='active'&&!/https?:\/\//.test(String(e.Sources||''))).map(e=>e['Event ID']);
   R.archBad=rec('2026 Signals').filter(r=>!/^https?:\/\//.test(String(r.URL||''))||!/^(Yes|Unverified)/.test(String(r.Verified||''))).map(r=>r.ID);
   R.overrides=typeof geopoliticsUpdates==='object'?Object.keys(geopoliticsUpdates):[];
-  R.summary=(document.querySelector('.topic-exec p')||{}).textContent===String(DB.settings.topic_summary_geopolitics||'');
+  R.summary=(()=>{const d=document.createElement('div');KT_VIEW_FORCE='summary';try{d.innerHTML=crisisIntel('Geopolitics');}finally{KT_VIEW_FORCE='';}return (d.querySelector('.topic-exec p')||{}).textContent===String(DB.settings.topic_summary_geopolitics||'');})();
   const orig=id=>{const s=[...signals,...previousSignals].find(x=>x.id===id);return s&&(s.shortTitle||s.title);};
   const ar=mkItems('Argentina').map(o=>o.title);R.arChile=ar.filter(t=>/governor/i.test(t)&&/Chile/i.test(t));
   const hidden=rec('Relevance extracts').filter(r=>r.Show==='No'&&crisisEdition.markets.some(m=>m.label===r.Lens));

@@ -14,7 +14,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
   await fr.click(sel);await q.waitForTimeout(150);log((await fr.evaluate(()=>document.querySelector('main').innerText)).includes(txt),`sandboxed preview: ${sel} opens (“${txt}”)`);}
  // 2. crisis risks
  const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
- await p.goto('file://'+path.join(ROOT,'index.html')+'#crisis');await p.waitForSelector('.crisis-topic h3');
+ await p.goto('file://'+path.join(ROOT,'index.html')+'#crisis');await p.waitForSelector('.crisis-topic h3');await p.evaluate(()=>executiveRiskTypes.forEach(t=>KT_VIEW[t]='intel'));
  const tiles=await p.$$eval('.crisis-topic',x=>x.map(t=>t.querySelector('h3').innerText+'='+t.querySelector('strong').innerText));
  log(tiles.join('|')==='Geopolitics=4|Reputational & conduct=5|Cyber, Fraud & AI-related risks=11|Third parties=2|Operational=2|Physical & Environmental=2',`Key topics are the six crisis risks, counted on the published dashboard: ${tiles.join(', ')}`);
  log(await p.evaluate(()=>signals.length===32&&DB.hasPublication&&pdfItems().length===8&&/Published 15 Dec 2026, 09:00 by Desk refresh/.test(editionState())),'main pages show the last publication: 32 on the dashboard (R83 folded into R82), 8 in the PDF, with its stamp');
@@ -98,7 +98,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  log(await p.evaluate(()=>!document.getElementById('settings-drawer').open),'settings drawer closes with × Close');
  // Geopolitics on one page; no topic page leaves signals out
  await p.evaluate(()=>navigate('#crisis/intelligence/geopolitics'));await p.waitForTimeout(200);
- const geo=await p.evaluate(()=>{const o={b:document.querySelectorAll('.geo-group .intel-card').length,c:document.querySelectorAll('.geo-side li').length};document.querySelector('[data-kt-view="news"]').click();o.n=document.querySelectorAll('.kt-news .kt-item').length;o.s=document.querySelectorAll('.kt-new-band [data-kt-goto]').length;document.querySelector('[data-kt-view="intel"]').click();return o;});
+ const geo=await p.evaluate(()=>{const o={b:document.querySelectorAll('.geo-group .intel-card').length,c:document.querySelectorAll('.geo-side li').length};document.querySelector('[data-kt-view="news"]').click();o.n=document.querySelectorAll('.kt-news .kt-item').length;document.querySelector('[data-kt-view="summary"]').click();o.s=document.querySelectorAll('.kt-new-band [data-kt-goto]').length;document.querySelector('[data-kt-view="intel"]').click();return o;});
  log(geo.b===8&&geo.c>0&&geo.n>0&&geo.s>0,`Geopolitics on one page: ${geo.b} briefings in full, ${geo.c} checkpoints, news tab ${geo.n} reports, ${geo.s} edition signals in the New this edition strip`);
  log(await p.evaluate(()=>intelligenceBriefs(cyberTopic).length===signals.filter(s=>matchesCrisisTopic(s,cyberTopic)).length),'Cyber, Fraud & AI page shows every cyber signal in the edition');
  await p.evaluate(()=>navigate('#crisis/incidents?group=Third%20party'));await p.waitForTimeout(150);

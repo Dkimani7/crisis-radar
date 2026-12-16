@@ -7,7 +7,7 @@ const ctx=await b.newContext({viewport:{width:1440,height:1000}});
 const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
 const base='file://'+dir+'/'+encodeURI('dist/Crisis Management.html');
 const go=async h=>{await p.evaluate(h=>{if(dialog.open)dialog.close();location.hash=h;},h);await p.waitForTimeout(450);};
-await p.goto(base+'#crisis/incidents');await p.waitForTimeout(800);await p.evaluate(()=>localStorage.removeItem('risk-monitor.organiser'));await p.reload();await p.waitForTimeout(800);
+await p.goto(base+'#crisis/incidents');await p.waitForTimeout(800);await p.evaluate(()=>localStorage.removeItem('risk-monitor.organiser'));await p.reload();await p.waitForTimeout(800);await p.evaluate(()=>executiveRiskTypes.forEach(t=>KT_VIEW[t]='intel'));
 const has=(h,id)=>p.evaluate(async([h,id])=>{if(dialog.open)dialog.close();location.hash=h;await new Promise(r=>setTimeout(r,450));return [...document.querySelectorAll('#main [data-org-id]')].some(e=>e.dataset.orgId===id);},[h,id]);
 // every section: items carry ⋯
 const pages={'#crisis/incidents':'.incident-brief','#crisis/signals':'.sig-row','#crisis/calendar':'li','#crisis/intelligence/geopolitics':'article,li','#crisis/intelligence/cyber%2C%20fraud%20%26%20ai-related%20risks':'.brief-card'};
@@ -52,7 +52,7 @@ else L(false,'a Wargames event feeding two topics exists');
 await p.evaluate(()=>localStorage.removeItem('risk-monitor.organiser'));
 // Workshop: saved into the file
 const wp=await ctx.newPage();wp.on('pageerror',e=>errs.push('workshop '+e.message));
-await wp.goto('file://'+dir+'/'+encodeURI('dist/Risk Monitor.html')+'?workspace#crisis/signals');await wp.waitForTimeout(1500);
+await wp.goto('file://'+dir+'/'+encodeURI('dist/Risk Monitor.html')+'?workspace#crisis/signals');await wp.waitForTimeout(1500);await wp.evaluate(()=>executiveRiskTypes.forEach(t=>KT_VIEW[t]='intel'));
 const live=await wp.evaluate(()=>typeof orgWriteBook==='function');
 if(live){await wp.evaluate(()=>location.hash='#crisis/incidents');await wp.waitForTimeout(600);
  await wp.click('#main [data-org-id="R107"] .org-btn');await wp.waitForTimeout(800);await wp.click('[data-org-only]');await wp.waitForTimeout(800);

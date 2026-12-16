@@ -135,6 +135,8 @@ The desk decides what to watch, and each edition retrieves information for it.
 
 ---
 
+**Where reports show on a topic page (16 Dec 2026).** Each Key topics page has three tabs: Executive summary, Intelligence and Signals. Signals holds every retrieved report, grouped by key area and sub-area. Example for Geopolitics: Middle East conflict › Political landscape, Diplomacy & ceasefire negotiations, Attacks & escalation (regional), Oil prices; then Russia–Ukraine war, China and Taiwan, and Elections and politics. A report is filed by its headline. A report that changes the assessment is written into an Intelligence briefing.
+
 **Each briefing stays in its topic (16 Dec 2026).** Key topics › Geopolitics holds wars, trade, sanctions and elections. Bank taxes, levies, central-bank laws and other policy measures are not geopolitics: they are logged as Policy items in the 2026 archive (All Signals, Regulatory Radar) and dated in the Calendar, not written as a Geopolitics briefing. Example: the "Santander footprint: political and banking risk" brief was removed from Elections; its items remain as R431, R459–R464, R470 and E42.
 
 **Where monitored topics show (16 Dec 2026).** Retrieved reports are news unless they change the assessment. They sit in the topic page's News tab, under the briefing the topic is part of (Topics sheet, Part of Briefing), and Intelligence shows only a chip on that briefing. A report that changes the assessment is written into the briefing itself, as a new milestone or fact, with its sources.

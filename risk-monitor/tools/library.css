@@ -1620,3 +1620,36 @@ details.kt-item.kt-flash{box-shadow:0 0 0 3px #9ccbb2;transition:box-shadow .3s}
 @media (max-width:640px){.kt-new-band button{flex-wrap:wrap}.kt-new-band button small{width:100%}}
 /* Inside a Key topics row the row already carries the edge marker: no second coloured edge on the briefing card */
 details.kt-item .intel-card,details.kt-item .tile.intel-card{border-left-width:1px!important;border-left-color:var(--line,#dfe4ea)!important}
+/* Key topics sub-nav: Executive summary | Intelligence | Signals; Signals grouped by area › sub-area (16 Dec 2026) */
+.kt-tabs{margin:10px 0 14px}
+.kt-sum-foot{margin:10px 0 0}
+.kt-bar-actions{display:inline-flex;gap:8px;align-items:center}
+.kt-active{font-size:12px;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.kt-active small{font-weight:700;color:var(--muted);margin-left:4px}
+.kt-active[aria-pressed="true"]{background:#1f8a5b;border-color:#1f8a5b;color:#fff}
+.kt-active[aria-pressed="true"] small{color:#e6f4ec}
+.kt-area>h3{font-size:18px;letter-spacing:0;text-transform:none;color:var(--ink);padding-bottom:6px;border-bottom:2px solid var(--ink);margin:0 0 10px}
+.kt-area>h3 .meta{font-size:13px;font-weight:600}
+.kt-sub{border:1px solid var(--line);border-radius:12px;background:#fafafa;margin:0 0 8px}
+.kt-sub>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:18px auto auto auto minmax(0,1fr);column-gap:10px;align-items:baseline;padding:12px 14px}
+.kt-sub>summary::-webkit-details-marker{display:none}
+.kt-sub>summary b{font-size:15px}
+.kt-sub>summary .kt-tab-new{font-style:normal}
+.kt-sub-latest{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.kt-sub[open]>summary .kt-caret{transform:rotate(45deg)}
+.kt-sub[open]>summary .kt-sub-latest{visibility:hidden}
+.kt-sub-body{padding:0 10px 4px}
+.kt-sub-body .kt-item{background:#fff}
+@media (max-width:700px){.kt-sub>summary{grid-template-columns:18px auto auto 1fr}.kt-sub-latest{grid-column:2/-1;text-align:left}}
+/* the selected topic card takes the topic colour; the panel below carries the same colour, so the topic is not repeated as a heading */
+.kt-strip{margin-bottom:0}
+.kt-strip a[aria-current="page"]{background-color:var(--kt-c,var(--ink));background-image:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));border-color:var(--kt-c,var(--ink));box-shadow:0 10px 24px -12px var(--kt-c,rgba(0,0,0,.4))}
+.kt-strip a[aria-current="page"] i{background:rgba(255,255,255,.55)}
+.kt-strip a[aria-current="page"] em{color:#ffe1da}
+.kt-strip a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:-1px;width:14px;height:8px;margin-left:-7px;background:var(--paper);clip-path:polygon(50% 0,0 100%,100% 100%)}
+.kt-strip a:not([aria-current="page"]):hover{border-color:var(--kt-c,#b9bbbb)}
+section.panel.kt-panel{border-top:3px solid var(--kt-c);margin-top:12px}
+.kt-panel>.kt-tabs{margin:0 0 6px}
+.kt-panel>.kt-tabs a[aria-current="page"]{color:var(--kt-c);border-bottom-color:var(--kt-c)}
+.kt-new-band button small{flex:0 1 auto;max-width:42%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.kt-new-band button b{flex:1 1 50%}

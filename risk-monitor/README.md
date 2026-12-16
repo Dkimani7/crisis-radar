@@ -824,3 +824,12 @@ Most of what a monitored topic retrieves is news that does not change the assess
 - Each topic page opens with a **New this edition** strip listing those same signals, with rating, date and where each one sits, for example "in Intelligence › Middle East conflict". Tapping one opens and highlights its row.
 - The tabs show how many rows are new: "Intelligence 9 · 5 new or updated" and "News 53 · 4 new".
 - Rows carrying a new signal have a green left edge.
+
+### Key topics sub-nav: Executive summary · Intelligence · Signals (16 Dec 2026, desk sketch)
+- The selected topic card takes the topic's colour: oxblood for Geopolitics, mulberry for Reputational, aubergine for Cyber, ochre for Third parties, pine for Operational, moss for Physical. The panel below has a top edge in the same colour, so the topic name is not repeated as a heading.
+- The sub-nav sits right under the topic cards. Each tab shows only how many items are new; updates count as new.
+  - **Executive summary** (the default): the summary, the New this edition strip and the source-check line.
+  - **Intelligence**: the overview of briefings, with **Active**, which keeps only items with a new development or report, and **Expand all**.
+  - **Signals** (formerly News): every report on the topic, grouped by key area, then by sub-area. Example: Middle East conflict › Political landscape · Diplomacy & ceasefire negotiations · Attacks & escalation (regional) · Oil prices. Monitored-topic reports sit in their area and keep their "Monitored" label.
+- A report's sub-area follows its headline and category, not its commentary.
+- The rules for each topic are in `KT_AREA_ORDER` and `ktArea()` in `tools/library.js`.

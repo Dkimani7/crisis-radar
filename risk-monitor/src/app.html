@@ -2101,6 +2101,39 @@ details.kt-item.kt-flash{box-shadow:0 0 0 3px #9ccbb2;transition:box-shadow .3s}
 @media (max-width:640px){.kt-new-band button{flex-wrap:wrap}.kt-new-band button small{width:100%}}
 /* Inside a Key topics row the row already carries the edge marker: no second coloured edge on the briefing card */
 details.kt-item .intel-card,details.kt-item .tile.intel-card{border-left-width:1px!important;border-left-color:var(--line,#dfe4ea)!important}
+/* Key topics sub-nav: Executive summary | Intelligence | Signals; Signals grouped by area › sub-area (16 Dec 2026) */
+.kt-tabs{margin:10px 0 14px}
+.kt-sum-foot{margin:10px 0 0}
+.kt-bar-actions{display:inline-flex;gap:8px;align-items:center}
+.kt-active{font-size:12px;font-weight:700;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.kt-active small{font-weight:700;color:var(--muted);margin-left:4px}
+.kt-active[aria-pressed="true"]{background:#1f8a5b;border-color:#1f8a5b;color:#fff}
+.kt-active[aria-pressed="true"] small{color:#e6f4ec}
+.kt-area>h3{font-size:18px;letter-spacing:0;text-transform:none;color:var(--ink);padding-bottom:6px;border-bottom:2px solid var(--ink);margin:0 0 10px}
+.kt-area>h3 .meta{font-size:13px;font-weight:600}
+.kt-sub{border:1px solid var(--line);border-radius:12px;background:#fafafa;margin:0 0 8px}
+.kt-sub>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:18px auto auto auto minmax(0,1fr);column-gap:10px;align-items:baseline;padding:12px 14px}
+.kt-sub>summary::-webkit-details-marker{display:none}
+.kt-sub>summary b{font-size:15px}
+.kt-sub>summary .kt-tab-new{font-style:normal}
+.kt-sub-latest{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.kt-sub[open]>summary .kt-caret{transform:rotate(45deg)}
+.kt-sub[open]>summary .kt-sub-latest{visibility:hidden}
+.kt-sub-body{padding:0 10px 4px}
+.kt-sub-body .kt-item{background:#fff}
+@media (max-width:700px){.kt-sub>summary{grid-template-columns:18px auto auto 1fr}.kt-sub-latest{grid-column:2/-1;text-align:left}}
+/* the selected topic card takes the topic colour; the panel below carries the same colour, so the topic is not repeated as a heading */
+.kt-strip{margin-bottom:0}
+.kt-strip a[aria-current="page"]{background-color:var(--kt-c,var(--ink));background-image:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));border-color:var(--kt-c,var(--ink));box-shadow:0 10px 24px -12px var(--kt-c,rgba(0,0,0,.4))}
+.kt-strip a[aria-current="page"] i{background:rgba(255,255,255,.55)}
+.kt-strip a[aria-current="page"] em{color:#ffe1da}
+.kt-strip a[aria-current="page"]::after{content:"";position:absolute;left:50%;bottom:-1px;width:14px;height:8px;margin-left:-7px;background:var(--paper);clip-path:polygon(50% 0,0 100%,100% 100%)}
+.kt-strip a:not([aria-current="page"]):hover{border-color:var(--kt-c,#b9bbbb)}
+section.panel.kt-panel{border-top:3px solid var(--kt-c);margin-top:12px}
+.kt-panel>.kt-tabs{margin:0 0 6px}
+.kt-panel>.kt-tabs a[aria-current="page"]{color:var(--kt-c);border-bottom-color:var(--kt-c)}
+.kt-new-band button small{flex:0 1 auto;max-width:42%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.kt-new-band button b{flex:1 1 50%}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -6903,9 +6936,10 @@ crisisIntel=function(topic){const html=crisisIntelOverview(topic);
  if(n){const bar='<div class="kt-overview-bar"><span><b>Overview</b> · '+n+' items monitored · open a row for its card, then “View more” or “Read more” for the detail</span><button type="button" class="kt-all" data-kt-all>'+(n&&KT_OPEN.size>=n?'Collapse all':'Expand all')+'</button></div>';
   const ex=C.querySelector('.topic-exec');if(ex)ex.insertAdjacentHTML('afterend',bar);}
  return T.innerHTML;};
-document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('.kt-item'))return;d.open?KT_OPEN.add(d.dataset.kt):KT_OPEN.delete(d.dataset.kt);
- const all=[...document.querySelectorAll('details.kt-item')],b=document.querySelector('[data-kt-all]');if(b)b.textContent=all.every(x=>x.open)?'Collapse all':'Expand all';},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-kt-all]');if(!b)return;e.preventDefault();const all=[...document.querySelectorAll('details.kt-item')],open=!all.every(x=>x.open);all.forEach(x=>{x.open=open;});});
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('.kt-item,.kt-sub'))return;if(d.matches('.kt-sub')){d.open?KT_SUB_OPEN.add(d.dataset.ks):KT_SUB_OPEN.delete(d.dataset.ks);}else{d.open?KT_OPEN.add(d.dataset.kt):KT_OPEN.delete(d.dataset.kt);}
+ const all=[...document.querySelectorAll('details.kt-item,details.kt-sub')],b=document.querySelector('[data-kt-all]');if(b)b.textContent=all.every(x=>x.open)?'Collapse all':'Expand all';},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt-all]');if(!b)return;e.preventDefault();const all=[...document.querySelectorAll('details.kt-item,details.kt-sub')],open=!all.every(x=>x.open);all.forEach(x=>{x.open=open;});});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt-active]');if(!b)return;e.preventDefault();KT_ACTIVE=!KT_ACTIVE;render();},true);
 
 /* ===== Middle East timeline: sources against each milestone (16 Dec 2026). A fact line in the Briefs sheet may end with
    " ‖ " and the labels of its sources ("; "-separated), matched to the brief's Sources column. The references are taken off
@@ -7003,7 +7037,7 @@ const monKey=v=>String(v||'').toLowerCase().replace(/[^a-z0-9à-ÿ]+/g,' ').trim
 // briefing it belongs to (Topics sheet, "Part of Briefing"), or in one line under the overview.
 crisisIntel=function(topic){let h=crisisIntelMon(topic);if(!executiveRiskTypes.includes(topic)||!monTopics(topic).length||typeof document==='undefined')return h;
  const T=document.createElement('template');T.innerHTML=h;const rows=new Map([...T.content.querySelectorAll('details.kt-item')].map(d=>[monKey((d.querySelector('.kt-title')||{}).textContent),d]));const loose=[];
- monTopics(topic).forEach(t=>{const n=monRetrieve(t).length,chip='<button type="button" class="kt-flag kt-mon" data-kt-view="news" title="'+esc(t.description||t.name)+'">Monitored: '+esc(t.name)+' · '+n+' in News</button>';
+ monTopics(topic).forEach(t=>{const n=monRetrieve(t).length,chip='<button type="button" class="kt-flag kt-mon" data-kt-view="news" title="'+esc(t.description||t.name)+'">Monitored: '+esc(t.name)+' · '+n+' in Signals</button>';
   const d=t.briefing&&rows.get(monKey(t.briefing));if(d){const ln=d.querySelector('summary .kt-line'),sm=d.querySelector('summary');if(ln)ln.insertAdjacentHTML('afterbegin',chip);else if(sm)sm.insertAdjacentHTML('beforeend','<span class="kt-line">'+chip+'</span>');}else loose.push(chip.replace('>Monitored: ','>'));});
  if(loose.length){const bar=T.content.querySelector('.kt-overview-bar');const line='<p class="kt-mon-line"><span class="meta">Monitored topics</span> '+loose.join(' ')+'</p>';if(bar)bar.insertAdjacentHTML('afterend',line);}
  return T.innerHTML;};
@@ -7019,7 +7053,10 @@ render=function(){renderLinkGuard.apply(this,arguments);document.querySelectorAl
    Intelligence: the desk's briefings and monitored topics, as before. News: every report on the topic (this edition's signals and the
    research log), one story once, nested the same way: sections → a row per report → its card → "Read more" for the full record. ===== */
 const KT_VIEW={};let KT_VIEW_FORCE='';
-const ktView=topic=>KT_VIEW_FORCE||KT_VIEW[topic]||'intel';
+// one deep, warm tone per topic, chosen to sit on the paper background: oxblood, mulberry, aubergine, ochre, pine, moss
+const KT_COL={'Geopolitics':'#8C3B2E','Reputational & conduct':'#6B3A5C','Cyber, Fraud & AI-related risks':'#4B3A6E','Third parties':'#8A6222','Operational':'#2E5E4E','Physical & Environmental':'#5A6B2E'};
+const ktView=topic=>KT_VIEW_FORCE||KT_VIEW[topic]||'summary';
+let KT_ACTIVE=false;const KT_SUB_OPEN=new Set();
 const KT_NEWS_ALL=new Set();
 const ktKey=t=>String(t||'').toLowerCase().replace(/[^a-z0-9à-ÿ]+/g,' ').trim().slice(0,70);
 const ktUrlKey=u=>String(u||'').replace(/[#?].*$/,'').replace(/\/$/,'').toLowerCase();
@@ -7050,19 +7087,52 @@ function monToNews(r){const sig=new Set([...signals,...(typeof previousSignals!=
  return {kind:r.kind,title:r.title,date:r.iso||String(r.date||''),level:r.level||'',text:log?'':(r.text||''),why:log?(r.text||''):'',who:'',match:r.why,src,urls:src.map(z=>z[1]),
   open:sig.has(r.id)||/^(BV|E)\d/.test(String(r.id))?r.id:'',unverified:r.verified!==undefined&&!libVerified(r.verified)};}
 function ktMonGroups(topic){return monTopics(topic).map(t=>({t,items:monRetrieve(t).map(monToNews)}));}
-function ktNewsHTML(topic,items,mon){mon=mon||[];const groups={};
- items.forEach(o=>{const g=ktNewsSection(topic,[o.title,o.sub,o.why,o.text].join(' '),o.s);(groups[g]=groups[g]||[]).push(o);});
- const sec=Object.keys(groups).sort((a,b)=>(KT_NEWS_ORDER.indexOf(a)+99)%999-(KT_NEWS_ORDER.indexOf(b)+99)%999);
- const bar='<div class="kt-overview-bar"><span><b>News</b> · '+items.length+' report'+(items.length===1?'':'s')+' on this topic, newest first · open a row for the report, then “Read more” for the full record</span><button type="button" class="kt-all" data-kt-all>Expand all</button></div>';
- const total=items.length+mon.reduce((a,m)=>a+m.items.length,0);
- const monHTML=mon.map(({t,items:mi})=>{const k=topic+'|mon|'+t.name,lim=KT_NEWS_ALL.has(k)?mi.length:10;
-  return '<section class="kt-section kt-monitored"><h3>'+(t.briefing?esc(t.briefing)+' › ':'')+esc(t.name)+' <span class="meta">'+mi.length+'</span></h3><p class="meta kt-mon-meta">Monitored'+(t.briefing?' · part of '+esc(t.briefing):'')+((t.terms||[]).length?' · terms: '+esc(t.terms.join(', ')):'')+'</p>'+
-   mi.slice(0,lim).map(o=>ktSigRow(ktRow(topic+'|news|'+ktKey(o.title),o.title,o.kind==='New this edition'||o.kind==='This edition'?'New this edition':(o.level||o.kind),/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date,(o.why||o.text||'').slice(0,160),ktNewsCard(o)),o)).join('')+
-   (mi.length>lim?'<p><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+mi.length+'</button></p>':'')+(mi.length?'':'<p class="meta">Nothing in the file matches this topic yet.</p>')+'</section>';}).join('');
- return bar.replace(/· \d+ reports? on this topic/,'· '+total+' report'+(total===1?'':'s')+' on this topic')+(total?'<div class="kt-sections kt-news">'+monHTML+sec.map(g=>{const all=groups[g],k=topic+'|'+g,lim=KT_NEWS_ALL.has(k)?all.length:10;
-  return '<section class="kt-section"><h3>'+esc(g)+' <span class="meta">'+all.length+'</span></h3>'+all.slice(0,lim).map(o=>{const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date;
-   return ktSigRow(ktRow(topic+'|news|'+ktKey(o.title),o.title,o.kind==='New this edition'?'New this edition':(o.level||''),d,(o.why||o.text||'').slice(0,160),ktNewsCard(o)),o);}).join('')+
-   (all.length>lim?'<p><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+all.length+'</button></p>':'')+'</section>';}).join('')+'</div>':'<p class="meta">No reports on this topic in the file.</p>')+
+/* Signals tab (16 Dec 2026, desk sketch): every report on the topic, grouped by key area and then by sub-area, e.g.
+   Middle East conflict › Political landscape | Diplomacy & ceasefire negotiations | Attacks & escalation (regional) | Oil prices.
+   Monitored-topic reports sit in the area they belong to and keep their "Monitored" label. */
+const KT_ME=/Iran|Israel|Gaza|Hormuz|Houthi|Red Sea|Lebanon|Hezbollah|Riyadh|Saudi|Qatar|Kuwait|Bahrain|Gulf|Middle East|Syria|Iraq|Yemen|CENTCOM|IRGC|Tehran|Netanyahu|Eisenkot|Khamenei|Iron Gate|ADNOC|\bNPT\b|Supreme Leader|Brent|tanker|seafarer/i;
+const KT_AREA_ORDER={
+ 'Geopolitics':['Middle East conflict','Russia–Ukraine war','China and Taiwan','Elections and politics','Trade, sanctions and other'],
+ 'Geopolitics:sub':['Political landscape','Diplomacy & ceasefire negotiations','Attacks & escalation (regional)','Oil prices','Diplomacy & peace talks','Attacks & escalation','Sanctions, assets & financing','Hybrid threats in Europe','Europe','Latin America','United States','Other'],
+ 'Reputational & conduct':['AML and sanctions','Fines and enforcement','Data protection','Other conduct'],
+ 'Third parties':['Outages','Regulation and oversight','Other'],
+ 'Operational':['App and online banking outages','Payment systems','Other']};
+function ktArea(topic,o){const t=[o.title,o.sub,o.who,o.why,o.text,o.mon].join(' ');
+ if(topic==='Geopolitics'){
+  if(/Taiwan|APEC|Pacific drills|Beijing|\bChina\b/i.test(t))return ['China and Taiwan',''];
+  const h=[o.title,o.sub].join(' ');   // the sub-area follows the headline and its category, not the commentary
+  if(KT_ME.test(t))return ['Middle East conflict',/Brent|oil price|oil edges|oil shock|oil supplies|crude|OPEC|LNG|barrel|\/bbl|pipeline capacity|mb\/d/i.test(o.title)?'Oil prices':/ceasefire|talks|negotiat|proposal|diplomac|mediat|truce|envoy|peace/i.test(h)?'Diplomacy & ceasefire negotiations':
+   /strike|attack|missile|drone|mine|tanker|blockade|escalat|kill|bomb|shipping|seafarer|ablaze|surveillance|deterrence|carrier|airbase|Hormuz|transits|closed/i.test(h)?'Attacks & escalation (regional)':'Political landscape'];
+  if(/Russia|Ukrain|Kremlin|Putin|Zelensk|Moldova|Crimea|Rasperia|cable sabotage|Geran|Jersey airspace|drone sighting/i.test(t))return ['Russia–Ukraine war',/talks|peace|negotiat|guarantee|summit/i.test(h)?'Diplomacy & peace talks':
+   /sanction|frozen|assets|loan|financ|Raiffeisen|exit/i.test(h)?'Sanctions, assets & financing':/cable|airspace|drone sighting|Moldova|hybrid|sabotage/i.test(h)?'Hybrid threats in Europe':'Attacks & escalation'];
+  if(/elect|vote|run-?off|sworn in|president|\bPM\b|midterm|municipal|council seats|majority|transition|budget|parliament|government/i.test(t))return ['Elections and politics',
+   /German|AfD|Saxony|Berlin|Rhineland|Baden|Mecklenburg|France|French|Paris|Spain|Andalusia|\bPP\b|Vox|\bUK\b|Burnham|Reform|Portugal|Poland|Finland|Europe/i.test(t)?'Europe':/Peru|Colombia|Chile|Brazil|Lula|Venezuela|Mexico|Argentina|Kast|Uruguay/i.test(t)?'Latin America':/\bUS\b|midterm|House|Senate|Democrats|Republican/i.test(t)?'United States':'Other'];
+  return ['Trade, sanctions and other',''];}
+ if(/^Physical/.test(topic))return [ktNewsSection(topic,t,o.s),''];
+ const who=(o.s&&o.s.relevance==='direct')||/Santander/i.test(t)?'Santander':'Other banks and sector';
+ if(/^Cyber/.test(topic)){const th=ktTheme(topic,o.s,t);return [th==='Santander'||th==='Peers, providers and sector'?'Attacks and outages':th,who];}
+ if(/^Reputational/.test(topic))return [/AML|BSA|sanction|OFAC|Sepblac|\b311\b|\bSAR\b|crypto/i.test(t)?'AML and sanctions':/data protection|GDPR|privacy/i.test(t)?'Data protection':/fine|penalt|suspension|enforcement|tally/i.test(t)?'Fines and enforcement':'Other conduct',who];
+ if(topic==='Third parties')return [/outage|\bdown\b|disrupt/i.test(t)?'Outages':/regulat|DORA|CTP|oversight|guidance|supervis|cooperation|exercise/i.test(t)?'Regulation and oversight':'Other',who];
+ if(topic==='Operational')return [/Pix|payment system|Bizum|card scheme|ATM|instant.payments|cash/i.test(t)?'Payment systems':/outage|\bdown\b|glitch|failure|bug|migration/i.test(t)?'App and online banking outages':'Other',who];
+ return [ktTheme(topic,o.s,t),who];}
+const ktOrd=(list,x)=>{const i=(list||[]).indexOf(x);return i<0?999:i;};
+const ktD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):(d||'');
+function ktNewsHTML(topic,items,mon,fresh){mon=mon||[];fresh=fresh||new Set();
+ const all=[...mon.flatMap(m=>m.items.map(o=>Object.assign({},o,{mon:m.t.name}))),...items].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const A={};all.forEach(o=>{const [a,sb]=ktArea(topic,o);((A[a]=A[a]||{})[sb]=A[a][sb]||[]).push(o);});
+ const isNew=o=>fresh.has(o.open),newChip=n=>n?' <em class="kt-tab-new">'+n+' new</em>':'';
+ const row=o=>ktSigRow(ktRow(topic+'|news|'+ktKey(o.title),o.title,isNew(o)?'New this edition':(o.level||(o.kind==='Research log'?'':o.kind)),ktD(o.date),(o.mon?'Monitored · '+o.mon+' · ':'')+(o.why||o.text||'').slice(0,160),ktNewsCard(o)),o);
+ const list=(k,arr)=>{const lim=KT_NEWS_ALL.has(k)?arr.length:10;return arr.slice(0,lim).map(row).join('')+(arr.length>lim?'<p><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+arr.length+'</button></p>':'');};
+ const areas=Object.keys(A).sort((a,b)=>ktOrd(KT_AREA_ORDER[topic],a)-ktOrd(KT_AREA_ORDER[topic],b));
+ const html=areas.map(a=>{const subs=Object.keys(A[a]).sort((x,y)=>(x==='Santander'?-1:y==='Santander'?1:0)||ktOrd(KT_AREA_ORDER[topic+':sub'],x)-ktOrd(KT_AREA_ORDER[topic+':sub'],y)),n=subs.reduce((m,x)=>m+A[a][x].length,0),nn=subs.reduce((m,x)=>m+A[a][x].filter(isNew).length,0);
+  const monN=[...new Set(subs.flatMap(x=>A[a][x].filter(o=>o.mon).map(o=>o.mon)))];
+  const flat=subs.length===1&&(subs[0]===''||topic!=='Geopolitics');
+  return '<section class="kt-section kt-area"><h3>'+esc(a)+' <span class="meta">'+n+'</span>'+newChip(nn)+'</h3>'+(monN.length?'<p class="meta kt-mon-meta">Includes the monitored topic'+(monN.length>1?'s ':' ')+esc(monN.join(', '))+'</p>':'')+
+   (flat?list(topic+'|'+a,A[a][subs[0]]):subs.map(sb=>{const arr=A[a][sb],k=topic+'|'+a+'|'+sb,top=arr[0];
+    return '<details class="kt-sub" data-ks="'+esc(k)+'"'+(KT_SUB_OPEN.has(k)?' open':'')+'><summary><span class="kt-caret" aria-hidden="true"></span><b>'+esc(sb||'Other')+'</b><span class="meta">'+arr.length+'</span>'+newChip(arr.filter(isNew).length)+
+     '<span class="kt-sub-latest">Latest: '+esc(top.title)+(top.date?' · '+esc(ktD(top.date)):'')+'</span></summary><div class="kt-sub-body">'+list(k,arr)+'</div></details>';}).join(''))+'</section>';}).join('');
+ const bar='<div class="kt-overview-bar"><span><b>Signals</b> · '+all.length+' on this topic, grouped by area · newest first in each group</span><button type="button" class="kt-all" data-kt-all>Expand all</button></div>';
+ return bar+(all.length?'<div class="kt-sections kt-news">'+html+'</div>':'<p class="meta">No reports on this topic in the file.</p>')+
   '<p class="meta"><a class="link" href="#crisis/signals" data-lib-goto="'+esc(topic)+'">Every report on this topic in All Signals →</a></p>';}
 const crisisIntelTabs=crisisIntel;
 crisisIntel=function(topic){const h=crisisIntelTabs(topic);if(!executiveRiskTypes.includes(topic)||typeof document==='undefined')return h;
@@ -7082,21 +7152,33 @@ crisisIntel=function(topic){const h=crisisIntelTabs(topic);if(!executiveRiskType
   if(row){row.classList.add('kt-is-new');row.dataset.sig=((row.dataset.sig||'')+' '+sg.id).trim();where.set(sg.id,'intel');whereT.set(sg.id,(row.querySelector('.kt-title')||{}).textContent||'');}else where.set(sg.id,'news');});
  const upd=rowsI.filter(d=>d.classList.contains('kt-is-new')||[...d.querySelectorAll(':scope > summary .kt-flag')].some(f=>/new|update/i.test(f.textContent))).length;
  const freshIds=new Set(fresh.map(x=>x.id)),nNewNews=[...items,...mon.flatMap(m=>m.items)].filter(o=>freshIds.has(o.open)).length,hi=fresh.filter(x=>['High','Critical'].includes(x.level)).length;
- const tabs='<nav class="incident-subnav kt-tabs" aria-label="Intelligence or news">'+[['intel','Intelligence',nIntel,upd?upd+' new or updated':''],['news','News',nNews,nNewNews?nNewNews+' new':'']].map(([k,l,n,nw])=>
-  '<a href="'+esc(topicRoute(topic))+'" data-kt-view="'+k+'"'+(v===k?' aria-current="page"':'')+'>'+l+' <small>'+n+'</small>'+(nw?' <em class="kt-tab-new">'+nw+'</em>':'')+'</a>').join('')+'</nav>';
+ const tabs='<nav class="incident-subnav kt-tabs" aria-label="Executive summary, Intelligence or Signals">'+[['summary','Executive summary',fresh.length],['intel','Intelligence',upd],['news','Signals',nNewNews]].map(([k,l,nw])=>
+  '<a href="'+esc(topicRoute(topic))+'" data-kt-view="'+k+'"'+(v===k?' aria-current="page"':'')+'>'+l+(nw?' <em class="kt-tab-new">'+nw+' new</em>':'')+'</a>').join('')+'</nav>';
  const band=fresh.length?'<section class="kt-new-band" aria-label="New this edition"><div class="kt-new-head"><b>New this edition</b><span class="meta">'+fresh.length+' signal'+(fresh.length===1?'':'s')+(hi?' · '+hi+' High':'')+' · reporting window '+esc(crisisEdition.window)+' · the same signals as the topic card above</span></div><ol>'+
   fresh.map(sg=>{const w=where.get(sg.id),d=String(sg.published||sg.date||'').slice(0,10);
-   return '<li><button type="button" data-kt-goto="'+esc(sg.id)+'" data-view="'+w+'"><span class="status '+libSevTone(sg.level)+'"><span class="dot"></span>'+esc(sg.level||'')+'</span><b>'+esc(sg.shortTitle||sg.title)+'</b><small>'+esc(/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):d)+' · in '+(w==='intel'?'Intelligence'+(whereT.get(sg.id)&&ktKey(whereT.get(sg.id))!==ktKey(sg.shortTitle||sg.title)?' › '+esc(whereT.get(sg.id)):''):'News')+'</small></button></li>';}).join('')+'</ol></section>':
+   return '<li><button type="button" data-kt-goto="'+esc(sg.id)+'" data-view="'+w+'"><span class="status '+libSevTone(sg.level)+'"><span class="dot"></span>'+esc(sg.level||'')+'</span><b>'+esc(sg.shortTitle||sg.title)+'</b><small>'+esc(/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):d)+' · in '+(w==='intel'?'Intelligence'+(whereT.get(sg.id)&&whereT.get(sg.id).length<=48&&ktKey(whereT.get(sg.id))!==ktKey(sg.shortTitle||sg.title)?' › '+esc(whereT.get(sg.id)):''):'Signals')+'</small></button></li>';}).join('')+'</ol></section>':
   '<section class="kt-new-band"><div class="kt-new-head"><b>New this edition</b><span class="meta">No new signal on this topic in the reporting window '+esc(crisisEdition.window)+'.</span></div></section>';
- ex.insertAdjacentHTML('afterend',band+tabs);
- if(v==='news'){const nav=panel.querySelector(':scope > .kt-tabs');let n=nav.nextSibling;while(n){const x=n.nextSibling;n.remove();n=x;}nav.insertAdjacentHTML('afterend',ktNewsHTML(topic,items,mon));}
+ const h2=panel.querySelector(':scope > h2');if(h2)h2.remove();   // the selected topic card names the page
+ panel.insertAdjacentHTML('afterbegin',tabs);ex.insertAdjacentHTML('afterend',band);
+ const col=KT_COL[topic]||'#18191b';panel.classList.add('kt-panel');panel.style.setProperty('--kt-c',col);
+ C.querySelectorAll('.kt-strip a').forEach((a,i)=>a.style.setProperty('--kt-c',KT_COL[executiveRiskTypes[i]]||'#18191b'));
+ const nav=panel.querySelector(':scope > .kt-tabs'),after=()=>{const out=[];let n=nav.nextSibling;while(n){out.push(n);n=n.nextSibling;}return out;};
+ if(v==='summary'){const bandEl=panel.querySelector(':scope > .kt-new-band');after().forEach(n=>{if(n!==ex&&n!==bandEl&&!(n.matches&&n.matches('p.meta')&&/Source check/.test(n.textContent)))n.remove();});
+  bandEl.insertAdjacentHTML('afterend','<p class="meta kt-sum-foot">New in Intelligence: '+upd+' · New in Signals: '+nNewNews+'.</p>');}
+ else{ex.remove();const bandEl=panel.querySelector(':scope > .kt-new-band');if(bandEl)bandEl.remove();}
+ if(v==='news'){after().forEach(n=>n.remove());nav.insertAdjacentHTML('afterend',ktNewsHTML(topic,items,mon,freshIds));}
+ if(v==='intel'){const rows=[...panel.querySelectorAll('details.kt-item')],act=d=>d.classList.contains('kt-is-new')||[...d.querySelectorAll(':scope > summary .kt-flag')].some(f=>/new|update/i.test(f.textContent)),nAct=rows.filter(act).length;
+  if(KT_ACTIVE){rows.filter(d=>!act(d)).forEach(d=>d.remove());panel.querySelectorAll('.geo-group,.kt-section').forEach(g=>{if(!g.querySelector('details.kt-item')&&!g.querySelector('.kt-mon-line'))g.remove();});}
+  const bar=panel.querySelector('.kt-overview-bar'),shown=KT_ACTIVE?nAct:nIntel,noun=topic==='Geopolitics'?'topic':'item';
+  if(bar)bar.innerHTML='<span><b>Overview</b> · '+shown+' '+noun+(shown===1?'':'s')+(KT_ACTIVE?' active of '+nIntel:'')+'</span><span class="kt-bar-actions"><button type="button" class="kt-active" data-kt-active aria-pressed="'+KT_ACTIVE+'" title="Only items with a new development or report this edition">Active <small>'+nAct+'</small></button><button type="button" class="kt-all" data-kt-all>Expand all</button></span>';}
  return T.innerHTML;};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-goto]');if(!t)return;e.preventDefault();e.stopPropagation();
  const topic=executiveRiskTypes.find(x=>topicRoute(x)===activeRoute.split('?')[0])||'';if(topic)KT_VIEW[topic]=t.dataset.view==='intel'?'intel':'news';
  const id=t.dataset.ktGoto,find=()=>[...document.querySelectorAll('#main details.kt-item[data-sig]')].find(d=>d.dataset.sig.split(' ').includes(id));
  let row=find();if(!row){render();row=find();}
  if(!row){[...document.querySelectorAll('[data-kt-news-all]')].forEach(b=>KT_NEWS_ALL.add(b.dataset.ktNewsAll));render();row=find();}
- if(row){row.open=true;KT_OPEN.add(row.dataset.kt);row.scrollIntoView({block:'center'});row.classList.add('kt-flash');setTimeout(()=>row.classList.remove('kt-flash'),1600);}},true);
+ if(!row&&KT_ACTIVE){KT_ACTIVE=false;render();row=find();}
+ if(row){const sub=row.closest('details.kt-sub');if(sub){sub.open=true;KT_SUB_OPEN.add(sub.dataset.ks);}row.open=true;KT_OPEN.add(row.dataset.kt);row.scrollIntoView({block:'center'});row.classList.add('kt-flash');setTimeout(()=>row.classList.remove('kt-flash'),1600);}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-view],[data-kt-news-all]');if(!t)return;e.preventDefault();e.stopPropagation();
  const topic=executiveRiskTypes.find(x=>topicRoute(x)===activeRoute.split('?')[0])||'';
  if(t.dataset.ktView){if(topic)KT_VIEW[topic]=t.dataset.ktView;render();const n=document.querySelector('.kt-tabs');if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:'start'});return;}
