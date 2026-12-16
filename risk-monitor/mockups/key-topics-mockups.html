@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Key topics mock-ups</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#e6e6e0;font:15px/1.5 "Inter","Helvetica Neue",Arial,sans-serif;color:#18191b;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
+.intro{max-width:1194px;margin:28px auto 0;padding:0 4px}
+.intro h1{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}
+.intro p{margin:0;color:#575a62}
+.board{width:1194px;height:834px;background:#f7f7f4;position:relative;overflow:hidden;margin:20px auto 36px;display:flex;flex-direction:column;box-shadow:0 10px 40px -20px rgba(0,0,0,.35)}
+p{margin:0}
+/* header */
+.h1row{height:56px;display:flex;align-items:center;gap:18px;padding:0 26px;flex:none}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.03em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{width:9px;height:9px;border-radius:50%;background:#0f8f6f}
+.mnav{display:flex;gap:2px;background:#ecece7;border-radius:999px;padding:4px}
+.mnav span{padding:5px 13px;border-radius:999px;font-size:13.5px;color:#30333a;white-space:nowrap}
+.mnav span.on{background:#18191b;color:#fff}
+.sp{flex:1}
+.ico{width:34px;height:34px;border-radius:50%;background:#ecece7;display:grid;place-items:center;color:#30333a;flex:none}
+.ico.sq{border-radius:50%}
+.h2row{height:42px;display:flex;align-items:center;gap:4px;padding:0 26px 6px;border-bottom:1px solid #e3e3de;flex:none}
+.snav span{font-size:13.5px;padding:4px 11px;border-radius:999px;color:#41444b}
+.snav span.on{background:#fff;color:#18191b;font-weight:600;box-shadow:0 0 0 1px #dcdcd6}
+.ed{margin-left:auto;font-size:12.5px;color:#6b6e75}
+.foot{position:absolute;left:0;right:0;bottom:0;height:30px;display:flex;align-items:center;gap:10px;padding:0 26px;font-size:12px;color:#5d6068;background:#efefe9;border-top:1px solid #e1e1db}
+.foot b{color:#18191b}
+.foot .tag{margin-left:auto;color:#0b6b50;font-weight:600}
+.body{flex:1;min-height:0;padding-bottom:30px;display:flex;flex-direction:column}
+/* chips */
+.lv{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px 2px 8px;border-radius:999px;white-space:nowrap;line-height:1.45}
+.lv::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.lv.h{background:#fbe5e2;color:#b42318}.lv.w{background:#fbf0dc;color:#94600a}.lv.l{background:#eef0f2;color:#5a6270}
+.new{background:#e3f4ef;color:#0b6b50;font-weight:600;font-size:12px;padding:2px 9px;border-radius:999px;white-space:nowrap;line-height:1.45}
+.san{display:inline-flex;align-items:center;gap:6px;color:#9b1230;font-weight:600;font-size:12.5px;white-space:nowrap}
+.san::before{content:"";width:9px;height:9px;border-radius:50%;background:#c8102e;flex:none}
+.san.scope::before{background:#fff;box-shadow:inset 0 0 0 2.2px #c8102e}
+.ctx{color:#6b6e75;font-size:12.5px;font-weight:600;white-space:nowrap}
+.muted{color:#6b6e75}
+.seg{display:inline-flex;background:#ecece7;border-radius:999px;padding:3px}
+.seg span{font-size:12.5px;padding:3px 12px;border-radius:999px;color:#41444b;font-weight:500}
+.seg span.on{background:#fff;color:#18191b;font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.also{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,#8A6222 12%,#fff);color:#6e4c14;white-space:nowrap}
+.also::before{content:"";width:8px;height:8px;border-radius:2px;background:#8A6222}
+/* ---------- board 1: pulse ---------- */
+.b1top{display:flex;align-items:center;gap:16px;padding:11px 26px 9px}
+.b1top h1{font-size:25px;letter-spacing:-.025em;margin:0}
+.b1top .sum{font-size:13.5px;color:#575a62}
+.b1top .sum b{color:#18191b}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;padding:0 26px 12px}
+.pc{background:#fff;border-radius:18px;border:1px solid #e3e3de;display:flex;flex-direction:column;overflow:hidden}
+.pc header{display:flex;align-items:center;gap:10px;padding:10px 18px 9px;background:color-mix(in srgb,var(--tc) 9%,#fff)}
+.pc h2{margin:0;font-size:16.5px;letter-spacing:-.01em;color:var(--tc);flex:1;line-height:1.25}
+.pc .in{padding:10px 18px 11px;display:flex;flex-direction:column;gap:7px;flex:1}
+.cnt{display:flex;align-items:center;gap:10px;font-size:13px;color:#575a62}
+.cnt b{font-size:24px;color:#18191b;letter-spacing:-.02em;line-height:1}
+.bar{display:flex;gap:3px;height:6px;flex:1;max-width:150px}
+.bar i{border-radius:3px;display:block}
+.bar .h{background:#b42318}.bar .w{background:#e0a136}.bar .l{background:#c3c8cf}
+.lead{font-size:16px;line-height:1.32;font-weight:600;letter-spacing:-.01em}.why1{font-size:13.5px;line-height:1.45;color:#3a3d44;margin-top:-3px}.also1{font-size:12.5px;color:#575a62;line-height:1.4}.also1 b{font-weight:600;color:#30333a}
+.pc .row{display:flex;align-items:center;gap:8px;font-size:13px;color:#41444b;line-height:1.35}
+.pc .row svg{flex:none;color:#6b6e75}
+.pc .next{margin-top:auto;padding-top:8px;border-top:1px solid #efefea}
+.pc .next b{font-weight:650;color:#18191b}
+.pc .none{color:#8a8d94}
+/* ---------- split view ---------- */
+.split{flex:1;min-height:0;display:flex}
+.rail{width:262px;flex:none;padding:16px 14px 16px 22px;display:flex;flex-direction:column;gap:7px}
+.rail h3{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#6b6e75;margin:0 6px 3px;font-weight:650}
+.ri{display:block;border-radius:14px;padding:10px 13px 11px;background:#fff;border:1px solid #e4e4df}
+.ri .nm{font-weight:650;font-size:14px;line-height:1.25;display:flex;align-items:center;gap:8px}
+.ri .nm::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--tc);flex:none}
+.ri .mt{display:flex;gap:6px;margin-top:7px;align-items:center;padding-left:17px}
+.ri.on{background:var(--tc);border-color:var(--tc);color:#fff;box-shadow:0 8px 18px -10px var(--tc)}
+.ri.on .nm::before{background:#fff}
+.ri.on .lv,.ri.on .new{background:rgba(255,255,255,.18);color:#fff}
+.rail .hint{margin-top:auto;font-size:12px;color:#6b6e75;padding:0 6px}
+.pane{flex:1;min-width:0;background:#fff;border-left:1px solid #e4e4df;padding:8px 30px 0;display:flex;flex-direction:column}
+.tabs{display:flex;gap:28px;border-bottom:1px solid #e8e8e3;align-items:flex-end;flex:none}
+.tabs>span{padding:10px 0 11px;font-weight:600;color:#6b6e75;font-size:15px;border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tabs>span.on{color:var(--tc);border-bottom-color:var(--tc)}
+.tabs>span.meta{margin-left:auto;font-size:12.5px;color:#6b6e75;font-weight:500;padding:0 0 9px;border:0;display:flex;gap:10px;align-items:center}
+/* board 2: signals */
+.ghead{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b6e75;font-weight:650}
+.ghead b{color:#18191b;font-size:12px}
+.sr{display:grid;grid-template-columns:74px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #f0f0ec}
+.sr .t{font-weight:600;font-size:14.5px;line-height:1.3}
+.sr .m{font-size:12.5px;color:#6b6e75;white-space:nowrap;text-align:right}
+.sr .m .one{color:#94600a;font-weight:600}
+.feat{background:color-mix(in srgb,var(--tc) 6%,#fff);border-radius:14px;padding:12px 16px;margin-top:6px}
+.feat .t{font-size:16px;font-weight:650;line-height:1.3}
+.feat .why{font-size:13.5px;color:#30333a;margin-top:6px;line-height:1.45}
+.feat .tags{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.note{font-size:12.5px;color:#7a5a14;background:#fdf6e6;border-radius:999px;padding:2px 10px;font-weight:500}
+/* board 3: brief */
+.bl{margin:14px 0 14px;padding:14px 20px 15px;border-radius:16px;background:color-mix(in srgb,var(--tc) 8%,#fff)}
+.bl .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--tc);font-weight:700}
+.bl p{font-size:21px;line-height:1.32;font-weight:650;letter-spacing:-.015em;margin:3px 0 6px}
+.bl .src{font-size:12.5px;color:#6b6e75}
+.cols{display:grid;grid-template-columns:1fr 1.18fr .92fr;gap:22px;flex:1;min-height:0}
+.col h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:#6b6e75;margin:0 0 4px;font-weight:700}
+.it{padding:9px 0 9px;border-top:1px solid #efefea}
+.it:first-of-type{border-top:0}
+.it .d{font-size:12px;color:#6b6e75;display:flex;gap:8px;align-items:center;margin-bottom:3px}
+.it .x{font-size:14.5px;font-weight:600;line-height:1.32}
+.it .y{font-size:13.5px;line-height:1.42;color:#30333a}
+.dt{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:6px 0;border-top:1px solid #efefea;font-size:13.5px;line-height:1.35}
+.dt:first-of-type{border-top:0}
+.dt b{font-weight:650;color:var(--tc)}
+.more{font-size:12.5px;color:#6b6e75;padding-top:6px}
+/* board 4: changed */
+.ctl{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+.ctl .t{font-size:13.5px;color:#41444b}
+.ctl .t b{color:#18191b}
+.cr{display:grid;grid-template-columns:58px 1fr 232px;gap:16px;padding:12px 0;border-top:1px solid #efefea;align-items:start}
+.cr .d{font-weight:700;font-size:14px;color:var(--tc);padding-top:1px}
+.cr .ti{font-weight:650;font-size:15px;line-height:1.3}
+.cr .ch{font-size:14px;line-height:1.45;color:#30333a;margin-top:3px}
+.cr .ch mark{background:linear-gradient(transparent 55%,#fbecc4 55%);color:inherit;padding:0 1px}
+.cr .r{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:12.5px}
+.ev{font-size:12px;font-weight:600;color:#41444b;background:#f1f1ec;border-radius:999px;padding:2px 10px}
+.nx{font-size:12.5px;color:#41444b;line-height:1.35}.nx b{white-space:nowrap}
+.nx b{color:var(--tc)}
+.unch{margin-top:4px;padding:10px 14px;border-radius:14px;background:#f6f6f2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.unch .k{font-weight:650;font-size:13.5px;margin-right:4px}
+.unch span.c{font-size:12px;background:#fff;border:1px solid #e4e4df;border-radius:999px;padding:2px 10px;color:#41444b}
+/* board 5: timeline */
+.crumb2{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.crumb2 .p{font-size:13px;color:#6b6e75}
+.crumb2 h2{font-size:19px;margin:0;letter-spacing:-.015em}
+.tl{margin:2px -6px 4px}
+.tll{display:grid;grid-template-columns:60px 128px 1fr 150px;gap:12px;padding:6px 0;border-top:1px solid #f0f0ec;font-size:13.5px;line-height:1.35;align-items:baseline}
+.tll .d{font-weight:650}
+.tll .ln{font-size:12px;font-weight:600;white-space:nowrap}
+.tll .s{font-size:12px;color:#6b6e75;text-align:right;white-space:nowrap}
+.tll .s b{color:#18191b;font-weight:600}
+.lane-a{color:#8C3B2E}.lane-p{color:#3f4b8c}.lane-o{color:#1d6b5a}
+/* board 6: matrix */
+.mx{margin:0 26px;background:#fff;border:1px solid #e3e3de;border-radius:18px;padding:10px 18px 12px}
+.mt{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}
+.mt th{font-size:12px;font-weight:600;color:#41444b;padding:2px 0 4px;text-align:center;white-space:nowrap}
+.mt th.grp{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#8a8d94;font-weight:650;text-align:left;padding:0 0 0 4px;border-bottom:1px solid #ecece7}
+.mt th.sel{color:#fff;background:#18191b;border-radius:8px}
+.mt td{height:36px;text-align:center;border-radius:9px;font-weight:700;font-size:14px;background:#f7f7f4;color:#b9bcc2}
+.mt td.tp{background:none;text-align:left;font-weight:650;color:#18191b;font-size:13.5px;white-space:nowrap;padding-right:6px}
+.mt td.tp i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--tc);margin-right:8px}
+.mt td.h{background:#f6d4cf;color:#8e1b13}.mt td.w{background:#f8e6c3;color:#7a4e06}.mt td.l{background:#e7e9ed;color:#41474f}
+.mt td.sn{box-shadow:inset 0 0 0 2.5px #c8102e}
+.mt td.colsel{background-color:#fff;box-shadow:inset 0 0 0 1.5px #18191b}.mt td.colsel.w{background:#f8e6c3}.mt td.colsel.sn{box-shadow:inset 0 0 0 2.5px #c8102e}
+.mt td.nm{background:none;border:1px dashed #d6d6d0;color:#6b6e75}
+.mt td.nm.has{color:#30333a}
+.mt tr.tot td{height:auto;background:none;font-size:12px;color:#6b6e75;font-weight:600;padding-top:2px}
+.leg{display:flex;gap:18px;align-items:center;font-size:12px;color:#575a62;margin-top:6px;padding-left:4px}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+.dp{margin:10px 26px 0;display:grid;grid-template-columns:1fr 300px;gap:14px;flex:1;min-height:0}
+.dp .bx{background:#fff;border:1px solid #e3e3de;border-radius:18px;padding:12px 18px}
+.dp h3{margin:0 0 4px;font-size:15px;letter-spacing:-.01em}
+.dp h3 span{font-weight:500;color:#6b6e75;font-size:13px;margin-left:6px}
+.sp2{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:6px 0;border-top:1px solid #f0f0ec;font-size:14px}
+.sp2:first-of-type{border-top:0}
+.sp2 .t{font-weight:600;line-height:1.3}
+.sp2 .tp{font-size:12px;font-weight:600;display:block;margin-top:1px}
+/* board 7: desk check */
+.wk .h1row{background:#18191b;color:#fff}
+.wk .brand i{background:#7fd8bd}
+.wk .wtag{font-size:12.5px;color:#c9cbd0;border:1px solid #3a3c42;border-radius:999px;padding:3px 11px}
+.wk .ico{background:#2a2c31;color:#fff}
+.wk .ico.on{background:#fff;color:#18191b}
+.wtop{display:flex;align-items:center;gap:14px;padding:16px 26px 10px}
+.wtop h1{font-size:23px;margin:0;letter-spacing:-.02em}
+.wtop .s{font-size:13.5px;color:#575a62}
+.fl{margin:0 26px 9px;background:#fff;border:1px solid #e3e3de;border-radius:16px;padding:11px 16px;display:grid;grid-template-columns:200px 1fr 1fr 118px;gap:16px;align-items:start}
+.fl .k{font-weight:650;font-size:14px;line-height:1.3}
+.fl .tp{font-size:12px;font-weight:650;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.fl .tp::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--tc)}
+.fl .q small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a8d94;font-weight:650;margin-bottom:2px}
+.fl .q{font-size:13px;line-height:1.42;color:#30333a}
+.fl .q mark{background:#fde2dc;color:#8e1b13;padding:0 2px;border-radius:3px}
+.fl .q mark.ok{background:#dff3ea;color:#0b5a43}
+.fl .b{display:flex;flex-direction:column;gap:6px}
+.fl .b span{font-size:12.5px;text-align:center;border-radius:999px;padding:4px 0;border:1px solid #d8d8d2;font-weight:600}
+.fl .b span.p{background:#18191b;color:#fff;border-color:#18191b}
+.rules{margin:6px 26px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rules div{border:1px dashed #cfcfc8;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.45;color:#41444b}
+.rules b{display:block;font-size:13.5px;color:#18191b;margin-bottom:2px}
+.rules small{display:block;margin-top:4px;color:#6b6e75;font-size:12px}
+.rh{margin:12px 26px 0;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:#6b6e75;font-weight:650}
+</style></head><body>
+<div class="intro"><h1>Key topics: seven mock-up ideas</h1><p>iPad landscape, 1194 × 834. Every line and number comes from the 15 December 2026 edition's own data. These are layout proposals only; the dashboard is unchanged.</p></div>
+
+<!-- ======================= BOARD 1: PULSE ======================= -->
+<section class="board" id="b1">
+ <div class="h1row"><div class="brand"><i></i>Risk Monitor</div>
+  <div class="mnav"><span>Front Page</span><span class="on">Crisis Management</span><span>S&amp;R News</span><span>Regulatory Radar</span><span>All Signals</span></div>
+  <div class="sp"></div>
+  <span class="ico sq"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+ </div>
+ <div class="h2row snav"><span>Executive view</span><span class="on">Key topics</span><span>Incidents</span><span>Calendar</span><span>Map</span><span>Wargames</span><span>All Signals</span><span class="ed">15 December 2026 · window 19 Nov – 15 Dec</span></div>
+ <div class="body">
+  <div class="b1top"><h1>Key topics</h1><span class="seg"><span class="on">Topics</span><span>Markets</span></span>
+   <span class="sp"></span><span class="sum"><b>25</b> new signals · <b>1</b> High · <b>6</b> name Santander or put it in scope</span></div>
+  <div class="grid">
+   <article class="pc" style="--tc:#8C3B2E"><header><h2>Geopolitics</h2><span class="lv h">High</span></header><div class="in">
+    <div class="cnt"><b>4</b><span>new</span><span class="bar"><i class="h" style="flex:1"></i><i class="w" style="flex:3"></i></span><span>1 High · 3 Watch</span></div>
+    <p class="lead">Iran war: no funding limits; Brent at four-month low</p><p class="why1">Transmits to Santander through oil, inflation and rates; lower oil eases the inflation channel.</p>
+    <div class="row"><span class="san scope">In scope</span><span>Spain · PP–Vox majority after the election</span></div>
+    <p class="also1">Also new: <b>Eisenkot government sworn in</b> · <b>Ukraine security guarantees drafted</b></p><div class="row next"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg><span><b>16 Dec</b> · Paris coalition meeting on Ukraine</span></div>
+   </div></article>
+   <article class="pc" style="--tc:#6B3A5C"><header><h2>Reputational &amp; conduct</h2><span class="lv w">Watch</span></header><div class="in">
+    <div class="cnt"><b>5</b><span>new</span><span class="bar"><i class="w" style="flex:1"></i><i class="l" style="flex:4"></i></span><span>1 Watch · 4 Low</span></div>
+    <p class="lead">Tech-unit ERE talks resume 15 Dec</p><p class="why1">Direct reputational and labour risk in Santander's home market, publicly framed as jobs lost to AI.</p>
+    <div class="row"><span class="san">Named</span><span>3 signals · Spain, UK, US</span></div>
+    <p class="also1">Also new: <b>Santander UK: new retail head; ratings affirmed</b> · <b>HSBC Jersey £2m AML fine</b> · 2 more</p><div class="row next"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg><span><b>15 Dec</b> · Santander tech-unit ERE talks <span class="muted">· +1</span></span></div>
+   </div></article>
+   <article class="pc" style="--tc:#4B3A6E"><header><h2>Cyber, Fraud &amp; AI-related risks</h2><span class="lv w">Watch</span></header><div class="in">
+    <div class="cnt"><b>11</b><span>new</span><span class="bar"><i class="w" style="flex:6"></i><i class="l" style="flex:5"></i></span><span>6 Watch · 5 Low</span></div>
+    <p class="lead">Redsys: card data of ~500,000 Spanish cards exposed</p><p class="why1">A third-party breach that can reach Santander cardholders, card-reissue costs and card-not-present fraud.</p>
+    <div class="row"><span class="san scope">In scope</span><span>Spain · Santander co-owns Redsys</span></div>
+    <p class="also1">Also new: <b>Caixa R$140m Pix fraud</b> · <b>NAB DDoS</b> · <b>StanChart shutdown</b> · 7 more</p><div class="row next none"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg><span>No dates in the calendar</span></div>
+   </div></article>
+   <article class="pc" style="--tc:#8A6222"><header><h2>Third parties</h2><span class="lv w">Watch</span></header><div class="in">
+    <div class="cnt"><b>2</b><span>new</span><span class="bar"><i class="w" style="flex:1"></i><i class="l" style="flex:1"></i></span><span>1 Watch · 1 Low</span></div>
+    <p class="lead">Redsys card-data exposure <span class="muted" style="font-weight:500">(shared with Cyber)</span></p><p class="why1">Redsys processes card payments for Spanish banks and Santander is a shareholder.</p>
+    <div class="row"><span class="san scope">In scope</span><span>Spain · card switch Santander co-owns</span></div>
+    <p class="also1">Also new: <b>No confirmed cloud outage in December</b> (negative check)</p><div class="row next none"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg><span>No dates in the calendar</span></div>
+   </div></article>
+   <article class="pc" style="--tc:#2E5E4E"><header><h2>Operational</h2><span class="lv l">Low</span></header><div class="in">
+    <div class="cnt"><b>2</b><span>new</span><span class="bar"><i class="l" style="flex:2"></i></span><span>2 Low</span></div>
+    <p class="lead">Santander: short app disruptions reported in UK, Mexico, Brazil</p><p class="why1">Short, unconfirmed channel disruptions in three markets in one week: below incident level.</p>
+    <div class="row"><span class="san">Named</span><span>1 signal · UK, Mexico, Brazil</span></div>
+    <p class="also1">Also new: <b>UK bank outages prompt “second account” advice</b></p><div class="row next none"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg><span>No dates in the calendar</span></div>
+   </div></article>
+   <article class="pc" style="--tc:#5A6B2E"><header><h2>Physical &amp; Environmental</h2><span class="lv l">Low</span></header><div class="in">
+    <div class="cnt"><b>2</b><span>new</span><span class="bar"><i class="l" style="flex:2"></i></span><span>2 Low</span></div>
+    <p class="lead">Selic held at 13.75%; floods in São Paulo</p><p class="why1">High real rates keep pressure on Santander Brasil's credit quality; the floods are local.</p>
+    <div class="row"><span class="ctx">Context only</span><span>Brazil, Mexico</span></div>
+    <p class="also1">Also new: <b>Baja California floods; S&amp;P warning on Mexico</b></p><div class="row next none"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg><span>No dates in the calendar</span></div>
+   </div></article>
+  </div>
+ </div>
+ <div class="foot"><b>Mock-up 1 · Topic pulse</b><span>Landing for Key topics: level, lead story, Santander link and next date for all six topics on one screen. Compact two-row header.</span><span class="tag">Data-only</span></div>
+</section>
+
+<!-- ======================= BOARD 2: SPLIT VIEW + SIGNALS ======================= -->
+<section class="board" id="b2">
+ <div class="h1row"><div class="brand"><i></i>Risk Monitor</div>
+  <div class="mnav"><span>Front Page</span><span class="on">Crisis Management</span><span>S&amp;R News</span><span>Regulatory Radar</span><span>All Signals</span></div>
+  <div class="sp"></div>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+ </div>
+ <div class="h2row snav"><span>Executive view</span><span class="on">Key topics</span><span>Incidents</span><span>Calendar</span><span>Map</span><span>Wargames</span><span>All Signals</span><span class="ed">15 December 2026 · window 19 Nov – 15 Dec</span></div>
+ <div class="body"><div class="split" style="--tc:#4B3A6E">
+  <aside class="rail"><h3>Key topics</h3>
+   <div class="ri" style="--tc:#8C3B2E"><div class="nm">Geopolitics</div><div class="mt"><span class="lv h">High</span><span class="new">4 new</span></div></div>
+   <div class="ri" style="--tc:#6B3A5C"><div class="nm">Reputational &amp; conduct</div><div class="mt"><span class="lv w">Watch</span><span class="new">5 new</span></div></div>
+   <div class="ri on" style="--tc:#4B3A6E"><div class="nm">Cyber, Fraud &amp; AI-related risks</div><div class="mt"><span class="lv w">Watch</span><span class="new">11 new</span></div></div>
+   <div class="ri" style="--tc:#8A6222"><div class="nm">Third parties</div><div class="mt"><span class="lv w">Watch</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#2E5E4E"><div class="nm">Operational</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#5A6B2E"><div class="nm">Physical &amp; Environmental</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+   <p class="hint">The rail stays in place while the page scrolls; a swipe moves to the next topic.</p>
+  </aside>
+  <main class="pane">
+   <div class="tabs"><span>Executive summary</span><span>Intelligence</span><span class="on">Signals</span><span class="meta">11 new · 6 Watch · 5 Low</span></div>
+   <div class="ghead">Santander in scope <b>1</b></div>
+   <div class="feat">
+    <div style="display:flex;gap:12px;align-items:center"><span class="lv w">Watch</span><span class="t" style="flex:1">Redsys: card data of ~500,000 Spanish cards exposed</span><span class="muted" style="font-size:12.5px;white-space:nowrap">Spain · 30 Nov – 14 Dec · 5 sources</span></div>
+    <p class="why">Redsys processes card payments for Spanish banks and Santander is a shareholder: a third-party breach that can reach Santander cardholders, card-reissue costs and card-not-present fraud.</p>
+    <div class="tags"><span class="san scope">In scope</span><span class="also">Also in Third parties</span><span class="note">Scale disputed: the 2–3 million figure is single-sourced</span></div>
+   </div>
+   <div class="ghead">Peer incidents · Watch <b>5</b></div>
+   <div class="sr"><span class="lv w">Watch</span><span class="t">Caixa: ~R$140m diverted by Pix from an internal account</span><span class="m">Brazil · 11–14 Dec · 4 sources</span></div>
+   <div class="sr"><span class="lv w">Watch</span><span class="t">NAB: DDoS takes down digital banking</span><span class="m">Australia · 9–10 Dec · 4 sources</span></div>
+   <div class="sr"><span class="lv w">Watch</span><span class="t">StanChart pauses digital banking after attack attempts</span><span class="m">Asia · Africa · 5–7 Dec · 4 sources</span></div>
+   <div class="sr"><span class="lv w">Watch</span><span class="t">BRED cyberattack exposes customer data</span><span class="m">France · 1–3 Dec · 4 sources</span></div>
+   <div class="sr"><span class="lv w">Watch</span><span class="t">$129m deepfake CEO fraud indicted</span><span class="m">United States · Dec · 2 sources</span></div>
+   <div class="ghead">Claims and smaller cases · Low <b>5</b></div>
+   <div class="sr"><span class="lv l">Low</span><span class="t">HSBC: N0n claims US loan data (not verified)</span><span class="m">US · UK · 9–14 Dec · 3 sources</span></div>
+   <div class="sr"><span class="lv l">Low</span><span class="t">RBNZ takes website offline; advises two bank accounts</span><span class="m">New Zealand · 11 Dec · 3 sources</span></div>
+   <div class="sr"><span class="lv l">Low</span><span class="t">Huntington: hackers claim 1TB+ of data; bank investigating</span><span class="m">United States · 10–11 Dec · 3 sources</span></div>
+   <div class="sr"><span class="lv l">Low</span><span class="t">IBC Bank: social-engineering data theft and extortion</span><span class="m">United States · 26 Nov – 8 Dec · 3 sources</span></div>
+   <div class="sr"><span class="lv l">Low</span><span class="t">Mooney (Italy): cyberattack with data theft</span><span class="m">Italy · 5 Dec · <span class="one">single source</span></span></div>
+  </main>
+ </div></div>
+ <div class="foot"><b>Mock-up 2 · Split view</b><span>Topics stay on the left like iPad Mail; Santander first; a shared story shows once with an “Also in” chip; single sources marked.</span><span class="tag">Data-only</span></div>
+</section>
+
+<!-- ======================= BOARD 3: ONE-MINUTE BRIEF ======================= -->
+<section class="board" id="b3">
+ <div class="h1row"><div class="brand"><i></i>Risk Monitor</div>
+  <div class="mnav"><span>Front Page</span><span class="on">Crisis Management</span><span>S&amp;R News</span><span>Regulatory Radar</span><span>All Signals</span></div>
+  <div class="sp"></div>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+ </div>
+ <div class="h2row snav"><span>Executive view</span><span class="on">Key topics</span><span>Incidents</span><span>Calendar</span><span>Map</span><span>Wargames</span><span>All Signals</span><span class="ed">15 December 2026 · window 19 Nov – 15 Dec</span></div>
+ <div class="body"><div class="split" style="--tc:#8C3B2E">
+  <aside class="rail"><h3>Key topics</h3>
+   <div class="ri on" style="--tc:#8C3B2E"><div class="nm">Geopolitics</div><div class="mt"><span class="lv h">High</span><span class="new">4 new</span></div></div>
+   <div class="ri" style="--tc:#6B3A5C"><div class="nm">Reputational &amp; conduct</div><div class="mt"><span class="lv w">Watch</span><span class="new">5 new</span></div></div>
+   <div class="ri" style="--tc:#4B3A6E"><div class="nm">Cyber, Fraud &amp; AI-related risks</div><div class="mt"><span class="lv w">Watch</span><span class="new">11 new</span></div></div>
+   <div class="ri" style="--tc:#8A6222"><div class="nm">Third parties</div><div class="mt"><span class="lv w">Watch</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#2E5E4E"><div class="nm">Operational</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#5A6B2E"><div class="nm">Physical &amp; Environmental</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+  </aside>
+  <main class="pane">
+   <div class="tabs"><span class="on">Executive summary</span><span>Intelligence</span><span>Signals</span><span class="meta"><span class="seg"><span class="on">One minute</span><span>Full text</span></span></span></div>
+   <div class="bl"><div class="k">Bottom line</div><p>The war remains the only High risk and transmits to Santander through oil, inflation and rates.</p><div class="src">From the High signal · Iran war · 11–14 Dec · 5 sources</div></div>
+   <div class="cols">
+    <div class="col"><h4>What happened</h4>
+     <div class="it"><div class="d"><span class="lv h">High</span>11–14 Dec</div><div class="x">Iran war: no funding limits; Brent at four-month low</div></div>
+     <div class="it"><div class="d"><span class="lv w">Watch</span>10 Dec</div><div class="x">Eisenkot government sworn in; Netanyahu out</div></div>
+     <div class="it"><div class="d"><span class="lv w">Watch</span>9 Dec</div><div class="x">Ukraine talks: security guarantees drafted</div></div>
+     <div class="it"><div class="d"><span class="lv w">Watch</span>29–30 Nov</div><div class="x">PP–Vox majority after Spain's election</div></div>
+    </div>
+    <div class="col"><h4>Why it matters for Santander</h4>
+     <div class="it"><div class="d"><span class="san scope">In scope · Spain</span></div><div class="y">Sets Santander's home-market tax and regulatory regime, including the bank levy. No government yet; Vox's stance on banks is less predictable than the PP's.</div></div>
+     <div class="it"><div class="d"><span class="ctx">Context · oil and rates</span></div><div class="y">Lower oil eases the inflation channel; the funding bill removes a near-term route for Congress to limit the war until 2027.</div></div>
+     <div class="it"><div class="d"><span class="ctx">Context · Israel</span></div><div class="y">The earlier risk of a final strike by a caretaker government falls away, but the coalition's stability is untested.</div></div>
+     <div class="it"><div class="d"><span class="ctx">Context · Ukraine</span></div><div class="y">A settlement path would move sanctions, energy prices and European defence spending; nothing is agreed yet.</div></div>
+    </div>
+    <div class="col"><h4>Dates ahead</h4>
+     <div class="dt"><b>16 Dec</b><span>Paris coalition meeting on Ukraine</span></div>
+     <div class="dt"><b>23 Dec</b><span>Spain Cortes convene</span></div>
+     <div class="dt"><b>1 Jan</b><span>UK bank surcharge to 6% (if enacted)</span></div>
+     <div class="dt"><b>3 Jan</b><span>US Congress convenes (Democratic control)</span></div>
+     <div class="dt"><b>5 Jan</b><span>Lula sworn in (Brazil)</span></div>
+     <div class="dt"><b>6 Jan</b><span>House Iran war-powers resolution (TBC)</span></div>
+     <div class="dt"><b>15 Jan</b><span>Feijóo investiture vote (TBC)</span></div>
+     <div class="dt"><b>19 Mar</b><span>US funding deadline</span></div>
+     <p class="more">2 more in the Calendar</p>
+    </div>
+   </div>
+  </main>
+ </div></div>
+ <div class="foot"><b>Mock-up 3 · One-minute brief</b><span>Summary split into what happened, why it matters and dates ahead, all built from signal fields and the Calendar. “Full text” keeps today's paragraph.</span><span class="tag">Data-only</span></div>
+</section>
+
+<!-- ======================= BOARD 4: WHAT CHANGED ======================= -->
+<section class="board" id="b4">
+ <div class="h1row"><div class="brand"><i></i>Risk Monitor</div>
+  <div class="mnav"><span>Front Page</span><span class="on">Crisis Management</span><span>S&amp;R News</span><span>Regulatory Radar</span><span>All Signals</span></div>
+  <div class="sp"></div>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+ </div>
+ <div class="h2row snav"><span>Executive view</span><span class="on">Key topics</span><span>Incidents</span><span>Calendar</span><span>Map</span><span>Wargames</span><span>All Signals</span><span class="ed">15 December 2026 · window 19 Nov – 15 Dec</span></div>
+ <div class="body"><div class="split" style="--tc:#8C3B2E">
+  <aside class="rail"><h3>Key topics</h3>
+   <div class="ri on" style="--tc:#8C3B2E"><div class="nm">Geopolitics</div><div class="mt"><span class="lv h">High</span><span class="new">4 new</span></div></div>
+   <div class="ri" style="--tc:#6B3A5C"><div class="nm">Reputational &amp; conduct</div><div class="mt"><span class="lv w">Watch</span><span class="new">5 new</span></div></div>
+   <div class="ri" style="--tc:#4B3A6E"><div class="nm">Cyber, Fraud &amp; AI-related risks</div><div class="mt"><span class="lv w">Watch</span><span class="new">11 new</span></div></div>
+   <div class="ri" style="--tc:#8A6222"><div class="nm">Third parties</div><div class="mt"><span class="lv w">Watch</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#2E5E4E"><div class="nm">Operational</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#5A6B2E"><div class="nm">Physical &amp; Environmental</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+  </aside>
+  <main class="pane">
+   <div class="tabs"><span>Executive summary</span><span class="on">Intelligence</span><span>Signals</span><span class="meta"><span class="seg"><span class="on">What changed</span><span>All briefings</span></span></span></div>
+   <div class="ctl"><span class="t"><b>6 of 11 briefings</b> moved in the window 19 Nov – 15 Dec; the latest wording is marked.</span></div>
+   <div class="cr"><span class="d">14 Dec</span><div><div class="ti">Middle East conflict</div><p class="ch"><mark>Congress funded the US government to 19 March without Iran-war limits, and Israel's new Eisenkot government ended Netanyahu's caretaker period.</mark></p></div>
+    <div class="r"><span class="ev">2 new signals · High, Watch</span><span class="nx">Next <b>3 Jan</b> · Congress convenes</span></div></div>
+   <div class="cr"><span class="d">14 Dec</span><div><div class="ti">Spain: post-election and new government</div><p class="ch"><mark>Sánchez and Feijóo started the handover at La Moncloa on 14 December.</mark> The Cortes convene on 23 December and the PP targets the investiture for 15–20 January.</p></div>
+    <div class="r"><span class="ev">1 new signal · Watch</span><span class="nx">Next <b>23 Dec</b> · Cortes convene</span></div></div>
+   <div class="cr"><span class="d">14 Dec</span><div><div class="ti">France: 2027 budget and presidential race</div><p class="ch"><mark>Prime Minister Lecornu again used Article 49.3 to pass the 2027 budget without a vote and raised the savings target to €58 billion.</mark></p></div>
+    <div class="r"><span class="ev">Desk update</span></div></div>
+   <div class="cr"><span class="d">9 Dec</span><div><div class="ti">Russia–Ukraine talks</div><p class="ch"><mark>Negotiators reviewed draft security guarantees and a post-war prosperity plan on 9 December; the US says significant challenges remain.</mark></p></div>
+    <div class="r"><span class="ev">1 new signal · Watch</span><span class="nx">Next <b>16 Dec</b> · Paris coalition meeting</span></div></div>
+   <div class="cr"><span class="d">9 Dec</span><div><div class="ti">United Kingdom: Burnham government and the polls</div><p class="ch"><mark>Dissatisfaction with Burnham is rising: 52% in Ipsos’s December poll, up 7 points since October.</mark></p></div>
+    <div class="r"><span class="ev">Desk update</span><span class="nx">Next <b>1 Jan</b> · UK bank surcharge (if enacted)</span></div></div>
+   <div class="cr"><span class="d">9 Dec</span><div><div class="ti">Venezuela: US pressure for new elections</div><p class="ch"><mark>On 9 December Rubio said he hopes for both bodies by the end of 2026 or early 2027.</mark> No election date has been set.</p></div>
+    <div class="r"><span class="ev">Desk update</span></div></div>
+   <div class="unch"><span class="k">Unchanged · 5</span><span class="c">US midterms · 18 Nov</span><span class="c">Brazil · 18 Nov</span><span class="c">LatAm results · 25 Oct</span><span class="c">Other Europe · 20 Sep</span><span class="c">EU–US trade · 25 Jun</span></div>
+  </main>
+ </div></div>
+ <div class="foot"><b>Mock-up 4 · What changed</b><span>Moved briefings first with the newest sentence marked, the evidence behind each and its next date; unchanged ones fold into one line.</span><span class="tag">Data-only</span></div>
+</section>
+
+<!-- ======================= BOARD 5: STORY TIMELINE ======================= -->
+<section class="board" id="b5">
+ <div class="h1row"><div class="brand"><i></i>Risk Monitor</div>
+  <div class="mnav"><span>Front Page</span><span class="on">Crisis Management</span><span>S&amp;R News</span><span>Regulatory Radar</span><span>All Signals</span></div>
+  <div class="sp"></div>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+ </div>
+ <div class="h2row snav"><span>Executive view</span><span class="on">Key topics</span><span>Incidents</span><span>Calendar</span><span>Map</span><span>Wargames</span><span>All Signals</span><span class="ed">15 December 2026 · window 19 Nov – 15 Dec</span></div>
+ <div class="body"><div class="split" style="--tc:#8C3B2E">
+  <aside class="rail"><h3>Key topics</h3>
+   <div class="ri on" style="--tc:#8C3B2E"><div class="nm">Geopolitics</div><div class="mt"><span class="lv h">High</span><span class="new">4 new</span></div></div>
+   <div class="ri" style="--tc:#6B3A5C"><div class="nm">Reputational &amp; conduct</div><div class="mt"><span class="lv w">Watch</span><span class="new">5 new</span></div></div>
+   <div class="ri" style="--tc:#4B3A6E"><div class="nm">Cyber, Fraud &amp; AI-related risks</div><div class="mt"><span class="lv w">Watch</span><span class="new">11 new</span></div></div>
+   <div class="ri" style="--tc:#8A6222"><div class="nm">Third parties</div><div class="mt"><span class="lv w">Watch</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#2E5E4E"><div class="nm">Operational</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+   <div class="ri" style="--tc:#5A6B2E"><div class="nm">Physical &amp; Environmental</div><div class="mt"><span class="lv l">Low</span><span class="new">2 new</span></div></div>
+  </aside>
+  <main class="pane">
+   <div class="tabs"><span>Executive summary</span><span class="on">Intelligence</span><span>Signals</span><span class="meta"><span class="seg"><span class="on">Timeline</span><span>Text</span></span></span></div>
+   <div class="crumb2"><span class="p">Wars &amp; trade ›</span><h2>Middle East conflict</h2><span class="lv h">High</span><span class="new">New development · 14 Dec</span></div>
+   <div class="tl" id="tl"></div>
+   <div style="font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:#6b6e75;font-weight:650;margin:2px 0 2px">Milestones · latest first</div>
+   <div class="tll"><span class="d">14 Dec</span><span class="ln lane-a">Attacks &amp; shipping</span><span>Revolutionary Guards claim tankers hit by mines near Musandam; US Central Command calls the claims false</span><span class="s"><b>High signal</b> · 5 sources</span></div>
+   <div class="tll"><span class="d">12 Dec</span><span class="ln lane-p">Politics &amp; talks</span><span>Trump signs the stopgap spending bill</span><span class="s">Quartz · C</span></div>
+   <div class="tll"><span class="d">11 Dec</span><span class="ln lane-o">Oil &amp; markets</span><span>Brent falls 6% to $84.77, its lowest close since August, on oversupply concerns</span><span class="s"><b>High signal</b> · 5 sources</span></div>
+   <div class="tll"><span class="d">11 Dec</span><span class="ln lane-p">Politics &amp; talks</span><span>Senate passes the stopgap 82–14: funding to 19 March, no Iran-war limits</span><span class="s"><b>High signal</b> · 5 sources</span></div>
+   <div class="tll"><span class="d">10 Dec</span><span class="ln lane-p">Politics &amp; talks</span><span>Knesset approves Eisenkot's government 58–50; the caretaker period ends</span><span class="s"><b>Watch signal</b> · 4 sources</span></div>
+   <div class="tll"><span class="d">19 Nov</span><span class="ln lane-a">Attacks &amp; shipping</span><span>Three oil tankers catch fire after hitting naval mines east of Hormuz</span><span class="s">Al Arabiya · not rated</span></div>
+   <div class="tll"><span class="d">18 Nov</span><span class="ln lane-a">Attacks &amp; shipping</span><span>Kuwait and Bahrain face new Iranian attacks after the US strike on Qeshm</span><span class="s">Al Jazeera · B</span></div>
+   <div class="tll"><span class="d">17 Nov</span><span class="ln lane-a">Attacks &amp; shipping</span><span>US strikes Qeshm Island after Iranian mines hit five ships in Hormuz</span><span class="s">Euronews · not rated</span></div>
+   <div class="tll"><span class="d">17 Nov</span><span class="ln lane-p">Politics &amp; talks</span><span>Qatar warns of grave danger and announces new talks with Iran</span><span class="s">Euronews · not rated</span></div>
+   <p class="more">5 earlier milestones, 9 Oct – 14 Nov</p>
+  </main>
+ </div></div>
+ <div class="foot"><b>Mock-up 5 · Story timeline</b><span>Each briefing as three lanes on one time axis: the shape of the story at a glance, signal-backed points larger, future dates hollow.</span><span class="tag">Data-only</span></div>
+</section>
+
+<!-- ======================= BOARD 6: MARKETS MATRIX ======================= -->
+<section class="board" id="b6">
+ <div class="h1row"><div class="brand"><i></i>Risk Monitor</div>
+  <div class="mnav"><span>Front Page</span><span class="on">Crisis Management</span><span>S&amp;R News</span><span>Regulatory Radar</span><span>All Signals</span></div>
+  <div class="sp"></div>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+ </div>
+ <div class="h2row snav"><span>Executive view</span><span class="on">Key topics</span><span>Incidents</span><span>Calendar</span><span>Map</span><span>Wargames</span><span>All Signals</span><span class="ed">15 December 2026 · window 19 Nov – 15 Dec</span></div>
+ <div class="body">
+  <div class="b1top"><h1>Key topics</h1><span class="seg"><span>Topics</span><span class="on">Markets</span></span>
+   <span class="sp"></span><span class="sum">New signals by topic and Santander market · <b>Spain</b> selected</span></div>
+  <div class="mx"><table class="mt"><colgroup><col style="width:206px"><col span="10"><col style="width:92px"></colgroup>
+   <tr><th></th><th class="grp" colspan="5">Europe</th><th class="grp" colspan="5">Americas</th><th></th></tr>
+   <tr><th></th><th class="sel">Spain</th><th>UK</th><th>Portugal</th><th>Poland</th><th>Germany</th><th>US</th><th>Mexico</th><th>Brazil</th><th>Chile</th><th>Argentina</th><th>No market</th></tr>
+   <tr style="--tc:#8C3B2E"><td class="tp"><i></i>Geopolitics</td><td class="w sn colsel">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="nm has">3</td></tr>
+   <tr style="--tc:#6B3A5C"><td class="tp"><i></i>Reputational &amp; conduct</td><td class="w sn colsel">2</td><td class="l sn">1</td><td></td><td></td><td class="l">1</td><td class="l sn">1</td><td></td><td></td><td></td><td></td><td class="nm has">1</td></tr>
+   <tr style="--tc:#4B3A6E"><td class="tp"><i></i>Cyber, Fraud &amp; AI</td><td class="w sn colsel">1</td><td class="l">1</td><td></td><td></td><td></td><td class="l">3</td><td></td><td class="w">1</td><td></td><td></td><td class="nm has">6</td></tr>
+   <tr style="--tc:#8A6222"><td class="tp"><i></i>Third parties</td><td class="w sn colsel">1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td class="nm has">1</td></tr>
+   <tr style="--tc:#2E5E4E"><td class="tp"><i></i>Operational</td><td class="colsel"></td><td class="l sn">2</td><td></td><td></td><td></td><td></td><td class="l sn">1</td><td class="l sn">1</td><td></td><td></td><td class="nm"></td></tr>
+   <tr style="--tc:#5A6B2E"><td class="tp"><i></i>Physical &amp; Environmental</td><td class="colsel"></td><td></td><td></td><td></td><td></td><td></td><td class="l">1</td><td class="l">1</td><td></td><td></td><td class="nm"></td></tr>
+   <tr class="tot"><td class="tp" style="font-size:12px;color:#6b6e75;font-weight:600">Signals per market</td><td>4</td><td>4</td><td>0</td><td>0</td><td>1</td><td>4</td><td>2</td><td>3</td><td>0</td><td>0</td><td>11</td></tr>
+  </table>
+  <div class="leg"><span><i style="background:#f6d4cf"></i>High</span><span><i style="background:#f8e6c3"></i>Watch</span><span><i style="background:#e7e9ed"></i>Low</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2.5px #c8102e"></i>Santander named or in scope</span><span class="muted">Colour shows the highest level in the cell</span></div>
+  </div>
+  <div class="dp">
+   <div class="bx"><h3>Spain<span>4 new signals across 4 topics · Redsys counted once</span></h3>
+    <div class="sp2"><span class="lv w">Watch</span><div><span class="t">Tech-unit ERE talks resume 15 Dec</span><span class="tp" style="color:#6B3A5C">Reputational &amp; conduct</span></div><span class="san">Named</span></div>
+    <div class="sp2"><span class="lv w">Watch</span><div><span class="t">Redsys: card data of ~500,000 Spanish cards exposed</span><span class="tp" style="color:#4B3A6E">Cyber, Fraud &amp; AI · Third parties</span></div><span class="san scope">In scope</span></div>
+    <div class="sp2"><span class="lv w">Watch</span><div><span class="t">PP–Vox majority after Spain's election</span><span class="tp" style="color:#8C3B2E">Geopolitics</span></div><span class="san scope">In scope</span></div>
+    <div class="sp2"><span class="lv l">Low</span><div><span class="t">Santander: Best Bank award; US push</span><span class="tp" style="color:#6B3A5C">Reputational &amp; conduct</span></div><span class="san">Named</span></div>
+   </div>
+   <div class="bx" style="--tc:#18191b"><h3>Dates ahead in Spain</h3>
+    <div class="dt" style="border-top:0"><b>22 Dec</b><span>Bank-tax decree vote</span></div>
+    <div class="dt"><b>23 Dec</b><span>Cortes convene</span></div>
+    <div class="dt"><b>15 Jan</b><span>Feijóo investiture vote (TBC)</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="foot"><b>Mock-up 6 · Markets view</b><span>Topics against Santander's ten core markets: where new signals land and where Santander itself is named; a tap opens that market across topics.</span><span class="tag">Data-only</span></div>
+</section>
+
+<!-- ======================= BOARD 7: DESK CHECK ======================= -->
+<section class="board wk" id="b7">
+ <div class="h1row"><div class="brand"><i></i>Risk Monitor</div><span class="wtag">Workshop · desk only</span>
+  <div class="sp"></div>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></span>
+  <span class="ico on"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span>
+  <span class="ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+ </div>
+ <div class="body">
+  <div class="wtop"><h1>Key topics check before publishing</h1><span class="s">5 points in the 15 Dec edition · readers never see this page</span></div>
+  <div class="fl" style="--tc:#8C3B2E"><div><div class="tp" style="color:#8C3B2E">Geopolitics · summary</div><div class="k">Summary wording dates from the 10 Dec edition</div></div>
+   <div class="q"><small>Summary says</small>“…Brent is <mark>near $91</mark>… and <mark>Israel’s caretaker government may strike Iran again</mark>.”</div>
+   <div class="q"><small>Newer signals say</small>Brent settled at <mark class="ok">$84.77, its lowest close since August</mark> (11–14 Dec). The caretaker period <mark class="ok">has ended</mark> (10 Dec).</div>
+   <div class="b"><span class="p">Open summary</span><span>Mark checked</span></div></div>
+  <div class="fl" style="--tc:#4B3A6E"><div><div class="tp" style="color:#4B3A6E">Cyber, Fraud &amp; AI · summary</div><div class="k">Summary rules out Santander; one signal puts it in scope</div></div>
+   <div class="q"><small>Summary says</small>“<mark>None of the cases involves Santander.</mark>”</div>
+   <div class="q"><small>Signal says</small>Redsys (Watch, 5 sources): <mark class="ok">Santander is a shareholder</mark>; the breach can reach Santander cardholders.</div>
+   <div class="b"><span class="p">Open summary</span><span>Mark checked</span></div></div>
+  <div class="fl" style="--tc:#8A6222"><div><div class="tp" style="color:#8A6222">Third parties · summary</div><div class="k">Watch signal missing from the summary</div></div>
+   <div class="q"><small>Summary says</small>Only the negative check: no confirmed cloud outage in early December.</div>
+   <div class="q"><small>Signal says</small>Redsys card-data exposure, <mark class="ok">Watch, Santander in scope</mark>, sits in this topic.</div>
+   <div class="b"><span class="p">Open summary</span><span>Mark checked</span></div></div>
+  <div class="fl" style="--tc:#2E5E4E"><div><div class="tp" style="color:#2E5E4E">Operational · summary</div><div class="k">Santander-named signal missing from the summary</div></div>
+   <div class="q"><small>Summary says</small>Barclays and HSBC UK outages; the “second account” remark.</div>
+   <div class="q"><small>Signal says</small>Santander: <mark class="ok">short app disruptions reported in UK, Mexico, Brazil</mark> (Low, 3 sources).</div>
+   <div class="b"><span class="p">Open summary</span><span>Mark checked</span></div></div>
+  <div class="fl" style="--tc:#8C3B2E"><div><div class="tp" style="color:#8C3B2E">Geopolitics · calendar</div><div class="k">A TBC date looks overtaken</div></div>
+   <div class="q"><small>Calendar says</small><mark>20 Dec · Israel government-formation deadline (TBC)</mark></div>
+   <div class="q"><small>Signal says</small>The Knesset <mark class="ok">approved Eisenkot’s government 58–50 on 10 December</mark>.</div>
+   <div class="b"><span class="p">Open calendar</span><span>Mark checked</span></div></div>
+ <div class="rh">Three rules behind the check</div>
+ <div class="rules">
+  <div><b>Summary older than its signals</b>A High or Watch signal dated after the topic summary was last written.<small>Needs one date beside each summary in Settings.</small></div>
+  <div><b>Santander signal left out</b>A signal that names Santander or puts it in scope, with no mention in the summary.<small>Matches on the signal's short title or Entity column.</small></div>
+  <div><b>TBC dates to confirm</b>Any TBC date in the next 7 days, or one that a newer signal appears to settle.<small>Listed for a person to confirm; nothing changes on its own.</small></div>
+ </div>
+ </div>
+ <div class="foot"><b>Mock-up 7 · Desk check</b><span>Compares each topic summary and TBC date with the edition's signals before publishing.</span><span class="tag" style="color:#94600a">Small code change</span></div>
+</section>
+
+<script>
+// timeline drawing (static rendering for the mock-up only)
+(function(){
+ var W=860,H=150,x0=118,x1=W-14,start=Date.UTC(2026,9,1),end=Date.UTC(2027,2,31),day=864e5;
+ function X(y,m,d){return x0+(Date.UTC(y,m-1,d)-start)/(end-start)*(x1-x0)}
+ var lanes=[['Attacks & shipping',36,'#8C3B2E'],['Politics & talks',78,'#3f4b8c'],['Oil & markets',120,'#1d6b5a']];
+ var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="Inter,Helvetica Neue,Arial,sans-serif">';
+ // month ticks
+ var months=[[2026,10,'Oct'],[2026,11,'Nov'],[2026,12,'Dec'],[2027,1,'Jan'],[2027,2,'Feb'],[2027,3,'Mar']];
+ months.forEach(function(m){var x=X(m[0],m[1],1);s+='<line x1="'+x+'" x2="'+x+'" y1="14" y2="'+(H-8)+'" stroke="#ecece7"/><text x="'+(x+4)+'" y="10" font-size="11" fill="#8a8d94" font-weight="600">'+m[2]+(m[1]===1?' 2027':'')+'</text>'});
+ lanes.forEach(function(l){s+='<line x1="'+x0+'" x2="'+x1+'" y1="'+l[1]+'" y2="'+l[1]+'" stroke="#e2e2dc" stroke-width="1.5"/><text x="0" y="'+(l[1]+4)+'" font-size="12" font-weight="650" fill="'+l[2]+'">'+l[0].replace('&','&amp;')+'</text>'});
+ // edition line
+ var ex=X(2026,12,15);s+='<rect x="'+x0+'" y="16" width="'+(ex-x0)+'" height="'+(H-24)+'" fill="#f7f7f4" opacity=".0"/>';
+ s+='<line x1="'+ex+'" x2="'+ex+'" y1="14" y2="'+(H-6)+'" stroke="#18191b" stroke-width="1.5" stroke-dasharray="3 3"/><text x="'+(ex+5)+'" y="'+(H-6)+'" font-size="11" font-weight="650" fill="#18191b">15 Dec edition</text>';
+ function dot(lane,y,m,d,kind){var l=lanes[lane],x=X(y,m,d),c=l[2];
+  if(kind==='rated')s+='<circle cx="'+x+'" cy="'+l[1]+'" r="5" fill="'+c+'"/>';
+  else if(kind==='unrated')s+='<circle cx="'+x+'" cy="'+l[1]+'" r="5" fill="'+c+'" fill-opacity=".35"/>';
+  else if(kind==='high')s+='<circle cx="'+x+'" cy="'+l[1]+'" r="8" fill="#b42318" stroke="#fff" stroke-width="2"/>';
+  else if(kind==='watch')s+='<circle cx="'+x+'" cy="'+l[1]+'" r="8" fill="#e0a136" stroke="#fff" stroke-width="2"/>';
+  else if(kind==='future')s+='<circle cx="'+x+'" cy="'+l[1]+'" r="6" fill="#fff" stroke="'+c+'" stroke-width="2"/>';
+ }
+ // attacks lane
+ dot(0,2026,10,9,'rated');dot(0,2026,10,14,'rated');dot(0,2026,11,12,'unrated');dot(0,2026,11,14,'rated');dot(0,2026,11,17,'unrated');dot(0,2026,11,18,'rated');dot(0,2026,11,19,'unrated');dot(0,2026,12,14,'high');
+ // politics lane
+ dot(1,2026,10,31,'rated');dot(1,2026,11,17,'unrated');dot(1,2026,12,10,'watch');dot(1,2026,12,12,'rated');dot(1,2026,12,11,'high');
+ dot(1,2027,1,3,'future');dot(1,2027,1,6,'future');dot(1,2027,3,19,'future');
+ // oil lane
+ dot(2,2026,12,11,'high');dot(2,2026,12,14,'high');
+ // future labels
+ var fx=X(2027,1,3);s+='<text x="'+(fx-4)+'" y="'+(78-13)+'" font-size="11.5" fill="#3f4b8c" font-weight="600">3 Jan Congress convenes</text>';
+ fx=X(2027,1,6);s+='<text x="'+(fx-4)+'" y="'+(78+21)+'" font-size="11.5" fill="#3f4b8c" font-weight="600">6 Jan war-powers vote (TBC)</text>';
+ fx=X(2027,3,19);s+='<text x="'+(fx-8)+'" y="'+(78-13)+'" font-size="11.5" fill="#3f4b8c" font-weight="600" text-anchor="end">19 Mar funding deadline</text>';
+ // legend
+ s+='</svg>';
+ var leg='<div style="display:flex;gap:16px;font-size:11.5px;color:#575a62;margin:0 0 6px 6px;align-items:center">'+
+  '<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#575a62"/></svg> Reported, rated source</span>'+
+  '<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#575a62" fill-opacity=".35"/></svg> Source not rated</span>'+
+  '<span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#b42318"/></svg> Backed by a High signal</span>'+
+  '<span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#e0a136"/></svg> Watch signal</span>'+
+  '<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="#fff" stroke="#575a62" stroke-width="2"/></svg> Date ahead</span></div>';
+ document.getElementById('tl').innerHTML=s+leg;
+})();
+</script>
+</body></html>
