@@ -394,4 +394,4 @@ The Financial impact tab stays as before.
 
 ## 11. Changes to the page: push log and rollback points
 
-Every push to GitHub is recorded in `RELEASES.md`. Before any major change (how items are controlled, the data model or a workbook sheet, or what the page may do under `SECURITY.md`), a rollback point is set first: an annotated tag `rm-YYYY-MM-DD-<what-follows>` on the last commit before the change, pushed to GitHub. A rollback is a new commit that restores the older files. History is never rewritten. `RELEASES.md` gives the steps.
+Every push to GitHub is recorded in `RELEASES.md`. Before any major change (how items are controlled, the data model or a workbook sheet, or what the page may do under `SECURITY.md`), a rollback point is set first. It is the last commit before the change, already on GitHub, recorded by its full commit id and named `rm-YYYY-MM-DD-<what-follows>`. A rollback is a new commit that restores the older files. History is never rewritten. `RELEASES.md` gives the steps.

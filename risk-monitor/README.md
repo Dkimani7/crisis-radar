@@ -5,7 +5,7 @@ The desk's own `Risk-Monitor.html` (update of 26 Nov 2026) is rebuilt here with 
 | File | What it is |
 |---|---|
 | `index.html` | The page, with the data built in. Open it in any browser. |
-| `RELEASES.md` | Push log and rollback points (git tags). Read before and after any major change. |
+| `RELEASES.md` | Push log and rollback points (commit ids that open the files as they were). Read before and after any major change. |
 | `dist/Risk Monitor/` | Everything to share: the page, workbook, calendar and the Update Risk Monitor files (also as `dist/Risk Monitor.zip`). |
 | `tools/update_risk_monitor.py` | The updater behind Update Risk Monitor (standard Python). |
 | `data/Risk-Monitor-Data.xlsx` | The workbook: one sheet per thing, one row per item, frozen header rows. Its README sheet explains every column. |

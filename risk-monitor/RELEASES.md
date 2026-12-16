@@ -4,35 +4,39 @@ This log records every push of Risk Monitor to GitHub and every rollback point. 
 
 ## How we manage changes
 
-1. **Before a major change, set a rollback point.** A major change is one that alters how items are controlled, the data model or a workbook sheet, or what the page may do under the security rules (`SECURITY.md`). The rollback point is an annotated git tag named `rm-YYYY-MM-DD-<what-follows>` on the last commit before the change. It is pushed to GitHub so it survives this machine.
+1. **Before a major change, set a rollback point.** A major change is one that alters how items are controlled, the data model or a workbook sheet, or what the page may do under the security rules (`SECURITY.md`). The rollback point is the last commit before the change, already pushed to GitHub, recorded below by its full commit id. Commits on the shared branch are never rewritten, so that id always opens the same files. It also gets a name, `rm-YYYY-MM-DD-<what-follows>`. Coding sessions may push only to the working branch, so they cannot push a tag. If you want the name on GitHub, add it yourself (see *Naming a rollback point on GitHub* below).
 2. **Every push is recorded below**, newest first, with the commit, the date and a one-line summary. Each commit is pushed only after the full test suite passes (`README.md`, Build and test).
 3. **Never rewrite history.** No force-push and no `git reset` on the shared branch. A rollback is a new commit that puts the older files back, so the history keeps the change and the rollback both.
 
 ## Rollback points
 
-| Tag | Commit | Date | State it preserves |
+| Name | Commit (full id) | Date | State it preserves |
 |---|---|---|---|
-| `rm-2026-12-16-before-all-signals` | `28f093d` | 16 Dec 2026 | Last version before the top-level All Signals page and section control replaced the Organiser. Front Page, Crisis Management (Organiser ⋯ buttons on Crisis pages, Settings section), S&R News, Regulatory Radar and the Workshop are as published on 16 Dec 2026, with the Capital News lead included. All tests passed: quality, 174 checks. |
+| `rm-2026-12-16-before-all-signals` | `28f093d22bef0047c27de31b9c7a6d579d6123d4` | 16 Dec 2026 | Last version before the top-level All Signals page and section control replaced the Organiser. Front Page, Crisis Management (Organiser ⋯ buttons on Crisis pages, Settings section), S&R News, Regulatory Radar and the Workshop are as published on 16 Dec 2026, with the Capital News lead included. All tests passed: quality, 174 checks. |
 
 ## How to roll back
 
-**A. Only need the older page (no git).** Open the file at the tag on GitHub and use *Download raw file*:
+**A. Only need the older page (no git).** Open the file at that commit on GitHub and use *Download raw file*:
 
-- `https://github.com/Dkimani7/crisis-radar/blob/rm-2026-12-16-before-all-signals/risk-monitor/dist/Risk%20Monitor.html`
-- `https://github.com/Dkimani7/crisis-radar/blob/rm-2026-12-16-before-all-signals/risk-monitor/dist/Crisis%20Management.html`
+- `https://github.com/Dkimani7/crisis-radar/blob/28f093d22bef0047c27de31b9c7a6d579d6123d4/risk-monitor/dist/Risk%20Monitor.html`
+- `https://github.com/Dkimani7/crisis-radar/blob/28f093d22bef0047c27de31b9c7a6d579d6123d4/risk-monitor/dist/Crisis%20Management.html`
+
+The whole project at that point: `https://github.com/Dkimani7/crisis-radar/tree/28f093d22bef0047c27de31b9c7a6d579d6123d4/risk-monitor`
 
 **B. Put the project back to a rollback point (keeps history).** From the repository root:
 
 ```
-git fetch origin --tags
-git checkout rm-2026-12-16-before-all-signals -- risk-monitor
-git commit -m "Roll back Risk Monitor to rm-2026-12-16-before-all-signals"
+git fetch origin claude/project-summary-mockups-f5plyb
+git checkout 28f093d22bef0047c27de31b9c7a6d579d6123d4 -- risk-monitor
+git commit -m "Roll back Risk Monitor to rm-2026-12-16-before-all-signals (28f093d)"
 git push origin claude/project-summary-mockups-f5plyb
 ```
 
 **C. Undo one commit only.** Use `git revert <commit>`. It adds a commit that reverses that one change and leaves everything after it in place.
 
-**D. Compare before rolling back.** `git diff rm-2026-12-16-before-all-signals -- risk-monitor/tools` lists every code change since the rollback point.
+**D. Compare before rolling back.** `git diff 28f093d -- risk-monitor/tools` lists every code change since the rollback point. On GitHub: `https://github.com/Dkimani7/crisis-radar/compare/28f093d...claude/project-summary-mockups-f5plyb`
+
+**Naming a rollback point on GitHub (optional).** On the repository page, open *Releases*, then *Draft a new release*. Type the name (for example `rm-2026-12-16-before-all-signals`) as a new tag and set *Target* to the commit id from the table. Save it as a draft or publish it. The name then appears under *Tags* and gives a one-click download of the files at that point.
 
 **What a rollback does not touch.** Choices saved in a reader's browser (localStorage) stay in that browser. Edits the desk saved into its own copy of the file through the Workshop stay in that copy. The older page does not read workbook sheets that were added after it.
 
@@ -42,7 +46,7 @@ Newest first. The branch holds 130 commits up to this point. Run `git log` to se
 
 | Date | Commit | Summary |
 |---|---|---|
-| 16 Dec 2026 | *(this commit)* | Release log and rollback point `rm-2026-12-16-before-all-signals`. |
+| 16 Dec 2026 | `f0b8f0d` | Release log started. Rollback point `rm-2026-12-16-before-all-signals` set at `28f093d`. |
 | 16 Dec 2026 | `28f093d` | Capital News lead: bank-group CET1 figures fill the right-hand side. |
 | 16 Dec 2026 | `3d34ddd` | Key topics Signals in the Intelligence layout: a container per sub-area, reports as dated milestone lines with nested sources. |
 | 16 Dec 2026 | `f3f4f70` | Key topics Signals: flat list, sub-nav scrolls with the page, tab switch keeps position. |
