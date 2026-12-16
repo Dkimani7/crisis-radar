@@ -507,6 +507,13 @@ intelligenceBriefs=function(topic){
   content:'<article class="tile intel-card"><h3>'+esc(s.title)+'</h3><p>'+esc(s.reason||s.text)+'</p><p>'+incidentLink(s)+'</p></article>'})));
 };
 
+/* ===== Geopolitics: an "Order" number in the Briefs sheet places a briefing within its group (lower first, blank = 0);
+   equal numbers keep the newest first. Data only: e.g. Venezuela is kept at the foot of Political landscape (16 Dec 2026). ===== */
+const intelligenceBriefsOrder=intelligenceBriefs;
+intelligenceBriefs=function(topic){const br=intelligenceBriefsOrder(topic);if(topic!=='Geopolitics'||typeof geopoliticsContext==='undefined'||!geopoliticsContext)return br;
+ const ord=b=>{const v=parseFloat((geopoliticsContext[b.title]||{}).order);return isFinite(v)?v:0;};
+ return [...new Set(br.map(b=>b.group))].flatMap(g=>br.map((b,i)=>[b,i]).filter(([b])=>b.group===g).sort((x,y)=>ord(x[0])-ord(y[0])||x[1]-y[1]).map(([b])=>b));};
+
 /* ===== Desk topics: the groupings made in the workspace appear as tiles under Key topics ===== */
 const renderDeskTopics=render;
 render=function(){renderDeskTopics();
@@ -2937,10 +2944,10 @@ const KT_NEWS_ALL=new Set();
 const ktKey=t=>String(t||'').toLowerCase().replace(/[^a-z0-9à-ÿ]+/g,' ').trim().slice(0,70);
 const ktUrlKey=u=>String(u||'').replace(/[#?].*$/,'').replace(/\/$/,'').toLowerCase();
 function ktNewsSection(topic,text,s){
- if(topic==='Geopolitics')return /elect|vote|ballot|political|congress|parliament|investiture|candidate|policy signal/i.test(text)?'Elections':'Wars & trade';
+ if(topic==='Geopolitics')return /elect|vote|ballot|political|congress|parliament|investiture|candidate|policy signal|government|prime minister|transition/i.test(text)?'Political landscape':'Wars & trade';
  if(/^Physical/.test(topic))return /El Ni/i.test(text)?'El Niño 2026–27':/quake|tsunami/i.test(text)?'Earthquakes':/fire|heat|drought/i.test(text)?'Wildfires':/flood|storm|landslide|rain|hurricane|cyclone|typhoon/i.test(text)?'Floods, storms and landslides':'Other events';
  return ktTheme(topic,s,text);}
-const KT_NEWS_ORDER=['Wars & trade','Elections','El Niño 2026–27','Floods, storms and landslides','Wildfires','Earthquakes','Other events',...KT_THEME_ORDER];
+const KT_NEWS_ORDER=['Wars & trade','Political landscape','El Niño 2026–27','Floods, storms and landslides','Wildfires','Earthquakes','Other events',...KT_THEME_ORDER];
 function ktNewsItems(topic,shown){
  const out=[],seenT=new Set(shown.titles),seenU=new Set(shown.urls);
  const take=(o)=>{const k=ktKey(o.title),us=o.urls.map(ktUrlKey).filter(Boolean);if(!k||seenT.has(k)||us.some(u=>seenU.has(u)))return;seenT.add(k);us.forEach(u=>seenU.add(u));out.push(o);};
@@ -2968,8 +2975,8 @@ function ktMonGroups(topic){return monTopics(topic).map(t=>({t,items:monRetrieve
    Monitored-topic reports sit in the area they belong to and keep their "Monitored" label. */
 const KT_ME=/Iran|Israel|Gaza|Hormuz|Houthi|Red Sea|Lebanon|Hezbollah|Riyadh|Saudi|Qatar|Kuwait|Bahrain|Gulf|Middle East|Syria|Iraq|Yemen|CENTCOM|IRGC|Tehran|Netanyahu|Eisenkot|Khamenei|Iron Gate|ADNOC|\bNPT\b|Supreme Leader|Brent|tanker|seafarer/i;
 const KT_AREA_ORDER={
- 'Geopolitics':['Middle East conflict','Russia–Ukraine war','China and Taiwan','Elections and politics','Trade, sanctions and other'],
- 'Geopolitics:sub':['Political landscape','Diplomacy & ceasefire negotiations','Attacks & escalation (regional)','Oil prices','Diplomacy & peace talks','Attacks & escalation','Sanctions, assets & financing','Hybrid threats in Europe','Europe','Latin America','United States','Other'],
+ 'Geopolitics':['Middle East conflict','Russia–Ukraine war','China and Taiwan','Political landscape','Trade, sanctions and other'],
+ 'Geopolitics:sub':['Regional politics','Diplomacy & ceasefire negotiations','Attacks & escalation (regional)','Oil prices','Diplomacy & peace talks','Attacks & escalation','Sanctions, assets & financing','Hybrid threats in Europe','Spain','France','United Kingdom','Other Europe','Latin America','United States','Other','Venezuela'],
  'Reputational & conduct':['AML and sanctions','Fines and enforcement','Data protection','Other conduct'],
  'Third parties':['Outages','Regulation and oversight','Other'],
  'Operational':['App and online banking outages','Payment systems','Other']};
@@ -2978,11 +2985,13 @@ function ktArea(topic,o){const t=[o.title,o.sub,o.who,o.why,o.text,o.mon].join('
   if(/Taiwan|APEC|Pacific drills|Beijing|\bChina\b/i.test(t))return ['China and Taiwan',''];
   const h=[o.title,o.sub].join(' ');   // the sub-area follows the headline and its category, not the commentary
   if(KT_ME.test(t))return ['Middle East conflict',/Brent|oil price|oil edges|oil shock|oil supplies|crude|OPEC|LNG|barrel|\/bbl|pipeline capacity|mb\/d/i.test(o.title)?'Oil prices':/ceasefire|talks|negotiat|proposal|diplomac|mediat|truce|envoy|peace/i.test(h)?'Diplomacy & ceasefire negotiations':
-   /strike|attack|missile|drone|mine|tanker|blockade|escalat|kill|bomb|shipping|seafarer|ablaze|surveillance|deterrence|carrier|airbase|Hormuz|transits|closed/i.test(h)?'Attacks & escalation (regional)':'Political landscape'];
+   /strike|attack|missile|drone|mine|tanker|blockade|escalat|kill|bomb|shipping|seafarer|ablaze|surveillance|deterrence|carrier|airbase|Hormuz|transits|closed/i.test(h)?'Attacks & escalation (regional)':'Regional politics'];
   if(/Russia|Ukrain|Kremlin|Putin|Zelensk|Moldova|Crimea|Rasperia|cable sabotage|Geran|Jersey airspace|drone sighting/i.test(t))return ['Russia–Ukraine war',/talks|peace|negotiat|guarantee|summit/i.test(h)?'Diplomacy & peace talks':
    /sanction|frozen|assets|loan|financ|Raiffeisen|exit/i.test(h)?'Sanctions, assets & financing':/cable|airspace|drone sighting|Moldova|hybrid|sabotage/i.test(h)?'Hybrid threats in Europe':'Attacks & escalation'];
-  if(/elect|vote|run-?off|sworn in|president|\bPM\b|midterm|municipal|council seats|majority|transition|budget|parliament|government/i.test(t))return ['Elections and politics',
-   /German|AfD|Saxony|Berlin|Rhineland|Baden|Mecklenburg|France|French|Paris|Spain|Andalusia|\bPP\b|Vox|\bUK\b|Burnham|Reform|Portugal|Poland|Finland|Europe/i.test(t)?'Europe':/Peru|Colombia|Chile|Brazil|Lula|Venezuela|Mexico|Argentina|Kast|Uruguay/i.test(t)?'Latin America':/\bUS\b|midterm|House|Senate|Democrats|Republican/i.test(t)?'United States':'Other'];
+  if(/Venezuela|Maduro|Machado|Delcy/i.test(t))return ['Political landscape','Venezuela'];   // kept last in Political landscape (desk, 16 Dec 2026)
+  if(/elect|vote|run-?off|sworn in|president|\bPM\b|midterm|municipal|council seats|majority|transition|budget|parliament|government/i.test(t))return ['Political landscape',
+   /Spain|Spanish|Andalusia|\bPP\b|Vox|Feijóo|Feijoo|Sánchez|Moncloa|Cortes/i.test(t)?'Spain':/France|French|Paris|Lecornu|Le Pen|Macron/i.test(t)?'France':/\bUK\b|Britain|British|Burnham|Reform UK|Starmer|Westminster/i.test(t)?'United Kingdom':
+   /German|AfD|Saxony|Berlin|Rhineland|Baden|Mecklenburg|Portugal|Poland|Finland|Europe/i.test(t)?'Other Europe':/Peru|Colombia|Chile|Brazil|Lula|Mexico|Argentina|Kast|Uruguay/i.test(t)?'Latin America':/\bUS\b|midterm|House|Senate|Democrats|Republican/i.test(t)?'United States':'Other'];
   return ['Trade, sanctions and other',''];}
  if(/^Physical/.test(topic))return [ktNewsSection(topic,t,o.s),''];
  const who=(o.s&&o.s.relevance==='direct')||/Santander/i.test(t)?'Santander':'Other banks and sector';

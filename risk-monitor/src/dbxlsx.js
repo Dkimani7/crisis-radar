@@ -77,7 +77,7 @@ const VICTIMS = [['Incident ID','id','BV + number.'],['Record Status','recordSta
  ['Source','source',''],['Sources','sources','One per line: Outlet | URL'],['Linked Signal','related','Optional'],['Incident Status','incidentStatus','Active, Resolved or TBD.'],['Santander Scope','santanderScope','Why Santander is likely affected though not named. Optional.']];
 const FRONT = [['Date','date','YYYY-MM-DD. Days to go are calculated from the edition date.'],['Kind','kind','e.g. Crisis checkpoint, Consultation closes'],['Title','title',''],['Opens','area','crisis or radar'],['Record ID','record','Event or radar item opened on click.']];
 const INTEL = [['Topic','topic','One of the six crisis risks'],['Group','group','Heading the card sits under.'],['Title','title',''],['Summary','summary',''],['Signal IDs','ids','Separated by " | "'],['Event IDs','eventIds','Separated by " | "']];
-const BRIEFS = [['Group','group','e.g. Wars & trade, Elections'],['Title','title',''],['Tone','tone','Colour theme: energy, spain, us, brazil or blank.'],['Summary','summary',''],['Metrics','metrics','One per line: Label | Value'],['Facts','facts','One per line: Label | Detail (a label starting "19 Nov" sorts by date)'],['Sources','sources','One per line: Label | URL']];
+const BRIEFS = [['Group','group','e.g. Wars & trade, Political landscape'],['Title','title',''],['Tone','tone','Colour theme: energy, spain, us, brazil or blank.'],['Summary','summary',''],['Metrics','metrics','One per line: Label | Value'],['Facts','facts','One per line: Label | Detail (a label starting "19 Nov" sorts by date)'],['Sources','sources','One per line: Label | URL'],['Order','order','Optional number: places the briefing within its group, lower first (blank = 0); equal numbers keep the newest first.']];
 const WORKFLOW = [['Dashboard','board','TRUE puts the item on the page at the next publication (set in the Workshop).'],['PDF Report','pdf','TRUE puts it in the report.'],['Workspace Status','ws','New, Accepted, Bin or Archive (set in the Workshop).'],['Desk Note','deskNote','Comment, e.g. why it was binned.'],['Published','live','Set by Publish: TRUE (on the page), PDF (on the page and in the report) or FALSE. Blank counts as published.']];
 const NEWS = [['ID','id',''],['Stream','stream','supervisory or resolution'],['Place','place',''],['Type','type','Speech, Workshop, Press conference, Guidance, Publication …'],['Authority','authority',''],['Date','date','As shown, e.g. 18 Nov 2026'],['Title','title',''],['Text','text',''],['Sources','sources','One per line: Label | URL']];
 NEWS.push(...WORKFLOW);
@@ -176,7 +176,7 @@ function toSheets(db){
   add('Bank incidents', VICTIMS, ce.victims.concat(ce.retired.filter(r=>!/^E/.test(r.id))).map(v=>({...v, sources:unlines(v.sources)})));
   add('Front page', FRONT, db.frontDates);
   add('Intelligence', INTEL, Object.entries(db.intelligence).flatMap(([topic, rows])=>rows.map(r=>({topic, group:r[0], title:r[1], summary:db.archiveBriefs[r[1]]||'', ids:join(r[2]), eventIds:join(r[5])}))));
-  add('Briefs', BRIEFS, db.geopoliticsBriefs.map(b=>({group:b[0], title:b[1], summary:b[2], facts:unlines(b[3]), sources:unlines(b[4]), tone:(db.geopoliticsContext[b[1]]||{}).tone||'', metrics:unlines((db.geopoliticsContext[b[1]]||{}).metrics)})));
+  add('Briefs', BRIEFS, db.geopoliticsBriefs.map(b=>({group:b[0], title:b[1], summary:b[2], facts:unlines(b[3]), sources:unlines(b[4]), tone:(db.geopoliticsContext[b[1]]||{}).tone||'', metrics:unlines((db.geopoliticsContext[b[1]]||{}).metrics), order:(db.geopoliticsContext[b[1]]||{}).order??''})));
   add('News', NEWS, db.news.map(n=>({...n, stream:'supervisory', sources:unlines(n.sources)})).concat(db.resolutionNews.map(n=>({...n, stream:'resolution', sources:unlines(n.sources)}))));
   add('SSM priorities', SSM, db.ssmTopics.flatMap(([topic, bullets])=>bullets.map(([rating,title,text,label,url])=>({topic, rating, title, text, label, url}))));
   add('Resources', RESOURCES, db.srbResources.map(([label,url])=>({label,url})));
@@ -300,7 +300,7 @@ function fromSheets(book){
     list(o.ids).filter(id=>!sigIds.has(id)).forEach(id=>flag('Intelligence',r.n,'Signal IDs',id+' is not a Signal ID.')); });
   const geopoliticsBriefs = [], geopoliticsContext = {};
   S.Briefs.rows.forEach(r=>{ const o = obj(BRIEFS,r); if(!o.title) return; geopoliticsBriefs.push([o.group, o.title, o.summary, lines(o.facts), lines(o.sources)]);
-    if(o.tone || o.metrics) geopoliticsContext[o.title] = {tone:o.tone||'neutral', metrics:lines(o.metrics)}; });
+    if(o.tone || o.metrics || o.order) geopoliticsContext[o.title] = {tone:o.tone||'neutral', metrics:lines(o.metrics), ...(o.order!=null&&String(o.order).trim()!==''?{order:Number(o.order)}:{})}; });
   const newsRows = S.News.rows.map(r=>({...obj(NEWS,r), _n:r.n})).filter(n=>n.id);
   const truthy = v => v===true || /^(true|yes|y|1|x)$/i.test(String(v??'').trim());
   const wfOf = o => { const raw = String(o.live??'').trim().toUpperCase(), live = raw===''||raw==='TRUE'||raw==='PDF';

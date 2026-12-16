@@ -438,7 +438,7 @@ Statuses were set on 16 Dec 2026 from the sources already on each record, in `to
 
 ## Key topics: overview first (16 Dec 2026)
 
-Every Key topics page opens on an overview: one line per item monitored, grouped in sections. Geopolitics uses its briefing groups (Wars & trade, Elections). Physical & Environmental shows one row per hazard. The signal topics are grouped by theme: Cyber, Fraud & AI as attacks and outages, data leaks and claims, fraud, and AI-enabled fraud; the others as Santander, then peers, providers and sector. Each row shows the title, status label, date and, where there is one, a key-figure line.
+Every Key topics page opens on an overview: one line per item monitored, grouped in sections. Geopolitics uses its briefing groups (Wars & trade, Political landscape). Physical & Environmental shows one row per hazard. The signal topics are grouped by theme: Cyber, Fraud & AI as attacks and outages, data leaks and claims, fraud, and AI-enabled fraud; the others as Santander, then peers, providers and sector. Each row shows the title, status label, date and, where there is one, a key-figure line.
 1. **Overview:** the rows.
 2. **Card:** opening a row shows the card that was shown before.
 3. **Detail:** "View more" or "Read more" in the card.
@@ -801,6 +801,12 @@ Where choices are kept:
 
 Tests: `node tests/signals_control.js <project dir> <out dir>` opens every page of every section after each kind of change (archive, delete, section and page off and on, move, send, keep only, edit, Front Page lead, topics, proposals, criteria, filters, forged scope, broken saved data, the Crisis copy, the Workshop file) and checks the security rules (189 checks).
 
+## Geopolitics: Political landscape (16 Dec 2026)
+
+The Elections group is now **Political landscape**. Spain (after the 29 November election, into the new government), France (2027 budget and the presidential race) and the United Kingdom (the Burnham government and the polls) each have their own briefing. "2026 results: other European markets" keeps Germany, Portugal and Poland. Venezuela (the US-backed roadmap to new elections) sits last. The Signals tab is split the same way.
+- Data: `tools/seed_zzzzzzz_political_landscape.py`, researched 16 Dec 2026, with a source for every fact. It is idempotent.
+- Order: the Briefs sheet has an optional **Order** column. Within a group, a lower number comes first and blank counts as 0; equal numbers keep the newest first. Venezuela has Order 99. The order is data, with no code change (P11).
+
 ## Key topics: Intelligence | News (16 Dec 2026)
 
 Each Key topics page has two tabs under the executive summary, instead of news lists at the bottom of the page.
@@ -808,7 +814,7 @@ Each Key topics page has two tabs under the executive summary, instead of news l
 - **News:** every report on the topic, newest first. It includes this edition's signals and the research log, and shows each story once: a report already shown as a briefing card on Intelligence is left out.
 
 News is nested the same way as Intelligence:
-- **Sections:** Geopolitics uses Wars & trade and Elections; Cyber uses its four themes; Physical uses its hazards; the other topics use Santander and Peers, providers and sector.
+- **Sections:** Geopolitics uses Wars & trade and Political landscape (Spain, France, United Kingdom, other Europe, Latin America, United States, Venezuela last); Cyber uses its four themes; Physical uses its hazards; the other topics use Santander and Peers, providers and sector.
 - **Rows:** one per report.
 - **Card:** what happened, why it matters, rating, sources and verification.
 - **Read more:** opens the full record.
@@ -832,7 +838,7 @@ Most of what a monitored topic retrieves is news that does not change the assess
 - The sub-nav sits right under the topic cards. Each tab shows only how many items are new; updates count as new.
   - **Executive summary** (the default): the summary, the New this edition strip and the source-check line.
   - **Intelligence**: the overview of briefings, with **Active**, which keeps only items with a new development or report, and **Expand all**.
-  - **Signals** (formerly News): every report on the topic, grouped by key area, then by sub-area. Example: Middle East conflict › Political landscape · Diplomacy & ceasefire negotiations · Attacks & escalation (regional) · Oil prices. Monitored-topic reports sit in their area and keep their "Monitored" label.
+  - **Signals** (formerly News): every report on the topic, grouped by key area, then by sub-area. Example: Middle East conflict › Regional politics · Diplomacy & ceasefire negotiations · Attacks & escalation (regional) · Oil prices. Monitored-topic reports sit in their area and keep their "Monitored" label.
 - A report's sub-area follows its headline and category, not its commentary.
 - The rules for each topic are in `KT_AREA_ORDER` and `ktArea()` in `tools/library.js`.
 - Signals uses the Intelligence layout (16 Dec 2026). Each key area is a section heading, and each sub-area is a row container like a briefing, with its "N new", latest date, report count and latest headline. Opening a sub-area shows its reports as dated lines in the milestones table: Date · Rating · Where · What happened · Sources. Sources open a nested list with reliability ratings and a source check. Each line has Read more; it is managed in All Signals. The sub-nav scrolls with the page, and switching tabs keeps your place.
