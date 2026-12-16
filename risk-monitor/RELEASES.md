@@ -12,6 +12,7 @@ This log records every push of Risk Monitor to GitHub and every rollback point. 
 
 | Name | Commit (full id) | Date | State it preserves |
 |---|---|---|---|
+| `rm-2026-12-16-before-calendar-merge` | `189a2344544ecf3c8186b07b2a12e0a77dc0c7f4` | 16 Dec 2026 | All Signals with proposals, severity criteria and the approved-wording note; full suite green. Last version before any global calendar or other changes from the version reviewed on 16 Dec. |
 | `rm-2026-12-16-before-all-signals` | `28f093d22bef0047c27de31b9c7a6d579d6123d4` | 16 Dec 2026 | Last version before the top-level All Signals page and section control replaced the Organiser. Front Page, Crisis Management (Organiser ⋯ buttons on Crisis pages, Settings section), S&R News, Regulatory Radar and the Workshop are as published on 16 Dec 2026, with the Capital News lead included. All tests passed: quality, 174 checks. |
 
 ## How to roll back
@@ -46,6 +47,8 @@ Newest first. The branch holds 130 commits up to this point. Run `git log` to se
 
 | Date | Commit | Summary |
 |---|---|---|
+| 16 Dec 2026 | `189a234` | All Signals: AI topic proposals wait for desk approval; severity criteria editable; Recovery items, Radar events and retired items in the index; approved-wording note; 9-checkpoint assessment (CHECKPOINTS.md). Full suite: 14 suites, 0 failures. Rollback point `rm-2026-12-16-before-calendar-merge` set here. |
+| 16 Dec 2026 | `eef232d` | Release log: rollback point recorded by full commit id with GitHub links. |
 | 16 Dec 2026 | `f0b8f0d` | Release log started. Rollback point `rm-2026-12-16-before-all-signals` set at `28f093d`. |
 | 16 Dec 2026 | `28f093d` | Capital News lead: bank-group CET1 figures fill the right-hand side. |
 | 16 Dec 2026 | `3d34ddd` | Key topics Signals in the Intelligence layout: a container per sub-area, reports as dated milestone lines with nested sources. |
