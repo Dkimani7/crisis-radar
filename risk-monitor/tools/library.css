@@ -1564,3 +1564,14 @@ font-size:.88rem}
 .me-rel-C{background:#fff4e3;color:#7a4b00;border-color:#efd3a2}
 .me-rel-D{background:#fde8e7;color:#a11d1d;border-color:#f3b9b5}
 .me-rel-n{background:#f1f1ee;color:#575a62;border-color:#d6d7d3}
+/* Monitored topics */
+.kt-monitored>h3{color:#12594e}
+.mon-list{list-style:none;margin:0;padding:6px 4px;display:grid;gap:10px}
+.mon-list li{border-left:3px solid #bfd9d1;padding:2px 0 2px 10px}
+.mon-item-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--muted)}
+.mon-kind{font-weight:700;color:#24508f}
+.mon-why{background:#f1f1ee;border-radius:30px;padding:0 7px}
+.mon-lvl{font-weight:700}.mon-high,.mon-critical{color:#a11d1d}.mon-watch,.mon-medium{color:#8b5900}.mon-low{color:#0b6b50}
+.mon-title{display:inline;font-size:14px;font-weight:650;color:var(--ink)}
+.mon-list .lib-src{margin:0 0 0 6px;font-size:12px}
+.link-disarmed{text-decoration:line-through;cursor:not-allowed}

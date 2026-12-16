@@ -758,3 +758,24 @@ The headline is taken from the article link where the link carries it, and the e
   - Outlets not in the sheet read "Not rated".
 - **16 Dec 2026:** all 29 milestones are linked (`tools/seed_zzzz_me_row_sources.py`) and 27 outlets are rated (`tools/seed_zzzz_source_reliability.py`). These are desk judgements, reviewed each edition.
 - Two sources were added by web search: KUT (NPR) for the 3 Nov midterm result, and Engine for the 4 Dec oil move. Engine confirms the fall and the unverified mine claims, not the "below $92" level. The 6 Dec Iranian offer rests on one D-rated source.
+
+## Monitored topics and HTML extract (16 Dec 2026)
+
+The intelligence sequence: add a topic to watch, then retrieve information for it (POLICY §3b).
+- **Add:** Workshop → **Topics** → New topic. Set:
+  - name;
+  - the key topic it sits under;
+  - description;
+  - **search terms**, separated by `|`, any language;
+  - **section**, optional.
+
+  The topic is saved in the **Topics** sheet (new columns Search Terms and Section).
+- **Retrieve:** the page matches each active topic against this edition, earlier editions, the research log, bank incidents and the calendar.
+  - Matching is by desk tag or search term, with one story counted once.
+  - It never goes online. New information comes in at each refresh, when the topic's terms are searched (§6 step 1b).
+- **Show:** the topic is a "Monitored" row on its Key topics page, in its section, with item count, latest date and terms. Opening it lists the newest ten items, with what matched and their sources.
+- **Extract:** Topics → **HTML extract** for one topic, or **HTML extract · all active topics**. The download is a plain HTML file (text and links only) with the description, terms, a retrieval summary and every item, its sources and their reliability ratings. Extracts are made in the Workshop only.
+- **Starting topics** (`tools/seed_zzzz_monitored_topics.py`; edit or retire them in the Workshop):
+  - "Spanish payment infrastructure" (Third parties: Redsys, Bizum, Iberpay, SNCE, Servired);
+  - "Hormuz shipping" (Geopolitics).
+- **Security:** see `SECURITY.md`. `tests/shell.js` checks the files against the content filter and checks the shell's integrity.

@@ -9,6 +9,10 @@ const safe=s=>s.replace(/<\/script/gi,'<\\/script').replace(/<!--/g,'<\\x21--');
 const pageLib=fs.readFileSync(path.join(ROOT,'src','dbxlsx.js'),'utf8').replace(/\/\*PAGE-OMIT-START[\s\S]*?\/\*PAGE-OMIT-END\*\//g,'');
 if(/DecompressionStream|new Blob|createObjectURL|0x04034b50|0x06054b50/.test(pageLib))throw Error('file-handling code left in the page');
 let html=fs.readFileSync(path.join(ROOT,'src','app.html'),'utf8');
+// the browser enforces the no-network rule: no connections, external scripts, styles, fonts, frames or form posts; only inline code and embedded images
+const CSP="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+if(!html.includes('<meta charset="utf-8">'))throw Error('charset meta missing');
+html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+CSP+'">');
 html=html.replace('/*DB*/','{"book":{},"meta":{}}').replace('/*DBXLSX*/',()=>safe(pageLib))
  .replace('</body>',()=>'<script id="rm-workshop">'+safe(fs.readFileSync(path.join(__dirname,'workspace.js'),'utf8'))+'</script></body>');
 // the reader copy (the page without the Workshop script) must carry no file-handling or network code;
@@ -29,6 +33,7 @@ fs.copyFileSync(path.join(TMP,'index.html'),path.join(ROOT,'index.html'));
  const m=tag.exec(full);if(!m)throw Error('data block missing');const db=JSON.parse(m[2]);db.meta={...(db.meta||{}),reader:true,scope:'crisis'};delete db.meta.editor;
  const crisis=full.replace(tag,(x,a,b,c)=>a+JSON.stringify(db).replace(/</g,'\\u003c')+c).replace(/<script id="rm-workshop">[\s\S]*?<\/script>/,'');
  if(/createObjectURL|new Blob|\.download\s*=|fetch\(/.test(crisis))throw Error('file-handling code in the Crisis Management page');
+ if(!crisis.includes('http-equiv="Content-Security-Policy"'))throw Error('security policy missing from the Crisis Management page');
  fs.writeFileSync(path.join(DIST,'Crisis Management.html'),crisis);}
 fs.rmSync(TMP,{recursive:true,force:true});
 for(const f of ['Risk-Monitor-Calendar.ics'])fs.rmSync(path.join(ROOT,f),{force:true});

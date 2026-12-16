@@ -413,23 +413,27 @@ function wsTopicsView(){
  const live=wsLive(),count=n=>live.filter(s=>(s.deskTopics||[]).includes(n)).length,t=wsTopics();
  const form='<form class="panel ws-topic-new" data-ws-topic-form><h2>New topic</h2><p class="meta">Desk topics group related signals. Each one sits under an established topic, and tagging an item with it also links the item to that topic.</p><div class="ws-grid">'+
   '<label>Name<input name="name" maxlength="60" required placeholder="e.g. Hormuz shipping"></label><label>Sits under<select name="parent" required><option value="">Choose…</option>'+WS_PARENTS.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select></label>'+
-  '<label class="wide">Description <small>(what belongs here)</small><input name="description"></label></div><div class="toolbar"><button class="action" type="submit">Create topic</button></div></form>';
+  '<label class="wide">Description <small>(what belongs here)</small><input name="description"></label>'+
+  '<label class="wide">Search terms <small>(words or phrases that retrieve items, separated by | ; any language)</small><input name="terms" placeholder="e.g. Redsys | Bizum | pasarela de pago"></label>'+
+  '<label>Section <small>(on its Key topics page; optional)</small><input name="section" maxlength="60" placeholder="Monitored topics"></label></div><div class="toolbar"><button class="action" type="submit">Create topic</button></div></form>';
  const groups=WS_PARENTS.map(p=>{const rows=t.filter(x=>x.parent===p);
-  return '<section class="ws-tparent"><h3>'+esc(p)+' <small>'+rows.filter(x=>x.status!=='retired').length+'</small></h3>'+(rows.length?'<ul>'+rows.map(x=>'<li class="'+(x.status==='retired'?'retired':'')+'"><div><b>'+esc(x.name)+'</b>'+(x.status==='retired'?' <span class="ws-chip">Retired</span>':'')+' <span class="meta">· '+count(x.name)+' item'+(count(x.name)===1?'':'s')+'</span>'+(x.description?'<div class="meta">'+esc(x.description)+'</div>':'')+'</div>'+
-   '<span class="ws-tactions"><button class="ws-btn" data-ws-topic-items="'+esc(x.name)+'">Show items</button><button class="ws-btn" data-ws-topic-edit="'+esc(x.name)+'">Rename / move</button>'+(x.status==='retired'?'<button class="ws-btn" data-ws-topic-act="restore" data-name="'+esc(x.name)+'">Restore</button>':'<button class="ws-btn ghost" data-ws-topic-act="retire" data-name="'+esc(x.name)+'">Retire</button>')+'</span></li>').join('')+'</ul>':'<p class="meta">No desk topics here yet.</p>')+'</section>';}).join('');
- return '<p id="ws-status" class="ws-status'+(/^Not saved/.test(wsState.status||'')?' bad':'')+'">'+esc(wsState.status||'Topics are saved into this file (Topics sheet).')+'</p>'+form+'<section class="panel"><h2>Topics</h2><p class="meta">The established topics stay fixed. Desk topics are listed under the topic they belong to. Retired topics stay on past items but can no longer be picked.</p>'+groups+'</section>';
+  return '<section class="ws-tparent"><h3>'+esc(p)+' <small>'+rows.filter(x=>x.status!=='retired').length+'</small></h3>'+(rows.length?'<ul>'+rows.map(x=>'<li class="'+(x.status==='retired'?'retired':'')+'"><div><b>'+esc(x.name)+'</b>'+(x.status==='retired'?' <span class="ws-chip">Retired</span>':'')+' <span class="meta">· '+count(x.name)+' item'+(count(x.name)===1?'':'s')+'</span>'+(x.description?'<div class="meta">'+esc(x.description)+'</div>':'')+((x.terms||[]).length?'<div class="meta">Search terms: '+esc(x.terms.join(' | '))+'</div>':'')+'<div class="meta">'+(typeof monRetrieve==='function'?monRetrieve(x).length:0)+' items retrieved'+(x.section?' · section: '+esc(x.section):'')+'</div></div>'+
+   '<span class="ws-tactions"><button class="ws-btn" data-ws-topic-items="'+esc(x.name)+'">Show items</button><button class="ws-btn" data-ws-topic-extract="'+esc(x.name)+'">HTML extract</button><button class="ws-btn" data-ws-topic-edit="'+esc(x.name)+'">Rename / move</button>'+(x.status==='retired'?'<button class="ws-btn" data-ws-topic-act="restore" data-name="'+esc(x.name)+'">Restore</button>':'<button class="ws-btn ghost" data-ws-topic-act="retire" data-name="'+esc(x.name)+'">Retire</button>')+'</span></li>').join('')+'</ul>':'<p class="meta">No desk topics here yet.</p>')+'</section>';}).join('');
+ return '<p id="ws-status" class="ws-status'+(/^Not saved/.test(wsState.status||'')?' bad':'')+'">'+esc(wsState.status||'Topics are saved into this file (Topics sheet).')+'</p>'+form+'<section class="panel"><div class="sectionhead"><h2>Topics</h2><button class="ws-btn" data-ws-topic-extract="*">HTML extract · all active topics</button></div><p class="meta">The established topics stay fixed. Desk topics are listed under the topic they belong to. Retired topics stay on past items but can no longer be picked.</p>'+groups+'</section>';
 }
+const wsTerms=v=>String(v||'').split(/\s*[|\n]\s*/).map(x=>x.trim()).filter(Boolean).slice(0,30);
 function wsEditTopics(book,req){   // create, rename, describe, retire or restore a desk topic; topics always sit under an established topic
- const H=['Topic','Parent Topic','Description','Status'],rows=(book.Topics&&book.Topics.length)?book.Topics:[H.slice()],h=wsHead(rows,H);
+ const H=['Topic','Parent Topic','Description','Status','Search Terms','Section'],rows=(book.Topics&&book.Topics.length)?book.Topics:[H.slice()],h=wsHead(rows,H);
  const name=String(req.name||'').trim(),find=n=>rows.slice(1).find(r=>String(wsGet(r,h,'Topic')).trim().toLowerCase()===n.toLowerCase());
  if(req.action==='add'||req.action==='edit'){
   const parent=String(req.parent||'').trim(),desc=String(req.description||'').trim(),old=req.action==='edit'?String(req.old||'').trim():'';
+  const terms=wsTerms(req.terms).join(' | '),section=String(req.section||'').trim().slice(0,60);
   if(!name||name.length>60)throw Error('Give the topic a name (up to 60 characters).');
   if(WS_PARENTS.some(t=>t.toLowerCase()===name.toLowerCase()))throw Error('"'+name+'" is already an established topic. Pick it directly, or give the desk topic a more specific name.');
   if(!WS_PARENTS.includes(parent))throw Error('Choose where the topic sits: one of '+WS_PARENTS.join(', ')+'.');
   if(find(name)&&(req.action==='add'||name.toLowerCase()!==old.toLowerCase()))throw Error('There is already a topic called "'+name+'".');
-  if(req.action==='add')rows.push([name,parent,desc,'active']);
-  else{const r=find(old);if(!r)throw Error('That topic no longer exists.');[['Topic',name],['Parent Topic',parent],['Description',desc]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));
+  if(req.action==='add'){const r=[];[['Topic',name],['Parent Topic',parent],['Description',desc],['Status','active'],['Search Terms',terms],['Section',section]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));rows.push(r);}
+  else{const r=find(old);if(!r)throw Error('That topic no longer exists.');[['Topic',name],['Parent Topic',parent],['Description',desc],['Search Terms',terms],['Section',section]].forEach(([c,v])=>wsPut(r,h.indexOf(c),v));
    if(old!==name){const sig=book.Signals,sh=wsHead(sig,['Desk Topics']),i=sh.indexOf('Desk Topics');
     sig.slice(1).forEach(r=>{const t=String(wsGet(r,sh,'Desk Topics')).split('|').map(x=>x.trim()).filter(Boolean);if(t.includes(old))wsPut(r,i,t.map(x=>x===old?name:x).join(' | '));});}}
  }else if(req.action==='retire'||req.action==='restore'){const r=find(name);if(!r)throw Error('That topic no longer exists.');wsPut(r,h.indexOf('Status'),req.action==='retire'?'retired':'active');}
@@ -443,10 +447,10 @@ async function wsTopicCall(req,after){
 document.addEventListener('submit',e=>{
  const f=e.target.closest('[data-ws-topic-form],[data-ws-topic-edit-form],[data-ws-tag-form],[data-ws-bulk-tag-form]');if(!f)return;e.preventDefault();
  const fd=new FormData(f);
- if(f.hasAttribute('data-ws-topic-form')){const req={action:'add',name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim()};
-  wsTopicCall(req,()=>wsTopics().push({name:req.name,parent:req.parent,description:req.description,status:'active'}));return;}
- if(f.hasAttribute('data-ws-topic-edit-form')){const old=f.dataset.wsTopicEditForm,req={action:'edit',old,name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim()};
-  wsTopicCall(req,()=>{const t=wsTopics().find(x=>x.name===old);Object.assign(t,{name:req.name,parent:req.parent,description:req.description});
+ if(f.hasAttribute('data-ws-topic-form')){const req={action:'add',name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim(),terms:fd.get('terms'),section:(fd.get('section')||'').trim()};
+  wsTopicCall(req,()=>wsTopics().push({name:req.name,parent:req.parent,description:req.description,status:'active',terms:wsTerms(req.terms),section:req.section}));return;}
+ if(f.hasAttribute('data-ws-topic-edit-form')){const old=f.dataset.wsTopicEditForm,req={action:'edit',old,name:fd.get('name').trim(),parent:fd.get('parent'),description:fd.get('description').trim(),terms:fd.get('terms'),section:(fd.get('section')||'').trim()};
+  wsTopicCall(req,()=>{const t=wsTopics().find(x=>x.name===old);Object.assign(t,{name:req.name,parent:req.parent,description:req.description,terms:wsTerms(req.terms),section:req.section});
    if(old!==req.name)wsAll().forEach(s=>{if((s.deskTopics||[]).includes(old))s.deskTopics=s.deskTopics.map(x=>x===old?req.name:x);});});return;}
  if(f.hasAttribute('data-ws-tag-form')){const s=wsRow(f.dataset.wsTagForm),desk=fd.getAll('deskTopic');dialog.close();
   wsSave([[s,{'Desk Topics':desk.join(' | '),'Risk Type':wsWithParents(s.areas||[],desk).join(' | ')}]]);return;}
@@ -455,13 +459,17 @@ document.addEventListener('submit',e=>{
   if(rows.length)wsSave(rows.map(s=>{const desk=[...(s.deskTopics||[]),n];return [s,{'Desk Topics':desk.join(' | '),'Risk Type':wsWithParents(s.areas||[],desk).join(' | ')}];}));return;}
 },true);
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-ws-tag],[data-ws-bulk-tag],[data-ws-topic-edit],[data-ws-topic-act],[data-ws-topic-items]');if(!t)return;e.preventDefault();e.stopPropagation();
+ const t=e.target.closest('[data-ws-tag],[data-ws-bulk-tag],[data-ws-topic-edit],[data-ws-topic-act],[data-ws-topic-items],[data-ws-topic-extract]');if(!t)return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.wsTopicExtract){const all=t.dataset.wsTopicExtract==='*',ts=all?wsTopics().filter(x=>x.status!=='retired'):wsTopics().filter(x=>x.name===t.dataset.wsTopicExtract);
+  if(!ts.length){wsState.status='No active topics to extract.';render();return;}
+  const name=wkSaveAs('Topic extract - '+(all?'all topics':ts[0].name.replace(/[\\/:*?"<>|]/g,'-'))+' - '+String(crisisEdition.date||new Date().toISOString().slice(0,10))+'.html',wsTopicExtractHTML(ts),'text/html;charset=utf-8');
+  wsState.status='Downloaded '+name+'.';render();return;}
  if(t.dataset.wsTag){const s=wsRow(t.dataset.wsTag);
   show('Tag with desk topics','<p><b>'+esc(s.shortTitle||s.title)+'</b></p><form data-ws-tag-form="'+esc(t.dataset.wsTag)+'"><div class="ws-topic-pick">'+wsTopicChecklist(s.deskTopics||[])+'</div><p class="meta">Each topic also links the item to the established topic it sits under. Need a new one? Create it in the Topics tab.</p><div class="toolbar"><button class="action" type="submit">Save tags</button></div></form>');return;}
  if(t.hasAttribute('data-ws-bulk-tag')){const active=wsTopics().filter(x=>x.status!=='retired');
   show('Tag all shown items','<form data-ws-bulk-tag-form><p>Adds one desk topic to the '+(wsState.count||0)+' items shown now.</p><label class="ws-field">Topic<select name="topic" required><option value="">Choose…</option>'+WS_PARENTS.filter(p=>active.some(x=>x.parent===p)).map(p=>'<optgroup label="'+esc(p)+'">'+active.filter(x=>x.parent===p).map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</optgroup>').join('')+'</select></label><div class="toolbar"><button class="action" type="submit">Tag them</button></div></form>');return;}
  if(t.dataset.wsTopicEdit){const x=wsTopics().find(y=>y.name===t.dataset.wsTopicEdit);
-  show('Rename or move a topic','<form data-ws-topic-edit-form="'+esc(x.name)+'"><div class="ws-grid"><label>Name<input name="name" maxlength="60" required value="'+esc(x.name)+'"></label><label>Sits under<select name="parent">'+WS_PARENTS.map(p=>'<option'+(p===x.parent?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label class="wide">Description<input name="description" value="'+esc(x.description||'')+'"></label></div><p class="meta">Renaming updates every item tagged with this topic.</p><div class="toolbar"><button class="action" type="submit">Save</button></div></form>');return;}
+  show('Rename or move a topic','<form data-ws-topic-edit-form="'+esc(x.name)+'"><div class="ws-grid"><label>Name<input name="name" maxlength="60" required value="'+esc(x.name)+'"></label><label>Sits under<select name="parent">'+WS_PARENTS.map(p=>'<option'+(p===x.parent?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label><label class="wide">Description<input name="description" value="'+esc(x.description||'')+'"></label><label class="wide">Search terms <small>(separated by |)</small><input name="terms" value="'+esc((x.terms||[]).join(' | '))+'"></label><label>Section<input name="section" maxlength="60" value="'+esc(x.section||'')+'"></label></div><p class="meta">Renaming updates every item tagged with this topic.</p><div class="toolbar"><button class="action" type="submit">Save</button></div></form>');return;}
  if(t.dataset.wsTopicAct){const name=t.dataset.name,act=t.dataset.wsTopicAct;wsTopicCall({action:act,name},()=>{wsTopics().find(x=>x.name===name).status=act==='retire'?'retired':'active';});return;}
  if(t.dataset.wsTopicItems){wsState.tab='workspace';wsState.topic=t.dataset.wsTopicItems;render();return;}
 },true);
@@ -734,7 +742,8 @@ function wkReaderBook(){
  ['News','Radar'].forEach(n=>{const rows=book[n];if(!rows||!rows.length)return;const h=rows[0].map(x=>String(x).trim()),ip=h.indexOf('Published'),iw=h.indexOf('Workspace Status');
   book[n]=[rows[0],...rows.slice(1).filter(r=>{const p=ip<0?'':String(r[ip]??'').trim().toUpperCase(),w=iw<0?'':String(r[iw]??'').trim();
    return p==='TRUE'||p==='PDF'||w==='Archive'||(p===''&&!['New','Bin'].includes(w));})];});
- delete book.Topics;   // desk topics stay on the items; the list itself is the Workshop's
+ // monitored topics: the active ones travel with the reader copy (they are rows on the Key topics pages); retired ones stay here
+ if(book.Topics&&book.Topics.length){const h=book.Topics[0].map(x=>String(x).trim()),i=h.indexOf('Status');book.Topics=[book.Topics[0],...book.Topics.slice(1).filter(r=>i<0||String(r[i]??'').trim().toLowerCase()!=='retired')];}
  return book;
 }
 function wkReaderHTML(text,scope){
@@ -814,3 +823,30 @@ if(typeof wgCurWriteBook!=='undefined'&&RM_EDITOR_LIVE)wgCurWriteBook=async func
  else{const n=h.map(()=>'');[['Key',key],['Action',a],['Comment',comment||''],['Date',today],['Title',title||'']].forEach(([c,v])=>n[h.indexOf(c)]=v);rows.push(n);}
  RM_BOOK[WG_CUR_SHEET]=rows;await wsCommit();
 };
+
+/* ===== Topic extract: a plain HTML file for one monitored topic or all of them. It holds text and links only: no script, no
+   images, no styles from outside, so it opens anywhere and passes content filters. Same retrieval as the Key topics rows. ===== */
+function wsTopicExtractHTML(ts){
+ const e=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const safeUrl=u=>/^https?:\/\//i.test(String(u||''))?String(u):'';
+ const rel=label=>{const i=String(label).indexOf(' · '),r=typeof meReliability==='function'?meReliability(i<0?label:label.slice(0,i)):null;return r?r[0]:'';};
+ const made=new Date(),stamp=made.toISOString().slice(0,16).replace('T',' ')+' UTC';
+ const css='body{font:15px/1.5 Arial,Helvetica,sans-serif;color:#18191b;max-width:980px;margin:32px auto;padding:0 20px}h1{font-size:28px;margin:0 0 4px}h2{font-size:21px;margin:34px 0 4px;padding-top:16px;border-top:2px solid #18191b}'+
+  '.meta{color:#575a62;font-size:13px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;vertical-align:top;padding:8px 8px;border-bottom:1px solid #dedfdf;font-size:13px}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#575a62}'+
+  '.k{font-weight:700;color:#24508f;white-space:nowrap}.w{color:#575a62;white-space:nowrap}a{color:#12594e}.r{display:inline-block;border:1px solid #bbb;border-radius:9px;padding:0 5px;font-size:11px;margin-left:4px}dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:10px 0}dt{color:#575a62}dd{margin:0}'+
+  '@media print{h2{break-before:page}}';
+ const sec=t=>{const items=monRetrieve(t),tagged=items.filter(o=>o.why==='Tagged').length,kinds={};items.forEach(o=>{kinds[o.kind]=(kinds[o.kind]||0)+1;});
+  return '<section><h2>'+e(t.name)+'</h2><p class="meta">'+e(t.parent)+(t.section?' · '+e(t.section):'')+'</p><dl>'+
+   (t.description?'<dt>What it covers</dt><dd>'+e(t.description)+'</dd>':'')+'<dt>Search terms</dt><dd>'+e((t.terms||[]).join(' | ')||'None (tagged items only)')+'</dd>'+
+   '<dt>Retrieved</dt><dd>'+items.length+' items: '+e(Object.entries(kinds).map(([k,n])=>n+' '+k.toLowerCase()).join(', ')||'none')+' ('+tagged+' tagged by the desk)</dd>'+
+   (items[0]&&items[0].iso?'<dt>Latest</dt><dd>'+e(items[0].iso)+' · '+e(items[0].title)+'</dd>':'')+'</dl>'+
+   (items.length?'<table><thead><tr><th>Date</th><th>Record</th><th>Item</th><th>Sources</th><th>Matched on</th></tr></thead><tbody>'+items.map(o=>'<tr><td class="w">'+e(o.iso||o.date||'Undated')+'</td><td><span class="k">'+e(o.kind)+'</span>'+(o.level?'<br>'+e(o.level):'')+(o.id?'<br><span class="meta">'+e(o.id)+'</span>':'')+'</td>'+
+    '<td><b>'+e(o.title)+'</b>'+(o.text?'<br>'+e(String(o.text).slice(0,420))+(String(o.text).length>420?'…':''):'')+(o.verified&&!/^yes/i.test(o.verified)?'<br><span class="meta">Unverified: '+e(o.verified)+'</span>':'')+'</td>'+
+    '<td>'+(o.sources&&o.sources.length?o.sources:[[o.source,o.url]]).filter((s,i,all)=>s&&(s[0]||s[1])&&all.findIndex(x=>x&&x[1]===s[1]&&x[0]===s[0])===i).slice(0,4).map(([l,u])=>{const href=safeUrl(u);return (href?'<a href="'+e(href)+'">'+e(l||href)+'</a>':e(l))+(rel(l)?'<span class="r">'+e(rel(l))+'</span>':'');}).join('<br>')+'</td><td class="w">'+e(o.why)+'</td></tr>').join('')+'</tbody></table>':'<p>Nothing in the file matches this topic yet.</p>')+'</section>';};
+ return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'+
+  '<title>Topic extract · '+e(ts.length===1?ts[0].name:'All monitored topics')+'</title><style>'+css+'</style></head><body>'+
+  '<h1>'+e(ts.length===1?ts[0].name:'Monitored topics')+'</h1><p class="meta">Risk Monitor · topic extract · edition '+e(crisisEdition.label||crisisEdition.date||'')+' · reporting window '+e(crisisEdition.window||'')+' · made '+e(stamp)+'</p>'+
+  '<p class="meta">Items come from this Risk Monitor file: tagged by the desk or containing a search term, across this edition, earlier editions, the research log, bank incidents and the calendar. Newest first. Source ratings: A official record · B established news outlet · C secondary or specialist · D unverified.</p>'+
+  (ts.length>1?'<p><b>Topics:</b> '+ts.map(t=>e(t.name)).join(' · ')+'</p>':'')+ts.map(sec).join('')+'</body></html>';
+}

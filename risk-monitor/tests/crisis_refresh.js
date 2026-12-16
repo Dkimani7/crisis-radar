@@ -39,7 +39,7 @@ for(const f of ['index.html','dist/Crisis Management.html']){
  const st=await p.evaluate(()=>[...document.querySelectorAll('.incident-brief')].map(a=>(a.querySelector('.inc-state')||{}).textContent||'none'));
  L(st.length>0&&st.every(x=>/^(Active|Resolved|TBD)$/.test(x)),f+': every incident card carries an Active, Resolved or TBD flag',st);
  await p.evaluate(()=>navigate('#crisis/intelligence/geopolitics'));await p.waitForTimeout(400);
- const kt=await p.evaluate(()=>{const r=[...document.querySelectorAll('#main details.kt-item')],first=r[0];const closed=r.every(d=>!d.open);if(first)first.open=true;
+ const kt=await p.evaluate(()=>{const r=[...document.querySelectorAll('#main details.kt-item')],first=r.find(d=>!d.closest('.kt-monitored'));const closed=r.every(d=>!d.open);if(first)first.open=true;
   return {n:r.length,closed,heads:[...document.querySelectorAll('#main .geo-group > h3')].map(h=>h.textContent),first:first&&first.querySelector('.kt-title').textContent,more:!!(first&&[...first.querySelectorAll('summary,button,span')].some(x=>/View more/.test(x.textContent)))};});
  L(kt.n>=9&&kt.closed&&kt.heads.join('|')==='Wars & trade|Elections'&&kt.first==='Middle East conflict'&&kt.more,f+': Key topics opens on the overview (rows closed, grouped by section); a row opens the card, which keeps View more',kt);
  const ms=await p.evaluate(()=>{const rows=[...document.querySelectorAll('#main .me-table tr[data-angle]:not(.me-src-row)')],b=rows[0]&&rows[0].querySelector('[data-me-src]');const sub=b&&[...document.querySelectorAll('[data-me-src-row]')].find(x=>x.dataset.meSrcRow===b.dataset.meSrc);const hidden=sub&&sub.hidden;if(b)b.click();

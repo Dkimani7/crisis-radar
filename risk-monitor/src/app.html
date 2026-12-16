@@ -2045,6 +2045,17 @@ font-size:.88rem}
 .me-rel-C{background:#fff4e3;color:#7a4b00;border-color:#efd3a2}
 .me-rel-D{background:#fde8e7;color:#a11d1d;border-color:#f3b9b5}
 .me-rel-n{background:#f1f1ee;color:#575a62;border-color:#d6d7d3}
+/* Monitored topics */
+.kt-monitored>h3{color:#12594e}
+.mon-list{list-style:none;margin:0;padding:6px 4px;display:grid;gap:10px}
+.mon-list li{border-left:3px solid #bfd9d1;padding:2px 0 2px 10px}
+.mon-item-top{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12px;color:var(--muted)}
+.mon-kind{font-weight:700;color:#24508f}
+.mon-why{background:#f1f1ee;border-radius:30px;padding:0 7px}
+.mon-lvl{font-weight:700}.mon-high,.mon-critical{color:#a11d1d}.mon-watch,.mon-medium{color:#8b5900}.mon-low{color:#0b6b50}
+.mon-title{display:inline;font-size:14px;font-weight:650;color:var(--ink)}
+.mon-list .lib-src{margin:0 0 0 6px;font-size:12px}
+.link-disarmed{text-decoration:line-through;cursor:not-allowed}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -6908,6 +6919,51 @@ middleEastFacts=function(facts,sources){
  const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>The exposure channels are sanctions screening of affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
  return '<div class="conflict-angles me-timeline">'+key+list+impact+'</div>'+
   '<details><summary>All sources</summary>'+sources.map(documentLink).join('')+'</details>';};
+
+/* ===== Monitored topics (16 Dec 2026): the intelligence sequence. The desk adds a topic to monitor (Workshop → Topics: name,
+   the key topic it sits under, a description, search terms and a section); the page retrieves what the file already holds for
+   it: items tagged with the topic, and items whose text contains one of its search terms, across this edition's signals,
+   earlier editions, the research log (2026 Signals), the bank-incident register and the calendar. Retrieval reads the data in
+   this file only; new information arrives through the edition refresh (POLICY §3b). Each active topic is a row on its Key
+   topics page; the Workshop downloads an HTML extract. ===== */
+function monTopics(parent){return (DB.topics||[]).filter(t=>t.status!=='retired'&&(!parent||t.parent===parent));}
+function monTermRe(t){const terms=(t.terms||[]).map(x=>String(x).trim()).filter(x=>x.length>=2);
+ return terms.length?new RegExp('(^|[^\\p{L}\\p{N}])('+terms.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?=$|[^\\p{L}\\p{N}])','iu'):null;}
+function monRetrieve(t){
+ const re=monTermRe(t),out=[],seen=new Set(),norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,90);
+ const add=(o,text,tagged)=>{let why='';if(tagged)why='Tagged';else if(re){const m=re.exec(text);if(m)why='Term: '+m[2];}if(!why)return;
+  const k=norm(o.title),u=o.url?String(o.url).replace(/[#?].*$/,''):'';if(!k||seen.has(k)||(u&&seen.has(u)))return;seen.add(k);if(u)seen.add(u);out.push({...o,why});};   // one story once: same headline or same article
+ const sigs=[...(signals||[]),...((typeof previousSignals!=='undefined'&&previousSignals)||[])],ids=new Set();
+ sigs.forEach(s=>{if(ids.has(s.id))return;ids.add(s.id);const cur=signals.includes(s);
+  add({kind:cur?'This edition':'Earlier edition',id:s.id,date:String(s.published||'').slice(0,10)||s.date,title:s.shortTitle||s.title,text:s.text,level:s.level,source:s.source,url:(s.sources&&s.sources[0]&&s.sources[0][1])||'',sources:s.sources||[],open:cur?'#crisis/incident/'+s.id:''},
+   [s.title,s.shortTitle,s.text,(s.tags||[]).join(' '),(s.entity||[]).join(' '),(s.thirdParties||[]).join(' '),s.place].join(' '),(s.deskTopics||[]).includes(t.name));});
+ (crisisEdition.victims||[]).forEach(v=>add({kind:'Bank incident',id:v.id,date:v.date,title:v.title+(v.type?' · '+v.type:''),text:v.text,level:'',source:v.source,url:((v.sources||[])[0]||[])[1]||'',sources:v.sources||[],open:''},[v.title,v.text,v.type,v.place,v.reason].join(' ')));
+ (crisisEdition.events||[]).forEach(e=>add({kind:'Calendar',id:e.id,date:e.date||e.dateLabel,title:e.title,text:e.text,level:'',source:e.source,url:((e.sources||[])[0]||[])[1]||'',sources:e.sources||[],open:''},[e.title,e.text,e.place].join(' ')));
+ libRows('log').forEach(x=>add({kind:'Research log',id:x.id,date:x.date,title:x.headline,text:x.crisis,level:x.severity,source:x.source,url:x.url,sources:x.url?[[x.source||'Source',x.url]]:[],open:'',verified:x.verified},[x.headline,x.crisis,x.entity,x.sub,x.region].join(' ')));
+ const dkey=o=>{const d=String(o.date||'');return /^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(0,10):(Date.parse(d)?new Date(Date.parse(d)).toISOString().slice(0,10):'');};
+ out.forEach(o=>{o.iso=dkey(o);});
+ return out.sort((a,b)=>String(b.iso).localeCompare(String(a.iso)));}
+function monItemHTML(o){const lvl=o.level?'<span class="mon-lvl mon-'+esc(String(o.level).toLowerCase())+'">'+esc(o.level)+'</span>':'';
+ return '<li><div class="mon-item-top"><time>'+esc(o.iso?displayDate(o.iso):(o.date||'Undated'))+'</time><span class="mon-kind">'+esc(o.kind)+'</span>'+lvl+'<span class="mon-why">'+esc(o.why)+'</span></div>'+
+  (o.open?'<a class="mon-title" href="'+esc(o.open)+'">'+esc(o.title)+'</a>':'<b class="mon-title">'+esc(o.title)+'</b>')+(o.url?' '+libLink(o.source||'Source',o.url):(o.source?' <span class="meta">'+esc(o.source)+'</span>':''))+'</li>';}
+function monTopicRows(parent){const ts=monTopics(parent);if(!ts.length)return '';const groups={};
+ ts.forEach(t=>{const items=monRetrieve(t),last=items[0],sec=t.section||'Monitored topics';
+  const line=(t.description?t.description+' · ':'')+items.length+' item'+(items.length===1?'':'s')+' retrieved'+((t.terms||[]).length?' · terms: '+t.terms.join(', '):'');
+  const body='<div class="mon-body"><ol class="mon-list">'+items.slice(0,10).map(monItemHTML).join('')+'</ol>'+(items.length>10?'<p class="meta">'+(items.length-10)+' more in the HTML extract and All Signals.</p>':'')+(items.length?'':'<p class="meta">Nothing in the file matches this topic yet.</p>')+'</div>';
+  (groups[sec]=groups[sec]||[]).push(ktRow(parent+'|mon|'+t.name,t.name,'Monitored',last&&last.iso?displayDate(last.iso):'',line,body));});
+ return Object.keys(groups).map(g=>'<section class="kt-section kt-monitored"><h3>'+esc(g)+' <span class="meta">'+groups[g].length+'</span></h3>'+groups[g].join('')+'</section>').join('');}
+const crisisIntelMon=crisisIntel;
+crisisIntel=function(topic){let h=crisisIntelMon(topic);if(!executiveRiskTypes.includes(topic)||!monTopics(topic).length)return h;
+ const rows=monTopicRows(topic),T=document.createElement('template');T.innerHTML=h;
+ const host=T.content.querySelector('.kt-sections')||T.content.querySelector('.geo-main')||T.content.querySelector('.kt-overview-bar');
+ if(host&&host.classList.contains('kt-overview-bar'))host.insertAdjacentHTML('afterend',rows);else if(host)host.insertAdjacentHTML('afterbegin',rows);
+ return T.innerHTML;};
+
+/* ===== Shell integrity: links on the page may only go to the web (https/http), e-mail or a place in this page. A link of any
+   other kind (a script, data, file or blob address) that reached the data by mistake is disarmed when the page renders. ===== */
+const renderLinkGuard=render;
+render=function(){renderLinkGuard.apply(this,arguments);document.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href').trim();
+ if(!/^(https?:|mailto:|#)/i.test(h)&&!(/^blob:/i.test(h)&&a.closest('[id$="-workshop-root"]'))){a.removeAttribute('href');a.classList.add('link-disarmed');a.title='Link removed: not a web address';}});};
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

@@ -115,6 +115,26 @@ Signal families to gather each edition:
 
 ---
 
+## 3b. Monitored topics: the intelligence sequence (every edition)
+
+The desk decides what to watch, and each edition retrieves information for it.
+
+1. **Add the topic.** In the Workshop, open Topics and set:
+   - **name**;
+   - **Sits under**: one of the established key topics;
+   - **description**: what belongs in it;
+   - **search terms**: words or phrases separated by `|`, in each market's language where it matters (e.g. `Redsys | Bizum | pasarela de pago`);
+   - **section**: optional; the group it is listed under on its Key topics page.
+
+   The row is kept in the **Topics** sheet.
+2. **Retrieve: in the file.** The page matches every active topic against what the file already holds: this edition, earlier editions, the research log, bank incidents and the calendar. An item matches when the desk tagged it with the topic, or when one of the topic's search terms appears in its headline, text, tags, entities or third parties. Items are de-duplicated by headline and by article link. Retrieval in the file never goes online.
+3. **Retrieve: new information.** At each refresh (§6 step 1), run each active topic's search terms as web searches over the edition window, in the languages given. Add what is found as signals or research-log rows with sources (§7), and tag them with the topic. A topic with no new information is stated as such only after its terms were searched.
+4. **Show.** Each active topic is a row on its Key topics page, in its section, flagged "Monitored", with the latest date, the number of items retrieved and its terms. Opening it lists the newest ten items, with what matched (tag or term) and their sources.
+5. **Extract.** Workshop → Topics → **HTML extract** downloads one topic, or all active topics, as a plain HTML file: text and links only, no scripts or images. It contains the topic's description and terms, what was retrieved by record type, and every item with date, record, headline, summary, sources (with reliability rating, §7) and what matched. The extract is made in the Workshop only; reader copies carry no download code.
+6. **Review.** Retire a topic when it is no longer watched. It stays on past items but no longer shows or retrieves.
+
+---
+
 ## 4. Tags: what every item must carry
 
 | Tag | Values | Required for | Drives |
@@ -162,6 +182,7 @@ The page never edits a workbook row. A lens applies only while that view is draw
 
 1. **Gather.** Run the checklist (§3) per family. For each topic brief, run its KPI list (see §8 for Geopolitics).
 1a. **Incident sweep.** Run §3a in full, including the publication-morning re-run. Updating existing items does not replace it.
+1b. **Monitored topics.** Run each active topic's search terms (§3b step 3), and tag what is added.
 2. **De-duplicate.** Run `python3 tools/find_duplicates.py`. It must return `[]`. Merge same-event items and keep the earliest ID.
 3. **Tag.** Apply all §4 tags. Add Relevance extracts for multi-country items.
 4. **Write** via a seed script, so every change is reviewable and repeatable. Never hand-edit summaries in code (P7).
@@ -235,6 +256,12 @@ Rating labels (for example the SSM priorities rating "Watch", or a "Watch" date 
 - **Single-source claims:** write "(single-source report)" in the text and mark the archive row `Unverified (…)`.
 - **Unreadable sources:** if a source could not be opened, keep the earlier verified text and do not add new detail.
 - **Every Briefs fact:** at least one source in the same brief must back it.
+- **Source reliability:** every outlet cited is rated in the **Source reliability** sheet. The rating is for the outlet, not the claim:
+  - **A** official record;
+  - **B** established news outlet;
+  - **C** secondary or specialist;
+  - **D** unverified.
+  - A point backed only by C or D sources is marked as such on the page ("Secondary sources only", "Single unverified source").
 
 ---
 
