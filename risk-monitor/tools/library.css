@@ -1577,7 +1577,7 @@ font-size:.88rem}
 .link-disarmed{text-decoration:line-through;cursor:not-allowed}
 
 /* Organiser */
-.org-btn{border:0;background:transparent;color:var(--muted);font:700 15px/1 inherit;letter-spacing:1px;min-width:30px;height:26px;border-radius:6px;cursor:pointer;padding:0 6px;flex:none}
+.org-btn{border:1px solid var(--line,#d9dde3);background:#fff;color:var(--ink,#222);font:700 15px/1 inherit;letter-spacing:1px;min-width:36px;height:30px;border-radius:6px;cursor:pointer;padding:0 6px;flex:none}
 .org-btn:hover,.org-btn:focus-visible{background:#eef0f2;color:var(--ink)}
 .org-has-abs{position:relative;padding-right:34px}
 .org-abs{position:absolute;top:6px;right:4px}

@@ -2956,8 +2956,11 @@ function orgTitleIndex(){if(orgTitleIx)return orgTitleIx;const m=new Map();
  [...signals,...(typeof previousSignals!=='undefined'?previousSignals:[])].forEach(s=>[s.title,s.shortTitle,s.displayTitle].forEach(t=>{const k=orgNorm(t);if(k&&!m.has(k))m.set(k,s.id);}));
  return orgTitleIx=m;}
 const orgWgId=o=>o.open||(/^[sv]:/.test(o.key)?o.key.slice(2):o.key);
-const ORG_SEL='article.sig-row,article.incident-brief,article.record,article.brief-card,article.geo-news-row,article.ph-item,li.wg-line:not(.wg-th),.mon-list>li,li:has(>.crisis-event-row),li:has(>.gcp-body),a.tile[data-open]';
-function orgItems(root){return [...root.querySelectorAll(ORG_SEL)].filter(el=>!el.parentElement.closest(ORG_SEL)&&!el.closest('dialog'));}
+// plain selectors only (no :has), so older iPad Safari and in-app previews find the items too
+const ORG_SEL='article.sig-row,article.incident-brief,article.record,article.brief-card,article.geo-news-row,article.ph-item,li.wg-line:not(.wg-th),.mon-list>li,a.tile[data-open]';
+const orgIsItem=el=>{try{return el.matches(ORG_SEL)||(el.tagName==='LI'&&!!el.querySelector(':scope>.crisis-event-row,:scope>.gcp-body'));}catch(e){return el.matches(ORG_SEL);}};
+function orgItems(root){const set=new Set(root.querySelectorAll(ORG_SEL));root.querySelectorAll('.crisis-event-row,.gcp-body').forEach(x=>{const li=x.parentElement;if(li&&li.tagName==='LI')set.add(li);});
+ return [...set].filter(el=>{for(let a=el.parentElement;a;a=a.parentElement){if(a.tagName==='DIALOG'||orgIsItem(a))return false;}return true;});}
 function orgIdOf(el){const q=s=>el.matches(s)?el:el.querySelector(s);let x;
  if((x=q('[data-sig-open]')))return x.dataset.sigOpen;
  if((x=q('[data-wg-pop]'))){const k=x.dataset.wgPop;return /^[sv]:/.test(k)?k.slice(2):k;}
