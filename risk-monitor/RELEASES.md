@@ -1,0 +1,60 @@
+# Risk Monitor: release log and rollback points
+
+This log records every push of Risk Monitor to GitHub and every rollback point. Repository: `Dkimani7/crisis-radar`. Working branch: `claude/project-summary-mockups-f5plyb`. The published files are `risk-monitor/dist/Risk Monitor.html` (consolidated) and `risk-monitor/dist/Crisis Management.html` (reader copy).
+
+## How we manage changes
+
+1. **Before a major change, set a rollback point.** A major change is one that alters how items are controlled, the data model or a workbook sheet, or what the page may do under the security rules (`SECURITY.md`). The rollback point is an annotated git tag named `rm-YYYY-MM-DD-<what-follows>` on the last commit before the change. It is pushed to GitHub so it survives this machine.
+2. **Every push is recorded below**, newest first, with the commit, the date and a one-line summary. Each commit is pushed only after the full test suite passes (`README.md`, Build and test).
+3. **Never rewrite history.** No force-push and no `git reset` on the shared branch. A rollback is a new commit that puts the older files back, so the history keeps the change and the rollback both.
+
+## Rollback points
+
+| Tag | Commit | Date | State it preserves |
+|---|---|---|---|
+| `rm-2026-12-16-before-all-signals` | `28f093d` | 16 Dec 2026 | Last version before the top-level All Signals page and section control replaced the Organiser. Front Page, Crisis Management (Organiser ⋯ buttons on Crisis pages, Settings section), S&R News, Regulatory Radar and the Workshop are as published on 16 Dec 2026, with the Capital News lead included. All tests passed: quality, 174 checks. |
+
+## How to roll back
+
+**A. Only need the older page (no git).** Open the file at the tag on GitHub and use *Download raw file*:
+
+- `https://github.com/Dkimani7/crisis-radar/blob/rm-2026-12-16-before-all-signals/risk-monitor/dist/Risk%20Monitor.html`
+- `https://github.com/Dkimani7/crisis-radar/blob/rm-2026-12-16-before-all-signals/risk-monitor/dist/Crisis%20Management.html`
+
+**B. Put the project back to a rollback point (keeps history).** From the repository root:
+
+```
+git fetch origin --tags
+git checkout rm-2026-12-16-before-all-signals -- risk-monitor
+git commit -m "Roll back Risk Monitor to rm-2026-12-16-before-all-signals"
+git push origin claude/project-summary-mockups-f5plyb
+```
+
+**C. Undo one commit only.** Use `git revert <commit>`. It adds a commit that reverses that one change and leaves everything after it in place.
+
+**D. Compare before rolling back.** `git diff rm-2026-12-16-before-all-signals -- risk-monitor/tools` lists every code change since the rollback point.
+
+**What a rollback does not touch.** Choices saved in a reader's browser (localStorage) stay in that browser. Edits the desk saved into its own copy of the file through the Workshop stay in that copy. The older page does not read workbook sheets that were added after it.
+
+## Push log
+
+Newest first. The branch holds 130 commits up to this point. Run `git log` to see the full history.
+
+| Date | Commit | Summary |
+|---|---|---|
+| 16 Dec 2026 | *(this commit)* | Release log and rollback point `rm-2026-12-16-before-all-signals`. |
+| 16 Dec 2026 | `28f093d` | Capital News lead: bank-group CET1 figures fill the right-hand side. |
+| 16 Dec 2026 | `3d34ddd` | Key topics Signals in the Intelligence layout: a container per sub-area, reports as dated milestone lines with nested sources. |
+| 16 Dec 2026 | `f3f4f70` | Key topics Signals: flat list, sub-nav scrolls with the page, tab switch keeps position. |
+| 16 Dec 2026 | `8e7721d` | Key topics: sub-nav (Executive summary · Intelligence · Signals), topic colours, Signals grouped by area, new counts only. |
+| 16 Dec 2026 | `da6bdd3` | Geopolitics: Elections holds election items only. |
+| 16 Dec 2026 | `a025763` | Key topics: second coloured edge removed from briefing cards. |
+| 16 Dec 2026 | `46b77aa` | Key topics: New this edition strip tied to the topic card. |
+| 16 Dec 2026 | `0b0e06e` | Monitored topics sit in News under their briefing (Hormuz shipping under Middle East conflict). |
+| 16 Dec 2026 | `fb36ce2` | Key topics: Intelligence and News tabs; news nested by section, one story once. |
+| 16 Dec 2026 | `1e0cb93` | Organiser: found without `:has()` so older iPad Safari gets the buttons. |
+| 16 Dec 2026 | `4a96d0b` | Organiser on every Crisis page: archive, hide or bin; keep in one area. |
+| 16 Dec 2026 | `d4fa44b` | Monitored topics: added in the Workshop, retrieved in the page; CSP, link guard and shell audit. |
+| 16 Dec 2026 | `ecd599c` | Middle East timeline: sources against each milestone. |
+| 16 Dec 2026 | `efc6b38` | Key topics open on an overview; incidents carry Active, Resolved or TBD and Santander scope. |
+| 15 Dec 2026 | `8a2b1e6` | Incidents In focus: Santander incidents first, then other high-impact incidents. |

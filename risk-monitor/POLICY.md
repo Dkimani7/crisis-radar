@@ -391,3 +391,7 @@ The Financial impact tab stays as before.
 **Sourcing.** Rules for sourcing:
 - A figure that only one source gives, or that we could not confirm, is marked as such in the text.
 - A field that the sources don't cover says "Not stated in the sources reviewed".
+
+## 11. Changes to the page: push log and rollback points
+
+Every push to GitHub is recorded in `RELEASES.md`. Before any major change (how items are controlled, the data model or a workbook sheet, or what the page may do under `SECURITY.md`), a rollback point is set first: an annotated tag `rm-YYYY-MM-DD-<what-follows>` on the last commit before the change, pushed to GitHub. A rollback is a new commit that restores the older files. History is never rewritten. `RELEASES.md` gives the steps.
