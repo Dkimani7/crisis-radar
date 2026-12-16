@@ -31,6 +31,11 @@ fs.copyFileSync(path.join(TMP,'index.html'),path.join(ROOT,'index.html'));
 // the second dashboard: Crisis Management only, a reader copy (no Workshop) with meta.scope='crisis'
 {const full=fs.readFileSync(path.join(TMP,'index.html'),'utf8'),tag=/(<script id="rm-db" type="application\/json">)([\s\S]*?)(<\/script>)/;
  const m=tag.exec(full);if(!m)throw Error('data block missing');const db=JSON.parse(m[2]);db.meta={...(db.meta||{}),reader:true,scope:'crisis'};delete db.meta.editor;
+ // only active topics travel to the reader copy: AI-proposed topics awaiting approval, and rejected ones, stay in the desk's file
+ const live=v=>['','active'].includes(String(v??'').trim().toLowerCase()),bk=db.book||{};
+ if(bk.Topics&&bk.Topics.length){const i=bk.Topics[0].map(x=>String(x).trim()).indexOf('Status');bk.Topics=[bk.Topics[0],...bk.Topics.slice(1).filter(r=>i<0||live(r[i]))];}
+ if(bk['Signal controls']&&bk['Signal controls'].length){const h=bk['Signal controls'][0].map(x=>String(x).trim()),ik=h.indexOf('Key'),ia=h.indexOf('Action');
+  bk['Signal controls']=[bk['Signal controls'][0],...bk['Signal controls'].slice(1).filter(r=>!String(r[ik]??'').startsWith('topic:')||live(r[ia])||String(r[ia]).trim().toLowerCase()==='retired')];}
  const crisis=full.replace(tag,(x,a,b,c)=>a+JSON.stringify(db).replace(/</g,'\\u003c')+c).replace(/<script id="rm-workshop">[\s\S]*?<\/script>/,'');
  if(/createObjectURL|new Blob|\.download\s*=|fetch\(/.test(crisis))throw Error('file-handling code in the Crisis Management page');
  if(!crisis.includes('http-equiv="Content-Security-Policy"'))throw Error('security policy missing from the Crisis Management page');

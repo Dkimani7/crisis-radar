@@ -105,7 +105,7 @@ a, b = stmt('workbookTemplate'); h = h[:a] + h[b:]
 a, b = stmt('editionStore'); h = h[:a] + h[b:]
 a = h.index('async function readWorkbook(buffer){'); b = h.index("try{\n const country=localStorage.getItem('risk-monitor.crisis.country');")
 h = h[:a] + 'let importedWorkbook=null;   // always null: all data comes from the embedded workbook data (#rm-db)\n' + h[b:]
-rep("settingsButton.addEventListener('click',settingsPanel);\n", part('ui_extras.js') + "\n" + part('library.js') + "\n")
+rep("settingsButton.addEventListener('click',settingsPanel);\n", part('ui_extras.js') + "\n" + part('library.js') + "\n" + part('signals.js') + "\n")
 rep('<script id="embedded-workbook" type="application/json">null</script>', '<script id="rm-db" type="application/json">/*DB*/</script>\n<script>/*DBXLSX*/</script>')
 rep('<circle cx="12" cy="12" r="3"/></svg></button>', '<circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button>')
 rep("<script>\nconst researchPack=", "<script>\n" + part('data_layer.js') + "\nconst researchPack=")
@@ -176,6 +176,6 @@ countries = json.loads(txt[txt.index('=') + 1:].rstrip(';'))
 h = h[:a] + 'const worldCountries=' + json.dumps({k: _thin(v) for k, v in countries.items()}, ensure_ascii=False, separators=(',', ':')) + ';' + h[b:]
 
 # ---------- 7. styles ----------
-rep("</style>", part('app.css') + "\n" + part('library.css') + "\n</style>")
+rep("</style>", part('app.css') + "\n" + part('library.css') + "\n" + part('signals.css') + "\n</style>")
 open(out, 'w', encoding='utf-8').write(h)
 print('wrote', out, len(h), 'bytes')

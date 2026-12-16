@@ -781,24 +781,25 @@ The intelligence sequence: add a topic to watch, then retrieve information for i
   - "Hormuz shipping" (Geopolitics).
 - **Security:** see `SECURITY.md`. `tests/shell.js` checks the files against the content filter and checks the shell's integrity.
 
-## Organiser: every item, every section (16 Dec 2026)
+## All Signals: one place controls every item (16 Dec 2026)
 
-Every item on every Crisis page has **⋯**. This covers Incidents, Key topics (briefings, news rows, Monitored rows), the Calendar, All Signals, the Front page and Wargames (in its ⋯ menu as "Signal and areas…"). ⋯ opens the organiser, which shows:
-- **The signal behind the item:** its kind and ID (Crisis signal R107, Bank incident BV186, Calendar event E21, Reference case…), date, rating and **Open the signal →**. Briefing items without a record show "Briefing item".
-- **Areas it feeds:** every page where the item appears. This is worked out by building each Crisis page off-screen; for example, R107 feeds Incidents › In focus, Third party and All, Key topics › Third parties and Cyber, and All Signals.
-  - **Keep only in <this page>:** leave the item in one area only.
-  - **Untick and Save areas:** take it out of some areas.
-  - **Show in every area again:** undo either.
-- **Set aside everywhere:** Archive, Hide, or Bin with a reason.
+**All Signals** sits next to Regulatory Radar in the main navigation. It replaces the Organiser (the ⋯ menus are gone; Organiser choices saved earlier carry over). Every item in the file is pulled in: this edition's signals, earlier editions, bank incidents, calendar events, the research log, Key topics briefing items, Wargames cases, S&R News and Regulatory Radar. A research-log copy of a signal is the same item and follows it.
 
-Pages note how many items were taken off them. **Settings › Organiser** lists every choice, with **Bring back everywhere**.
+- **Flow:** one row per item, with its source, the signal and where it goes (Front Page, Crisis, S&R News, Radar lanes). A lane switches a section off or on; a "+" lane adds the item to a section it is not in yet. **Manage** opens the panel: every page it appears on (tick or untick each, add it to a Key topics page), Front Page lead, send or move to another section, edit headline, summary, severity or stream, archive, or delete with a reason.
+- **Preview:** a sub-navigation of Front Page · Crisis Management · S&R News · Regulatory Radar, and the pages inside each, showing what each page carries, with remove, edit, archive and **Put back**.
+- **Set aside:** archived and deleted items, with **Bring back**.
+- **KPIs and filters:** items by section, High or Critical, on the Front Page, set aside. Section, status, topic, severity and search filters work in every view and stay on when switching views; **Clear filters** shows how many are on.
+- **Section All Signals** (Crisis, S&R News, Radar): the same views, limited to the section's own items. A section can take another section's item off its own pages, never archive, move or edit it.
+- **Topics:** **+ New topic** in any All Signals adds a topic to that section; it appears in every topic choice and tags matching items. **Proposed topics** drafted by the AI after a pull wait in the Topics window with their reason and what they would collect, and feed nothing until **Approve** (POLICY §3c, P10).
+- **Approved wording note:** the headline, executive brief and summaries are approved edition prose. When the desk later archives, takes off or re-rates an item that approval covered, All Signals (top level and Crisis) names it in a note. The wording changes at the next refresh or in the Workshop (POLICY §5a).
+- **Severity criteria:** the definition of Critical, High, Watch and Low is data, edited here, shown with every severity label and in each Manage panel, and read by the AI refresh (POLICY §4a).
 
 Where choices are kept:
-- **Workshop:** saved into the file, in the **Organiser** sheet (Key, Title, Signal, Action, Comment, Hidden from, Kept only in, Date). Published copies follow it.
-- **Reader copy:** kept in that browser only.
-- Wargames counts and topic lists follow the choices.
+- **Workshop (`?workspace`):** written into the file, sheet **Signal controls** (Key, Title, Signal, Section, Action, Comment, Hidden from, Hidden from sections, Kept only in, Front page, Edits, Sent to, Topics, Date). `topic:` rows hold S&R and Radar topics; `criteria:` rows hold severity criteria. Every copy made from the file follows them.
+- **Reader copy:** kept in that browser only (localStorage). No file or network code.
+- **Crisis Management copy:** Front Page and Crisis only; carries active topics only.
 
-Test: `node tests/organiser.js <project dir> <out dir>`.
+Tests: `node tests/signals_control.js <project dir> <out dir>` opens every page of every section after each kind of change (archive, delete, section and page off and on, move, send, keep only, edit, Front Page lead, topics, proposals, criteria, filters, forged scope, broken saved data, the Crisis copy, the Workshop file) and checks the security rules (189 checks).
 
 ## Key topics: Intelligence | News (16 Dec 2026)
 
@@ -812,7 +813,7 @@ News is nested the same way as Intelligence:
 - **Card:** what happened, why it matters, rating, sources and verification.
 - **Read more:** opens the full record.
 
-Each section shows ten reports, with **Show all**. The organiser's ⋯ works on news cards too.
+Each section shows ten reports, with **Show all**. Every news card is an item in All Signals.
 
 ### Monitored topics sit in News, under their briefing (16 Dec 2026)
 Most of what a monitored topic retrieves is news that does not change the assessment, so its reports now sit in the **News** tab, not as rows in Intelligence. One story stays one item:
@@ -834,4 +835,4 @@ Most of what a monitored topic retrieves is news that does not change the assess
   - **Signals** (formerly News): every report on the topic, grouped by key area, then by sub-area. Example: Middle East conflict › Political landscape · Diplomacy & ceasefire negotiations · Attacks & escalation (regional) · Oil prices. Monitored-topic reports sit in their area and keep their "Monitored" label.
 - A report's sub-area follows its headline and category, not its commentary.
 - The rules for each topic are in `KT_AREA_ORDER` and `ktArea()` in `tools/library.js`.
-- Signals uses the Intelligence layout (16 Dec 2026). Each key area is a section heading, and each sub-area is a row container like a briefing, with its "N new", latest date, report count and latest headline. Opening a sub-area shows its reports as dated lines in the milestones table: Date · Rating · Where · What happened · Sources. Sources open a nested list with reliability ratings and a source check. Each line has ⋯ (Organiser) and Read more. The sub-nav scrolls with the page, and switching tabs keeps your place.
+- Signals uses the Intelligence layout (16 Dec 2026). Each key area is a section heading, and each sub-area is a row container like a briefing, with its "N new", latest date, report count and latest headline. Opening a sub-area shows its reports as dated lines in the milestones table: Date · Rating · Where · What happened · Sources. Sources open a nested list with reliability ratings and a source check. Each line has Read more; it is managed in All Signals. The sub-nav scrolls with the page, and switching tabs keeps your place.

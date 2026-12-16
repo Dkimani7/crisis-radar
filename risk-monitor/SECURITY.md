@@ -37,9 +37,9 @@ Re-run at any time: `node tests/shell.js` (after `node tools/build.js`). It runs
 ### Residual risks to know about
 
 1. **Portraits.** The page carries 39 JPEG portraits as `data:image/jpeg;base64` (Supervisors pages). They were accepted before. A filter that flags any `base64,` string would still catch them. If that happens, the fix is to build without portraits and show initials instead.
-2. **Size and one large inline script.** About 1.9 MB, with about 0.8 MB of readable, unminified code. Some heuristic scanners rate large inline scripts as suspicious; nothing is obfuscated or packed.
+2. **Size and one large inline script.** About 2.0–2.1 MB, with about 0.8 MB of readable, unminified code. Some heuristic scanners rate large inline scripts as suspicious; nothing is obfuscated or packed.
 3. **Links out.** Readers can click through to about 1,000 news and official sites. A proxy may block some of them (e.g. paywalled outlets). That affects only the click, never how the page loads.
-4. **Browser storage.** `localStorage` holds view preferences only, such as the remembered Key topic. It is allowed.
+4. **Browser storage.** `localStorage` holds view preferences (such as the remembered Key topic) and, in a reader copy, the reader's own All Signals choices: `risk-monitor.signals` (archive, move, page and section on/off, edits), `risk-monitor.signals.topics` (topics added, approved, rejected, retired) and `risk-monitor.signals.criteria` (severity wording). It is allowed. These values are read as data only: unknown keys and actions are ignored, broken values fall back to the file, and every saved text is HTML-escaped before display (`tests/signals_control.js` sections 9, 15c and 16).
 
 ## Integrity of the single-file shell
 
@@ -54,7 +54,8 @@ Re-run at any time: `node tests/shell.js` (after `node tools/build.js`). It runs
 - **Reader copy is read-only.**
   - It has no Workshop script, drafts, bin or unpublished items.
   - It is marked `meta.reader = true` and never opens in editing mode, even with `?workspace`.
-  - Monitored topics travel with it; retired topics do not.
+  - Active monitored topics travel with it; retired topics, AI-proposed topics awaiting approval and rejected ones do not (build gate in `tools/build.js`, Workshop copy filter in `wkReaderBook`).
+  - All Signals in a section copy cannot reach another section's items, even with forged page markup (`tests/signals_control.js` section 14).
 
 **Limits (by design or not yet addressed)**
 1. **No tamper evidence.** Anyone can edit the HTML (data or code) in a text editor, and the file still opens; nothing signals the change. If needed, the build could record a SHA-256 fingerprint of each published file in the Publications sheet, and a check could compare against it. That is not built.

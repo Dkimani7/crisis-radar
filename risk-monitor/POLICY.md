@@ -21,6 +21,8 @@ Section 9 is the automated test of this policy. Section 10 records the first run
 | P7 | **Workbook is the source of truth.** No hard-coded summaries or overrides in the page code. Every visible sentence comes from a workbook row. | Stale Geopolitics summaries found in code (fixed 10 Dec) |
 | P8 | **Reader copies are inert.** No file reading, downloads, Blob, ZIP, base64 documents or external loads in reader copies. Only `<script id="rm-workshop">` may hold file code. localStorage is allowed. | Corporate filter findings |
 | P9 | **Design is fixed.** Updates change data, not layout. | Standing constraint |
+| P10 | **A person approves what the AI proposes.** A new topic drafted by the AI after a pull is stored as `proposed` and feeds no page, filter, tag or reader copy until the desk approves it in All Signals or the Workshop. Item-level choices (archive, delete, move, edit, Front Page) are also the desk's, made in All Signals. | "AI after the initial pull makes a first try on new topics; these need HITL approval" (16 Dec 2026) |
+| P11 | **Updates are data, not development.** A refresh, a new topic, a placement or a severity definition is a row in the workbook (or a choice saved in the file). None needs a code change. | "Updates can be done without development, just data updates in Signals" (16 Dec 2026) |
 
 ---
 
@@ -135,6 +137,20 @@ The desk decides what to watch, and each edition retrieves information for it.
 
 ---
 
+## 3c. New topics: the AI drafts, the desk approves (every refresh)
+
+After the pull (§6 steps 1–1b), the AI reviews what came in for themes that recur but have no topic of their own, and drafts at most three new topics per refresh. A draft is a proposal only (P10).
+
+1. **When to propose.** At least three items in the window, from at least two sources, share a theme that no active topic's terms retrieve, and the theme fits under one established parent. Do not propose a near-duplicate of an active, retired or rejected topic: check all three lists first.
+2. **Where to write it.**
+   - Crisis topics: a **Topics** row with `Status = proposed`, the parent, a one-line description, search terms (`|`-separated, in the markets' languages), an optional section, `Proposed By = AI first draft · <date>` and **Why Proposed**: what the pull found, naming the items or sources.
+   - S&R News and Regulatory Radar topics: a **Signal controls** row with Key `topic:<news|radar>:<name>`, `Action = proposed`, Signal = parent (Banking Supervision or Resolution; Supervisory or Resolution), Comment = search terms, Edits = `{"description":…,"why":…,"by":…}`.
+   - Write through a seed script (`tools/seed_zzzzzz_proposed_topics.py` is the pattern): idempotent, never touching a topic that already exists under any status.
+3. **What the page does with it.** Nothing reaches a page. All Signals (main and each section's) shows a line "N proposed topics awaiting approval". The Topics window lists each draft with its reason, its terms and what it would collect in the file now (count and newest headlines).
+4. **The desk decides.** **Approve** (the terms can be changed first) makes it an active topic: it then shows in every topic choice, tags matching items and, for Crisis, becomes a Monitored row on its Key topics page. **Reject** keeps the row as a record (`rejected`) and shows it nowhere. Approve and Reject made in the Workshop (`?workspace`) are written into the file; made in a reader copy they last in that browser only.
+5. **Reader copies.** Only active topics travel: the Crisis Management copy and copies made in the Workshop leave proposed and rejected rows out.
+6. **Status values.** `active`, `retired`, `proposed`, `rejected`. Any other value is flagged by the workbook check and treated as proposed, so nothing unexpected feeds the report.
+
 **Where reports show on a topic page (16 Dec 2026).** Each Key topics page has three tabs: Executive summary, Intelligence and Signals. Signals holds every retrieved report, grouped by key area and sub-area. Example for Geopolitics: Middle East conflict › Political landscape, Diplomacy & ceasefire negotiations, Attacks & escalation (regional), Oil prices; then Russia–Ukraine war, China and Taiwan, and Elections and politics. A report is filed by its headline. A report that changes the assessment is written into an Intelligence briefing.
 
 **Each briefing stays in its topic (16 Dec 2026).** Key topics › Geopolitics holds wars, trade, sanctions and elections. Bank taxes, levies, central-bank laws and other policy measures are not geopolitics: they are logged as Policy items in the 2026 archive (All Signals, Regulatory Radar) and dated in the Calendar, not written as a Geopolitics briefing. Example: the "Santander footprint: political and banking risk" brief was removed from Elections; its items remain as R431, R459–R464, R470 and E42.
@@ -158,7 +174,20 @@ The desk decides what to watch, and each edition retrieves information for it.
 | **Relevance lens** | Country or topic name, with Show Yes/No | Relevance extracts | Replaces the text, or hides the item, in that lens only (P1) |
 | **Dashboard / PDF Report / Front Page** | Yes/No, order | Signals | What is published where |
 
-**Rule of thumb:** an item with several countries or topics gets one **Relevance extracts** row per lens where the full text would mislead. Examples are the Chile governor in an Argentina story, or Spanish news in a US story.
+**Rule of thumb:** an item with several countries or topics gets one **Relevance extracts** row per lens where the full text would mislead.
+
+### 4a. Severity criteria (what qualifies an item for each level)
+
+The definitions are data. They are edited in All Signals → **Severity criteria** and saved in the file (sheet **Signal controls**, one row per level, Key `criteria:<Critical|High|Watch|Low>`, wording in Comment) or, in a reader copy, in that browser. A level with no row uses the default wording below. The page shows the wording with every severity label and in each item's Manage panel. The AI refresh reads these rows before it sets any Severity; the wording in the file wins over this table.
+
+| Level | Default wording |
+|---|---|
+| Critical | An actual event now disrupting Santander or a system it depends on (payments, cards, cloud, a critical provider), a confirmed breach of Santander customer data, or a shock with an immediate, quantified effect on Santander capital, liquidity or operations. |
+| High | A confirmed incident at a peer, provider or market infrastructure that can reach Santander; a material escalation in a Santander market (war, sanctions, election result, rating action); or a supervisory, legal or political action that names Santander. |
+| Watch | A development still unfolding: a credible threat, claim or forecast not yet confirmed, a dated decision or deadline, or an incident outside Santander's chain that shows a pattern. Research-log items rated Medium sit here. |
+| Low | Context: background, statistics, routine or resolved items with no expected effect on Santander. |
+
+The level names stay fixed (the workbook check accepts Critical, High, Watch, Low; the research log uses Low, Medium, High). Changing a definition does not re-rate published items; an item's own severity is changed in its Manage panel. Examples are the Chile governor in an Argentina story, or Spanish news in a US story.
 
 ---
 
@@ -182,6 +211,28 @@ Relevance extracts ────────────► Text swap or hide in 
 
 The page never edits a workbook row. A lens applies only while that view is drawn, so badges and IDs stay stable.
 
+### 5a. All Signals: the one control point (16 Dec 2026)
+
+Every item in the file is pulled into **All Signals**: this edition's signals, earlier editions, bank incidents, calendar events, the research log, Key topics briefing items, Wargames cases, S&R News and Regulatory Radar. Each item has one key; a research-log copy of a signal follows the signal (P3). Flow shows, per item, the sections it feeds (Front Page, Crisis Management, S&R News, Regulatory Radar), worked out from the tags above and from what the pages actually show.
+
+| Choice | Effect | Saved as |
+|---|---|---|
+| Archive, Delete (with reason) | Off every page, in every section; listed in Set aside; Bring back restores it | Signal controls: Action |
+| Section off / on | Off (or back on) every page of that section | Hidden from sections |
+| Page off / on, Keep only here | Off one page, or on one page only | Hidden from / Kept only in |
+| Move or send to another section | A copy in the S&R or Radar data, or a Crisis signal under a Key topic | Sent to |
+| Add to a Key topics page | The signal's Risk Type gains that topic | Edits (areas) |
+| Edit headline, summary, severity, stream | Shown on every page that shows the item | Edits |
+| Front Page lead on / off | Lead story order | Front page |
+| New topic, approve / reject a proposal | §3b, §3c | Topics sheet or Signal controls `topic:` rows |
+| Severity criteria | §4a | Signal controls `criteria:` rows |
+
+Each section (Crisis, S&R News, Radar) has its own All Signals with the same views, limited to its own items: it cannot archive, move or edit another section's item, only take that item off its own pages. Filters (section, status, topic, severity, search) work in every view and are kept when switching views.
+
+**Approved wording.** The Front Page headline, the executive brief, the key messages and the section summaries are edition prose, approved with the edition (Editions: Approval Status, Covers IDs). They are not items, so a later desk choice cannot rewrite them. When the desk archives, deletes, takes off the Front Page or Crisis, or re-rates an item that the approval covers, All Signals (top level and Crisis) shows a note naming each such item. The wording then changes at the next refresh, or in the Workshop (front headline). S&R News and Radar carry no edition approval, so the note does not appear there.
+
+**Where choices are saved.** In the Workshop (`?workspace`) every choice is written into the file, so every copy made from it follows. In a reader copy, choices last in that browser only (localStorage); no file or network code is involved (P8). The workbook stays the source of truth: a refresh never overwrites a choice, because choices are stored apart from the edition rows and are matched by item key.
+
 ---
 
 ## 6. Update cycle
@@ -189,13 +240,25 @@ The page never edits a workbook row. A lens applies only while that view is draw
 1. **Gather.** Run the checklist (§3) per family. For each topic brief, run its KPI list (see §8 for Geopolitics).
 1a. **Incident sweep.** Run §3a in full, including the publication-morning re-run. Updating existing items does not replace it.
 1b. **Monitored topics.** Run each active topic's search terms (§3b step 3), and tag what is added.
+1c. **Draft new topics.** Propose at most three new topics for themes the pull found without a topic (§3c). They stay `proposed` until the desk decides.
 2. **De-duplicate.** Run `python3 tools/find_duplicates.py`. It must return `[]`. Merge same-event items and keep the earliest ID.
-3. **Tag.** Apply all §4 tags. Add Relevance extracts for multi-country items.
+3. **Tag.** Apply all §4 tags, setting Severity by the criteria in the file (§4a). Add Relevance extracts for multi-country items.
 4. **Write** via a seed script, so every change is reviewable and repeatable. Never hand-edit summaries in code (P7).
 5. **Retire** past events by setting `Record Status = retired`, and drop facts older than the brief's window unless they are context.
 6. **Build.** Run `python3 tools/update_risk_monitor.py`, then `tools/make_app.py`, then `node tools/build.js`.
-7. **Test.** Run `node tests/quality.js`. Section H is this policy (§9). Fix every failure, or record it as a known gap.
+7. **Test.** Run `node tests/quality.js`. Section H is this policy (§9). Run `node tests/signals_control.js` (All Signals controls every item, proposals feed nothing, reader copies stay inert). Fix every failure, or record it as a known gap.
+7a. **Desk review.** The desk opens All Signals: approves or rejects proposed topics, sets aside or moves items, sets the Front Page lead, and adjusts severity criteria if needed. In the Workshop these choices are saved into the file before the reader copies are made.
 8. **Publish** both dist files. Note the as-of date in `Settings.geopolitics_as_of`.
+
+### Refresh prompt (for the AI agent)
+
+> Refresh the Risk Monitor for the edition window <start>–<end>. Read POLICY.md first; it governs every step.
+> 1. Gather per §3 and run the incident sweep in §3a in full, including the publication-morning re-run. Search each active topic's terms (§3b), in the languages given.
+> 2. For each item: one row per story (P3), a dated source link for every fact (§7), `Unverified (<why>)` for single-source claims (P5). Write facts for senior management, never instructions (§6a).
+> 3. Set Severity using the criteria rows in the file (Signal controls, `criteria:<level>`), or §4a where a level has no row. Apply every §4 tag.
+> 4. Propose at most three new topics where the pull shows a recurring theme with no topic (§3c), with Status `proposed`, the reason and the items behind it. Do not approve them.
+> 5. Write everything through idempotent seed scripts; never edit page code to change content (P7, P11). Do not change or remove the desk's All Signals choices (Signal controls rows).
+> 6. Build, run `tests/quality.js` and `tests/signals_control.js`, and report what was searched, what was added, what was proposed, and anything not found.
 
 **Writing rules:** use plain sentences. Each fact label starts with `D Mon` for dates in the edition year, so the page can order it. Later dates are written out, e.g. `Jan 2027 · Plan`. Write figures with units and an as-of date.
 

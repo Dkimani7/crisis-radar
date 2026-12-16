@@ -25,7 +25,7 @@ const db=JSON.parse((reader.match(/<script id="rm-db" type="application\/json">(
 const urls=JSON.stringify(db).match(/"[a-z][a-z0-9+.-]*:[^"]{1,300}"/gi)||[],bad=urls.filter(u=>/^"(javascript|data|vbscript|file|blob):/i.test(u));
 L(db.meta&&db.meta.reader===true&&bad.length===0,'reader copy: data block is a reader copy and holds web links only',bad.slice(0,3));
 (async()=>{const b=await chromium.launch();
- const ROUTES=['#home','#crisis','#crisis/incidents','#crisis/calendar','#crisis/map','#crisis/wargames','#crisis/signals','#crisis/intelligence/geopolitics','#crisis/intelligence/third%20parties','#crisis/intelligence/physical%20%26%20environmental','#crisis/incident/R107','#news','#radar'];
+ const ROUTES=['#home','#signals','#crisis','#crisis/incidents','#crisis/calendar','#crisis/map','#crisis/wargames','#crisis/signals','#crisis/intelligence/geopolitics','#crisis/intelligence/third%20parties','#crisis/intelligence/physical%20%26%20environmental','#crisis/incident/R107','#news','#radar'];
  for(const f of ['Crisis Management.html','Risk Monitor.html']){const ctx=await b.newContext({offline:true}),p=await ctx.newPage(),req=[],err=[];let dl=0;
   await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:'))return r.continue();req.push(u);r.abort();});
   p.on('pageerror',e=>err.push(String(e).slice(0,160)));p.on('console',m=>{if(m.type()==='error')err.push(m.text().slice(0,160));});p.on('download',()=>dl++);

@@ -903,7 +903,7 @@ white-space:nowrap;
 min-width:6ch}
 
 .ssm-ex-case p{
-max-width:90ch}
+max-width:none}
 
 .cap-p2r[data-view="latest"] .cap-v-latest,.cap-p2r[data-view="history"] .cap-v-history{
 display:block}
@@ -1577,22 +1577,6 @@ font-size:.88rem}
 .link-disarmed{text-decoration:line-through;cursor:not-allowed}
 
 /* Organiser */
-.org-btn{border:1px solid var(--line,#d9dde3);background:#fff;color:var(--ink,#222);font:700 15px/1 inherit;letter-spacing:1px;min-width:36px;height:30px;border-radius:6px;cursor:pointer;padding:0 6px;flex:none}
-.org-btn:hover,.org-btn:focus-visible{background:#eef0f2;color:var(--ink)}
-.org-has-abs{position:relative;padding-right:34px}
-.org-abs{position:absolute;top:6px;right:4px}
-.incident-title-row .org-btn,.brief-card-meta .org-btn,.mon-item-top .org-btn{margin-left:auto}
-.org-note{margin:8px 0 4px;padding:6px 10px;background:#f6f7f9;border-radius:8px}
-.org-box{display:grid;gap:14px;max-width:620px}
-.org-box h4{margin:0 0 6px;font-size:14px}
-.org-sig{border-left:3px solid var(--red,#c00);padding:2px 0 2px 12px}
-.org-sig h3{margin:2px 0 4px;font-size:17px}
-.org-kind{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.org-state{margin:6px 0 0}
-.org-areas ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
-.org-areas li label{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.org-here{margin-left:auto;font-size:11.5px;font-weight:700;color:#0b6b3a;background:#e8f5ee;border-radius:999px;padding:2px 8px}
-.org-bin{display:flex;gap:6px;margin-top:8px}.org-bin input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit}
 
 /* Key topics: Intelligence | News tabs */
 .kt-tabs{margin:14px 0 4px}
@@ -1668,7 +1652,6 @@ section.panel.kt-panel{border-top:3px solid var(--kt-c);margin-top:12px}
 .kt-sr-more{font-size:13px;margin-top:4px}
 .kt-sig-table .status{font-size:12px}
 tr.kt-flash>td{background:#e6f4ec!important;transition:background .4s}
-.kt-sig-act .org-btn{margin-top:6px}
 @media (max-width:700px){.kt-sig-table th:nth-child(3),.kt-sig-table td:nth-child(3){display:none}}
 .kt-news .kt-item[open]>.kt-row .kt-line{display:none}
 .kt-sub>summary{display:flex;flex-wrap:nowrap;gap:10px;align-items:baseline}
