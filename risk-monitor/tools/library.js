@@ -2914,6 +2914,63 @@ render=function(){renderLinkGuard.apply(this,arguments);document.querySelectorAl
  if(!/^(https?:|mailto:|#)/i.test(h)&&!(/^blob:/i.test(h)&&a.closest('[id$="-workshop-root"]'))){a.removeAttribute('href');a.classList.add('link-disarmed');a.title='Link removed: not a web address';}});};
 
 
+/* ===== Key topics: Intelligence | News (16 Dec 2026). Each topic page has two tabs instead of a news list at the bottom.
+   Intelligence: the desk's briefings and monitored topics, as before. News: every report on the topic (this edition's signals and the
+   research log), one story once, nested the same way: sections → a row per report → its card → "Read more" for the full record. ===== */
+const KT_VIEW={};let KT_VIEW_FORCE='';
+const ktView=topic=>KT_VIEW_FORCE||KT_VIEW[topic]||'intel';
+const KT_NEWS_ALL=new Set();
+const ktKey=t=>String(t||'').toLowerCase().replace(/[^a-z0-9à-ÿ]+/g,' ').trim().slice(0,70);
+const ktUrlKey=u=>String(u||'').replace(/[#?].*$/,'').replace(/\/$/,'').toLowerCase();
+function ktNewsSection(topic,text,s){
+ if(topic==='Geopolitics')return /elect|vote|ballot|political|congress|parliament|investiture|candidate|policy signal/i.test(text)?'Elections':'Wars & trade';
+ if(/^Physical/.test(topic))return /El Ni/i.test(text)?'El Niño 2026–27':/quake|tsunami/i.test(text)?'Earthquakes':/fire|heat|drought/i.test(text)?'Wildfires':/flood|storm|landslide|rain|hurricane|cyclone|typhoon/i.test(text)?'Floods, storms and landslides':'Other events';
+ return ktTheme(topic,s,text);}
+const KT_NEWS_ORDER=['Wars & trade','Elections','El Niño 2026–27','Floods, storms and landslides','Wildfires','Earthquakes','Other events',...KT_THEME_ORDER];
+function ktNewsItems(topic,shown){
+ const out=[],seenT=new Set(shown.titles),seenU=new Set(shown.urls);
+ const take=(o)=>{const k=ktKey(o.title),us=o.urls.map(ktUrlKey).filter(Boolean);if(!k||seenT.has(k)||us.some(u=>seenU.has(u)))return;seenT.add(k);us.forEach(u=>seenU.add(u));out.push(o);};
+ signals.filter(x=>riskTypes(x).includes(topic)).sort(newestSignalFirst).forEach(x=>{const title=x.shortTitle||x.title;
+  take({kind:'This edition',title,date:String(x.published||x.date||'').slice(0,10),level:x.level,text:x.text||'',why:x.reason||'',who:[[].concat(x.entity||[]).join(', '),[].concat(x.place||[]).join(', ')].filter(Boolean).join(' · '),
+   src:(x.sources||[]).slice(0,3),urls:(x.sources||[]).map(z=>z[1]),open:x.id,s:x});});
+ const sig=new Map();[...signals,...(typeof previousSignals!=='undefined'?previousSignals:[])].forEach(x=>(x.sources||[]).forEach(z=>{const u=ktUrlKey(z[1]);if(u&&!sig.has(u))sig.set(u,x.id);}));
+ (typeof libRows==='function'?libRows('log'):[]).filter(x=>ARCH_RISK[x.category]===topic).forEach(x=>{const u=ktUrlKey(x.url);
+  take({kind:'Research log',title:x.headline,date:rmAsDate(x.date)||String(x.date||'').slice(0,10),level:x.severity,text:'',why:x.crisis||'',who:[x.entity,x.region].filter(Boolean).join(' · '),
+   sub:x.sub,src:x.url?[[x.source||'Source',x.url]]:[],urls:[x.url],open:u&&sig.get(u)||'',unverified:!libVerified(x.verified),s:{relevance:/Santander/i.test([x.entity,x.headline,x.category].join(' '))?'direct':''}});});
+ return out.sort((a,b)=>String(b.date).localeCompare(String(a.date)));}
+function ktNewsCard(o){const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):(o.date||'Undated');
+ return '<div class="kt-card"><article class="brief-card kt-news-card"><div class="brief-card-meta"><span class="brief-flag">'+esc(o.kind)+'</span><time>'+esc(d)+'</time></div><h4>'+esc(o.title)+'</h4>'+
+  (o.who?'<p class="meta">'+esc(o.who)+(o.sub?' · '+esc(o.sub):'')+'</p>':'')+(o.text?'<p>'+esc(o.text)+'</p>':'')+(o.why?'<p><b>Why it matters.</b> '+esc(o.why)+'</p>':'')+
+  '<div class="lib-tags">'+(o.level?'<span class="status '+libSevTone(o.level)+'"><span class="dot"></span>'+esc(o.level)+'</span>':'')+o.src.map(([n,u])=>libLink(n,u)).join('')+(o.unverified?'<span class="lib-unverified">Unverified</span>':'')+'</div>'+
+  (o.open?'<div class="brief-more-wrap"><button class="link" data-open="'+esc(o.open)+'">Read more →</button></div>':'')+'</article></div>';}
+function ktNewsHTML(topic,items){const groups={};
+ items.forEach(o=>{const g=ktNewsSection(topic,[o.title,o.sub,o.why,o.text].join(' '),o.s);(groups[g]=groups[g]||[]).push(o);});
+ const sec=Object.keys(groups).sort((a,b)=>(KT_NEWS_ORDER.indexOf(a)+99)%999-(KT_NEWS_ORDER.indexOf(b)+99)%999);
+ const bar='<div class="kt-overview-bar"><span><b>News</b> · '+items.length+' report'+(items.length===1?'':'s')+' on this topic, newest first · open a row for the report, then “Read more” for the full record</span><button type="button" class="kt-all" data-kt-all>Expand all</button></div>';
+ return bar+(items.length?'<div class="kt-sections kt-news">'+sec.map(g=>{const all=groups[g],k=topic+'|'+g,lim=KT_NEWS_ALL.has(k)?all.length:10;
+  return '<section class="kt-section"><h3>'+esc(g)+' <span class="meta">'+all.length+'</span></h3>'+all.slice(0,lim).map(o=>{const d=/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):o.date;
+   return ktRow(topic+'|news|'+ktKey(o.title),o.title,o.kind==='This edition'?'This edition':(o.level||''),d,(o.why||o.text||'').slice(0,160),ktNewsCard(o));}).join('')+
+   (all.length>lim?'<p><button class="link" data-kt-news-all="'+esc(k)+'">Show all '+all.length+'</button></p>':'')+'</section>';}).join('')+'</div>':'<p class="meta">No reports on this topic in the file.</p>')+
+  '<p class="meta"><a class="link" href="#crisis/signals" data-lib-goto="'+esc(topic)+'">Every report on this topic in All Signals →</a></p>';}
+const crisisIntelTabs=crisisIntel;
+crisisIntel=function(topic){const h=crisisIntelTabs(topic);if(!executiveRiskTypes.includes(topic)||typeof document==='undefined')return h;
+ const T=document.createElement('template');T.innerHTML=h;const C=T.content,panel=C.querySelector('section.panel');if(!panel)return h;
+ const ex=panel.querySelector(':scope > .topic-exec');if(!ex)return h;
+ // the bottom news and signal lists leave the Intelligence view
+ C.querySelectorAll('.geo-news,.geo-signals').forEach(x=>x.remove());
+ const titles=[...panel.querySelectorAll('.kt-item .kt-title, .brief-card h4, .geopolitics-brief h3')].map(x=>ktKey(x.textContent));
+ const urls=[...panel.querySelectorAll('.brief-card a[href^="http"]')].map(a=>ktUrlKey(a.getAttribute('href')));
+ const items=ktNewsItems(topic,{titles,urls}),nIntel=panel.querySelectorAll('details.kt-item').length,v=ktView(topic);
+ const tabs='<nav class="incident-subnav kt-tabs" aria-label="Intelligence or news">'+[['intel','Intelligence',nIntel],['news','News',items.length]].map(([k,l,n])=>
+  '<a href="'+esc(topicRoute(topic))+'" data-kt-view="'+k+'"'+(v===k?' aria-current="page"':'')+'>'+l+' <small>'+n+'</small></a>').join('')+'</nav>';
+ ex.insertAdjacentHTML('afterend',tabs);
+ if(v==='news'){const nav=panel.querySelector(':scope > .kt-tabs');let n=nav.nextSibling;while(n){const x=n.nextSibling;n.remove();n=x;}nav.insertAdjacentHTML('afterend',ktNewsHTML(topic,items));}
+ return T.innerHTML;};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-view],[data-kt-news-all]');if(!t)return;e.preventDefault();
+ const topic=executiveRiskTypes.find(x=>topicRoute(x)===activeRoute.split('?')[0])||'';
+ if(t.dataset.ktView){if(topic)KT_VIEW[topic]=t.dataset.ktView;render();const n=document.querySelector('.kt-tabs');if(n&&n.getBoundingClientRect().top<0)n.scrollIntoView({block:'start'});return;}
+ KT_NEWS_ALL.add(t.dataset.ktNewsAll);render();},true);
+
 /* ===== Organiser (16 Dec 2026): every item on every Crisis page (Front page, Key topics, Incidents, Calendar, All Signals, Wargames)
    carries ⋯. It shows the signal behind the item and every area the item feeds, and lets the desk keep it in one area only,
    take it out of some areas, or archive, hide or bin it everywhere (bin asks for a reason).
@@ -2986,8 +3043,8 @@ function orgScan(){if(orgScanCache&&Date.now()-orgScanCache.at<120000)return org
  const save={route:activeRoute,topic:wgView.topic};let kt=null;try{kt=localStorage.getItem(KT_LAST);}catch(e){}
  const routes=['#home','#crisis',...orgKT().map(t=>topicRoute(t)),...ORG_INC.map(g=>'#crisis/incidents?group='+encodeURIComponent(g)),'#crisis/calendar','#crisis/signals'];
  orgScanning=true;
- try{for(const r of routes){try{activeRoute=r;const html=r==='#home'?home():workspace('crisis');const tp=document.createElement('template');tp.innerHTML=html;
-   orgItems(tp.content).forEach(el=>add(orgIdOf(el),orgAreaId(r)));}catch(err){}}
+ try{for(const r of routes){for(const kv of r.startsWith('#crisis/intelligence/')?['intel','news']:['']){try{KT_VIEW_FORCE=kv;activeRoute=r;const html=r==='#home'?home():workspace('crisis');const tp=document.createElement('template');tp.innerHTML=html;
+   orgItems(tp.content).forEach(el=>add(orgIdOf(el),orgAreaId(r)));}catch(err){}}KT_VIEW_FORCE='';}
   [...signals,...(typeof previousSignals!=='undefined'?previousSignals:[])].forEach(x=>add(x.id,'#crisis/signals'));   // All Signals holds every signal, a page at a time
   try{wgIncidents().forEach(o=>{const id=orgWgId(o);(o.t2||[]).forEach(x=>add(id,'wg:'+x.split('›')[0]));if((o.t2||[]).length&&wgMoney(o))add(id,'wg:fin');});}catch(err){}}
  finally{orgScanning=false;activeRoute=save.route;wgView.topic=save.topic;try{if(kt!=null)localStorage.setItem(KT_LAST,kt);}catch(e){}}
@@ -3005,7 +3062,7 @@ render=function(){orgRenderBase.apply(this,arguments);try{orgApply();}catch(e){}
 function orgApply(){const main=document.getElementById('main');if(!main)return;const area=orgAreaId(activeRoute);if(!area)return;
  const R=orgRules();let gone=0;
  orgItems(main).forEach(el=>{const id=orgIdOf(el);if(!id)return;el.dataset.orgId=id;
-  if(!area.startsWith('wg:')&&orgHidden(R.get(id),area)){el.remove();gone++;return;}
+  if(!area.startsWith('wg:')&&orgHidden(R.get(id),area)){const row=el.closest('details.kt-item');el.remove();gone++;if(row&&!row.querySelector(ORG_SEL+',.geopolitics-brief,.ph-split,.mon-list'))row.remove();return;}
   const b='<button type="button" class="org-btn" data-org="'+esc(id)+'" title="Organise: signal, areas it feeds, archive or bin" aria-label="Organise this item">⋯</button>';
   if(el.matches('a'))return;
   if(el.matches('li.wg-line')){const m=el.querySelector('.wg-act-menu');if(m&&!m.querySelector('[data-org]'))m.insertAdjacentHTML('afterbegin','<button role="menuitem" data-org="'+esc(id)+'">Signal and areas…<small>Where it appears; keep it in one area</small></button>');return;}

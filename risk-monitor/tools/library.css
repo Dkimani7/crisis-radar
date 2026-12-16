@@ -1593,3 +1593,9 @@ font-size:.88rem}
 .org-areas li label{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .org-here{margin-left:auto;font-size:11.5px;font-weight:700;color:#0b6b3a;background:#e8f5ee;border-radius:999px;padding:2px 8px}
 .org-bin{display:flex;gap:6px;margin-top:8px}.org-bin input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit}
+
+/* Key topics: Intelligence | News tabs */
+.kt-tabs{margin:14px 0 4px}
+.kt-tabs a small{font-weight:600;color:var(--muted);margin-left:2px}
+.kt-news-card h4{margin:6px 0 4px}
+.kt-news-card .lib-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}

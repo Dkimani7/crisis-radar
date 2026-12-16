@@ -798,3 +798,17 @@ Where choices are kept:
 - Wargames counts and topic lists follow the choices.
 
 Test: `node tests/organiser.js <project dir> <out dir>`.
+
+## Key topics: Intelligence | News (16 Dec 2026)
+
+Each Key topics page has two tabs under the executive summary, instead of news lists at the bottom of the page.
+- **Intelligence:** the desk's briefings, checkpoints and monitored topics, as before.
+- **News:** every report on the topic, newest first. It includes this edition's signals and the research log, and shows each story once: a report already shown as a briefing card on Intelligence is left out.
+
+News is nested the same way as Intelligence:
+- **Sections:** Geopolitics uses Wars & trade and Elections; Cyber uses its four themes; Physical uses its hazards; the other topics use Santander and Peers, providers and sector.
+- **Rows:** one per report.
+- **Card:** what happened, why it matters, rating, sources and verification.
+- **Read more:** opens the full record.
+
+Each section shows ten reports, with **Show all**. The organiser's ⋯ works on news cards too.
