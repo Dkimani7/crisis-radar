@@ -850,3 +850,13 @@ function wsTopicExtractHTML(ts){
   '<p class="meta">Items come from this Risk Monitor file: tagged by the desk or containing a search term, across this edition, earlier editions, the research log, bank incidents and the calendar. Newest first. Source ratings: A official record · B established news outlet · C secondary or specialist · D unverified.</p>'+
   (ts.length>1?'<p><b>Topics:</b> '+ts.map(t=>e(t.name)).join(' · ')+'</p>':'')+ts.map(sec).join('')+'</body></html>';
 }
+
+/* ===== Organiser from the Workshop page: saved into the file ("Organiser" sheet), so published copies follow it ===== */
+if(typeof orgWriteBook!=='undefined'&&RM_EDITOR_LIVE)orgWriteBook=async function(key,rule){
+ const H=ORG_H,rows=(RM_BOOK[ORG_SHEET]&&RM_BOOK[ORG_SHEET].length)?RM_BOOK[ORG_SHEET]:[H.slice()],h=wsHead(rows,H);
+ const r=rows.slice(1).find(r=>String(wsGet(r,h,'Key'))===key);
+ if(!rule){if(r)rows.splice(rows.indexOf(r),1);}
+ else{const row=r||h.map(()=>'');Object.entries({Key:key,Title:rule.t||'',Signal:rule.sig||'',Action:rule.a||'',Comment:rule.c||'','Hidden from':(rule.off||[]).join(' | '),'Kept only in':rule.only||'',Date:rule.d||''})
+  .forEach(([c,v])=>wsPut(row,h.indexOf(c),v));if(!r)rows.push(row);}
+ RM_BOOK[ORG_SHEET]=rows;await wsCommit();
+};

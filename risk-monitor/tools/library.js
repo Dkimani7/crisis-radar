@@ -1987,7 +1987,7 @@ wgIncidents=function(){const cur=typeof wgCurAll==='function'?wgCurAll():new Map
  // archive items that a researched reference case replaces (same event, richer detail): kept out to avoid duplicates
  const REPL=new Set(['a:422','a:397']);
  return base.filter(o=>!REPL.has(o.key)).concat([...wg2Cases(),...wg2Phys()].filter(o=>!cur.has(wgCurKey(o))));};
-const wg2Of=(k,all)=>k==='fin'?all.filter(o=>(o.t2||[]).length&&wgMoney(o)):all.filter(o=>(o.t2||[]).some(x=>x.startsWith(k+'›')));
+const wg2Of=(k,all)=>k==='fin'?all.filter(o=>((o.t2||[]).length||o.orgFin)&&!o.orgNoFin&&wgMoney(o)):all.filter(o=>(o.t2||[]).some(x=>x.startsWith(k+'›')));
 const wg2Sub=(o,k)=>((o.t2||[]).find(x=>x.startsWith(k+'›'))||'').split('›')[1]||'';
 const wg2Kind=o=>o.ref?'Reference case':o.phys?'Physical event':wgKind(o);
 const wg2Date=o=>/^\d{4}-\d{2}-\d{2}$/.test(o.date)?displayDate(o.date):/^\d{4}-\d{2}$/.test(o.date)?MONTH_NAMES[+o.date.slice(5,7)-1]+' '+o.date.slice(0,4):(o.date||'Undated');
@@ -2912,3 +2912,154 @@ crisisIntel=function(topic){let h=crisisIntelMon(topic);if(!executiveRiskTypes.i
 const renderLinkGuard=render;
 render=function(){renderLinkGuard.apply(this,arguments);document.querySelectorAll('a[href]').forEach(a=>{const h=a.getAttribute('href').trim();
  if(!/^(https?:|mailto:|#)/i.test(h)&&!(/^blob:/i.test(h)&&a.closest('[id$="-workshop-root"]'))){a.removeAttribute('href');a.classList.add('link-disarmed');a.title='Link removed: not a web address';}});};
+
+
+/* ===== Organiser (16 Dec 2026): every item on every Crisis page (Front page, Key topics, Incidents, Calendar, All Signals, Wargames)
+   carries ⋯. It shows the signal behind the item and every area the item feeds, and lets the desk keep it in one area only,
+   take it out of some areas, or archive, hide or bin it everywhere (bin asks for a reason).
+   In the Workshop the choice is saved into the file ("Organiser" sheet) and published copies follow it; in a reader copy it is kept in this browser. ===== */
+const ORG_SHEET='Organiser',ORG_H=['Key','Title','Signal','Action','Comment','Hidden from','Kept only in','Date'],ORG_LS='risk-monitor.organiser';
+const ORG_ACT={archive:'Archived',hide:'Hidden',bin:'Binned'};
+let orgWriteBook=null,orgScanning=false,orgMem=null,orgTitleIx=null,orgScanCache=null;
+const orgTitles=new Map();
+const orgNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9à-ÿ$€£]+/g,' ').trim().slice(0,90);
+const orgList=v=>String(v||'').split('|').map(x=>x.trim()).filter(Boolean);
+function orgBook(){const m=new Map();(typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,ORG_SHEET):[]).forEach(r=>{const k=String(r.Key||'').trim();if(!k)return;const a=String(r.Action||'').trim().toLowerCase();
+ m.set(k,{t:String(r.Title||''),sig:String(r.Signal||''),a:ORG_ACT[a]?a:'',c:String(r.Comment||''),off:orgList(r['Hidden from']),only:String(r['Kept only in']||'').trim(),d:rmAsDate(r.Date)||String(r.Date||''),desk:true});});return m;}
+function orgLocal(){if(orgMem)return orgMem;try{return JSON.parse(localStorage.getItem(ORG_LS)||'{}')||{};}catch(e){return {};}}
+function orgRules(){const m=orgBook();if(orgWriteBook)return m;Object.entries(orgLocal()).forEach(([k,v])=>{if(!v||v.clear)m.delete(k);else m.set(k,{...v,desk:false});});return m;}
+const orgHidden=(r,area)=>!!r&&(!!r.a||(!!r.only&&r.only!==area)||(r.off||[]).includes(area));
+async function orgSave(k,rule){
+ if(rule){rule.d=new Date().toISOString().slice(0,10);if(!rule.a&&!rule.only&&!(rule.off||[]).length)rule=null;}
+ if(orgWriteBook){await orgWriteBook(k,rule);return 'Saved into the file; published copies follow it.';}
+ const loc={...orgLocal()},desk=orgBook().has(k);
+ if(rule)loc[k]=rule;else if(desk)loc[k]={clear:true};else delete loc[k];
+ try{localStorage.setItem(ORG_LS,JSON.stringify(loc));orgMem=null;return 'Saved in this browser only.';}
+ catch(e){orgMem=loc;return 'This browser did not allow saving; the choice lasts until the page is closed.';}}
+
+// areas: one id per page or sub-page
+const orgKT=()=>(typeof executiveRiskTypes!=='undefined'?executiveRiskTypes:[]).filter(t=>typeof topicRoute==='function');
+const ORG_INC=['In focus','Santander','Peers','Third party','Other','ALL'];
+function orgAreaId(route){route=String(route||'');const b=route.split('?')[0];
+ if(b==='#crisis/wargames')return 'wg:'+(wgView.topic||'cyber');
+ if(b==='#crisis/incidents'){const g=new URLSearchParams(route.split('?')[1]||'').get('group')||'In focus';return '#crisis/incidents?group='+encodeURIComponent(g);}
+ if(b.startsWith('#crisis/intelligence/'))return b;
+ return ['#home','#crisis','#crisis/calendar','#crisis/signals'].includes(b)?b:'';}
+function orgLabel(id){id=String(id||'');
+ if(id.startsWith('wg:')){const k=id.slice(3);return 'Wargames › '+((typeof WG2_SHORT!=='undefined'&&WG2_SHORT[k])||k);}
+ if(id.startsWith('#crisis/incidents?group=')){const g=decodeURIComponent(id.split('=')[1]);return 'Incidents › '+(g==='ALL'?'All':g);}
+ if(id.startsWith('#crisis/intelligence/')){const t=orgKT().find(t=>topicRoute(t)===id);return 'Key topics › '+(t||decodeURIComponent(id.split('/').pop()));}
+ return {'#home':'Front page','#crisis':'Executive view','#crisis/calendar':'Calendar','#crisis/signals':'All Signals'}[id]||id;}
+
+// the item behind an element: its record ID when it has one, otherwise its headline
+function orgTitleIndex(){if(orgTitleIx)return orgTitleIx;const m=new Map();
+ [...signals,...(typeof previousSignals!=='undefined'?previousSignals:[])].forEach(s=>[s.title,s.shortTitle,s.displayTitle].forEach(t=>{const k=orgNorm(t);if(k&&!m.has(k))m.set(k,s.id);}));
+ return orgTitleIx=m;}
+const orgWgId=o=>o.open||(/^[sv]:/.test(o.key)?o.key.slice(2):o.key);
+const ORG_SEL='article.sig-row,article.incident-brief,article.record,article.brief-card,article.geo-news-row,article.ph-item,li.wg-line:not(.wg-th),.mon-list>li,li:has(>.crisis-event-row),li:has(>.gcp-body),a.tile[data-open]';
+function orgItems(root){return [...root.querySelectorAll(ORG_SEL)].filter(el=>!el.parentElement.closest(ORG_SEL)&&!el.closest('dialog'));}
+function orgIdOf(el){const q=s=>el.matches(s)?el:el.querySelector(s);let x;
+ if((x=q('[data-sig-open]')))return x.dataset.sigOpen;
+ if((x=q('[data-wg-pop]'))){const k=x.dataset.wgPop;return /^[sv]:/.test(k)?k.slice(2):k;}
+ if((x=q('a[href^="#crisis/incident/"]')))return x.getAttribute('href').split('/').pop();
+ if((x=q('[data-open]')))return x.dataset.open;
+ if((x=q('[data-sec-detail]')))return 'arch:'+x.dataset.secDetail;
+ const h=el.querySelector('h3,h4,b,strong'),txt=h?h.textContent.trim():'',k=orgNorm(txt);if(!k)return '';
+ const id=orgTitleIndex().get(k)||'t:'+k.slice(0,60);if(!orgTitles.has(id))orgTitles.set(id,txt);return id;}
+function orgInfo(id){
+ const s=[...signals,...(typeof previousSignals!=='undefined'?previousSignals:[])].find(x=>x.id===id);
+ if(s)return {kind:'Crisis signal',id,title:s.shortTitle||s.title,date:s.published||s.date,level:s.level,open:id};
+ const v=((crisisEdition||{}).victims||[]).find(x=>x.id===id);if(v)return {kind:'Bank incident',id,title:[v.title,v.type].filter(Boolean).join(' · '),date:v.date,open:id};
+ const e=((crisisEdition||{}).events||[]).find(x=>x.id===id);if(e)return {kind:'Calendar event',id,title:e.title,date:e.date,open:id};
+ if(id.startsWith('t:'))return {kind:'Briefing item',id:'',title:orgTitles.get(id)||id.slice(2)};
+ if(id.startsWith('arch:'))return {kind:'Archive record',id:id.slice(5),title:orgTitles.get(id)||id};
+ let o=null;orgScanning=true;try{o=wgIncidents().find(x=>orgWgId(x)===id);}catch(err){}finally{orgScanning=false;}
+ if(o)return {kind:typeof wg2Kind==='function'?wg2Kind(o):'Researched case',id:o.ref?String(o.key).replace(/^r:/,''):'',title:o.title,date:o.date};
+ return {kind:'Item',id,title:orgTitles.get(id)||id};}
+
+// where each item appears: every Crisis page is built off-screen, without the organiser's own choices
+function orgScan(){if(orgScanCache&&Date.now()-orgScanCache.at<120000)return orgScanCache.m;
+ const m=new Map(),add=(id,area)=>{if(!id)return;if(!m.has(id))m.set(id,new Set());m.get(id).add(area);};
+ const save={route:activeRoute,topic:wgView.topic};let kt=null;try{kt=localStorage.getItem(KT_LAST);}catch(e){}
+ const routes=['#home','#crisis',...orgKT().map(t=>topicRoute(t)),...ORG_INC.map(g=>'#crisis/incidents?group='+encodeURIComponent(g)),'#crisis/calendar','#crisis/signals'];
+ orgScanning=true;
+ try{for(const r of routes){try{activeRoute=r;const html=r==='#home'?home():workspace('crisis');const tp=document.createElement('template');tp.innerHTML=html;
+   orgItems(tp.content).forEach(el=>add(orgIdOf(el),orgAreaId(r)));}catch(err){}}
+  [...signals,...(typeof previousSignals!=='undefined'?previousSignals:[])].forEach(x=>add(x.id,'#crisis/signals'));   // All Signals holds every signal, a page at a time
+  try{wgIncidents().forEach(o=>{const id=orgWgId(o);(o.t2||[]).forEach(x=>add(id,'wg:'+x.split('›')[0]));if((o.t2||[]).length&&wgMoney(o))add(id,'wg:fin');});}catch(err){}}
+ finally{orgScanning=false;activeRoute=save.route;wgView.topic=save.topic;try{if(kt!=null)localStorage.setItem(KT_LAST,kt);}catch(e){}}
+ orgScanCache={at:Date.now(),m};return m;}
+
+// Wargames: the choices apply to the lists and counts
+const orgWgBase=wgIncidents;
+wgIncidents=function(){const all=orgWgBase();if(orgScanning)return all;const R=orgRules();if(!R.size)return all;
+ return all.filter(o=>{const r=R.get(orgWgId(o));if(!r)return true;if(r.a)return false;
+  if(o.t2)o.t2=o.t2.filter(x=>!orgHidden(r,'wg:'+x.split('›')[0]));o.orgNoFin=orgHidden(r,'wg:fin');o.orgFin=!o.orgNoFin&&r.only==='wg:fin';return true;});};
+
+// every page: items set aside or kept elsewhere leave the page; the rest get ⋯
+const orgRenderBase=render;
+render=function(){orgRenderBase.apply(this,arguments);try{orgApply();}catch(e){}};
+function orgApply(){const main=document.getElementById('main');if(!main)return;const area=orgAreaId(activeRoute);if(!area)return;
+ const R=orgRules();let gone=0;
+ orgItems(main).forEach(el=>{const id=orgIdOf(el);if(!id)return;el.dataset.orgId=id;
+  if(!area.startsWith('wg:')&&orgHidden(R.get(id),area)){el.remove();gone++;return;}
+  const b='<button type="button" class="org-btn" data-org="'+esc(id)+'" title="Organise: signal, areas it feeds, archive or bin" aria-label="Organise this item">⋯</button>';
+  if(el.matches('a'))return;
+  if(el.matches('li.wg-line')){const m=el.querySelector('.wg-act-menu');if(m&&!m.querySelector('[data-org]'))m.insertAdjacentHTML('afterbegin','<button role="menuitem" data-org="'+esc(id)+'">Signal and areas…<small>Where it appears; keep it in one area</small></button>');return;}
+  const slot=el.querySelector('.sig-actions,.incident-title-row,.brief-card-meta,.mon-item-top,.lib-tags');
+  if(slot)slot.insertAdjacentHTML('beforeend',b);else{el.classList.add('org-has-abs');el.insertAdjacentHTML('beforeend',b.replace('class="org-btn"','class="org-btn org-abs"'));}});
+ if(gone){const at=main.querySelector('.wg-intro,.titlebar');const note='<p class="org-note meta">'+gone+' item'+(gone===1?'':'s')+' on this page archived, hidden, binned or kept in another area · <button class="link" data-org-settings>Manage in Settings</button></p>';
+  if(at)at.insertAdjacentHTML('afterend',note);else main.insertAdjacentHTML('afterbegin',note);}}
+
+// the organiser panel
+let orgMsg='';
+function orgPanel(id,here){
+ const info=orgInfo(id),R=orgRules(),r=R.get(id)||{},seen=orgScan().get(id)||new Set();
+ const areas=[...new Set([...(here?[here]:[]),...seen,...(r.off||[]),...(r.only?[r.only]:[])])];
+ const state=r.a?ORG_ACT[r.a]+' everywhere'+(r.c?' · reason: '+r.c:''):r.only?'Kept only in '+orgLabel(r.only):(r.off||[]).length?'Taken out of '+r.off.map(orgLabel).join(', '):'Shown everywhere it applies';
+ const where=orgWriteBook?'Choices are saved into the file, and published copies follow them.':'Choices are kept in this browser'+(r.desk?'; this one was set by the desk.':'.');
+ return '<div class="org-box" data-org-box="'+esc(id)+'" data-here="'+esc(here||'')+'">'+
+  '<section class="org-sig"><span class="org-kind">'+esc(info.kind)+(info.id?' · '+esc(info.id):'')+'</span><h3>'+esc(info.title||id)+'</h3>'+
+   '<p class="meta">'+esc([info.date&&/^\d{4}-\d{2}-\d{2}/.test(info.date)?displayDate(String(info.date).slice(0,10)):info.date,info.level].filter(Boolean).join(' · '))+'</p>'+
+   (info.open?'<button class="link" data-open="'+esc(info.open)+'">Open the signal →</button>':'')+'<p class="org-state"><b>Now:</b> '+esc(state)+'</p></section>'+
+  (orgMsg?'<p class="set-msg">'+esc(orgMsg)+'</p>':'')+
+  '<form class="org-areas" data-org-areas><h4>Areas it feeds <span class="meta">('+areas.length+')</span></h4>'+
+   (areas.length?'<ul>'+areas.map(a=>'<li><label><input type="checkbox" name="a" value="'+esc(a)+'"'+(orgHidden(r.a?{...r,a:''}:r,a)?'':' checked')+'> '+esc(orgLabel(a))+(a===here?' <span class="org-here">this page</span>':'')+'</label></li>').join('')+'</ul>':'<p class="meta">Not found on another page.</p>')+
+   '<div class="toolbar">'+(here&&areas.length>1?'<button type="button" class="ws-btn primary" data-org-only="'+esc(here)+'">Keep only in '+esc(orgLabel(here))+'</button>':'')+
+   '<button type="submit" class="ws-btn">Save areas</button>'+(r.only||(r.off||[]).length?'<button type="button" class="ws-btn ghost" data-org-all>Show in every area again</button>':'')+'</div></form>'+
+  '<section class="org-aside"><h4>Set aside everywhere</h4><div class="toolbar">'+
+   (r.a?'<button class="ws-btn primary" data-org-back>Bring back</button>':'<button class="ws-btn" data-org-act="archive">Archive</button><button class="ws-btn" data-org-act="hide">Hide</button>')+'</div>'+
+   (r.a==='bin'?'':'<form class="org-bin" data-org-bin><input name="c" maxlength="200" placeholder="Reason, e.g. duplicate, not a bank, rumour" aria-label="Reason for binning"><button class="ws-btn" type="submit">Bin</button></form>')+'</section>'+
+  '<p class="meta">'+esc(where)+'</p></div>';}
+function orgOpen(id,here){show('Organise',orgPanel(id,here));orgMsg='';}
+async function orgDo(id,here,change){const r={...(orgRules().get(id)||{})};delete r.desk;const info=orgInfo(id);r.t=r.t||info.title||'';r.sig=r.sig||[info.kind,info.id].filter(Boolean).join(' ');
+ const next=change(r);orgMsg=await orgSave(id,next===null?null:r);render();const b=dialog.open&&dialog.querySelector('[data-org-box]');if(b)b.outerHTML=orgPanel(id,here);orgMsg='';refreshOrgSettings();}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-org],[data-org-only],[data-org-all],[data-org-act],[data-org-back],[data-org-settings],[data-org-clear]');if(!t)return;
+ e.preventDefault();e.stopPropagation();const det=t.closest('details.wg-act');if(det)det.removeAttribute('open');
+ if(t.hasAttribute('data-org-settings')){settingsPanel();const b=document.getElementById('org-box-set');if(b)b.scrollIntoView({block:'start'});return;}
+ if(t.hasAttribute('data-org-clear')){const k=t.dataset.orgClear;orgSave(k,null).then(m=>{orgMsg=m;render();refreshOrgSettings();});return;}
+ if(t.dataset.org!==undefined&&t.hasAttribute('data-org')){orgOpen(t.dataset.org,orgAreaId(activeRoute));return;}
+ const box=t.closest('[data-org-box]');if(!box)return;const id=box.dataset.orgBox,here=box.dataset.here;
+ if(t.hasAttribute('data-org-only'))orgDo(id,here,r=>{r.only=t.dataset.orgOnly;r.off=[];});
+ else if(t.hasAttribute('data-org-all'))orgDo(id,here,r=>{r.only='';r.off=[];});
+ else if(t.hasAttribute('data-org-act'))orgDo(id,here,r=>{r.a=t.dataset.orgAct;r.c='';});
+ else if(t.hasAttribute('data-org-back'))orgDo(id,here,r=>{r.a='';r.c='';});
+},true);
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-org-areas],[data-org-bin]');if(!f)return;e.preventDefault();e.stopPropagation();
+ const box=f.closest('[data-org-box]'),id=box.dataset.orgBox,here=box.dataset.here;
+ if(f.hasAttribute('data-org-bin')){const c=String(new FormData(f).get('c')||'').trim();orgDo(id,here,r=>{r.a='bin';r.c=c;});return;}
+ const all=[...f.querySelectorAll('input[name=a]')].map(i=>i.value),on=all.filter(v=>f.querySelector('input[value="'+CSS.escape(v)+'"]').checked);
+ if(!on.length){orgMsg='Keep at least one area, or archive, hide or bin the item instead.';box.outerHTML=orgPanel(id,here);orgMsg='';return;}
+ orgDo(id,here,r=>{if(on.length===1&&all.length>1){r.only=on[0];r.off=[];}else{r.only='';r.off=all.filter(v=>!on.includes(v));}});},true);
+
+// Settings: everything organised, with a way back
+function orgSettingsSection(){const R=[...orgRules().entries()];
+ const li=([k,r])=>'<li><div><span class="meta">'+esc([r.d?'Changed '+r.d:'',r.sig,r.desk&&!orgWriteBook?'by the desk':''].filter(Boolean).join(' · '))+'</span><b>'+esc(r.t||k)+'</b><p class="wg-cur-why">'+
+  esc(r.a?ORG_ACT[r.a]+' everywhere'+(r.c?' · reason: '+r.c:''):r.only?'Kept only in '+orgLabel(r.only):'Taken out of '+(r.off||[]).map(orgLabel).join(', '))+'</p></div>'+
+  '<div class="toolbar"><button class="ws-btn primary" data-org-clear="'+esc(k)+'">Bring back everywhere</button><button class="ws-btn ghost" data-org="'+esc(k)+'">Organise</button></div></li>';
+ return '<section class="set-sec wg-cur-box" id="org-box-set"><h3>Organiser: items set aside or kept in one area <span class="meta">('+R.length+')</span></h3><p class="meta">'+
+  esc(orgWriteBook?'Saved into the file, so published copies follow it.':'Kept in this browser'+(R.some(([,r])=>r.desk)?'; choices made by the desk are marked.':'.'))+'</p>'+
+  (R.length?'<ul class="wk-bin-list">'+R.map(li).join('')+'</ul>':'<p>Nothing organised yet. Every item has ⋯ for its signal, the areas it feeds, and archive or bin.</p>')+'</section>';}
+const settingsPanelOrg=settingsPanel;
+settingsPanel=function(...a){settingsPanelOrg(...a);if(document.getElementById('org-box-set'))return;const h=settingsDialog.querySelector('.set-sec');if(h)h.insertAdjacentHTML('afterend',orgSettingsSection());else settingsDialog.insertAdjacentHTML('beforeend',orgSettingsSection());};
+function refreshOrgSettings(){if(settingsDialog.open){const b=document.getElementById('org-box-set');if(b)b.outerHTML=orgSettingsSection();}}

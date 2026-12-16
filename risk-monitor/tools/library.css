@@ -1575,3 +1575,21 @@ font-size:.88rem}
 .mon-title{display:inline;font-size:14px;font-weight:650;color:var(--ink)}
 .mon-list .lib-src{margin:0 0 0 6px;font-size:12px}
 .link-disarmed{text-decoration:line-through;cursor:not-allowed}
+
+/* Organiser */
+.org-btn{border:0;background:transparent;color:var(--muted);font:700 15px/1 inherit;letter-spacing:1px;min-width:30px;height:26px;border-radius:6px;cursor:pointer;padding:0 6px;flex:none}
+.org-btn:hover,.org-btn:focus-visible{background:#eef0f2;color:var(--ink)}
+.org-has-abs{position:relative;padding-right:34px}
+.org-abs{position:absolute;top:6px;right:4px}
+.incident-title-row .org-btn,.brief-card-meta .org-btn,.mon-item-top .org-btn{margin-left:auto}
+.org-note{margin:8px 0 4px;padding:6px 10px;background:#f6f7f9;border-radius:8px}
+.org-box{display:grid;gap:14px;max-width:620px}
+.org-box h4{margin:0 0 6px;font-size:14px}
+.org-sig{border-left:3px solid var(--red,#c00);padding:2px 0 2px 12px}
+.org-sig h3{margin:2px 0 4px;font-size:17px}
+.org-kind{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.org-state{margin:6px 0 0}
+.org-areas ul{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.org-areas li label{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.org-here{margin-left:auto;font-size:11.5px;font-weight:700;color:#0b6b3a;background:#e8f5ee;border-radius:999px;padding:2px 8px}
+.org-bin{display:flex;gap:6px;margin-top:8px}.org-bin input{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;font:inherit}

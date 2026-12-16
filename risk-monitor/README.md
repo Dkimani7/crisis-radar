@@ -779,3 +779,22 @@ The intelligence sequence: add a topic to watch, then retrieve information for i
   - "Spanish payment infrastructure" (Third parties: Redsys, Bizum, Iberpay, SNCE, Servired);
   - "Hormuz shipping" (Geopolitics).
 - **Security:** see `SECURITY.md`. `tests/shell.js` checks the files against the content filter and checks the shell's integrity.
+
+## Organiser: every item, every section (16 Dec 2026)
+
+Every item on every Crisis page has **⋯**. This covers Incidents, Key topics (briefings, news rows, Monitored rows), the Calendar, All Signals, the Front page and Wargames (in its ⋯ menu as "Signal and areas…"). ⋯ opens the organiser, which shows:
+- **The signal behind the item:** its kind and ID (Crisis signal R107, Bank incident BV186, Calendar event E21, Reference case…), date, rating and **Open the signal →**. Briefing items without a record show "Briefing item".
+- **Areas it feeds:** every page where the item appears. This is worked out by building each Crisis page off-screen; for example, R107 feeds Incidents › In focus, Third party and All, Key topics › Third parties and Cyber, and All Signals.
+  - **Keep only in <this page>:** leave the item in one area only.
+  - **Untick and Save areas:** take it out of some areas.
+  - **Show in every area again:** undo either.
+- **Set aside everywhere:** Archive, Hide, or Bin with a reason.
+
+Pages note how many items were taken off them. **Settings › Organiser** lists every choice, with **Bring back everywhere**.
+
+Where choices are kept:
+- **Workshop:** saved into the file, in the **Organiser** sheet (Key, Title, Signal, Action, Comment, Hidden from, Kept only in, Date). Published copies follow it.
+- **Reader copy:** kept in that browser only.
+- Wargames counts and topic lists follow the choices.
+
+Test: `node tests/organiser.js <project dir> <out dir>`.
