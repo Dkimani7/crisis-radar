@@ -99,7 +99,7 @@ const RISKS=['Geopolitics','Reputational & conduct','Cyber, Fraud & AI-related r
  // Geopolitics on one page; no topic page leaves signals out
  await p.evaluate(()=>navigate('#crisis/intelligence/geopolitics'));await p.waitForTimeout(200);
  const geo=await p.evaluate(()=>{const o={b:document.querySelectorAll('.geo-group .intel-card').length,c:document.querySelectorAll('.geo-side li').length};document.querySelector('[data-kt-view="news"]').click();o.n=document.querySelectorAll('.kt-news .kt-item').length;o.s=document.querySelectorAll('.kt-new-band [data-kt-goto]').length;document.querySelector('[data-kt-view="intel"]').click();return o;});
- log(geo.b===9&&geo.c>0&&geo.n>0&&geo.s>0,`Geopolitics on one page: ${geo.b} briefings in full, ${geo.c} checkpoints, news tab ${geo.n} reports, ${geo.s} edition signals in the New this edition strip`);
+ log(geo.b===8&&geo.c>0&&geo.n>0&&geo.s>0,`Geopolitics on one page: ${geo.b} briefings in full, ${geo.c} checkpoints, news tab ${geo.n} reports, ${geo.s} edition signals in the New this edition strip`);
  log(await p.evaluate(()=>intelligenceBriefs(cyberTopic).length===signals.filter(s=>matchesCrisisTopic(s,cyberTopic)).length),'Cyber, Fraud & AI page shows every cyber signal in the edition');
  await p.evaluate(()=>navigate('#crisis/incidents?group=Third%20party'));await p.waitForTimeout(150);
  log(await p.locator('a[href="#crisis/providers"]').count()>0,'Incidents → Third party links to the provider register');

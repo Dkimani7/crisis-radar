@@ -5,7 +5,7 @@ Takes the election and policy items from that review that the workbook did not y
 The sources were not re-opened in this session (the network policy blocks direct page reads), so archive rows are marked
 "Unverified (per desk political review; primary source cited)". Corrections to existing rows (Chile governor date, Spain seats, market
 desk notes) are made in seed_dec10.py, which owns those rows.
-1. Briefs: "Santander footprint: political and banking risk" (Elections group).
+1. Briefs: "Santander footprint: political and banking risk" (Elections group); removed again by seed_zzzzz_elections_scope.py (bank tax and policy, not geopolitics).
 2. Events: E41-E45 (election and fiscal checkpoints).
 3. 2026 Signals archive: dated political and banking-policy items.
 Idempotent."""
