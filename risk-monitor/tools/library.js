@@ -2442,11 +2442,13 @@ const capitalNews=()=>`<div class="capital-news">
   <div class="cap-news-kpi"><strong>−4.1%</strong><span>Aggregate CET1 requirement for the largest US banks, combined reforms</span></div>
   <div class="cap-news-kpi"><strong>1 Jan 2028</strong><span>US effective date, with transitions for some provisions</span></div>
  </div>
+ <div class="cap-news-body">
+ <div class="cap-news-text">
  <p><strong>Executive summary.</strong> The Fed, OCC and FDIC finalised the US risk-based capital framework. The Fed separately recalibrated the US G-SIB surcharge. The Fed estimates a modest increase from Basel III alone for the largest banks. Lower surcharges and stress-test changes more than offset that increase.</p>
  <p><strong>Santander read-through.</strong> The US intermediate holding company and the US bank are each measured against their own requirements and binding constraints. The G-SIB surcharge reduction applies to US G-SIB holding companies. The aggregate estimate does not quantify Santander US headroom or any change to the Group’s ECB requirements.</p>
- <details class="cap-news-details">
-  <summary>View impact by bank group, policy changes and sources</summary>
-  <h3>CET1 requirements including buffers</h3>
+ </div>
+ <aside class="cap-news-side" aria-label="Change in required CET1 by bank group">
+  <h3>Change in required CET1, incl. buffers</h3>
   <dl class="cap-news-decomp">
    <dt>Basel III rule · largest, most internationally active banks</dt><dd>+0.4%</dd>
    <dt>G-SIB surcharge · same group</dt><dd>−3.9%</dd>
@@ -2456,6 +2458,10 @@ const capitalNews=()=>`<div class="capital-news">
    <dt>Combined · smaller bank holding companies</dt><dd>−7.9%</dd>
   </dl>
   <p class="meta">Fed estimates are relative changes in aggregate required CET1. The dollar figure is the FT’s estimate of potential capacity. Actual distributions or lending depend on bank decisions and binding constraints.</p>
+ </aside>
+ </div>
+ <details class="cap-news-details">
+  <summary>View policy changes and sources</summary>
   <ul>
    <li><strong>Risk-based capital.</strong> The final approach simplifies the risk-based stacks for large banks. The FT reports changes to mortgage and credit-insurance treatment following consultation. For other large banks, recognition of accumulated other comprehensive income partly offsets relief from revised standardised risk weights.</li>
    <li><strong>Systemic surcharge.</strong> The Fed indexes the fixed coefficients in its US-specific method to a three-year moving average of nominal GDP, moderating the effect of economic growth on surcharge scores.</li>

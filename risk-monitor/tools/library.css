@@ -1677,3 +1677,12 @@ tr.kt-flash>td{background:#e6f4ec!important;transition:background .4s}
 @media (max-width:700px){.kt-sub>summary{flex-wrap:wrap}.kt-sub-latest{max-width:100%;margin-left:28px;text-align:left}}
 .kt-sig-table .kt-sr-more{display:inline;border:0;background:none;padding:0;margin:4px 0 0;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .kt-sig-table .lib-unverified{font-size:12px}
+
+/* Capital News lead: use the right-hand side for the bank-group figures instead of leaving it empty */
+.cap-news-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:14px 28px;align-items:start}
+.cap-news-text p:first-child{margin-top:0}
+.cap-news-side{padding:12px 14px;border-radius:10px;background:var(--cn-muted);color:#254d43}
+.cap-news-side h3{font-size:.95rem;margin:0 0 .3rem}
+.cap-news-side .cap-news-decomp{margin:.4rem 0;font-size:.9rem;gap:5px 12px}
+.cap-news-side .meta{font-size:.76rem;margin:.4rem 0 0}
+@media(max-width:760px){.cap-news-body{grid-template-columns:1fr}}

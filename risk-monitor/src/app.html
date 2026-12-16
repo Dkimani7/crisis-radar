@@ -2158,6 +2158,15 @@ tr.kt-flash>td{background:#e6f4ec!important;transition:background .4s}
 @media (max-width:700px){.kt-sub>summary{flex-wrap:wrap}.kt-sub-latest{max-width:100%;margin-left:28px;text-align:left}}
 .kt-sig-table .kt-sr-more{display:inline;border:0;background:none;padding:0;margin:4px 0 0;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .kt-sig-table .lib-unverified{font-size:12px}
+
+/* Capital News lead: use the right-hand side for the bank-group figures instead of leaving it empty */
+.cap-news-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:14px 28px;align-items:start}
+.cap-news-text p:first-child{margin-top:0}
+.cap-news-side{padding:12px 14px;border-radius:10px;background:var(--cn-muted);color:#254d43}
+.cap-news-side h3{font-size:.95rem;margin:0 0 .3rem}
+.cap-news-side .cap-news-decomp{margin:.4rem 0;font-size:.9rem;gap:5px 12px}
+.cap-news-side .meta{font-size:.76rem;margin:.4rem 0 0}
+@media(max-width:760px){.cap-news-body{grid-template-columns:1fr}}
 </style>
 <body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
@@ -6596,11 +6605,13 @@ const capitalNews=()=>`<div class="capital-news">
   <div class="cap-news-kpi"><strong>−4.1%</strong><span>Aggregate CET1 requirement for the largest US banks, combined reforms</span></div>
   <div class="cap-news-kpi"><strong>1 Jan 2028</strong><span>US effective date, with transitions for some provisions</span></div>
  </div>
+ <div class="cap-news-body">
+ <div class="cap-news-text">
  <p><strong>Executive summary.</strong> The Fed, OCC and FDIC finalised the US risk-based capital framework. The Fed separately recalibrated the US G-SIB surcharge. The Fed estimates a modest increase from Basel III alone for the largest banks. Lower surcharges and stress-test changes more than offset that increase.</p>
  <p><strong>Santander read-through.</strong> The US intermediate holding company and the US bank are each measured against their own requirements and binding constraints. The G-SIB surcharge reduction applies to US G-SIB holding companies. The aggregate estimate does not quantify Santander US headroom or any change to the Group’s ECB requirements.</p>
- <details class="cap-news-details">
-  <summary>View impact by bank group, policy changes and sources</summary>
-  <h3>CET1 requirements including buffers</h3>
+ </div>
+ <aside class="cap-news-side" aria-label="Change in required CET1 by bank group">
+  <h3>Change in required CET1, incl. buffers</h3>
   <dl class="cap-news-decomp">
    <dt>Basel III rule · largest, most internationally active banks</dt><dd>+0.4%</dd>
    <dt>G-SIB surcharge · same group</dt><dd>−3.9%</dd>
@@ -6610,6 +6621,10 @@ const capitalNews=()=>`<div class="capital-news">
    <dt>Combined · smaller bank holding companies</dt><dd>−7.9%</dd>
   </dl>
   <p class="meta">Fed estimates are relative changes in aggregate required CET1. The dollar figure is the FT’s estimate of potential capacity. Actual distributions or lending depend on bank decisions and binding constraints.</p>
+ </aside>
+ </div>
+ <details class="cap-news-details">
+  <summary>View policy changes and sources</summary>
   <ul>
    <li><strong>Risk-based capital.</strong> The final approach simplifies the risk-based stacks for large banks. The FT reports changes to mortgage and credit-insurance treatment following consultation. For other large banks, recognition of accumulated other comprehensive income partly offsets relief from revised standardised risk weights.</li>
    <li><strong>Systemic surcharge.</strong> The Fed indexes the fixed coefficients in its US-specific method to a three-year moving average of nominal GDP, moderating the effect of economic growth on surcharge scores.</li>
