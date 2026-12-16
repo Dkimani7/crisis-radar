@@ -35,7 +35,13 @@ for(const f of ['index.html','dist/Crisis Management.html']){
  await p.evaluate(()=>navigate('#crisis/incidents'));await p.waitForTimeout(400);
  const fo=await p.evaluate(()=>({tabs:[...document.querySelectorAll('.incident-subnav a')].map(a=>a.textContent),cur:(document.querySelector('.incident-subnav a[aria-current]')||{}).textContent,seq:[...document.querySelectorAll('#main .inc-focus-group, #main .incident-brief h3')].map(h=>(h.tagName==='H4'?'#':'')+h.textContent)}));
  const gS=fo.seq.findIndex(x=>/^#Santander/.test(x)),gO=fo.seq.findIndex(x=>/^#Other banks/.test(x));
- L(fo.tabs[0]==='In focus'&&fo.tabs[1]==='Santander'&&fo.cur==='In focus'&&gS===0&&gO>1&&/Santander/.test(fo.seq[1])&&/Redsys/.test(fo.seq[gO+1])&&/Caixa/.test(fo.seq[gO+2]),f+': Incidents opens on "In focus" (before Santander): Santander incidents first, then other banks and providers led by Redsys and Caixa',fo.seq);
+ L(fo.tabs[0]==='In focus'&&fo.tabs[1]==='Santander'&&fo.cur==='In focus'&&gS===0&&gO>1&&fo.seq.slice(1,gO).some(x=>/Redsys/.test(x))&&fo.seq.slice(1,gO).some(x=>/Santander/.test(x))&&/Caixa/.test(fo.seq[gO+1]),f+': Incidents opens on "In focus" (before Santander): Santander and likely in scope first (Redsys included), then other banks led by Caixa',fo.seq);
+ const st=await p.evaluate(()=>[...document.querySelectorAll('.incident-brief')].map(a=>(a.querySelector('.inc-state')||{}).textContent||'none'));
+ L(st.length>0&&st.every(x=>/^(Active|Resolved|TBD)$/.test(x)),f+': every incident card carries an Active, Resolved or TBD flag',st);
+ await p.evaluate(()=>navigate('#crisis/intelligence/geopolitics'));await p.waitForTimeout(400);
+ const kt=await p.evaluate(()=>{const r=[...document.querySelectorAll('#main details.kt-item')],first=r[0];const closed=r.every(d=>!d.open);if(first)first.open=true;
+  return {n:r.length,closed,heads:[...document.querySelectorAll('#main .geo-group > h3')].map(h=>h.textContent),first:first&&first.querySelector('.kt-title').textContent,more:!!(first&&[...first.querySelectorAll('summary,button,span')].some(x=>/View more/.test(x.textContent)))};});
+ L(kt.n>=9&&kt.closed&&kt.heads.join('|')==='Wars & trade|Elections'&&kt.first==='Middle East conflict'&&kt.more,f+': Key topics opens on the overview (rows closed, grouped by section); a row opens the card, which keeps View more',kt);
  await p.evaluate(()=>navigate('#home'));await p.waitForTimeout(300);
  L(/Active threat/i.test(fp.hero)&&/Redsys/.test(fp.hero)&&/Next checkpoint/.test(fp.hero),f+': dark panel shows the active threat, with the next checkpoint below',fp.hero.slice(0,120));
 

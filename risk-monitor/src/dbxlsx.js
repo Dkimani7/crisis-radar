@@ -43,6 +43,8 @@ const SIGNALS = [
  ['Incident Nature','incidentNature','e.g. Data leak and regulatory probe. Required for the Incidents page.'],
  ['Incident Figures','incidentFigures','Impact shown on the incident card, e.g. ~15 million internal files reported. Optional.'],
  ['Incident Tags','incidentTags','Risk tags on the incident card: Cyber, Fraud, Operational, Third party, Physical & Environmental, separated by " | ". Optional (worked out from the nature if blank).'],
+ ['Incident Status','incidentStatus','Active, Resolved or TBD: the flag on the incident card. Active = still unfolding; Resolved = restored or closed with nothing open; TBD = not confirmed or no update since first reports.'],
+ ['Santander Scope','santanderScope','Why Santander is likely affected although not named, e.g. a shared utility such as Redsys or Pix. Puts the incident in the Santander group on Incidents. Optional.'],
  ['Dashboard','board','TRUE puts the signal on the dashboard at the next publication: Executive view, key topics, Incidents, Map, topic pages and front page. (Older workbooks call this column Board Material.)'],
  ['PDF Report','pdf','TRUE puts the signal in the PDF report at the next publication.'],
  ['PDF Order','pdfOrder','Position in the PDF report (1, 2, 3 …). Optional.'],
@@ -72,7 +74,7 @@ const EVENTS = [
  ['Linked Signal','related','Signal ID this event relates to.'],['Extra Topics','extraTopics','Crisis risks this event also belongs to, separated by " | ".'],['Region','region','Region-wide checkpoint for the Map region breakdown, e.g. Europe. Optional.']];
 const VICTIMS = [['Incident ID','id','BV + number.'],['Record Status','recordStatus','active or retired'],['Bank','title','Bank or banks affected.'],['Description','text',''],
  ['Date','date','e.g. 30 Sep 2026'],['Date Label','dateLabel','Optional'],['Place','place',''],['Attack Type','type','e.g. Intrusion, Data breach'],['Why It Matters','reason',''],
- ['Source','source',''],['Sources','sources','One per line: Outlet | URL'],['Linked Signal','related','Optional']];
+ ['Source','source',''],['Sources','sources','One per line: Outlet | URL'],['Linked Signal','related','Optional'],['Incident Status','incidentStatus','Active, Resolved or TBD.'],['Santander Scope','santanderScope','Why Santander is likely affected though not named. Optional.']];
 const FRONT = [['Date','date','YYYY-MM-DD. Days to go are calculated from the edition date.'],['Kind','kind','e.g. Crisis checkpoint, Consultation closes'],['Title','title',''],['Opens','area','crisis or radar'],['Record ID','record','Event or radar item opened on click.']];
 const INTEL = [['Topic','topic','One of the six crisis risks'],['Group','group','Heading the card sits under.'],['Title','title',''],['Summary','summary',''],['Signal IDs','ids','Separated by " | "'],['Event IDs','eventIds','Separated by " | "']];
 const BRIEFS = [['Group','group','e.g. Wars & trade, Elections'],['Title','title',''],['Tone','tone','Colour theme: energy, spain, us, brazil or blank.'],['Summary','summary',''],['Metrics','metrics','One per line: Label | Value'],['Facts','facts','One per line: Label | Detail (a label starting "19 Nov" sorts by date)'],['Sources','sources','One per line: Label | URL']];
@@ -245,7 +247,7 @@ function fromSheets(book){
     if(o.published && isNaN(new Date(o.published))) flag(sheet,n,'First Publication Date','"'+o.published+'" is not a date.');
     return {id:o.id, title:o.title, text:o.text, level:o.level, source:o.source, date:o.date, type:o.type, areas, geos:list(o.geos), place:o.place, stage:o.stage, reason:o.reason, sources, tags:list(o.tags), relevance:o.relevance, published:o.published,
       santanderCountries:sc, theme:o.theme, entity:list(o.entity), role:o.role, peerGroup:list(o.peerGroup), thirdParties:list(o.thirdParties), edition_date:o.edition_date, _direct:bool(o.direct), _peerView:bool(o.peerView), _peers:list(o.peers),
-      ...(o.incidentNature?{incidentGroup:o.incidentGroup, incidentUnits:list(o.incidentUnits), incidentNature:o.incidentNature, incidentFigures:o.incidentFigures||'', incidentTags:list(o.incidentTags)}:{}),
+      ...(o.incidentNature?{incidentGroup:o.incidentGroup, incidentUnits:list(o.incidentUnits), incidentNature:o.incidentNature, incidentFigures:o.incidentFigures||'', incidentTags:list(o.incidentTags)}:{}), ...(o.incidentStatus?{incidentStatus:o.incidentStatus}:{}), ...(o.santanderScope?{santanderScope:o.santanderScope}:{}),
       ...(bool(o.board)?{board:true}:{}), ...(o.assessment?{assessment:o.assessment}:{}), ...(o.shortTitle?{shortTitle:o.shortTitle}:{}), ...(o.region?{region:o.region}:{}),
       ws:(o.ws||'New'), ...(bool(o.pdf)?{pdf:true}:{}), ...(o.pdfOrder!==''&&!isNaN(Number(o.pdfOrder))?{pdfOrder:Number(o.pdfOrder)}:{}), ...(o.deskNote?{deskNote:o.deskNote}:{}), ...(list(o.deskTopics).length?{deskTopics:list(o.deskTopics)}:{}), ...(o.frontOrder!==''&&!isNaN(Number(o.frontOrder))?{frontOrder:Number(o.frontOrder)}:{})};
   }).filter(Boolean); };
@@ -276,7 +278,7 @@ function fromSheets(book){
     if(e.endDate && (!/^\d{4}-\d{2}-\d{2}$/.test(e.endDate) || e.endDate<e.date)) flag('Events',e._n,'End Date','"'+e.endDate+'" should be YYYY-MM-DD, on or after Date.');
     if(e.time && !/^\d{1,2}:\d{2}$/.test(e.time)) flag('Events',e._n,'Time','"'+e.time+'" should be HH:MM.');
     return clean({id:e.id, title:e.title, text:e.text, date:e.date, endDate:e.endDate, time:e.time, dateLabel:e.dateLabel, place:e.place, source:e.source, related:e.related||null, sources:lines(e.sources), recordStatus:e.recordStatus||'active', region:e.region}); });
-  const bv = S['Bank incidents'].rows.map(r=>obj(VICTIMS,r)).filter(v=>v.id).map(v=>clean({id:v.id, title:v.title, text:v.text, date:v.date, dateLabel:v.dateLabel, place:v.place, type:v.type, reason:v.reason, source:v.source, sources:lines(v.sources), related:v.related||null, recordStatus:v.recordStatus||'active'}));
+  const bv = S['Bank incidents'].rows.map(r=>obj(VICTIMS,r)).filter(v=>v.id).map(v=>clean({id:v.id, title:v.title, text:v.text, date:v.date, dateLabel:v.dateLabel, place:v.place, type:v.type, reason:v.reason, source:v.source, sources:lines(v.sources), related:v.related||null, recordStatus:v.recordStatus||'active', incidentStatus:v.incidentStatus, santanderScope:v.santanderScope}));
   const country = {}; S['Country notes'].rows.forEach(r=>{ const c = r.get('Country'); if(c) country[c==='All markets'?'_all':c] = r.get('Note'); });
   const sums = e => Object.fromEntries(SUMMARY_TABS.map(t=>[t, e['summary:'+t]||'']).filter(([,v])=>v));
   const crisisEdition = {label:E.label, window:E.window, start:E.start, date:E.date, asOf:E.asOf,

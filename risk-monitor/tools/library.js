@@ -2721,7 +2721,8 @@ frontPicks=function(){const p=signals.filter(s=>s.frontOrder);
   return h.slice(0,i)+panel+h.slice(j+10);};}
 
 /* ===== Incidents · In focus (15 Dec 2026): the first tab and the default view.
-   Santander: every Santander incident (edition signals and the bank-incident register), whatever its rating, but not
+   Santander: every Santander incident (edition signals and the bank-incident register), whatever its rating, plus incidents
+   where Santander is likely in scope (Santander Scope column: shared utilities such as Redsys or Pix), but not
    business-as-usual news (tax, labour talks, appointments, results). Other banks and providers: edition incidents rated
    Watch, High or Critical. Recency alone does not qualify an item. Santander first, then the others; newest first in each. ===== */
 if(!incidentGroups.includes('In focus'))incidentGroups.unshift('In focus');
@@ -2729,7 +2730,7 @@ const selIncFocusBase=selectedIncidentGroup;
 selectedIncidentGroup=function(){return crisisCalendarParams().get('group')?selIncFocusBase():'In focus';};
 const FOCUS_MAX=16;
 function incFocusDate(it){const d=Date.parse(String(it.published||'').slice(0,10))||Date.parse(it.date)||0;return d;}
-function incIsSantander(it){const c=incidentClassification(it);if(String(it.id).startsWith('BV'))return /santander/i.test(String(it.title||''));return !!((c&&c[0]==='Santander')||it.direct===true||it.direct==='TRUE'||it.relevance==='direct');}
+function incIsSantander(it){if(it&&it.santanderScope)return true;const c=incidentClassification(it);if(String(it.id).startsWith('BV'))return /santander/i.test(String(it.title||''));return !!((c&&c[0]==='Santander')||it.direct===true||it.direct==='TRUE'||it.relevance==='direct');}
 // an incident, not business-as-usual news: register records always; signals whose incident tags name a threat or conduct event
 function incNotBAU(it){if(String(it.id).startsWith('BV'))return it.recordStatus!=='retired';return /Cyber|Fraud|AI|Operational|Third party|Physical|AML|Conduct|Data/i.test([].concat(it.incidentTags||[]).join(' '));}
 function incInFocus(it){if(!incNotBAU(it))return false;if(incIsSantander(it))return true;return signals.includes(it)&&/^(Critical|High|Watch)$/.test(it.level||'');}
@@ -2743,9 +2744,68 @@ incidentReports=function(){
 const crisisIncidentsFocus=crisisIncidents;
 crisisIncidents=function(){const h=crisisIncidentsFocus.apply(this,arguments);if(selectedIncidentGroup()!=='In focus')return h;
  const rows=incidentReports(),nS=rows.filter(r=>incIsSantander(r.item)).length,CARD='<article class="tile intel-card fact-brief geopolitics-brief neutral incident-brief">';
- let out=h.replace(/(<h3 class="section">In focus <span class="meta">[^<]*<\/span><\/h3>)/,'$1<p class="meta inc-focus-note">Santander: every incident on record (outages, cyber, fraud, conduct), whatever its rating; routine news such as tax votes, labour talks or appointments is left out. Other banks and providers: high-impact incidents in this edition (Watch, High or Critical). Newest first in each group.</p>');
+ let out=h.replace(/(<h3 class="section">In focus <span class="meta">[^<]*<\/span><\/h3>)/,'$1<p class="meta inc-focus-note">Santander and likely in scope: every Santander incident on record (outages, cyber, fraud, conduct), whatever its rating, and incidents at shared infrastructure Santander’s customers use, such as Redsys or Pix; routine news such as tax votes, labour talks or appointments is left out. Other banks and providers: high-impact incidents in this edition (Watch, High or Critical). Newest first in each group.</p>');
  const at=n=>{let i=-1;for(let k=0;k<=n;k++){i=out.indexOf(CARD,i+1);if(i<0)return -1;}return i;};
  const h4=t=>'<h4 class="inc-focus-group">'+t+'</h4>';
  const iO=nS<rows.length?at(nS):-1;if(iO>=0)out=out.slice(0,iO)+h4('Other banks and providers · '+(rows.length-nS))+out.slice(iO);
- const iS=nS?at(0):-1;if(iS>=0)out=out.slice(0,iS)+h4('Santander · '+nS)+out.slice(iS);
+ const iS=nS?at(0):-1;if(iS>=0)out=out.slice(0,iS)+h4('Santander and likely in scope · '+nS)+out.slice(iS);
  return out;};
+
+/* ===== Incidents: status flag (16 Dec 2026). Every incident card shows Active, Resolved or TBD (Incident Status column in
+   Signals and Bank incidents). Active = still unfolding; Resolved = restored or closed with nothing open; TBD = not confirmed
+   or no update since the first reports. Blank status reads TBD. Incidents where Santander is likely in scope though not named
+   (Santander Scope column) say why under the byline. ===== */
+const INC_STATE={active:['Active','inc-state-active'],resolved:['Resolved','inc-state-resolved'],tbd:['TBD','inc-state-tbd']};
+function incState(it){const k=String(it&&it.incidentStatus||'').trim().toLowerCase();return INC_STATE[k]||INC_STATE.tbd;}
+function incStateBadge(it){const [l,c]=incState(it);return '<span class="inc-state '+c+'" title="Incident status: '+l+'">'+l+'</span>';}
+const incidentCardState=incidentCard;
+incidentCard=function(item,classification,full){let h=incidentCardState.apply(this,arguments);
+ h=h.replace('<div class="incident-byline">','<div class="incident-byline">'+incStateBadge(item)+' ');
+ if(item.santanderScope)h=h.replace(/(<div class="incident-byline">[\s\S]*?<\/div>)/,'$1<p class="inc-scope"><b>Santander likely in scope.</b> '+esc(item.santanderScope)+'</p>');
+ return h;};
+
+/* ===== Key topics: overview first (16 Dec 2026). Every topic page opens on a one-line-per-item overview, grouped in
+   sections (Geopolitics: its briefing groups; Physical: one row per hazard; the signal topics: by theme). A row opens the
+   card shown before; "View more" or "Read more" in the card gives the full detail. Rows keep their open state across
+   re-renders; "Expand all" opens every row. ===== */
+const KT_OPEN=new Set();
+function ktTheme(topic,s,text){
+ if(/^Cyber/.test(topic)){const t=[].concat(s&&s.incidentTags||[]).join(' ')+' '+text;
+  if(/deep ?fake|\bAI\b|voice clon/i.test(t))return 'AI-enabled fraud';
+  if(/scam|Pix|diverted|stolen funds|wire/i.test(t))return 'Fraud';
+  if(/claim|leak|data|breach|exfiltrat|cards? exposed/i.test(t))return 'Data leaks and claims';
+  if(/fraud/i.test(t))return 'Fraud';
+  return 'Attacks and outages';}
+ return s&&(s.relevance==='direct'||s.santanderScope||s.direct===true)?'Santander':'Peers, providers and sector';}
+const KT_THEME_ORDER=['Santander','Attacks and outages','Data leaks and claims','Fraud','AI-enabled fraud','Peers, providers and sector'];
+function ktRow(key,title,flag,date,line,body){
+ return '<details class="kt-item" data-kt="'+esc(key)+'"'+(KT_OPEN.has(key)?' open':'')+'><summary class="kt-row"><span class="kt-caret" aria-hidden="true"></span><b class="kt-title">'+esc(title)+'</b>'+
+  (flag?'<span class="kt-flag'+(/new|update/i.test(flag)?' kt-new':'')+'">'+esc(flag)+'</span>':'')+(date?'<time>'+esc(date)+'</time>':'')+(line?'<span class="kt-line">'+esc(line)+'</span>':'')+'</summary><div class="kt-body">'+body+'</div></details>';}
+const crisisIntelOverview=crisisIntel;
+crisisIntel=function(topic){const html=crisisIntelOverview(topic);
+ if(!executiveRiskTypes.includes(topic)||typeof document==='undefined')return html;
+ const T=document.createElement('template');T.innerHTML=html;const C=T.content,txt=el=>el?el.textContent.replace(/\s+/g,' ').trim():'';let n=0;
+ // Geopolitics: each briefing card becomes a row inside its group
+ C.querySelectorAll('.geo-group:not(.ph-topic) > article.geopolitics-brief').forEach(a=>{const title=txt(a.querySelector('h3'));
+  const fr=a.querySelector('.crisis-freshness'),flag=txt(fr&&fr.querySelector('.status')),date=txt(fr&&fr.querySelector('time'));
+  const kp=[...a.querySelectorAll('.geopolitics-metrics > div')].slice(0,2).map(d=>txt(d.querySelector('dt'))+': '+txt(d.querySelector('dd'))).join(' · ');
+  const line=kp||txt(a.querySelector('.geopolitics-summary')).replace(/^Executive summary\s*/,'').slice(0,150);
+  const w=document.createElement('div');w.innerHTML=ktRow(topic+'|'+title,title,flag,date,line,'');const d=w.firstChild;a.replaceWith(d);d.querySelector('.kt-body').appendChild(a);n++;});
+ // Physical: each hazard keeps its heading and line; its incidents and news open on demand
+ C.querySelectorAll('.ph-topic').forEach(sec=>{const sp=sec.querySelector(':scope > .ph-split');if(!sp)return;const title=txt(sec.querySelector('h3'));
+  const counts=[...sp.querySelectorAll('.ph-col > h4')].map(txt).join(' · ');
+  const w=document.createElement('div');w.innerHTML=ktRow(topic+'|'+title,'Incidents and outlook','',counts,'','');const d=w.firstChild;sp.replaceWith(d);d.querySelector('.kt-body').appendChild(sp);n++;});
+ // signal topics: the cards are regrouped by theme, one row each
+ const cards=[...C.querySelectorAll('.brief-group .brief-grid > article.brief-card')];
+ if(cards.length){const groups={};
+  cards.forEach(a=>{const title=txt(a.querySelector('h4')),s=signals.find(x=>(x.shortTitle||x.title)===title||x.title===title);
+   const th=ktTheme(topic,s,title+' '+txt(a.querySelector('p')));(groups[th]=groups[th]||[]).push(ktRow(topic+'|'+title,title,txt(a.querySelector('.brief-flag')),txt(a.querySelector('.brief-card-meta time')),'','<div class="kt-card">'+a.outerHTML+'</div>'));n++;});
+  const out=document.createElement('div');out.className='kt-sections';
+  out.innerHTML=Object.keys(groups).sort((a,b)=>KT_THEME_ORDER.indexOf(a)-KT_THEME_ORDER.indexOf(b)).map(g=>'<section class="kt-section"><h3>'+esc(g)+' <span class="meta">'+groups[g].length+'</span></h3>'+groups[g].join('')+'</section>').join('');
+  const first=C.querySelector('.brief-group');first.replaceWith(out);C.querySelectorAll('.brief-group').forEach(x=>{if(x.querySelector('.brief-card'))x.remove();});}
+ if(n){const bar='<div class="kt-overview-bar"><span><b>Overview</b> · '+n+' items monitored · open a row for its card, then “View more” or “Read more” for the detail</span><button type="button" class="kt-all" data-kt-all>'+(n&&KT_OPEN.size>=n?'Collapse all':'Expand all')+'</button></div>';
+  const ex=C.querySelector('.topic-exec');if(ex)ex.insertAdjacentHTML('afterend',bar);}
+ return T.innerHTML;};
+document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('.kt-item'))return;d.open?KT_OPEN.add(d.dataset.kt):KT_OPEN.delete(d.dataset.kt);
+ const all=[...document.querySelectorAll('details.kt-item')],b=document.querySelector('[data-kt-all]');if(b)b.textContent=all.every(x=>x.open)?'Collapse all':'Expand all';},true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kt-all]');if(!b)return;e.preventDefault();const all=[...document.querySelectorAll('details.kt-item')],open=!all.every(x=>x.open);all.forEach(x=>{x.open=open;});});

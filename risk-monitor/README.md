@@ -419,12 +419,30 @@ The **Workshop** is the tools icon next to the gear. It is the one place that de
 ## Incidents · In focus (15 Dec 2026)
 
 "In focus" is the first Incidents tab, before Santander, and the page opens on it. It shows two groups:
-- **Santander:** every Santander incident on record, from edition signals and the bank-incident register, whatever its rating: outages, cyber, fraud, data, conduct. Business-as-usual news (tax votes, labour talks, appointments, results) is left out.
+- **Santander and likely in scope:** every Santander incident on record, from edition signals and the bank-incident register, whatever its rating: outages, cyber, fraud, data, conduct. It also includes incidents where Santander is likely affected though not named: shared utilities its customers use, set in the **Santander Scope** column (16 Dec 2026: Redsys card data R107/BV499, Redsys outage BV440, Pix outage BV342). The card says why. Business-as-usual news (tax votes, labour talks, appointments, results) is left out.
 - **Other banks and providers:** high-impact incidents in the edition (Watch, High or Critical) that are incidents, not routine news.
 
 Santander comes first, then the others, newest first in each group. Recency alone does not qualify an item.
 - **Front page:** the "Active threat" panel links straight here ("Incidents in focus →").
 - **Code:** `tools/library.js` ("Incidents · In focus"). Test: `tests/crisis_refresh.js`.
+
+## Incident status flag (16 Dec 2026)
+
+Every incident card shows **Active**, **Resolved** or **TBD**, from the **Incident Status** column (Signals, Published edition, Bank incidents):
+- **Active:** still unfolding: service still disrupted, money or data not recovered, cards being reissued, an investigation, extortion deadline, vote or court case open.
+- **Resolved:** service restored or case closed, with no open loss or follow-up reported.
+- **TBD:** not confirmed (a claim), or no update found since the first reports. A blank status reads TBD.
+
+Statuses were set on 16 Dec 2026 from the sources already on each record, in `tools/seed_zzzz_incident_status.py`; they are re-checked each edition. Of the 15 edition incidents: 9 Active, 4 Resolved, 2 TBD (the Huntington and HSBC claims). Of the 33 register records: 6 Active, 15 Resolved, 12 TBD.
+
+## Key topics: overview first (16 Dec 2026)
+
+Every Key topics page opens on an overview: one line per item monitored, grouped in sections. Geopolitics uses its briefing groups (Wars & trade, Elections). Physical & Environmental shows one row per hazard. The signal topics are grouped by theme: Cyber, Fraud & AI as attacks and outages, data leaks and claims, fraud, and AI-enabled fraud; the others as Santander, then peers, providers and sector. Each row shows the title, status label, date and, where there is one, a key-figure line.
+1. **Overview:** the rows.
+2. **Card:** opening a row shows the card that was shown before.
+3. **Detail:** "View more" or "Read more" in the card.
+
+"Expand all" opens every row; rows stay open across re-renders. Code: `tools/library.js` ("Key topics: overview first"); styles in `tools/library.css`. Test: `tests/crisis_refresh.js`.
 
 ## Front Page: actual threats before potential disruption (15 Dec 2026)
 

@@ -1503,3 +1503,32 @@ font-size:.88rem}
 .front-threat-links{display:flex;flex-wrap:wrap;gap:8px 22px}
 .inc-focus-note{margin:-4px 0 12px}
 .inc-focus-group{margin:18px 0 8px;font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5b6470)}
+/* Incidents: status flag */
+.inc-state{display:inline-block;border-radius:30px;padding:2px 9px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;vertical-align:1px;margin-right:4px}
+.inc-state-active{background:#fde8e7;color:#a11d1d;border:1px solid #f3b9b5}
+.inc-state-resolved{background:#e6f4ee;color:#0b6b50;border:1px solid #a9d8c4}
+.inc-state-tbd{background:#f1f1ee;color:#575a62;border:1px solid #d6d7d3}
+.inc-scope{margin:6px 0 0;font-size:13px;color:#7a3d00;background:#fff4e3;border-radius:8px;padding:6px 10px}
+/* Key topics: overview rows */
+.kt-overview-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 6px;font-size:13px;color:var(--muted)}
+.kt-overview-bar b{color:var(--ink)}
+.kt-all{font-size:12px;font-weight:700;padding:6px 12px}
+.kt-section{margin-top:22px}
+.kt-section>h3{font-size:14px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.kt-sections .kt-item+.kt-item,.geo-group .kt-item+.kt-item{border-top:0}
+.kt-item{border:1px solid var(--line);border-radius:12px;background:#fff;margin:0 0 8px}
+.kt-item[open]{border-color:#b9bcbf;box-shadow:0 4px 14px rgba(24,25,27,.06)}
+.kt-row{list-style:none;cursor:pointer;display:grid;grid-template-columns:18px minmax(0,1fr) auto auto;column-gap:10px;row-gap:2px;align-items:baseline;padding:12px 14px}
+.kt-row::-webkit-details-marker{display:none}
+.kt-caret{width:8px;height:8px;border-right:2px solid #575a62;border-bottom:2px solid #575a62;transform:rotate(-45deg);transition:transform .15s;align-self:center}
+.kt-item[open] .kt-caret{transform:rotate(45deg)}
+.kt-title{font-size:16px;letter-spacing:-.01em}
+.kt-flag{font-size:11px;font-weight:700;border-radius:30px;padding:2px 8px;background:#f1f1ee;color:#575a62;white-space:nowrap}
+.kt-flag.kt-new{background:#e3f4ef;color:#0b6b50}
+.kt-row time{font-size:12px;color:var(--muted);white-space:nowrap}
+.kt-line{grid-column:2/-1;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-body{padding:0 12px 12px}
+.kt-body>.geopolitics-brief,.kt-card>.brief-card{margin:0}
+.kt-card .brief-card:hover{transform:none}
+.ph-topic .kt-item{margin-top:10px}
+@media (max-width:640px){.kt-row{grid-template-columns:18px minmax(0,1fr)}.kt-flag,.kt-row time{grid-column:2}.kt-line{white-space:normal}}
