@@ -2254,8 +2254,35 @@ tr.kt-flash>td{background:#e6f4ec!important;transition:background .4s}
 .as-word-band b{font-weight:700;color:#5b2f80}
 .as-word-band span{flex:1 1 320px;min-width:0}
 .as-word-band small{flex-basis:100%;color:#6b5a7a}
+/* ===== Calendar (header icon): a plain square calendar icon beside Workshop and Settings; on the page, each date wears its
+   section's colour (the All Signals colours), with a dot that splits when two or three sections list the same date ===== */
+a.cal-icon{text-decoration:none}
+.cal-icon[aria-current=page]{background:var(--ink);color:var(--paper)}
+.gc-crisis{--gc:#8a2346;--gc-bg:#f6e8ee;--gc-ink:#6a1a36}
+.gc-news{--gc:#12594e;--gc-bg:#e1f0eb;--gc-ink:#0f4a41}
+.gc-radar{--gc:#6b4fa0;--gc-bg:#eee8f7;--gc-ink:#4f3a78}
+.gc2-news{--gc2:#12594e}.gc2-radar{--gc2:#6b4fa0}.gc3-radar{--gc3:#6b4fa0}
+.gc-page .crisis-calendar-tools .toolbar{flex-wrap:wrap}
+.gc-chips{flex-wrap:wrap}
+.gc-chip i{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--gc);margin-right:.42em;vertical-align:.04em}
+.gc-chip small{margin-left:.45em;font-size:.82em;opacity:.72;font-variant-numeric:tabular-nums}
+.gc-chip.active i{box-shadow:0 0 0 2px #fff}
+span.crisis-day-event.gc-dot,span.week-event.gc-dot{background:var(--gc-bg);color:var(--gc-ink)}
+span.crisis-day-event.gc-dot.past{background:#eff0ef;color:#525c58}
+span.crisis-day-event.gc-dot::before,span.week-event.gc-dot::before,.crisis-event-row.gc-dot .crisis-event-title::before,article.gc-dot>h4::before,article.gc-dot>button.link::before{
+ content:"";display:inline-block;width:.58em;height:.58em;border-radius:50%;margin-right:.4em;vertical-align:.06em;background:var(--gc)}
+:is(span.crisis-day-event,span.week-event).gc-dot[class*=" gc2-"]::before,.crisis-event-row.gc-dot[class*=" gc2-"] .crisis-event-title::before,article.gc-dot[class*=" gc2-"]>:is(h4,button.link)::before{
+ background:linear-gradient(90deg,var(--gc) 50%,var(--gc2) 50%)}
+:is(span.crisis-day-event,span.week-event).gc-dot[class*=" gc3-"]::before,.crisis-event-row.gc-dot[class*=" gc3-"] .crisis-event-title::before,article.gc-dot[class*=" gc3-"]>:is(h4,button.link)::before{
+ background:linear-gradient(90deg,var(--gc) 34%,var(--gc2) 34% 67%,var(--gc3) 67%)}
+.crisis-event-row.gc-dot .crisis-event-date{color:var(--gc)}
+@media(max-width:580px){span.crisis-day-event.gc-dot{background:var(--gc)}span.crisis-day-event.gc-dot.past{background:#737e79}span.crisis-day-event.gc-dot::before{content:none}}
+/* phone: the main navigation wraps into a block; the three header icons (Calendar, Workshop, Settings) stand in a column beside it */
+@media(max-width:560px){.site-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:start}.site-tools nav{grid-column:1;grid-row:1/span 3}.site-tools>.settings-gear{grid-column:2;margin-right:0}}
+/* between phone and wide screens (e.g. 1024px): navigation and icons drop under the brand only when one row cannot hold them */
+header{flex-wrap:wrap;row-gap:14px}
 </style>
-<body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
+<body><div class="wrap"><header><a class="brand" href="#home"><i></i>Risk Monitor</a><div class="site-tools"><nav aria-label="Main navigation" id="nav"></nav><a id="open-calendar" class="settings-gear cal-icon" href="#calendar" aria-label="Calendar" title="Calendar: every date across the sections"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg></a><button type="button" id="open-settings" class="settings-gear" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-controls="settings-drawer" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.8 3h4.4l.6 2.5 1.4.8 2.5-.8 2.2 3.8-1.9 1.8v1.7l1.9 1.8-2.2 3.8-2.5-.8-1.4.8-.6 2.6H9.8l-.6-2.6-1.4-.8-2.5.8-2.2-3.8L5 12.8v-1.7L3.1 9.3l2.2-3.8 2.5.8 1.4-.8z"/><circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button></div></header><main id="main"></main><footer id="footer"></footer></div><dialog id="detail"></dialog><dialog id="settings-drawer" aria-labelledby="settings-title"></dialog><script id="rm-db" type="application/json">/*DB*/</script>
 <script>/*DBXLSX*/</script>
 <script>
 /* ===== Risk Monitor data layer =====
@@ -3517,7 +3544,7 @@ function crisisPeriod(events){
   const boxes=days.map(date=>{
    const entries=eventsOnDay(events,date);
    return '<button type="button" id="week-'+date+'" aria-label="'+esc(displayDate(date)+' · '+entries.length+' events')+'" class="crisis-day week-box" data-calendar-day="'+date+'" aria-pressed="'+(date===crisisCalendarDay)+'">'+entries.map(event=>
-    '<span class="week-event">'+(event.time?'<small>'+esc(event.time)+'</small>':'')+esc(scheduleCopy(event)[0])+'</span>').join('')+'</button>';
+    '<span class="week-event'+calSecClass(event)+'">'+(event.time?'<small>'+esc(event.time)+'</small>':'')+esc(scheduleCopy(event)[0])+'</span>').join('')+'</button>';
   }).join('');
   return '<div class="crisis-calendar-layout"><section class="crisis-month-panel"><div class="crisis-month-heading"><h3>'+esc(displayDate(start)+' – '+displayDate(days[6]))+'</h3><div><button data-calendar-page="-1">← Previous week</button> <button data-calendar-page="1">Next week →</button></div></div><div class="week-scroll"><div class="crisis-month-grid week-grid">'+headings+boxes+'</div></div></section>'+selectedDayPanel(events)+'</div>';
  }
@@ -3534,7 +3561,7 @@ function crisisPeriod(events){
     const context=related?'<h4>Related signal</h4>'+incidentLink(related):'';
     const sources=(event.sources||[]).filter(source=>Array.isArray(source)&&validUrl(source[1]));
     const references=sources.length?'<h4>Sources</h4>'+sources.map(documentLink).join(' · '):'';
-    return '<article><button class="link" data-open="'+esc(event.id)+'">'+esc(title)+'</button><div class="meta">'+esc([event.time,event.place].filter(Boolean).join(' · '))+'</div>'+(brief?'<p>'+esc(brief)+'</p>':'')+context+references+'</article>';
+    return '<article class="'+calSecClass(event).trim()+'"><button class="link" data-open="'+esc(event.id)+'">'+esc(title)+'</button><div class="meta">'+esc([event.time,event.place].filter(Boolean).join(' · '))+'</div>'+(brief?'<p>'+esc(brief)+'</p>':'')+context+references+'</article>';
    }).join(''):'<span class="meta">No events scheduled.</span>')+'</div></div>';
   }) .join('')+'</section>'+(upcoming.length?'<section class="crisis-day-panel section"><h3>Next scheduled events</h3><ul class="crisis-date-list">'+upcoming.map(event=>'<li><span class="meta">'+esc(displayDate(event.date))+'</span> <button class="link" data-open="'+esc(event.id)+'">'+esc(scheduleCopy(event)[0])+'</button></li>').join('')+'</ul></section>':'');
 }
@@ -3552,7 +3579,7 @@ function crisisMonth(events){
   const eventCount=entries.length+' '+(entries.length===1?'event':'events');
   const label=displayDate(date)+' · '+eventCount;
   return '<button class="crisis-day" data-calendar-day="'+date+'" aria-pressed="'+(date===crisisCalendarDay)+'" aria-label="'+esc(label)+'"><span class="crisis-day-number">'+day+'</span>'+
-   entries.map(event=>'<span class="crisis-day-event'+(calendarPast(event)?' past':'')+'" title="'+esc(scheduleCopy(event)[0])+'">'+esc(scheduleCopy(event)[0])+'</span>').join('')+'</button>';
+   entries.map(event=>'<span class="crisis-day-event'+(calendarPast(event)?' past':'')+calSecClass(event)+'" title="'+esc(scheduleCopy(event)[0])+'">'+esc(scheduleCopy(event)[0])+'</span>').join('')+'</button>';
  }).join('');
  return '<div class="crisis-calendar-layout"><section class="crisis-month-panel" aria-label="Monthly calendar"><div class="crisis-month-heading"><h3>'+esc(title)+'</h3><div>'+
   '<button data-calendar-page="-1" aria-label="Previous month">←</button> <button data-calendar-page="1" aria-label="Next month">→</button></div></div>'+
@@ -3565,14 +3592,14 @@ function selectedDayPanel(events){
  return '<section class="crisis-day-panel" aria-live="polite"><h3>'+esc(selection)+'</h3>'+
   (daily.length?'<ul class="crisis-date-list">'+daily.map(event=>{
    const [name,brief]=scheduleCopy(event);
-   return '<li><article><h4>'+esc(name)+'</h4><p class="meta">'+esc([calendarPast(event)?'Past event':'',event.time,event.place].filter(Boolean).join(' · '))+'</p>'+
+   return '<li><article class="'+calSecClass(event).trim()+'"><h4>'+esc(name)+'</h4><p class="meta">'+esc([calendarPast(event)?'Past event':'',event.time,event.place].filter(Boolean).join(' · '))+'</p>'+
     (brief?'<p>'+esc(brief)+'</p>':'')+'<button data-open="'+esc(event.id)+'">Event details ↗</button></article></li>';
   }).join('')+'</ul>':'<p class="meta">No events scheduled.</p>')+'</section>';
 }
 function calendarScheduleRows(events,next){
  return '<ul class="crisis-date-list">'+events.map(event=>{
   const [title,brief]=scheduleCopy(event);
-  return '<li><button class="crisis-event-row'+(event===next?' next-event':'')+'" data-open="'+esc(event.id)+'">'+
+  return '<li><button class="crisis-event-row'+(event===next?' next-event':'')+calSecClass(event)+'" data-open="'+esc(event.id)+'">'+
    '<strong class="crisis-event-date">'+esc(event.dateLabel||displayDate(event.date))+'</strong>'+
    '<span><strong class="crisis-event-title">'+esc(title)+'</strong><span class="meta crisis-event-place">'+
    esc([event===next?'Next event':'',event.time,event.place].filter(Boolean).join(' · '))+'</span></span>'+
@@ -5587,10 +5614,10 @@ function srRecovery(){
   (cases.length?'<section class="panel"><div class="sectionhead"><h2>Related cases</h2><span class="meta">'+cases.length+'</span></div><div class="abor-grid">'+cases.map(c=>'<article class="abor-card"><span class="abor-av">'+initials(caseBank(c.parties))+'</span><div class="abor-body"><div class="abor-meta">'+esc(c.result||'')+' · '+esc(libDate(c.date))+'</div><h3>'+esc(c.parties)+'</h3><p>'+esc(c.question||'')+'</p><p class="abor-out"><b>Outcome</b> '+esc(c.outcome||'')+'</p></div></article>').join('')+'</div></section>':'')+'</div>';
 }
 // Calendar: supervisory and resolution dates together (the Crisis calendar component)
+function srCalendarAllEvents(){const ev=srCalendarEvents();let n=ev.length;(radarEvents||[]).filter(e=>e.topic==='resolution').forEach(e=>{const id='srcal-r'+(++n),o={title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:'Resolution · '+(e.kind||''),source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]};SR_CAL.set(id,o);ev.push({id,recordKind:'event',recordStatus:'active',...o});});
+  return ev.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));}
 function srCalendarAll(){
- const keep=crisisScheduleEvents,base=srCalendarEvents;
- crisisScheduleEvents=function(){const ev=base();let n=ev.length;(radarEvents||[]).filter(e=>e.topic==='resolution').forEach(e=>{const id='srcal-r'+(++n),o={title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:'Resolution · '+(e.kind||''),source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]};SR_CAL.set(id,o);ev.push({id,recordKind:'event',recordStatus:'active',...o});});
-  return ev.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));};
+ const keep=crisisScheduleEvents;crisisScheduleEvents=srCalendarAllEvents;
  try{return crisisCalendar().replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,'<h2>Supervision and resolution calendar</h2>');}finally{crisisScheduleEvents=keep;}
 }
 // Executive View: S&R at a glance
@@ -6367,19 +6394,25 @@ if(RM_SCOPE==='crisis'){
    Month · Week · Day · Schedule, dated as of the current edition. It shows the Radar items in the current Geography /
    Topic / Institution view (consultation closes, application dates, planned consultations) plus Radar events.
    The same date and subject is shown once (e.g. "Draft RTS…" and "EBA consultation… closes" on the same day). ===== */
-radarCalendar=function(items){
- const stem=t=>new Set(String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=5&&!/^(consultation|closes|deadline|applies|application|paper|draft|final|planned)$/.test(w)).map(w=>w.slice(0,6)));
+// the same date and subject in two lists: same date and two shared distinctive words (used by the Radar calendar and the Calendar page)
+const calStem=t=>new Set(String(t||'').toLowerCase().replace(/^[^:]+:\s*/,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=5&&!/^(consultation|closes|deadline|applies|application|paper|draft|final|planned)$/.test(w)).map(w=>w.slice(0,6)));
+const calSame=(p,o)=>!!p.date&&p.date===o.date&&(String(p.title).trim().toLowerCase()===String(o.title).trim().toLowerCase()||(()=>{const s=calStem(o.title);return [...calStem(p.title)].filter(w=>s.has(w)).length>=2;})());
+// Radar dates for a list of Radar items and Radar events (before ids are given)
+function radarCalList(items,ev){
  const raw=[];
  const add=o=>raw.push(o);
- const ev=(radarEvents||[]).filter(e=>state.radar.institution!=='small'&&(state.radar.topic==='all'||state.radar.topic===e.topic));
  items.forEach(x=>{
   [['close','Consultation closes'],['apply','Applies']].forEach(([f,k])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(x[f]||''))add({title:k+': '+x.title,text:x.text||'',date:x[f],dateLabel:displayDate(x[f]),place:[x.authority,k].filter(Boolean).join(' · '),source:x.authority,sources:x.documents||[]});});
   if(x.planned)add({title:'Planned consultation: '+x.title,text:x.text||'',date:'',dateLabel:x.planned,place:[x.authority,'Planned consultation'].filter(Boolean).join(' · '),source:x.authority,sources:x.documents||[]});});
  ev.forEach(e=>add({title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:e.kind||'',source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]}));
  // one entry per date and subject: same date and two shared distinctive words → keep the fuller one
  const out=[];
- raw.forEach(o=>{const s=stem(o.title.replace(/^[^:]+:\s*/,''));const dup=out.find(p=>p.date&&p.date===o.date&&[...stem(p.title.replace(/^[^:]+:\s*/,''))].filter(w=>s.has(w)).length>=2);
+ raw.forEach(o=>{const dup=out.find(p=>calSame(p,o));
   if(!dup)out.push(o);else if(String(o.text).length>String(dup.text).length){dup.text=o.text;dup.sources=[...(dup.sources||[]),...(o.sources||[])].filter((d,i,a)=>a.findIndex(z=>(z||[])[1]===(d||[])[1])===i);}});
+ return out;
+}
+radarCalendar=function(items){
+ const out=radarCalList(items,(radarEvents||[]).filter(e=>state.radar.institution!=='small'&&(state.radar.topic==='all'||state.radar.topic===e.topic)));
  let n=0;const list=out.map(o=>{const id='rcal-'+(++n);SR_CAL.set(id,o);return {id,recordKind:'event',recordStatus:'active',...o};}).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
  const keep=crisisScheduleEvents;crisisScheduleEvents=()=>list;
  try{return crisisCalendar().replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,'<h2>Regulatory calendar</h2>');}finally{crisisScheduleEvents=keep;}
@@ -7411,12 +7444,12 @@ async function ctlSaveTopic(t,action){ctlInvalidate();
 const ctlSlug=t=>ctlNormT(t).slice(0,60);const ctlRevT=new Map();
 function ctlRecRows(){try{return typeof RM_BOOK!=='undefined'&&RM_BOOK&&typeof rmRecords==='function'?rmRecords(RM_BOOK,'Recovery items'):[];}catch(e){return [];}}
 const ctlRecX=r=>({title:String(r.Title||'').trim(),text:String(r.Detail||''),date:rmAsDate(r.Date)||String(r.Date||''),source:String(r.Source||r.Authority||''),url:String(r.URL||''),topic:String(r.Topic||'')});
-function ctlCalKey(id){const o=typeof SR_CAL!=='undefined'&&SR_CAL.get?SR_CAL.get(id):null;if(!o)return id;const t=String(o.title||''),m=t.match(/^(?:Consultation closes|Applies|Planned consultation): (.+)$/);
+function ctlCalKey(id){const o=typeof SR_CAL!=='undefined'&&SR_CAL.get?SR_CAL.get(id):null;if(!o)return id;if(o.gcKey)return o.gcKey;const t=String(o.title||''),m=t.match(/^(?:Consultation closes|Applies|Planned consultation): (.+)$/);
  if(m){const x=(((ctlRaw||DB).radar)||[]).find(r=>r.title===m[1]);if(x)return String(x.id);}
  const sl=ctlSlug(t);if(ctlRevT.has(sl))return ctlRevT.get(sl);return (((ctlRaw||DB).radarEvents)||[]).some(e=>ctlSlug(e.title)===sl)?'rev:'+sl:id;}
 function ctlKeyOf(id){id=String(id??'');if(id.startsWith('as-'))return id.slice(3);if(id.startsWith('supervisory-'))return id.slice(12);
  if(/^rec-\d+$/.test(id)){const r=ctlRecRows()[+id.slice(4)];return r&&String(r.Title||'').trim()?'rec:'+ctlSlug(r.Title):id;}
- if(/^(rcal|srcal)-r?\d+$/.test(id))return ctlCalKey(id);
+ if(/^(rcal|srcal|gcal)-r?\d+$/.test(id))return ctlCalKey(id);
  if(id.startsWith('resolution-')&&!(((ctlRaw||DB).resolutionNews)||[]).some(x=>x.id===id))return id.slice(11);return id;}
 const ctlWgId=o=>o.open||(/^a:\d+$/.test(o.key)?'A'+o.key.slice(2):/^[sv]:/.test(o.key)?o.key.slice(2):o.key);
 function ctlItemsAll(R){const out=[],seen=new Set(),add=(key,kind,sec,x)=>{key=String(key);if(!key||seen.has(key))return;seen.add(key);out.push({key,kind,sec,x});};
@@ -8057,6 +8090,65 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-as-edit],
 
 /* ---------- styles for the sections, set once ---------- */
 document.body.classList.add('as-ready');
+/* ===================== Calendar: every dated item in one calendar, opened from the calendar icon in the header (16 Dec 2026) =====================
+   The Crisis, S&R News and Regulatory Radar calendars already share one component (Month · Week · Day · Schedule); this page
+   feeds that component with the dates of all three. Each date carries its section's colour (the All Signals colours). A date
+   that two sections list, such as a consultation close shown by S&R News and by the Radar, is shown once with both colours.
+   An item archived, hidden or deleted in All Signals leaves this page exactly as it leaves its section's calendar.
+   The Crisis Management copy opens its own Crisis calendar from the same icon. No file or network code. */
+const GC_SEC={crisis:{label:'Crisis Management',short:'Crisis'},news:{label:'S&R News',short:'S&R News'},radar:{label:'Regulatory Radar',short:'Radar'}};
+const GC_AREA={crisis:'#crisis/calendar',news:'#news/calendar',radar:'#radar/calendar'};
+const gcState={sec:''};
+const gcSecs=()=>RM_SCOPE==='crisis'?['crisis']:['crisis','news','radar'];
+// a page of its own, reached from the header icon rather than a text tab: known to the router, left out of the main navigation
+if(RM_SCOPE!=='crisis')Object.defineProperty(labels,'calendar',{value:'Calendar',enumerable:false,configurable:true,writable:true});
+// colour hook used by the calendar component (month cells, week boxes, day panel, schedule rows); empty outside this page
+function calSecClass(e){const s=e&&e.gcSecs;return s&&s.length?' gc-dot gc-'+s[0]+(s[1]?' gc2-'+s[1]:'')+(s[2]?' gc3-'+s[2]:''):'';}
+const gcKey=id=>{const k=ctlKeyOf(id);return typeof ctlCanon==='function'?ctlCanon(k):k;};
+function gcEvents(){
+ let R;try{R=ctlRules();}catch(x){R=new Map();}
+ const secs=gcSecs(),lists=[];
+ const shown=(e,sec)=>{try{return !ctlHidden(R.get(e.gcKey),GC_AREA[sec]);}catch(x){return true;}};
+ if(secs.includes('crisis'))lists.push(['crisis',crisisScheduleEvents().map(e=>({...e,gcKey:gcKey(e.id)}))]);
+ if(secs.includes('news')&&typeof srCalendarAllEvents==='function')lists.push(['news',srCalendarAllEvents().map(e=>({...e,gcKey:gcKey(e.id)}))]);   // registers the srcal- ids
+ if(secs.includes('radar')&&typeof radarCalList==='function'){let n=0;
+  lists.push(['radar',radarCalList(radar||[],radarEvents||[]).map(o=>{const id='gcal-r'+(++n);SR_CAL.set(id,o);return {id,recordKind:'event',recordStatus:'active',...o,gcKey:gcKey(id)};})]);}
+ const out=[];
+ const same=(p,e)=>calSame(p,e)||(!p.date&&!e.date&&String(p.dateLabel||'')===String(e.dateLabel||'')&&String(p.title).trim().toLowerCase()===String(e.title).trim().toLowerCase());   // an undated entry ("Q2 2027") listed twice
+ lists.forEach(([sec,l])=>l.filter(e=>shown(e,sec)).forEach(e=>{const dup=out.find(p=>same(p,e));
+  if(!dup){out.push({...e,gcSecs:[sec]});return;}
+  if(!dup.gcSecs.includes(sec))dup.gcSecs.push(sec);
+  if(dup.gcSecs[0]!=='crisis'){if(String(e.text||'').length>String(dup.text||'').length)dup.text=e.text;
+   dup.sources=[...(dup.sources||[]),...(e.sources||[])].filter((d,i,a)=>a.findIndex(z=>(z||[])[1]===(d||[])[1])===i);}}));
+ const yr=String(crisisEdition.date||'').slice(0,4);   // dates of the edition's year read "16 Dec", as in the Crisis calendar
+ out.forEach(e=>{e.place=[e.gcSecs.map(s=>GC_SEC[s].short).join(' · '),e.place].filter(Boolean).join(' · ');
+  if(calendarDate(e)&&e.dateLabel===displayDate(e.date)&&e.date.startsWith(yr))e.dateLabel=e.dateLabel.replace(new RegExp(' '+yr+'$'),'');
+  if(/^(gcal|srcal)-/.test(e.id))SR_CAL.set(e.id,{title:e.title,text:e.text,date:e.date,dateLabel:e.dateLabel,place:e.place,source:e.source,sources:e.sources||[],gcKey:e.gcKey});});
+ return out.sort((a,b)=>{const ap=calendarPast(a),bp=calendarPast(b);if(ap!==bp)return Number(ap)-Number(bp);
+  return ap?calendarDate(b).localeCompare(calendarDate(a)):(calendarDate(a)||'9999').localeCompare(calendarDate(b)||'9999');});
+}
+function gcPage(){
+ const all=gcEvents(),secs=gcSecs(),sec=secs.includes(gcState.sec)?gcState.sec:'',list=sec?all.filter(e=>e.gcSecs.includes(sec)):all;
+ const count=s=>all.filter(e=>e.gcSecs.includes(s)).length;
+ const chips=secs.length>1?'<span class="lib-mode gc-chips" role="group" aria-label="Sections">'+[['','All sections',all.length],...secs.map(s=>[s,GC_SEC[s].short,count(s)])].map(([k,l,c])=>
+  '<button type="button" class="pill gc-chip'+(k?' gc-'+k:'')+(sec===k?' active':'')+'" aria-pressed="'+(sec===k)+'" data-gc-sec="'+k+'">'+(k?'<i aria-hidden="true"></i>':'')+esc(l)+'<small>'+c+'</small></button>').join('')+'</span>':'';
+ const keep=crisisScheduleEvents;crisisScheduleEvents=()=>list;let cal='';
+ try{cal=crisisCalendar();}finally{crisisScheduleEvents=keep;}
+ cal=cal.replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,()=>'<h2>'+esc(sec?GC_SEC[sec].label:'All sections')+'</h2>')
+  .replace(/<div class="crisis-calendar-tools">[\s\S]*?<div class="toolbar">/,m=>m+chips);
+ return '<div class="gc-page"><div class="edition"><span>Calendar</span><span>'+esc(crisisEdition.label)+' · '+esc(editionState())+'</span></div>'+
+  '<div class="titlebar"><div><h1>Calendar</h1><p>Every dated item in this file in one calendar, from '+secs.map(s=>GC_SEC[s].label).join(', ').replace(/, ([^,]+)$/,' and $1')+'. Each date carries its section’s colour; items set aside in All Signals are not shown.</p></div></div>'+
+  '<div class="section">'+cal+'</div></div>';
+}
+const workspaceGC=workspace;
+workspace=function(key){return key==='calendar'?gcPage():workspaceGC(key);};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gc-sec]');if(!b)return;e.preventDefault();
+ gcState.sec=b.dataset.gcSec||'';render();document.querySelector('[data-gc-sec="'+gcState.sec+'"]')?.focus({preventScroll:true});});
+// the header icon: the Calendar page, or in the Crisis Management copy its Crisis calendar; dark while that page is open
+(function(){const a=document.getElementById('open-calendar');if(a&&RM_SCOPE==='crisis')a.setAttribute('href','#crisis/calendar');})();
+const gcRenderBase=render;
+render=function(){gcRenderBase.apply(this,arguments);const a=document.getElementById('open-calendar');if(!a)return;
+ if(activeRoute.split('?')[0]===a.getAttribute('href'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');};
 if(activeRoute.split('?')[0]==='#crisis/signals')initializeSignalFilters();
 render();
 if(crisisView()==='map'&&selectedMarket())focusMarket();

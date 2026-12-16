@@ -1337,10 +1337,10 @@ function srRecovery(){
   (cases.length?'<section class="panel"><div class="sectionhead"><h2>Related cases</h2><span class="meta">'+cases.length+'</span></div><div class="abor-grid">'+cases.map(c=>'<article class="abor-card"><span class="abor-av">'+initials(caseBank(c.parties))+'</span><div class="abor-body"><div class="abor-meta">'+esc(c.result||'')+' · '+esc(libDate(c.date))+'</div><h3>'+esc(c.parties)+'</h3><p>'+esc(c.question||'')+'</p><p class="abor-out"><b>Outcome</b> '+esc(c.outcome||'')+'</p></div></article>').join('')+'</div></section>':'')+'</div>';
 }
 // Calendar: supervisory and resolution dates together (the Crisis calendar component)
+function srCalendarAllEvents(){const ev=srCalendarEvents();let n=ev.length;(radarEvents||[]).filter(e=>e.topic==='resolution').forEach(e=>{const id='srcal-r'+(++n),o={title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:'Resolution · '+(e.kind||''),source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]};SR_CAL.set(id,o);ev.push({id,recordKind:'event',recordStatus:'active',...o});});
+  return ev.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));}
 function srCalendarAll(){
- const keep=crisisScheduleEvents,base=srCalendarEvents;
- crisisScheduleEvents=function(){const ev=base();let n=ev.length;(radarEvents||[]).filter(e=>e.topic==='resolution').forEach(e=>{const id='srcal-r'+(++n),o={title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:'Resolution · '+(e.kind||''),source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]};SR_CAL.set(id,o);ev.push({id,recordKind:'event',recordStatus:'active',...o});});
-  return ev.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));};
+ const keep=crisisScheduleEvents;crisisScheduleEvents=srCalendarAllEvents;
  try{return crisisCalendar().replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,'<h2>Supervision and resolution calendar</h2>');}finally{crisisScheduleEvents=keep;}
 }
 // Executive View: S&R at a glance
@@ -2117,19 +2117,25 @@ if(RM_SCOPE==='crisis'){
    Month · Week · Day · Schedule, dated as of the current edition. It shows the Radar items in the current Geography /
    Topic / Institution view (consultation closes, application dates, planned consultations) plus Radar events.
    The same date and subject is shown once (e.g. "Draft RTS…" and "EBA consultation… closes" on the same day). ===== */
-radarCalendar=function(items){
- const stem=t=>new Set(String(t||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=5&&!/^(consultation|closes|deadline|applies|application|paper|draft|final|planned)$/.test(w)).map(w=>w.slice(0,6)));
+// the same date and subject in two lists: same date and two shared distinctive words (used by the Radar calendar and the Calendar page)
+const calStem=t=>new Set(String(t||'').toLowerCase().replace(/^[^:]+:\s*/,'').replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>=5&&!/^(consultation|closes|deadline|applies|application|paper|draft|final|planned)$/.test(w)).map(w=>w.slice(0,6)));
+const calSame=(p,o)=>!!p.date&&p.date===o.date&&(String(p.title).trim().toLowerCase()===String(o.title).trim().toLowerCase()||(()=>{const s=calStem(o.title);return [...calStem(p.title)].filter(w=>s.has(w)).length>=2;})());
+// Radar dates for a list of Radar items and Radar events (before ids are given)
+function radarCalList(items,ev){
  const raw=[];
  const add=o=>raw.push(o);
- const ev=(radarEvents||[]).filter(e=>state.radar.institution!=='small'&&(state.radar.topic==='all'||state.radar.topic===e.topic));
  items.forEach(x=>{
   [['close','Consultation closes'],['apply','Applies']].forEach(([f,k])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(x[f]||''))add({title:k+': '+x.title,text:x.text||'',date:x[f],dateLabel:displayDate(x[f]),place:[x.authority,k].filter(Boolean).join(' · '),source:x.authority,sources:x.documents||[]});});
   if(x.planned)add({title:'Planned consultation: '+x.title,text:x.text||'',date:'',dateLabel:x.planned,place:[x.authority,'Planned consultation'].filter(Boolean).join(' · '),source:x.authority,sources:x.documents||[]});});
  ev.forEach(e=>add({title:e.title,text:e.detail||e.kind||'',date:/^\d{4}-\d{2}-\d{2}$/.test(e.order)?e.order:'',dateLabel:e.when,place:e.kind||'',source:e.document?e.document[0]:'',sources:e.document?[e.document]:[]}));
  // one entry per date and subject: same date and two shared distinctive words → keep the fuller one
  const out=[];
- raw.forEach(o=>{const s=stem(o.title.replace(/^[^:]+:\s*/,''));const dup=out.find(p=>p.date&&p.date===o.date&&[...stem(p.title.replace(/^[^:]+:\s*/,''))].filter(w=>s.has(w)).length>=2);
+ raw.forEach(o=>{const dup=out.find(p=>calSame(p,o));
   if(!dup)out.push(o);else if(String(o.text).length>String(dup.text).length){dup.text=o.text;dup.sources=[...(dup.sources||[]),...(o.sources||[])].filter((d,i,a)=>a.findIndex(z=>(z||[])[1]===(d||[])[1])===i);}});
+ return out;
+}
+radarCalendar=function(items){
+ const out=radarCalList(items,(radarEvents||[]).filter(e=>state.radar.institution!=='small'&&(state.radar.topic==='all'||state.radar.topic===e.topic)));
  let n=0;const list=out.map(o=>{const id='rcal-'+(++n);SR_CAL.set(id,o);return {id,recordKind:'event',recordStatus:'active',...o};}).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
  const keep=crisisScheduleEvents;crisisScheduleEvents=()=>list;
  try{return crisisCalendar().replace(/<button class="calendar-ics"[\s\S]*?<\/button>/,'').replace(/<h2>[^<]*calendar<\/h2>/,'<h2>Regulatory calendar</h2>');}finally{crisisScheduleEvents=keep;}

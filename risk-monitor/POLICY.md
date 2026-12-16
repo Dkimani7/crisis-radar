@@ -231,6 +231,8 @@ Each section (Crisis, S&R News, Radar) has its own All Signals with the same vie
 
 **Approved wording.** The Front Page headline, the executive brief, the key messages and the section summaries are edition prose, approved with the edition (Editions: Approval Status, Covers IDs). They are not items, so a later desk choice cannot rewrite them. When the desk archives, deletes, takes off the Front Page or Crisis, or re-rates an item that the approval covers, All Signals (top level and Crisis) shows a note naming each such item. The wording then changes at the next refresh, or in the Workshop (front headline). S&R News and Radar carry no edition approval, so the note does not appear there.
 
+**Calendar.** The calendar icon in the header opens one Calendar with every dated item in the file: Crisis events, S&R News supervisory and resolution dates, and Regulatory Radar consultation closes, application dates and events. Each date carries its section's colour. A date that two sections list is shown once, with both colours. The Calendar uses no data of its own: a date leaves it exactly as it leaves its section's calendar (archived, deleted or taken off that section). A date taken off one of two sections stays, in the remaining section's colour. In the Crisis Management copy the icon opens the Crisis calendar. Tested by `tests/calendar.js`.
+
 **Where choices are saved.** In the Workshop (`?workspace`) every choice is written into the file, so every copy made from it follows. In a reader copy, choices last in that browser only (localStorage); no file or network code is involved (P8). The workbook stays the source of truth: a refresh never overwrites a choice, because choices are stored apart from the edition rows and are matched by item key.
 
 ---

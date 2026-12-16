@@ -105,7 +105,7 @@ a, b = stmt('workbookTemplate'); h = h[:a] + h[b:]
 a, b = stmt('editionStore'); h = h[:a] + h[b:]
 a = h.index('async function readWorkbook(buffer){'); b = h.index("try{\n const country=localStorage.getItem('risk-monitor.crisis.country');")
 h = h[:a] + 'let importedWorkbook=null;   // always null: all data comes from the embedded workbook data (#rm-db)\n' + h[b:]
-rep("settingsButton.addEventListener('click',settingsPanel);\n", part('ui_extras.js') + "\n" + part('library.js') + "\n" + part('signals.js') + "\n")
+rep("settingsButton.addEventListener('click',settingsPanel);\n", part('ui_extras.js') + "\n" + part('library.js') + "\n" + part('signals.js') + "\n" + part('calendar.js') + "\n")
 rep('<script id="embedded-workbook" type="application/json">null</script>', '<script id="rm-db" type="application/json">/*DB*/</script>\n<script>/*DBXLSX*/</script>')
 rep('<circle cx="12" cy="12" r="3"/></svg></button>', '<circle cx="12" cy="12" r="3"/></svg><i class="gear-dot" hidden></i></button>')
 rep("<script>\nconst researchPack=", "<script>\n" + part('data_layer.js') + "\nconst researchPack=")
@@ -175,7 +175,17 @@ a, b = stmt('worldCountries'); txt = h[a:b]
 countries = json.loads(txt[txt.index('=') + 1:].rstrip(';'))
 h = h[:a] + 'const worldCountries=' + json.dumps({k: _thin(v) for k, v in countries.items()}, ensure_ascii=False, separators=(',', ':')) + ';' + h[b:]
 
+# ---------- 6b. Calendar (16 Dec 2026): a calendar icon in the header, and a colour hook on calendar entries ----------
+CAL_SVG = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
+           'stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="17" rx="1.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/></svg>')
+rep('<nav aria-label="Main navigation" id="nav"></nav>', '<nav aria-label="Main navigation" id="nav"></nav><a id="open-calendar" class="settings-gear cal-icon" href="#calendar" aria-label="Calendar" title="Calendar: every date across the sections">' + CAL_SVG + '</a>')
+rep('\'<span class="crisis-day-event\'+(calendarPast(event)?\' past\':\'\')+\'"', '\'<span class="crisis-day-event\'+(calendarPast(event)?\' past\':\'\')+calSecClass(event)+\'"')
+rep("""'<span class="week-event">'""", """'<span class="week-event'+calSecClass(event)+'">'""")
+rep('\'<li><button class="crisis-event-row\'+(event===next?\' next-event\':\'\')+\'"', '\'<li><button class="crisis-event-row\'+(event===next?\' next-event\':\'\')+calSecClass(event)+\'"')
+rep("""return '<li><article><h4>'""", """return '<li><article class="'+calSecClass(event).trim()+'"><h4>'""")
+rep("""return '<article><button class="link" data-open="'""", """return '<article class="'+calSecClass(event).trim()+'"><button class="link" data-open="'""")
+
 # ---------- 7. styles ----------
-rep("</style>", part('app.css') + "\n" + part('library.css') + "\n" + part('signals.css') + "\n</style>")
+rep("</style>", part('app.css') + "\n" + part('library.css') + "\n" + part('signals.css') + "\n" + part('calendar.css') + "\n</style>")
 open(out, 'w', encoding='utf-8').write(h)
 print('wrote', out, len(h), 'bytes')

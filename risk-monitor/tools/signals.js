@@ -76,12 +76,12 @@ async function ctlSaveTopic(t,action){ctlInvalidate();
 const ctlSlug=t=>ctlNormT(t).slice(0,60);const ctlRevT=new Map();
 function ctlRecRows(){try{return typeof RM_BOOK!=='undefined'&&RM_BOOK&&typeof rmRecords==='function'?rmRecords(RM_BOOK,'Recovery items'):[];}catch(e){return [];}}
 const ctlRecX=r=>({title:String(r.Title||'').trim(),text:String(r.Detail||''),date:rmAsDate(r.Date)||String(r.Date||''),source:String(r.Source||r.Authority||''),url:String(r.URL||''),topic:String(r.Topic||'')});
-function ctlCalKey(id){const o=typeof SR_CAL!=='undefined'&&SR_CAL.get?SR_CAL.get(id):null;if(!o)return id;const t=String(o.title||''),m=t.match(/^(?:Consultation closes|Applies|Planned consultation): (.+)$/);
+function ctlCalKey(id){const o=typeof SR_CAL!=='undefined'&&SR_CAL.get?SR_CAL.get(id):null;if(!o)return id;if(o.gcKey)return o.gcKey;const t=String(o.title||''),m=t.match(/^(?:Consultation closes|Applies|Planned consultation): (.+)$/);
  if(m){const x=(((ctlRaw||DB).radar)||[]).find(r=>r.title===m[1]);if(x)return String(x.id);}
  const sl=ctlSlug(t);if(ctlRevT.has(sl))return ctlRevT.get(sl);return (((ctlRaw||DB).radarEvents)||[]).some(e=>ctlSlug(e.title)===sl)?'rev:'+sl:id;}
 function ctlKeyOf(id){id=String(id??'');if(id.startsWith('as-'))return id.slice(3);if(id.startsWith('supervisory-'))return id.slice(12);
  if(/^rec-\d+$/.test(id)){const r=ctlRecRows()[+id.slice(4)];return r&&String(r.Title||'').trim()?'rec:'+ctlSlug(r.Title):id;}
- if(/^(rcal|srcal)-r?\d+$/.test(id))return ctlCalKey(id);
+ if(/^(rcal|srcal|gcal)-r?\d+$/.test(id))return ctlCalKey(id);
  if(id.startsWith('resolution-')&&!(((ctlRaw||DB).resolutionNews)||[]).some(x=>x.id===id))return id.slice(11);return id;}
 const ctlWgId=o=>o.open||(/^a:\d+$/.test(o.key)?'A'+o.key.slice(2):/^[sv]:/.test(o.key)?o.key.slice(2):o.key);
 function ctlItemsAll(R){const out=[],seen=new Set(),add=(key,kind,sec,x)=>{key=String(key);if(!key||seen.has(key))return;seen.add(key);out.push({key,kind,sec,x});};

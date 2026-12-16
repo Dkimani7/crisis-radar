@@ -1,0 +1,27 @@
+/* ===== Calendar (header icon): a plain square calendar icon beside Workshop and Settings; on the page, each date wears its
+   section's colour (the All Signals colours), with a dot that splits when two or three sections list the same date ===== */
+a.cal-icon{text-decoration:none}
+.cal-icon[aria-current=page]{background:var(--ink);color:var(--paper)}
+.gc-crisis{--gc:#8a2346;--gc-bg:#f6e8ee;--gc-ink:#6a1a36}
+.gc-news{--gc:#12594e;--gc-bg:#e1f0eb;--gc-ink:#0f4a41}
+.gc-radar{--gc:#6b4fa0;--gc-bg:#eee8f7;--gc-ink:#4f3a78}
+.gc2-news{--gc2:#12594e}.gc2-radar{--gc2:#6b4fa0}.gc3-radar{--gc3:#6b4fa0}
+.gc-page .crisis-calendar-tools .toolbar{flex-wrap:wrap}
+.gc-chips{flex-wrap:wrap}
+.gc-chip i{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--gc);margin-right:.42em;vertical-align:.04em}
+.gc-chip small{margin-left:.45em;font-size:.82em;opacity:.72;font-variant-numeric:tabular-nums}
+.gc-chip.active i{box-shadow:0 0 0 2px #fff}
+span.crisis-day-event.gc-dot,span.week-event.gc-dot{background:var(--gc-bg);color:var(--gc-ink)}
+span.crisis-day-event.gc-dot.past{background:#eff0ef;color:#525c58}
+span.crisis-day-event.gc-dot::before,span.week-event.gc-dot::before,.crisis-event-row.gc-dot .crisis-event-title::before,article.gc-dot>h4::before,article.gc-dot>button.link::before{
+ content:"";display:inline-block;width:.58em;height:.58em;border-radius:50%;margin-right:.4em;vertical-align:.06em;background:var(--gc)}
+:is(span.crisis-day-event,span.week-event).gc-dot[class*=" gc2-"]::before,.crisis-event-row.gc-dot[class*=" gc2-"] .crisis-event-title::before,article.gc-dot[class*=" gc2-"]>:is(h4,button.link)::before{
+ background:linear-gradient(90deg,var(--gc) 50%,var(--gc2) 50%)}
+:is(span.crisis-day-event,span.week-event).gc-dot[class*=" gc3-"]::before,.crisis-event-row.gc-dot[class*=" gc3-"] .crisis-event-title::before,article.gc-dot[class*=" gc3-"]>:is(h4,button.link)::before{
+ background:linear-gradient(90deg,var(--gc) 34%,var(--gc2) 34% 67%,var(--gc3) 67%)}
+.crisis-event-row.gc-dot .crisis-event-date{color:var(--gc)}
+@media(max-width:580px){span.crisis-day-event.gc-dot{background:var(--gc)}span.crisis-day-event.gc-dot.past{background:#737e79}span.crisis-day-event.gc-dot::before{content:none}}
+/* phone: the main navigation wraps into a block; the three header icons (Calendar, Workshop, Settings) stand in a column beside it */
+@media(max-width:560px){.site-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:start}.site-tools nav{grid-column:1;grid-row:1/span 3}.site-tools>.settings-gear{grid-column:2;margin-right:0}}
+/* between phone and wide screens (e.g. 1024px): navigation and icons drop under the brand only when one row cannot hold them */
+header{flex-wrap:wrap;row-gap:14px}

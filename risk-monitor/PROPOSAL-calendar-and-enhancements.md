@@ -1,6 +1,8 @@
 # Proposal: Global Calendar and further enhancements
 
-16 Dec 2026 · For decision · Nothing below is built yet
+16 Dec 2026 · For decision
+
+**Status (16 Dec 2026):** decision 1 is settled. The Calendar opens from a plain square calendar icon in the header instead of a sixth text tab, and it is built (README, "Calendar: one calendar behind the header icon"). It covers Crisis, S&R News and Radar. Decisions 2–6 remain open. The BAU calendar, Calendar outcomes and Radar industry feedback sheets are not yet ported.
 
 This proposal reviews the version built with another agent (uploaded `Risk-Monitor.zip`) and other areas of the dashboard. It recommends what to adopt and how. Nothing is merged until you confirm.
 
@@ -56,7 +58,7 @@ This proposal reviews the version built with another agent (uploaded `Risk-Monit
   - S&R News › Calendar;
   - Radar › Calendar.
 
-  Today S&R News borrows the Crisis calendar by swapping its data, and Radar has its own. This replaces rule F of the nav proposal (CHECKPOINTS §6), the "Other sections" overlay: a filter chip does that job.
+  All three already share the Crisis calendar component, each swapping in its own data. This replaces rule F of the nav proposal (CHECKPOINTS §6), the "Other sections" overlay: a filter chip does that job.
 - **Colours:**
   - Each section keeps its All Signals colour.
   - BAU gets a neutral slate.

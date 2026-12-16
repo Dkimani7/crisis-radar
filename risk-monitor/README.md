@@ -781,6 +781,33 @@ The intelligence sequence: add a topic to watch, then retrieve information for i
   - "Hormuz shipping" (Geopolitics).
 - **Security:** see `SECURITY.md`. `tests/shell.js` checks the files against the content filter and checks the shell's integrity.
 
+## Calendar: one calendar behind the header icon (16 Dec 2026)
+
+- **Header icon.**
+  - A plain square calendar icon sits after the main navigation, before Workshop and Settings.
+  - The main navigation keeps its five text tabs. "Global Calendar" as a sixth tab would not fit on an iPad.
+  - The icon is dark while the Calendar is open.
+  - On a phone, the three icons (Calendar, Workshop, Settings) stand in a column beside the navigation, so the page does not scroll sideways.
+  - Between phone and wide screens (for example 1024px), the navigation and icons move under the brand only when one row cannot hold them. iPad landscape keeps one row.
+- **One component.**
+  - The Crisis, S&R News and Regulatory Radar calendars already share one component (Month · Week · Day · Schedule).
+  - The Calendar page (`#calendar`, `tools/calendar.js`, `tools/calendar.css`) feeds that component with the dates of all three.
+  - To make their date lists reusable, the Radar and S&R lists were split out of their pages (`radarCalList`, `srCalendarAllEvents` in `tools/library.js`). Those pages are unchanged.
+- **Colours, not prefixes.**
+  - Each date carries its section's All Signals colour: Crisis burgundy, S&R News teal, Radar purple.
+  - A dot sits before the title, and the month cells are tinted.
+  - The line below the title names the section.
+  - A date that two sections list is shown once, with a split dot. An example is a consultation close shown by both S&R News and the Radar.
+- **Filters.** All sections · Crisis · S&R News · Radar, each with its count.
+- **Controls.**
+  - The page uses each section calendar's own rules. A date archived, deleted or taken off a section leaves the Calendar as it leaves that section's calendar.
+  - A date taken off one of two sections stays, in the other section's colour.
+- **Crisis Management copy.** The same icon opens the Crisis calendar. The copy has no page outside Crisis Management.
+- **Security.** No new file or network code. There is no export button on this page.
+- **Tests.**
+  - `tests/calendar.js`: 27 checks, covering the header, counts, no duplicates, colours, filters, controls after reload, phone width on three pages, the Crisis copy, no script error and no request.
+  - `#calendar` was added to the tone and shell checks.
+
 ## All Signals: one place controls every item (16 Dec 2026)
 
 **All Signals** sits next to Regulatory Radar in the main navigation. It replaces the Organiser (the ⋯ menus are gone; Organiser choices saved earlier carry over). Every item in the file is pulled in: this edition's signals, earlier editions, bank incidents, calendar events, the research log, Key topics briefing items, Wargames cases, S&R News and Regulatory Radar. A research-log copy of a signal is the same item and follows it.
