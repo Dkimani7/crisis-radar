@@ -736,3 +736,25 @@ The Financial impact tab stays as before.
 - **SSM** (desk edits, 10 Dec): Supervisory priorities 2027–29 each carry a *Read more* evidence box (work and reach, main findings, follow-up, sources). **Exercises** (`#news/ssm/exercises`, `/imis`, `/ad-hoc`) lists 2025 on-site inspections and internal model investigations by risk type and ad-hoc exercises, from the ECB annual report. Organigram portraits: 39, resized to 120×160 for page weight, each with a Photo source link.
 - **Key topics:** one *Middle East conflict* brief with United States, Iran, Israel and regional angles (signal R83 folded into R82; old brief links redirect).
 - Key topics: the **Checkpoints** column is hidden for now (it will be redesigned). The dated items remain in the Calendar. To bring it back, add class `kt-show-checkpoints` to `<body>` (CSS at the end of `tools/library.css`).
+
+## Middle East timeline: sources on each milestone (16 Dec 2026)
+
+Each row of the Middle East timeline has a sources button on the right ("1 source", "3 sources"). Clicking it opens a nested list under that milestone, one entry per outlet reporting the point:
+- the outlet;
+- its **reliability** rating;
+- the date;
+- the headline, linking to the article;
+- the site, and the desk's note.
+
+The headline is taken from the article link where the link carries it, and the entry says so. Otherwise the desk's note stands in. The brief's full list stays under "All sources".
+
+**Workbook:**
+- In Briefs → Facts, a line may end with ` ‖ ` and its source labels separated by `; `. A label is the text before ` | ` in the brief's Sources column, e.g. `United States :: 3 Jun · House | Passed 215–208 … ‖ NPR · June vote`.
+- **Source reliability** sheet (Outlet, Rating, Basis) rates the outlet, not the claim:
+  - **A** official record: government, regulator, parliament, court, company filing.
+  - **B** established news outlet: wire service or major outlet with editorial standards.
+  - **C** secondary or specialist: aggregator, trade or regional press, opinion-led; cross-check with A or B.
+  - **D** unverified: single source, unclear ownership or partisan; not relied on alone.
+  - Outlets not in the sheet read "Not rated".
+- **16 Dec 2026:** all 29 milestones are linked (`tools/seed_zzzz_me_row_sources.py`) and 27 outlets are rated (`tools/seed_zzzz_source_reliability.py`). These are desk judgements, reviewed each edition.
+- Two sources were added by web search: KUT (NPR) for the 3 Nov midterm result, and Engine for the 4 Dec oil move. Engine confirms the fall and the unverified mine claims, not the "below $92" level. The 6 Dec Iranian offer rests on one D-rated source.

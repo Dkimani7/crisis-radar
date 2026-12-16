@@ -346,7 +346,7 @@ def main():
                 k = next((k for k in ME_REPLACE if l.startswith(k)), None)
                 F.append(ME_REPLACE[k] if k else l)
             for l in ME_ADD:
-                if l not in F: F.append(l)
+                if l not in [x.split(' ‖ ')[0] for x in F]: F.append(l)   # a line may carry its sources after ' ‖ '
             r[bfh.index('Facts')] = '\n'.join(F)
             r[bfh.index('Summary')] = ME_SUMMARY; r[bfh.index('Metrics')] = ME_METRICS
             src = lines(r[bfh.index('Sources')])

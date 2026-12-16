@@ -42,6 +42,9 @@ for(const f of ['index.html','dist/Crisis Management.html']){
  const kt=await p.evaluate(()=>{const r=[...document.querySelectorAll('#main details.kt-item')],first=r[0];const closed=r.every(d=>!d.open);if(first)first.open=true;
   return {n:r.length,closed,heads:[...document.querySelectorAll('#main .geo-group > h3')].map(h=>h.textContent),first:first&&first.querySelector('.kt-title').textContent,more:!!(first&&[...first.querySelectorAll('summary,button,span')].some(x=>/View more/.test(x.textContent)))};});
  L(kt.n>=9&&kt.closed&&kt.heads.join('|')==='Wars & trade|Elections'&&kt.first==='Middle East conflict'&&kt.more,f+': Key topics opens on the overview (rows closed, grouped by section); a row opens the card, which keeps View more',kt);
+ const ms=await p.evaluate(()=>{const rows=[...document.querySelectorAll('#main .me-table tr[data-angle]:not(.me-src-row)')],b=rows[0]&&rows[0].querySelector('[data-me-src]');const sub=b&&[...document.querySelectorAll('[data-me-src-row]')].find(x=>x.dataset.meSrcRow===b.dataset.meSrc);const hidden=sub&&sub.hidden;if(b)b.click();
+  return {n:rows.length,linked:rows.filter(r=>r.querySelector('[data-me-src]')).length,raw:/‖/.test(document.body.innerText),hidden,opened:sub&&!sub.hidden,links:sub?sub.querySelectorAll('a[href^="http"]').length:0,rel:sub?sub.querySelectorAll('.me-rel').length:0,rated:document.querySelectorAll('.me-rel-n').length};});
+ L(ms.n>=29&&ms.linked===ms.n&&!ms.raw&&ms.hidden&&ms.opened&&ms.links>0&&ms.rel===ms.links&&ms.rated===0,f+': every Middle East milestone has a sources button on the right that opens a nested list under it (outlet, headline link, reliability); every outlet is rated (references never shown as raw text)',ms);
  await p.evaluate(()=>navigate('#home'));await p.waitForTimeout(300);
  L(/Active threat/i.test(fp.hero)&&/Redsys/.test(fp.hero)&&/Next checkpoint/.test(fp.hero),f+': dark panel shows the active threat, with the next checkpoint below',fp.hero.slice(0,120));
 

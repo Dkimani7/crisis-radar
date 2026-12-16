@@ -2809,3 +2809,61 @@ crisisIntel=function(topic){const html=crisisIntelOverview(topic);
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.matches('.kt-item'))return;d.open?KT_OPEN.add(d.dataset.kt):KT_OPEN.delete(d.dataset.kt);
  const all=[...document.querySelectorAll('details.kt-item')],b=document.querySelector('[data-kt-all]');if(b)b.textContent=all.every(x=>x.open)?'Collapse all':'Expand all';},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-kt-all]');if(!b)return;e.preventDefault();const all=[...document.querySelectorAll('details.kt-item')],open=!all.every(x=>x.open);all.forEach(x=>{x.open=open;});});
+
+/* ===== Middle East timeline: sources against each milestone (16 Dec 2026). A fact line in the Briefs sheet may end with
+   " ‖ " and the labels of its sources ("; "-separated), matched to the brief's Sources column. The references are taken off
+   the text everywhere it is shown, and the timeline gets a Sources cell on each row listing every outlet for that point. ===== */
+const ME_ROW_SRC={},ME_SRC_OPEN=new Set();
+const ME_REL={A:['A','Official record'],B:['B','Established news outlet'],C:['C','Secondary or specialist'],D:['D','Unverified']};
+function meReliability(outlet){const rows=typeof RM_BOOK!=='undefined'&&RM_BOOK?rmRecords(RM_BOOK,'Source reliability'):[];
+ const r=rows.find(x=>String(x.Outlet).trim().toLowerCase()===String(outlet).trim().toLowerCase());return r&&ME_REL[String(r.Rating).trim()]?[...ME_REL[String(r.Rating).trim()],r.Basis||'']:null;}
+// headline from the article link (its slug), else the desk's note; the date from the note, else from the link
+function meHeadline(url,note){let slug='';try{const parts=new URL(url).pathname.split('/').filter(Boolean);slug=[...parts].reverse().find(p=>/[a-z]-[a-z]/i.test(p)&&!/^nx-s1|^liveblog|^\d+$/.test(p))||'';}catch(e){}
+ slug=slug.replace(/\.(html?|php)$/i,'').replace(/-?\d{5,}$/,'').replace(/^\d+-/,'').replace(/-/g,' ').trim();
+ return slug&&slug.split(' ').length>=3?[slug.charAt(0).toUpperCase()+slug.slice(1),true]:[note,false];}
+function meSourceList(src){return '<div class="me-src-wrap"><ol class="me-src-list">'+src.map(([label,url])=>{const i=String(label).indexOf(' · '),outlet=i<0?label:label.slice(0,i),note=i<0?'':label.slice(i+3);
+ const dm=/\(([^)]*\d[^)]*)\)/.exec(note),um=/\/(20\d\d)[\/-](\d{2})[\/-](\d{2})\//.exec(url),date=dm?dm[1]:um?displayDate(um[1]+'-'+um[2]+'-'+um[3]):'';
+ const [head,fromLink]=meHeadline(url,note.replace(/\s*\([^)]*\)\s*$/,'')||outlet),rel=meReliability(outlet);let host='';try{host=new URL(url).hostname.replace(/^www\./,'');}catch(e){}
+ return '<li><div class="me-src-top"><b class="me-src-outlet">'+esc(outlet)+'</b>'+(rel?'<span class="me-rel me-rel-'+rel[0]+'" title="'+esc(rel[2])+'">Reliability '+rel[0]+' · '+esc(rel[1])+'</span>':'<span class="me-rel me-rel-n">Not rated</span>')+(date?'<time>'+esc(date)+'</time>':'')+'</div>'+
+  '<a class="me-src-head" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(head)+' ↗</a>'+
+  '<div class="me-src-meta">'+esc(host)+(fromLink?' · headline from the article link':'')+(note&&fromLink?' · desk note: '+esc(note):'')+(rel&&rel[2]?' · '+esc(rel[2]):'')+'</div></li>';}).join('')+'</ol>'+meSourceCheck(src)+'</div>';}
+// the source check beside the list: how well the milestone is backed, from the outlets' ratings and dates
+function meSourceCheck(src){const rs=src.map(([l])=>{const i=String(l).indexOf(' · ');return (meReliability(i<0?l:l.slice(0,i))||['?'])[0];});
+ const n=k=>rs.filter(x=>x===k).length,best=['A','B','C','D'].find(k=>n(k))||'?';
+ const verdict=n('A')?['Official record','A']:n('B')>=2||(n('B')&&src.length>=2)?['Corroborated · '+src.length+' outlets','B']:n('B')?['One established outlet','B']:n('C')>=2?['Secondary sources only','C']:n('C')?['One secondary source','C']:['Single unverified source','D'];
+ const ds=src.map(([l,u])=>{const m=/\((\d{1,2} [A-Z][a-z]{2})\)/.exec(l)||(/\/(20\d\d)[\/-](\d{2})[\/-](\d{2})\//.exec(u)?[0,displayDate(/\/(20\d\d)[\/-](\d{2})[\/-](\d{2})\//.exec(u).slice(1).join('-'))]:null);return m?m[1]:'';}).filter(Boolean);
+ const span=[...new Set(ds)];
+ const bar=['A','B','C','D'].filter(k=>n(k)).map(k=>'<i class="me-rel-'+k+'" style="flex:'+n(k)+'" title="'+n(k)+' rated '+k+'">'+k+(n(k)>1?' ×'+n(k):'')+'</i>').join('');
+ return '<aside class="me-check"><div class="me-check-h">Source check</div><p class="me-verdict me-v-'+verdict[1]+'">'+esc(verdict[0])+'</p>'+
+  '<dl><div><dt>Outlets</dt><dd>'+src.length+'</dd></div><div><dt>Highest rating</dt><dd>'+esc(best)+(ME_REL[best]?' · '+esc(ME_REL[best][1]):'')+'</dd></div>'+(span.length?'<div><dt>Reported</dt><dd>'+esc(span.length>2?span[0]+' – '+span[span.length-1]:span.join(', '))+'</dd></div>':'')+'</dl>'+
+  '<div class="me-mix" aria-label="Rating mix">'+bar+'</div><p class="me-scale">A official · B established outlet · C secondary · D unverified</p></aside>';}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-me-src]');if(!b)return;e.preventDefault();const k=b.dataset.meSrc,open=b.getAttribute('aria-expanded')!=='true';
+ open?ME_SRC_OPEN.add(k):ME_SRC_OPEN.delete(k);b.setAttribute('aria-expanded',String(open));const tbl=b.closest('table');const row=tbl&&[...tbl.querySelectorAll('[data-me-src-row]')].find(x=>x.dataset.meSrcRow===k);if(row)row.hidden=!open;});
+function meSplitRefs(){(geopoliticsBriefs||[]).forEach(b=>{(b[3]||[]).forEach(f=>{if(!Array.isArray(f))return;const i=String(f[1]||'').indexOf(' ‖ ');
+ if(i<0)return;ME_ROW_SRC[b[1]+'|'+f[0]]=f[1].slice(i+3).split(/\s*;\s*/).filter(Boolean);f[1]=f[1].slice(0,i);});});}
+meSplitRefs();
+middleEastFacts=function(facts,sources){
+ meSplitRefs();
+ const angles=[['United States','us','US'],['Iran','ir','Iran'],['Israel','il','Israel'],['Regional impacts and diplomacy','rg','Region']];
+ const year=crisisEdition.date.slice(0,4),byLabel=Object.fromEntries((sources||[]).map(s=>[String(s[0]).trim(),s]));
+ const brief=(geopoliticsBriefs||[]).find(b=>b[4]===sources)||(geopoliticsBriefs||[]).find(b=>b[1]==='Middle East conflict');
+ const when=label=>{const d=briefingDate(label);if(d)return d;
+  let m=/^(?:Early |Mid |Late )?([A-Za-z]{3})(?: (\d{4}))?\b/.exec(label);
+  return m&&monthNumbers[m[1]]?(m[2]||year)+'-'+monthNumbers[m[1]]+'-'+(/^Late/.test(label)?'25':/^Mid/.test(label)?'15':'01'):'';};
+ const rows=facts.map(([full,copy])=>{const a=angles.find(([n])=>full.startsWith(n+' :: '));if(!a)return null;const label=full.slice(a[0].length+4);
+  let c=String(copy||''),refs=(brief&&ME_ROW_SRC[brief[1]+'|'+full])||[];const k=c.indexOf(' ‖ ');if(k>=0){refs=c.slice(k+3).split(/\s*;\s*/);c=c.slice(0,k);}
+  return {a,label,copy:c,d:when(label),src:refs.map(r=>byLabel[r.trim()]).filter(Boolean)};}).filter(Boolean);
+ const ahead=rows.filter(r=>r.d>crisisEdition.date).sort((x,y)=>x.d.localeCompare(y.d)),past=rows.filter(r=>!(r.d>crisisEdition.date)).sort((x,y)=>y.d.localeCompare(x.d));
+ const tr=r=>{const i=r.label.indexOf(' · '),d=i<0?r.label:r.label.slice(0,i),topic=i<0?'':r.label.slice(i+3),k='me|'+r.a[0]+'|'+r.label,open=ME_SRC_OPEN.has(k);
+  const btn=r.src.length?'<button type="button" class="me-src-btn" data-me-src="'+esc(k)+'" aria-expanded="'+open+'">'+(r.src.length===1?'1 source':r.src.length+' sources')+'<span class="me-chev" aria-hidden="true"></span></button>':'<span class="meta">No source linked</span>';
+  return '<tr class="me-'+r.a[1]+'" data-angle="'+r.a[1]+'"><td class="me-d">'+esc(d)+'</td><td><span class="me-pill">'+esc(r.a[2])+'</span></td><td class="me-t">'+esc(topic)+'</td><td>'+esc(r.copy)+'</td><td class="me-src">'+btn+'</td></tr>'+
+   (r.src.length?'<tr class="me-src-row me-'+r.a[1]+'" data-me-src-row="'+esc(k)+'"'+(open?'':' hidden')+'><td colspan="5">'+meSourceList(r.src)+'</td></tr>':'');};
+ const used=angles.filter(([n])=>rows.some(r=>r.a[0]===n));
+ const key='<p class="me-key">'+used.map(([n,k])=>'<span class="me-'+k+'"><span class="me-dot" aria-hidden="true"></span>'+esc(n)+'</span>').join('')+'</p>';
+ const SHOW=8,head='<thead><tr><th scope="col">Date</th><th scope="col">Angle</th><th scope="col">Topic</th><th scope="col">What happened</th><th scope="col" class="me-src-h">Sources</th></tr></thead>';
+ const grp=(l,rs)=>'<tbody><tr class="me-sec"><th colspan="5" scope="rowgroup">'+l+'</th></tr>'+rs.map(tr).join('')+'</tbody>';
+ const list='<div class="me-wrap"><table class="me-table">'+head+(ahead.length?grp('Coming up',ahead):'')+grp('Latest first',past.slice(0,SHOW))+'</table></div>'+
+  (past.length>SHOW?'<details class="me-more"><summary>Earlier events ('+(past.length-SHOW)+')</summary><div class="me-wrap"><table class="me-table">'+head+grp('Earlier',past.slice(SHOW))+'</table></div></details>':'');
+ const impact='<section class="conflict-angle"><h4>Banking relevance</h4><p>The exposure channels are sanctions screening of affected entities and vessels, payment and correspondent routes, and shipping or energy exposures if disruption persists. The edition records no direct Santander impact.</p></section>';
+ return '<div class="conflict-angles me-timeline">'+key+list+impact+'</div>'+
+  '<details><summary>All sources</summary>'+sources.map(documentLink).join('')+'</details>';};
