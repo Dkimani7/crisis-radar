@@ -47,6 +47,7 @@ Newest first. The branch holds 130 commits up to this point. Run `git log` to se
 
 | Date | Commit | Summary |
 |---|---|---|
+| 17 Dec 2026 | `1fd00ef` | Santander markets slide: map labels show flags instead of signal counts; the right-hand side is a Status list (flag, market, Watch / Low / No signal tag from the 15 Dec edition, lorem ipsum line for the desk's own text). The dashboard and its data are unchanged, so no tests were run. |
 | 17 Dec 2026 | `00993e6` | Santander markets slide in `slides/`: the Crisis Management map at three-quarters width in red and grey, with signals by level, totals and Santander-specific counts per market on the right (15 Dec 2026 edition). PowerPoint plus PNG preview. The dashboard and its data are unchanged, so no tests were run. |
 | 16 Dec 2026 | `f5ef7fa` | Key topics: seven mock-up ideas in `mockups/` (page, iPad PNGs, comparison note). Proposal only; the dashboard and its data are unchanged, so no tests were run. The note lists five summary or calendar points that disagree with the 15 Dec signals, for desk review. |
 | 16 Dec 2026 | `2e2dc81` | Calendar: a plain square calendar icon in the header opens one Calendar with Crisis, S&R News and Radar dates in section colours; shared dates shown once; follows All Signals controls. Crisis Management copy: the icon opens its Crisis calendar. Header fits on phones and at 1024px. Full suite: 15 suites, 0 failures (new `tests/calendar.js`, 27 checks). |
