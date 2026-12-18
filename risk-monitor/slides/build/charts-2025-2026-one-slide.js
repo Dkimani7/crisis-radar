@@ -70,4 +70,4 @@ s.addNotes(`Cumulative by month. 2025: ${D.CUM25.join(', ')}. 2026: ${D.CUM26.jo
   `By quarter (new items, from the cumulative series). 2025: ${D.Q25.join(', ')}. 2026: ${D.Q26.join(', ')} (Q4 = October–November).\n` +
   `By category: ${D.CATS.map((c, i) => `${c} ${D.BAR25[i]} v ${D.BAR26[i]}`).join('; ')}.\nCheck: ${D.NOTE_CHECKS}`);
 
-pres.writeFile({ fileName: OUT }).then(() => applyTheme(OUT, D.THEME)).then(() => console.log('ok', OUT));
+pres.writeFile({ fileName: OUT }).then(() => applyTheme(OUT, D.THEME)).then(() => require('./fix-chart-zeros.js')(OUT)).then(n => console.log('zeros restored', n)).then(() => console.log('ok', OUT));

@@ -75,4 +75,4 @@ s.addChart(pres.charts.BAR, [{ name: '2025', labels: QL, values: Q25 }, { name: 
 foot(s, 'New items in each quarter, from the monthly cumulative series. Q4 2026 covers October and November; December pending. Source: lorem ipsum.');
 s.addNotes(`Quarterly figures derived from the cumulative series. 2025: ${Q25.join(', ')} (total ${CUM25[11]}). 2026: ${Q26.join(', ')} (Q4 = October–November only).`);
 
-pres.writeFile({ fileName: OUT }).then(() => applyTheme(OUT, THEME)).then(() => console.log('ok', OUT, 'Q25', Q25, 'Q26', Q26));
+pres.writeFile({ fileName: OUT }).then(() => applyTheme(OUT, THEME)).then(() => require('./fix-chart-zeros.js')(OUT)).then(n => console.log('zeros restored', n)).then(() => console.log('ok', OUT, 'Q25', Q25, 'Q26', Q26));
