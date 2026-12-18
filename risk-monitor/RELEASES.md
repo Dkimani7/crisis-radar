@@ -47,6 +47,7 @@ Newest first. The branch holds 130 commits up to this point. Run `git log` to se
 
 | Date | Commit | Summary |
 |---|---|---|
+| 18 Dec 2026 | `0e7e7ad` | Charts on one slide `slides/charts-2025-2026-one-slide.pptx` (cumulative line, quarterly, categories; one legend). Figures moved to `slides/build/charts-data.js`, shared by both chart generators. The dashboard and its data are unchanged, so no tests were run. |
 | 18 Dec 2026 | `3d85801` | Charts deck `slides/charts-2025-2026.pptx`: 2025 vs 2026 cumulative line, 11 placeholder categories, quarterly view; generator in `slides/build/`. Category 8 (2026) not supplied, 1 used and flagged in the notes. The dashboard and its data are unchanged, so no tests were run. |
 | 18 Dec 2026 | `137ff32` | Santander markets slide: Global businesses section under the map (Retail, Openbank, CIB, Wealth, Payments; TBC status and lorem ipsum text for the desk). Map trimmed and narrowed slightly; Status list unchanged in content. The dashboard and its data are unchanged, so no tests were run. |
 | 17 Dec 2026 | `1fd00ef` | Santander markets slide: map labels show flags instead of signal counts; the right-hand side is a Status list (flag, market, Watch / Low / No signal tag from the 15 Dec edition, lorem ipsum line for the desk's own text). The dashboard and its data are unchanged, so no tests were run. |
