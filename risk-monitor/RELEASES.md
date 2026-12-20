@@ -12,6 +12,7 @@ This log records every push of Risk Monitor to GitHub and every rollback point. 
 
 | Name | Commit (full id) | Date | State it preserves |
 |---|---|---|---|
+| `rm-2026-12-20-before-markets-view` | `2cb9bd94c0f95957374d69c03217889083254a74` | 20 Dec 2026 | Last version before the Key topics Markets view (Topics \| Markets switch and the topic-by-market matrix). Dashboard as pushed on 16–18 Dec, with the political landscape, the calendar icon and page, and the slide decks. |
 | `rm-2026-12-16-before-calendar-merge` | `189a2344544ecf3c8186b07b2a12e0a77dc0c7f4` | 16 Dec 2026 | All Signals with proposals, severity criteria and the approved-wording note; full suite green. Last version before any global calendar or other changes from the version reviewed on 16 Dec. |
 | `rm-2026-12-16-before-all-signals` | `28f093d22bef0047c27de31b9c7a6d579d6123d4` | 16 Dec 2026 | Last version before the top-level All Signals page and section control replaced the Organiser. Front Page, Crisis Management (Organiser ⋯ buttons on Crisis pages, Settings section), S&R News, Regulatory Radar and the Workshop are as published on 16 Dec 2026, with the Capital News lead included. All tests passed: quality, 174 checks. |
 

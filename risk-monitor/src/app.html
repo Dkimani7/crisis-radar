@@ -2150,6 +2150,63 @@ tr.kt-flash>td{background:#e6f4ec!important;transition:background .4s}
 .cap-news-side .cap-news-decomp{margin:.4rem 0;font-size:.9rem;gap:5px 12px}
 .cap-news-side .meta{font-size:.76rem;margin:.4rem 0 0}
 @media(max-width:760px){.cap-news-body{grid-template-columns:1fr}}
+/* Key topics: Topics | Markets (mock-up 6). Matrix of the six topics against Santander's markets, then the selected market. */
+body:has(.kt-mode) .crisis-back{display:none}
+.kt-mode{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:2px 0 10px}
+.kt-mode .meta{text-align:right}
+.kt-seg{display:inline-flex;gap:2px;background:#ebebe6;border-radius:40px;padding:4px}
+.kt-seg a{padding:6px 16px;border-radius:30px;font-size:13.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.kt-seg a[aria-current="page"]{background:var(--ink);color:#fff}
+.kt-seg a:not([aria-current="page"]):hover{color:var(--ink)}
+section.panel.kt-mx{padding:12px 18px 14px}
+.kt-mt{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed}
+.kt-mt col.kt-c0{width:196px}
+.kt-mt th,.kt-mt td{border:0;padding:0;min-width:0;vertical-align:middle;letter-spacing:0;text-transform:none}
+.kt-mt thead th{font-size:12px;font-weight:600;color:#41444b;text-align:center;white-space:nowrap}
+.kt-mt thead th.grp{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#8a8d94;font-weight:650;text-align:left;padding:0 0 3px 4px;border-bottom:1px solid #ecece7}
+.kt-mt thead th button{width:100%;border:0;background:none;padding:4px 2px;border-radius:8px;font:inherit;color:inherit;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kt-mt thead th button:hover{background:#f1f1ec}
+.kt-mt thead th.sel button{background:var(--ink);color:#fff}
+.kt-mt .kt-s{display:none}
+.kt-mt tbody td{height:36px;text-align:center;border-radius:9px;background:#f7f7f4;color:#b9bcc2;font-weight:700;font-size:14px}
+.kt-mt tbody td button{width:100%;height:100%;min-height:36px;border:0;background:none;padding:0;border-radius:9px;font:inherit;font-weight:700;color:inherit}
+.kt-mt tbody td.h{background:#f6d4cf;color:#8e1b13}.kt-mt tbody td.w{background:#f8e6c3;color:#7a4e06}.kt-mt tbody td.l{background:#e7e9ed;color:#41474f}
+.kt-mt tbody td.colsel{background-color:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.kt-mt tbody td.colsel.h{background:#f6d4cf}.kt-mt tbody td.colsel.w{background:#f8e6c3}.kt-mt tbody td.colsel.l{background:#e7e9ed}
+.kt-mt tbody td.sn,.kt-mt tbody td.colsel.sn{box-shadow:inset 0 0 0 2.5px #c8102e}
+.kt-mt tbody td.nm{background:none;box-shadow:inset 0 0 0 1px #d6d6d0;color:#6b6e75}
+.kt-mt tbody td.nm.has{color:#30333a}
+.kt-mt tbody td.nm.colsel{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.kt-mt th.kt-tp{text-align:left;font-weight:650;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.kt-mt th.kt-tp a{display:flex;align-items:center;gap:8px;color:inherit}
+.kt-mt th.kt-tp a:hover{color:var(--tc)}
+.kt-mt th.kt-tp i{display:inline-block;flex:none;width:9px;height:9px;border-radius:3px;background:var(--tc)}
+.kt-mt tr.kt-tot td,.kt-mt tr.kt-tot th{height:auto;background:none;box-shadow:none;font-size:12px;color:var(--muted);font-weight:600;padding-top:3px}
+.kt-mt tr.kt-tot td.colsel{color:var(--ink);font-weight:750}
+.kt-leg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:12px;color:#575a62;margin-top:6px;padding-left:4px}
+.kt-leg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+.kt-leg i.h{background:#f6d4cf}.kt-leg i.w{background:#f8e6c3}.kt-leg i.l{background:#e7e9ed}.kt-leg i.sn{background:#fff;box-shadow:inset 0 0 0 2.5px #c8102e}
+.kt-mx-detail{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;margin-top:12px}
+.kt-mx-detail.kt-one{grid-template-columns:minmax(0,1fr)}
+section.panel.kt-mx-box{padding:14px 18px 10px}
+.kt-mx-box h3{margin:0 0 4px;font-size:15px}
+.kt-mx-box h3 span{font-weight:500;color:var(--muted);font-size:13px;margin-left:8px}
+.kt-mx-sig{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid #f0f0ec;border-radius:0;background:none;padding:8px 0;font-size:14px}
+.kt-mx-box h3+.kt-mx-sig{border-top:0}
+.kt-mx-sig:hover b{text-decoration:underline;text-underline-offset:3px}
+.kt-mx-sig .status{justify-self:start}
+.kt-mx-t b{display:block;font-weight:600;line-height:1.3}
+.kt-mx-t small{display:block;margin-top:2px;font-size:12px}
+.kt-mx-t em{font-style:normal;font-weight:600}
+.kt-san{display:inline-flex;align-items:center;gap:6px;color:#9b1230;font-weight:600;font-size:12.5px;white-space:nowrap}
+.kt-san::before{content:"";width:9px;height:9px;border-radius:50%;background:#c8102e;flex:none}
+.kt-san.scope::before{background:#fff;box-shadow:inset 0 0 0 2.2px #c8102e}
+.kt-dt{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid #f0f0ec;font-size:13px;line-height:1.35}
+.kt-mx-dates h3+.kt-dt{border-top:0}
+.kt-dt b{font-weight:700;line-height:1.3}
+.kt-dt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#41444b}
+@media (max-width:1000px){.kt-mt col.kt-c0{width:150px}.kt-mt .kt-l{display:none}.kt-mt .kt-s{display:inline}.kt-mt th.kt-tp{font-size:12.5px;white-space:normal;line-height:1.2}.kt-mt th.kt-tp a{align-items:flex-start}.kt-mt th.kt-tp i{margin-top:3px}.kt-mx-detail{grid-template-columns:1fr}}
+@media (max-width:700px){.kt-mode{flex-wrap:wrap}.kt-mode .meta{text-align:left}section.panel.kt-mx{overflow-x:auto}.kt-mt{min-width:640px}}
 /* ===== All Signals: control room (Flow · Preview · Set aside) and the Manage panel ===== */
 .as-page .titlebar p,.as-scope .meta{max-width:none}
 .as-newtopic{margin-left:auto;border-style:dashed}
@@ -4293,7 +4350,7 @@ const libRoute=()=>allSignalsCombined()?'log':LIB_ROUTES[activeRoute.split('?')[
 const libPct=v=>v==null?'—':v.toFixed(2).replace(/\.?0+$/,'')+'%';
 const libBp=v=>v==null?'—':(v>0?'+':'')+Math.round(v)+' bp';
 const libDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?displayDate(d):d||'Undated';
-const libSevTone=s=>({High:'red',Medium:'amber',Low:'green'}[s]||'');
+const libSevTone=s=>({Critical:'red',High:'red',Medium:'amber',Watch:'amber',Low:'green'}[s]||'');
 const libVerified=v=>/^yes/i.test(v||'');
 const libLink=(label,url)=>url?'<a class="link lib-src" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label||'Source')+' ↗</a>':'';
 const libLines=v=>String(v||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(' | ');return i<0?[l,'']:[l.slice(0,i),l.slice(i+3)];});
@@ -7366,6 +7423,76 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-view],[
  KT_NEWS_ALL.add(t.dataset.ktNewsAll);render();},true);
 
 /* The Organiser (16 Dec 2026) is replaced by All Signals (tools/signals.js): every item is controlled from there. */
+
+/* ===== Key topics: Markets view (20 Dec 2026, mock-up 6). A second view of the Key topics tab, "Topics | Markets": the six topics
+   against Santander's markets. A cell counts this edition's new signals on that topic placed in that market: the same signals as the
+   topic cards, with the map's market allocation. "Other" holds the topic signals placed in no Santander market. Colour = the highest
+   level in the cell; red outline = Santander named or in scope. The markets and their order come from the edition's market list
+   (data, P11). The view is remembered on this device; reader copies keep no file or network code. ===== */
+const KT_MODE_KEY='rm-kt-mode',KT_MKT_KEY='rm-kt-market';
+let KT_MODE=(()=>{try{return localStorage.getItem(KT_MODE_KEY)==='markets'?'markets':'topics';}catch(e){return 'topics';}})();
+let KT_MKT=(()=>{try{return localStorage.getItem(KT_MKT_KEY)||'';}catch(e){return '';}})();
+const KT_EUROPE=new Set(['Spain','United Kingdom','Portugal','Germany','Poland','France','Italy','Netherlands','Belgium','Ireland','Austria','Switzerland','Norway','Sweden','Denmark','Finland']);
+const KT_AMERICAS=new Set(['United States','Mexico','Brazil','Chile','Argentina','Uruguay','Peru','Colombia','Canada']);
+const KT_MKT_SHORT={'United Kingdom':'UK','United States':'US'};
+const KT_MKT_CODE={'Spain':'ESP','United Kingdom':'UK','Portugal':'POR','Germany':'GER','Poland':'POL','United States':'US','Mexico':'MEX','Brazil':'BRA','Chile':'CHI','Argentina':'ARG','Uruguay':'URU','Peru':'PER','Colombia':'COL'};
+const KT_TOPIC_SHORT={'Cyber, Fraud & AI-related risks':'Cyber, Fraud & AI'};
+const ktSan=s=>s&&(s.relevance==='direct'||s.direct===true||s.direct==='TRUE')?'named':s&&s.santanderScope?'scope':'';
+const ktLv=l=>/Critical|High/.test(l||'')?'h':/Watch|Medium/.test(l||'')?'w':'l';
+function ktMarketData(){
+ const rows=executiveSignals(),byTopic=executiveRiskTypes.map(t=>rows.filter(x=>matchesCrisisTopic(x,t)));
+ const ex=exposureData('Countries')||[],order=['Europe','Americas','Other markets'];
+ const cols=(crisisEdition.markets||[]).map(m=>m.label||m.id).filter(Boolean).map((label,i)=>{const e=ex.find(x=>x.label===label)||{};
+  return {label,i,ids:new Set((e.rows||[]).map(x=>x.id)),events:e.events||[],group:KT_EUROPE.has(label)?'Europe':KT_AMERICAS.has(label)?'Americas':'Other markets'};})
+  .sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group)||a.i-b.i);
+ const placed=new Set(cols.flatMap(c=>[...c.ids]));
+ cols.push({label:'Other',other:true,ids:new Set(rows.filter(x=>!placed.has(x.id)).map(x=>x.id)),events:[],group:''});
+ const cell=(c,ti)=>byTopic[ti].filter(s=>c.ids.has(s.id));
+ const inCol=c=>{const seen=new Set();return byTopic.flat().filter(s=>c.ids.has(s.id)&&!seen.has(s.id)&&seen.add(s.id));};
+ return {rows,byTopic,cols,cell,inCol};}
+function ktModeBar(mode){
+ return '<div class="kt-mode"><span class="kt-seg" role="group" aria-label="Topics or Markets">'+[['topics','Topics'],['markets','Markets']].map(([k,l])=>
+  '<a href="'+esc(ktHref())+'" data-kt-mode="'+k+'"'+(mode===k?' aria-current="page"':'')+'>'+l+'</a>').join('')+'</span>'+
+  '<span class="meta">'+(mode==='markets'?'New signals by topic and Santander market':'New signals by topic')+' · reporting window '+esc(crisisEdition.window||'')+'</span></div>';}
+function ktMarketsView(){
+ const D=ktMarketData(),cols=D.cols,named=cols.filter(c=>!c.other);
+ const firstWith=named.find(c=>D.inCol(c).length)||named[0]||cols[cols.length-1];
+ const sel=cols.find(c=>c.label===KT_MKT)||firstWith;
+ const head=(c)=>{const full=c.other?'Other':c.label,short=c.other?'Other':(KT_MKT_SHORT[c.label]||c.label),code=c.other?'Other':(KT_MKT_CODE[c.label]||short);
+  return '<th scope="col"'+(c===sel?' class="sel"':'')+(c.other?' data-other':'')+'><button type="button" data-kt-mkt="'+esc(full)+'" aria-pressed="'+(c===sel)+'" title="'+esc(full)+'"><span class="kt-l">'+esc(short)+'</span><span class="kt-s">'+esc(code)+'</span></button></th>';};
+ const groups=[];cols.forEach(c=>{const g=c.other?'':c.group,last=groups[groups.length-1];if(last&&last.g===g)last.n++;else groups.push({g,n:1});});
+ const body=executiveRiskTypes.map((t,ti)=>'<tr style="--tc:'+(KT_COL[t]||'#18191b')+'"><th scope="row" class="kt-tp"><a href="'+esc(topicRoute(t))+'" data-kt-mode="topics" data-kt-to="'+esc(topicRoute(t))+'"><i></i>'+esc(KT_TOPIC_SHORT[t]||t)+'</a></th>'+
+  cols.map(c=>{const xs=D.cell(c,ti),cl=[];if(c===sel)cl.push('colsel');if(c.other)cl.push('nm');
+   if(!xs.length)return '<td'+(cl.length?' class="'+cl.join(' ')+'"':'')+'></td>';
+   const lv=xs.map(s=>ktLv(s.level)).sort((a,b)=>'hwl'.indexOf(a)-'hwl'.indexOf(b))[0],sn=xs.some(s=>ktSan(s));if(!c.other)cl.push(lv);else cl.push('has');if(sn&&!c.other)cl.push('sn');
+   const lvName={h:'High',w:'Watch',l:'Low'}[lv];
+   return '<td class="'+cl.join(' ')+'"><button type="button" data-kt-mkt="'+esc(c.label)+'" aria-label="'+esc(c.label+', '+t+': '+xs.length+' new signal'+(xs.length===1?'':'s')+(c.other?'':', highest '+lvName)+(sn&&!c.other?', Santander named or in scope':''))+'">'+xs.length+'</button></td>';}).join('')+'</tr>').join('');
+ const tot='<tr class="kt-tot"><th scope="row" class="kt-tp">Signals per market</th>'+cols.map(c=>'<td'+(c===sel?' class="colsel"':'')+'>'+D.inCol(c).length+'</td>').join('')+'</tr>';
+ const table='<table class="kt-mt"><colgroup><col class="kt-c0">'+cols.map(()=>'<col>').join('')+'</colgroup><thead><tr><td></td>'+groups.map(g=>g.g?'<th scope="colgroup" class="grp" colspan="'+g.n+'">'+esc(g.g)+'</th>':'<td colspan="'+g.n+'"></td>').join('')+'</tr><tr><td></td>'+cols.map(head).join('')+'</tr></thead><tbody>'+body+tot+'</tbody></table>';
+ const legend='<div class="kt-leg"><span><i class="h"></i>High</span><span><i class="w"></i>Watch</span><span><i class="l"></i>Low</span><span><i class="sn"></i>Santander named or in scope</span><span class="meta">Colour shows the highest level in the cell · Other: topic signals placed in no Santander market</span></div>';
+ // the selected market across topics: Santander named first, then in scope, then by level and date
+ const list=D.inCol(sel).sort((a,b)=>{const r=s=>({named:0,scope:1}[ktSan(s)]??2);return r(a)-r(b)||'hwl'.indexOf(ktLv(a.level))-'hwl'.indexOf(ktLv(b.level))||String(b.published||b.date||'').localeCompare(String(a.published||a.date||''));});
+ const nt=new Set(list.flatMap(s=>executiveRiskTypes.filter(t=>matchesCrisisTopic(s,t))));
+ const multi=list.some(s=>executiveRiskTypes.filter(t=>matchesCrisisTopic(s,t)).length>1);
+ const sig=s=>{const ts=executiveRiskTypes.filter(t=>matchesCrisisTopic(s,t)),k=ktSan(s);
+  return '<button type="button" class="kt-mx-sig" data-open="'+esc(s.id)+'"><span class="status '+tone(s.level)+'"><span class="dot"></span>'+esc(s.level||'')+'</span><span class="kt-mx-t"><b>'+esc(s.shortTitle||s.title)+'</b><small>'+ts.map(t=>'<em style="color:'+(KT_COL[t]||'#18191b')+'">'+esc(KT_TOPIC_SHORT[t]||t)+'</em>').join(' · ')+'</small></span>'+
+   (k==='named'?'<span class="kt-san">Named</span>':k==='scope'?'<span class="kt-san scope">In scope</span>':'<span></span>')+'</button>';};
+ const name=sel.other?'Other':sel.label;
+ const left='<section class="panel kt-mx-box"><h3>'+esc(name)+'<span>'+(list.length?list.length+' new signal'+(list.length===1?'':'s')+' across '+nt.size+' topic'+(nt.size===1?'':'s')+(multi?' · a signal under two topics is counted once':''):'No new signal this edition')+(sel.other?' · placed in no Santander market':'')+'</span></h3>'+
+  (list.length?list.map(sig).join(''):'<p class="meta">No new signal on the six topics is placed in '+esc(name)+' in the reporting window.</p>')+'</section>';
+ const ahead=sel.other?[]:sel.events.filter(e=>validDate(e.date)&&e.date>=crisisEdition.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+ const right=sel.other?'':'<section class="panel kt-mx-box kt-mx-dates"><h3>Dates ahead in '+esc(KT_MKT_SHORT[name]||name)+'</h3>'+
+  (ahead.length?ahead.map(e=>'<div class="kt-dt"><b>'+esc(e.dateLabel||displayDate(e.date))+'</b><span>'+esc(e.title)+'</span></div>').join(''):'<p class="meta">No dated event for '+esc(name)+' in the calendar.</p>')+'</section>';
+ return ktModeBar('markets')+'<section class="panel kt-mx">'+table+legend+'</section><div class="kt-mx-detail'+(sel.other?' kt-one':'')+'">'+left+right+'</div>';}
+const crisisIntelMx=crisisIntel;
+crisisIntel=function(topic){if(!executiveRiskTypes.includes(topic))return crisisIntelMx(topic);
+ if(KT_MODE==='markets')return ktMarketsView();
+ return ktModeBar('topics')+crisisIntelMx(topic);};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-kt-mode],[data-kt-mkt]');if(!t||!t.closest('#main'))return;e.preventDefault();e.stopPropagation();
+ if(t.dataset.ktMkt){KT_MKT=t.dataset.ktMkt;try{localStorage.setItem(KT_MKT_KEY,KT_MKT);}catch(err){}const y=window.scrollY;render();window.scrollTo(0,y);return;}
+ KT_MODE=t.dataset.ktMode==='markets'?'markets':'topics';try{localStorage.setItem(KT_MODE_KEY,KT_MODE);}catch(err){}
+ const to=t.dataset.ktTo;if(to&&activeRoute.split('?')[0]!==to){location.hash=to;return;}
+ const y=window.scrollY;render();window.scrollTo(0,y);},true);
 /* ===================== All Signals: one place that controls every item in this file (16 Dec 2026) =====================
    Top-level All Signals (next to Regulatory Radar) lists every item: Crisis signals, earlier signals, bank incidents, calendar
    events, the research log, S&R News and Regulatory Radar items. Flow shows where each one goes (Front Page, Crisis Management,
